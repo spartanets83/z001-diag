@@ -45,6 +45,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
     private readonly RequestLoad load = new();
     private readonly Task receiver;
     private readonly OperationContext context;
+    public IPAddress Address => peer.Address;
     public ushort Gateway { get; private set; }
 
     private DiagnosticChannel(Socket socket, ushort tester, ReadOnlyGuard guard, IExchangeLog log, OperationContext context)

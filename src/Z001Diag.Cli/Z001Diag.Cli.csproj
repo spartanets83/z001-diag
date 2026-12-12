@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Z001Diag.Protocols/Z001Diag.Protocols.csproj" />
     <ProjectReference Include="../Z001Diag.Core/Z001Diag.Core.csproj" />

@@ -69,6 +69,23 @@ public sealed class ReadRequest
         return new(uds);
     }
 
+    public static ReadRequest FromTrace(ReadOnlySpan<byte> uds)
+    {
+        if (uds.Length >= 3 && uds.Length <= 17 && uds.Length % 2 == 1 && uds[0] == 0x22)
+        {
+            ushort[] dids = new ushort[uds.Length / 2];
+            for (int i = 0; i < dids.Length; i++) dids[i] = BinaryPrimitives.ReadUInt16BigEndian(uds[(1 + 2*i)..]);
+            return Identifiers(dids);
+        }
+        return uds switch
+        {
+            [0x19,2,var mask] => DtcList(mask),
+            [0x3e,0] => TesterPresent(), [0x3e,0x80] => TesterPresent(true),
+            [0x10,1] => Session(false), [0x10,3] => Session(true),
+            _ => throw new InvalidDataException("Unsupported recorded operation.")
+        };
+    }
+
     public static ReadRequest TesterPresent(bool suppress = false) => new([0x3e, suppress ? (byte)0x80 : (byte)0]);
     public static ReadRequest Session(bool extended) => new([0x10, extended ? (byte)3 : (byte)1]);
     public static ReadRequest DtcList(byte statusMask = 0xff) => new([0x19,2,statusMask]);
