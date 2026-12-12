@@ -1,0 +1,68 @@
+# Предварительная карта блоков Zeekr 001 (для импорта в data/modules на этапе 0).
+# Состав и годы — по функциональным таблицам XTOOL ZEEKR V5.20/V5.50/V5.55 (факты; текст таблиц не копируется).
+# Адреса — гипотезы: как блок адресуется на Polestar 4 (polestar4-doip, MIT) или по соглашению Volvo.
+# address_status: p4-confirmed — у Polestar 4 подтверждено поведением; p4-label — у P4 только название;
+#                 name-hint — адрес следует из названия XTOOL (DHU1201, PSCM1670); volvo-convention — догадка; unknown — нет данных.
+# Для Zeekr 001 все адреса — experimental до этапа 7. dtc: хранит ли блок ошибки (по XTOOL: есть ли «чтение ошибок»).
+# caution_mode: исследовать только в осторожном режиме (RES-02).
+- {acronym: VGM, name_ru: "Шлюз", name_en: "Vehicle Gateway Module", domain: gateway, years: [2021, 2022, 2023, 2024], address: "0x1001", address_status: p4-confirmed, dtc: true, note: "Объект DoIP; IP 169.254.19.1"}
+- {acronym: CEM, name_ru: "Центральный электронный блок", name_en: "Central Electronic Module", domain: body, years: [2021, 2022, 2023, 2024], address: "0x1A01", address_status: p4-confirmed, dtc: true}
+- {acronym: TCAM2_5G, name_ru: "Телематика 5G", name_en: "Telematics and Connectivity Antenna Module (5G)", domain: infotainment, years: [2021, 2022, 2023, 2024], address: "0x1011", address_status: p4-label, dtc: true}
+- {acronym: BNCM, name_ru: "Модуль BLE/NFC (ключ)", name_en: "BLE/NFC Communication Module", domain: body, years: [2021, 2022, 2023, 2024], address: "0x1023", address_status: p4-label, dtc: true}
+- {acronym: NKR, name_ru: "Считыватель NFC-ключа", name_en: "NFC Key Reader", domain: body, years: [2024], address: null, address_status: unknown, dtc: false}
+- {acronym: BECM, name_ru: "Блок управления высоковольтной батареей", name_en: "Battery Energy Control Module", domain: energy, years: [2021, 2022, 2023, 2024], address: "0x1635", address_status: p4-confirmed, dtc: true, note: "Главный источник данных ВВБ"}
+- {acronym: CDD, name_ru: "Бортовое ЗУ и DC-DC", name_en: "Charger and DC/DC Module", domain: energy, years: [2021, 2022, 2023, 2024], address: "0x1650", address_status: p4-confirmed, dtc: true}
+- {acronym: EVCC, name_ru: "Контроллер зарядки", name_en: "EV Charging Controller", domain: energy, years: [2021, 2022, 2023], address: "0x1656", address_status: volvo-convention, dtc: true, note: "У P4 по 0x1656 отвечает неизвестный блок, связанный с зарядкой"}
+- {acronym: IEM, name_ru: "Инвертор/электромотор (ERAD)", name_en: "Inverter ERAD Module", domain: energy, years: [2021, 2022, 2023, 2024], address: "0x1637", address_status: p4-confirmed, dtc: true, note: "У P4 — задний мотор"}
+- {acronym: MGM, name_ru: "Модуль электромотора", name_en: "Motor Generator Module", domain: energy, years: [2021, 2022, 2023, 2024], address: "0x1631", address_status: volvo-convention, dtc: true, note: "У P4 по 0x1631 — контроллер переднего мотора; признак полного привода"}
+- {acronym: ECM_EV, name_ru: "Управление тягой (аналог VCU)", name_en: "Engine Control Module (EV)", domain: energy, years: [2021, 2022, 2023, 2024], address: "0x1630", address_status: volvo-convention, dtc: true}
+- {acronym: BMS, name_ru: "Датчик 12-вольтового аккумулятора", name_en: "Battery Monitoring Sensor (12 V)", domain: energy, years: [2021, 2022, 2023, 2024], address: "0x1B61", address_status: volvo-convention, dtc: false, note: "НЕ батарея высокого напряжения. У P4 по 0x1B61 отвечает неизвестный блок"}
+- {acronym: VDDM, name_ru: "Динамика автомобиля, стояночный тормоз", name_en: "Vehicle Dynamics Domain Master", domain: chassis, years: [2021, 2022, 2023, 2024], address: "0x1601", address_status: p4-confirmed, dtc: true, caution_mode: true}
+- {acronym: BBM, name_ru: "Усилитель тормозов", name_en: "Brake Booster Module", domain: chassis, years: [2021, 2022, 2023, 2024], address: "0x1701", address_status: volvo-convention, dtc: true, caution_mode: true, note: "У P4 по 0x1701 — BSCM (тормозная система)"}
+- {acronym: PSCM1670, name_ru: "Электроусилитель руля (вариант 1670)", name_en: "Power Steering Control Module", domain: chassis, years: [2021, 2022, 2023, 2024], address: "0x1670", address_status: name-hint, dtc: true, caution_mode: true}
+- {acronym: PSCM1674, name_ru: "Электроусилитель руля (вариант 1674)", name_en: "Power Steering Control Module", domain: chassis, years: [2024], address: "0x1674", address_status: name-hint, dtc: true, caution_mode: true}
+- {acronym: PSCM1720, name_ru: "Электроусилитель руля (вариант 1720)", name_en: "Power Steering Control Module", domain: chassis, years: [2021, 2022, 2023, 2024], address: "0x1720", address_status: name-hint, dtc: true, caution_mode: true}
+- {acronym: SAS, name_ru: "Датчик угла поворота руля", name_en: "Steering Angle Sensor", domain: chassis, years: [2021, 2022, 2023, 2024], address: "0x1672", address_status: p4-confirmed, dtc: true}
+- {acronym: SUM2, name_ru: "Подвеска", name_en: "Suspension Module", domain: chassis, years: [2021, 2022, 2023, 2024], address: "0x1614", address_status: p4-confirmed, dtc: true}
+- {acronym: EGSM, name_ru: "Селектор передач", name_en: "Electronic Gear Selector Module", domain: chassis, years: [2021, 2022, 2023, 2024], address: "0x1633", address_status: p4-label, dtc: true, note: "Нужен для режима P (SAFE-03)"}
+- {acronym: SCL, name_ru: "Замок рулевой колонки", name_en: "Steering Column Lock", domain: chassis, years: [2021, 2022, 2023], address: "0x1615", address_status: p4-label, dtc: true}
+- {acronym: ADCU, name_ru: "Блок автопилота", name_en: "Autonomous Driving Control Unit", domain: adas, years: [2021, 2022, 2023, 2024], address: "0x1301", address_status: p4-label, dtc: true, caution_mode: true, note: "Опасные чтения у P4 (EE13, EE14). У 2024 возможен другой поставщик"}
+- {acronym: FLR3, name_ru: "Передний радар", name_en: "Forward Looking Radar", domain: adas, years: [2021, 2022, 2023, 2024], address: "0x1344", address_status: volvo-convention, dtc: true, caution_mode: true, note: "У P4 по 0x1344 — FLR4"}
+- {acronym: WAM, name_ru: "Камеры кругового обзора", name_en: "Wide Angle vision Module", domain: adas, years: [2021, 2022, 2023, 2024], address: "0x1015", address_status: p4-confirmed, dtc: true, caution_mode: true}
+- {acronym: DMM, name_ru: "Контроль внимания водителя", name_en: "Driver Monitoring Module", domain: adas, years: [2021, 2022, 2023, 2024], address: "0x1012", address_status: p4-label, dtc: true, caution_mode: true}
+- {acronym: DRM, name_ru: "Радар водителя (салон/дверь)", name_en: "Driver Radar Module", domain: adas, years: [2024], address: null, address_status: unknown, dtc: false}
+- {acronym: PDRM, name_ru: "Радар (назначение уточнить)", name_en: "PDRM", domain: adas, years: [2024], address: null, address_status: unknown, dtc: false}
+- {acronym: RDRM, name_ru: "Радар (назначение уточнить)", name_en: "RDRM", domain: adas, years: [2024], address: null, address_status: unknown, dtc: false}
+- {acronym: RPRM, name_ru: "Радар (назначение уточнить)", name_en: "RPRM", domain: adas, years: [2024], address: null, address_status: unknown, dtc: false}
+- {acronym: IRRM, name_ru: "Радар в салоне сзади", name_en: "Interior Rear Radar Module", domain: adas, years: [2021, 2022, 2023], address: null, address_status: unknown, dtc: true}
+- {acronym: DHU1201, name_ru: "Головное устройство (мультимедиа)", name_en: "Driver information and Head Unit", domain: infotainment, years: [2021, 2022, 2023, 2024], address: "0x1201", address_status: p4-confirmed, dtc: true}
+- {acronym: DIS, name_ru: "Экран водителя", name_en: "Driver Information Screen", domain: infotainment, years: [2021, 2022, 2023, 2024], address: "0x1801", address_status: volvo-convention, dtc: false}
+- {acronym: HUD, name_ru: "Проекционный дисплей", name_en: "Head-Up Display", domain: infotainment, years: [2021, 2022, 2023, 2024], address: "0x1251", address_status: p4-label, dtc: false, physical_only: true, note: "Не опрашивать в движении (у P4 — отключение Pilot Assist)"}
+- {acronym: AUD, name_ru: "Усилитель звука", name_en: "Audio Module", domain: infotainment, years: [2021, 2022, 2023, 2024], address: "0x1212", address_status: p4-label, dtc: true}
+- {acronym: RSEM, name_ru: "Развлечения задних пассажиров", name_en: "Rear Seat Entertainment Module", domain: infotainment, years: [2021, 2022, 2023, 2024], address: "0x1213", address_status: p4-label, dtc: true}
+- {acronym: DVR_12V, name_ru: "Видеорегистратор", name_en: "Dash camera recorder", domain: infotainment, years: [2021, 2022, 2023, 2024], address: "0x1314", address_status: p4-label, dtc: true}
+- {acronym: SWM, name_ru: "Модуль рулевого колеса", name_en: "Steering Wheel Module", domain: body, years: [2021, 2022, 2023, 2024], address: null, address_status: unknown, dtc: false}
+- {acronym: CCM, name_ru: "Климат", name_en: "Climate Control Module", domain: body, years: [2021, 2022, 2023, 2024], address: "0x1A11", address_status: p4-confirmed, dtc: true}
+- {acronym: DDM, name_ru: "Блок двери водителя", name_en: "Driver Door Module", domain: body, years: [2021, 2022, 2023, 2024], address: "0x1A12", address_status: p4-confirmed, dtc: true}
+- {acronym: PDM, name_ru: "Блок двери пассажира", name_en: "Passenger Door Module", domain: body, years: [2021, 2022, 2023, 2024], address: "0x1A13", address_status: p4-confirmed, dtc: true}
+- {acronym: RLDM, name_ru: "Блок левой задней двери", name_en: "Rear Left Door Module", domain: body, years: [2021, 2022, 2023, 2024], address: "0x1A21", address_status: p4-confirmed, dtc: true}
+- {acronym: RRDM, name_ru: "Блок правой задней двери", name_en: "Rear Right Door Module", domain: body, years: [2021, 2022, 2023, 2024], address: "0x1A22", address_status: p4-confirmed, dtc: true}
+- {acronym: DPOD, name_ru: "Электропривод двери водителя", name_en: "Driver Power Operated Door", domain: body, years: [2024], address: null, address_status: unknown, dtc: false}
+- {acronym: PPOD, name_ru: "Электропривод двери пассажира", name_en: "Passenger Power Operated Door", domain: body, years: [2024], address: null, address_status: unknown, dtc: false}
+- {acronym: LPOD, name_ru: "Электропривод левой задней двери", name_en: "Left rear Power Operated Door", domain: body, years: [2024], address: null, address_status: unknown, dtc: false}
+- {acronym: RPOD, name_ru: "Электропривод правой задней двери", name_en: "Right rear Power Operated Door", domain: body, years: [2024], address: null, address_status: unknown, dtc: false}
+- {acronym: POT, name_ru: "Электропривод багажника", name_en: "Power Operated Tailgate", domain: body, years: [2021, 2022, 2023, 2024], address: "0x1A15", address_status: p4-confirmed, dtc: true}
+- {acronym: SMD, name_ru: "Сиденье водителя", name_en: "Seat Module Driver", domain: body, years: [2021, 2022, 2023, 2024], address: "0x1A27", address_status: p4-confirmed, dtc: true}
+- {acronym: SMP, name_ru: "Сиденье пассажира", name_en: "Seat Module Passenger", domain: body, years: [2021, 2022, 2023, 2024], address: "0x1A28", address_status: p4-confirmed, dtc: true}
+- {acronym: SMB, name_ru: "Заднее сиденье", name_en: "Seat Module Back", domain: body, years: [2021, 2022, 2023, 2024], address: "0x1A29", address_status: p4-confirmed, dtc: true}
+- {acronym: MMD2, name_ru: "Массаж сиденья водителя", name_en: "Massage Module Driver", domain: body, years: [2024], address: null, address_status: unknown, dtc: true}
+- {acronym: MMP2, name_ru: "Массаж сиденья пассажира", name_en: "Massage Module Passenger", domain: body, years: [2024], address: null, address_status: unknown, dtc: true}
+- {acronym: RML_12V, name_ru: "Электропреднатяжитель ремня (левый)", name_en: "Reversible seat belt Module Left", domain: safety, years: [2024], address: null, address_status: unknown, dtc: true, caution_mode: true}
+- {acronym: ILCM, name_ru: "Освещение салона", name_en: "Interior Light Control Module", domain: body, years: [2023, 2024], address: "0x1A30", address_status: p4-label, dtc: true}
+- {acronym: HCML_GEN2, name_ru: "Левая фара", name_en: "Headlamp Control Module Left", domain: body, years: [2021, 2022, 2023, 2024], address: "0x1BB3", address_status: p4-confirmed, dtc: true}
+- {acronym: HCMR_GEN2, name_ru: "Правая фара", name_en: "Headlamp Control Module Right", domain: body, years: [2021, 2022, 2023, 2024], address: "0x1BB4", address_status: p4-confirmed, dtc: true}
+- {acronym: RCML, name_ru: "Левый задний фонарь", name_en: "Rear Combination lamp Module Left", domain: body, years: [2021, 2022, 2023, 2024], address: null, address_status: unknown, dtc: true}
+- {acronym: RCMM, name_ru: "Средний задний фонарь", name_en: "Rear Combination lamp Module Middle", domain: body, years: [2021, 2022, 2023, 2024], address: null, address_status: unknown, dtc: true}
+- {acronym: RCMR, name_ru: "Правый задний фонарь", name_en: "Rear Combination lamp Module Right", domain: body, years: [2021, 2022, 2023, 2024], address: null, address_status: unknown, dtc: true}
+- {acronym: TRM, name_ru: "Модуль прицепа", name_en: "Trailer Module", domain: body, years: [2021, 2022, 2023], address: null, address_status: unknown, dtc: true}
+- {acronym: SRS, name_ru: "Подушки безопасности", name_en: "Supplemental Restraint System", domain: safety, years: [2021, 2022, 2023, 2024], address: "0x1C01", address_status: p4-label, dtc: true, caution_mode: true}

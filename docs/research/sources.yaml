@@ -1,0 +1,99 @@
+# Источники исследования (DATA-03). accessed — дата обращения. use — что взято.
+# Правило: из источников с несвободной лицензией и из закрытых программ берутся только факты, тексты не копируются.
+- id: polestar4-doip
+  title: "kylegordon/polestar4-doip — Read-only mapping of a Polestar 4's diagnostic data over DoIP"
+  url: https://github.com/kylegordon/polestar4-doip
+  revision: cef65c226fa7f1bdcc2f925590781952d13405f3
+  license: MIT
+  accessed: 2026-12-12
+  use: "Параметры DoIP SEA, карта блоков P4, DID батареи и зарядки, опасные чтения, устройство инструмента «только чтение» (белый список 0x22/0x19/0x3E в одной точке отправки)"
+- id: hanterill
+  title: "NicolasKheirallah/hanterill — сайт и документация программы Hanterill"
+  url: https://github.com/NicolasKheirallah/hanterill
+  license: CC-BY-NC-ND-4.0
+  accessed: 2026-12-12
+  use: "Только факты: шлюз SEA 169.254.19.1 (проверено на Zeekr 001 2024), запасной 169.254.1.1, link-local, SEA молчит по UDP, линия активации в ENET-кабеле у части SEA, 110 групп у батареи 100 кВт·ч, ENET вместо ELM327/CAN"
+- id: xtool-zeekr
+  title: "XTOOL — функциональные таблицы ZEEKR V5.20, V5.50, V5.55"
+  url: https://www.xtooltech.com/official/pack_pdf/PS_ZEEKR/PS_ZEEKR_V5_55_CN.pdf
+  license: proprietary
+  accessed: 2026-12-12
+  use: "Только факты: перечень блоков Zeekr 001 по годам 2021–2024, наличие функций чтения версий/ошибок/данных, сервисные функции"
+- id: obdex
+  title: "foerbsnavi/OBDex — открытая база общих кодов OBD-II"
+  url: https://github.com/foerbsnavi/OBDex
+  license: "CC0-1.0 (данные), MIT (код)"
+  accessed: 2026-12-12
+  use: "Описания общих кодов ошибок P0/P2/P3/B0/C0/U0/U3 (английский; этап 2 — импорт и перевод)"
+- id: zeekr-apk-mod
+  title: "maxim-saplin/zeekr_apk_mod"
+  url: https://github.com/maxim-saplin/zeekr_apk_mod
+  license: MIT
+  accessed: 2026-12-12
+  use: "Инженерное меню (оранжевая кнопка вверху, ~10 нажатий), ADB «Peripheral»; ZEEKR OS 5.x — Android 9, ZEEKR OS 6.x (001 Restyle, 007) — Android 12L"
+- id: zee-power-toys
+  title: "maxim-saplin/zee-power-toys"
+  url: https://github.com/maxim-saplin/zee-power-toys
+  license: MIT
+  accessed: 2026-12-12
+  use: "Порядок включения ADB на DHU 001/007 (ZEEKR OS 6), разрешение DHU около 2560×1600"
+- id: zeeplay
+  title: "iheeleme/ZeePlay (CarPlay для ZEEKR OS 7.2.5)"
+  url: https://github.com/iheeleme/ZeePlay
+  license: "см. репозиторий (форк DiPlay)"
+  accessed: 2026-12-12
+  use: "Факт: приложения на DHU читают заряд, запас хода, скорость и передачу через профиль CarSensor; код не берём"
+- id: zeekr-ha-bridge
+  title: "ostashkovn/zeekr (Zeekr HA Bridge)"
+  url: https://github.com/ostashkovn/zeekr
+  license: "не указана"
+  accessed: 2026-12-12
+  use: "Факт: телеметрия ECARX доступна приложениям DHU через отражение; только чтение; код не берём"
+- id: zeekr-shortcut-car
+  title: "dts88/zeekr-shortcut-car"
+  url: https://github.com/dts88/zeekr-shortcut-car
+  license: GPL-3.0
+  accessed: 2026-12-12
+  use: "Только факт существования открытых описаний API ECARX; код и данные не берём (GPL)"
+- id: zeekr-adb-toolkit
+  title: "svobodin/ZeekrAdbToolkit"
+  url: https://github.com/svobodin/ZeekrAdbToolkit
+  license: "не указана"
+  accessed: 2026-12-12
+  use: "Факт: работа с DHU Zeekr 001 по ADB (сообщество Telegram zeekr_infohub)"
+- id: obdb
+  title: "OBDb (Polestar-4, Zeekr-009)"
+  url: https://github.com/OBDb
+  license: CC-BY-SA-4.0
+  accessed: 2026-12-12
+  use: "Не используется. Факт: сигналы Polestar 4 недоступны по CAN разъёма, только по DoIP. Авторы просят связаться до выпуска продукта на их данных"
+- id: unece-eve-sae
+  title: "UNECE EVE: SAE J1979-DA для UN GTR 22 (EVE-61-14e, EVE-65-04e, EVE-97-04e)"
+  url: https://wiki.unece.org/download/attachments/198675475/EVE-65-04e%20-%20UN%20GTR%2022%20SAE%20J1979DA%20update.pdf?api=v2
+  license: "открытые документы рабочей группы"
+  accessed: 2026-12-12
+  use: "DID F4B2 (SOH) и F4D2 (SOCE/SOCR, байты B и C, шаг 100/255 %) — проекты, есть разночтения"
+- id: zds-sellers
+  title: "Описания доступа к ZDS: doctor-launch.ru, idiag.by, alibaba.com, automan.co"
+  url: https://doctor-launch.ru/zds-zeekr-dilerskiy-dostup-rabota-s-ev-batareey/
+  license: "—"
+  accessed: 2026-12-12
+  use: "Функции ZDS (обновления, инженерное меню, ключи, ошибки, схемы, номера блоков, HV/BMS, калибровки) и подключение (ENET-кабель, Windows, онлайн)"
+- id: cn-press-2024
+  title: "Обзоры Zeekr 001 2024: sohu, autohome, pcauto, sina, u-car.com.tw"
+  url: https://db.m.auto.sohu.com/model_6463/a/804546241_121435881
+  license: "—"
+  accessed: 2026-12-12
+  use: "001 2024: с 27.02.2024, 800 В на всех версиях, Qilin 100 кВт·ч (4C), Shenxing 95 кВт·ч (5C), Qualcomm 8295; YOU — 100 кВт·ч, AWD"
+- id: qq-teardown
+  title: "Разбор Zeekr 001 после 320 тыс. км (news.qq.com, 21.06.2024)"
+  url: https://news.qq.com/rain/a/20240621A06E2B00
+  license: "—"
+  accessed: 2026-12-12
+  use: "Опорная точка износа: SOH 91 %, разброс ячеек 19 мВ"
+- id: diagkit-uds
+  title: "ThisIsJustNobody/DiagKit.Uds"
+  url: https://github.com/ThisIsJustNobody/DiagKit.Uds
+  license: MIT
+  accessed: 2026-12-12
+  use: "Возможная независимая проверка в тестах (.NET 10, DoIP/UDS, симулятор ECU); в рабочий код не берём — в библиотеке есть службы записи"

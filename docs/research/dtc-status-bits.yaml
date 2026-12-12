@@ -1,0 +1,19 @@
+# Биты байта статуса DTC (ISO 14229-1). Тексты — свои, для интерфейса и отчётов (DTC-02).
+bits:
+  - {bit: 0, mask: "0x01", iso: testFailed, ru: "Неисправность есть сейчас", en: "Failing now"}
+  - {bit: 1, mask: "0x02", iso: testFailedThisOperationCycle, ru: "Была в этой поездке", en: "Failed this drive cycle"}
+  - {bit: 2, mask: "0x04", iso: pendingDTC, ru: "Ожидает подтверждения", en: "Pending"}
+  - {bit: 3, mask: "0x08", iso: confirmedDTC, ru: "Подтверждена (сохранена)", en: "Confirmed (stored)"}
+  - {bit: 4, mask: "0x10", iso: testNotCompletedSinceLastClear, ru: "Проверка не завершалась после стирания", en: "Not tested since last clear"}
+  - {bit: 5, mask: "0x20", iso: testFailedSinceLastClear, ru: "Была после последнего стирания", en: "Failed since last clear"}
+  - {bit: 6, mask: "0x40", iso: testNotCompletedThisOperationCycle, ru: "Проверка не завершена в этой поездке", en: "Not tested this drive cycle"}
+  - {bit: 7, mask: "0x80", iso: warningIndicatorRequested, ru: "Запрошена лампа неисправности", en: "Warning lamp requested"}
+# Категории для интерфейса (вычисляются из битов с учётом маски доступности статусов, которую вернул блок):
+categories:
+  active: {rule: "bit0", ru: "Активна", en: "Active"}
+  confirmed: {rule: "bit3", ru: "Подтверждена", en: "Confirmed"}
+  pending: {rule: "bit2 and not bit3", ru: "Ожидает", en: "Pending"}
+  history: {rule: "bit5 and not bit0", ru: "В истории", en: "History"}
+  lamp: {rule: "bit7", ru: "Лампа", en: "Lamp"}
+  incomplete: {rule: "bit4 or bit6", ru: "Проверка не завершена", en: "Test incomplete"}
+  permanent: {rule: "получен через 0x19 0x15", ru: "Постоянная", en: "Permanent"}

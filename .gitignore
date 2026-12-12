@@ -1,0 +1,19 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+coverage*/
+*.coverage
+# сборки и артефакты этапов — не в git
+artifacts/
+publish/
+# сессии, трассы и записи с реальных машин (VIN, серийные номера)
+sessions/
+runs/
+captures/
+*.pcap
+*.pcapng
+local/

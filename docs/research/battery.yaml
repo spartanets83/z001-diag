@@ -1,0 +1,66 @@
+# Батареи Zeekr 001 и пороги оценок (BAT-03, BAT-04, приложение Ж ТЗ).
+# Номиналы и числа групп, кроме помеченных, НЕ подтверждены: программа определяет число групп по ответу BECM.
+packs:
+  - id: zeekr001-2021-ncm-86
+    years: [2021, 2022, 2023]
+    chemistry: NCM
+    nominal_kwh: 86
+    voltage_class: 400
+    series_groups: null
+    rated_ah: null
+    status: experimental
+    source: autohome/pcauto
+  - id: zeekr001-2021-ncm-100
+    years: [2021, 2022, 2023]
+    chemistry: NCM
+    nominal_kwh: 100
+    voltage_class: 400
+    series_groups: 110
+    rated_ah: 242.73
+    status: provisional
+    source: "hanterill (110 групп у Zeekr-class 100 кВт·ч); polestar4-doip (110 групп, 242,73 А·ч на Polestar 4 с той же батареей)"
+  - id: zeekr001-2023-qilin-140
+    years: [2023]
+    chemistry: NCM
+    nominal_kwh: 140
+    voltage_class: 400
+    series_groups: null
+    rated_ah: null
+    status: experimental
+    source: sina (2023, Qilin 140 кВт·ч)
+  - id: zeekr001-2024-qilin-100
+    years: [2024]
+    chemistry: NCM
+    nominal_kwh: 100
+    voltage_class: 800
+    series_groups: null   # ожидается примерно вдвое больше, чем у 400-вольтовой (≈190–220); подтвердить на этапе 7
+    rated_ah: null
+    max_c_rate: 4
+    status: experimental
+    source: "sohu/pcauto/sina, 2024: 800 В на всех версиях, Qilin 100 кВт·ч до 4C"
+    customer_car: true
+  - id: zeekr001-2024-shenxing-95
+    years: [2024]
+    chemistry: LFP
+    nominal_kwh: 95
+    voltage_class: 800
+    series_groups: null
+    rated_ah: null
+    max_c_rate: 5
+    status: experimental
+    source: "u-car.com.tw, pcauto: Shenxing 95 кВт·ч, 5C, 10–80 % за 11,5 мин"
+
+thresholds:
+  cell_delta_mv:
+    NCM: {normal_max: 20, attention_max: 40, conditions: "|I| < 5 A, SOC 20–90 %"}
+    LFP: {normal_max: 15, attention_max: 30, conditions: "|I| < 5 A, SOC 30–80 %"}
+  single_cell_deviation_mv: {normal_max: 10, attention_max: 20, sigma: 3, conditions: "покой"}
+  temperature_spread_c: {normal_max: 5, attention_max: 8}
+  isolation_ohm_per_volt: {normal_min: 500, attention_min: 100, note: "UNECE R100 / GB 18384: 100 Ом/В — минимум для DC"}
+  soh_percent: {normal_min: 90, attention_min: 80}
+  capacity_estimate: {min_delta_soc_percent: 30, temp_c: [10, 40], max_gap_s: 120}
+  lv_rest_v: {normal_min: 12.4, attention_min: 12.0, conditions: "DC-DC выключен"}
+  lv_dcdc_v: {normal: [13.2, 14.8], attention: [12.6, 13.2], bad_below: 12.6, bad_above: 15.0}
+  safe6: {warn_below_v: 12.0, stop_long_ops_below_v: 11.8}
+reference_points:
+  - {what: "Официальный разбор Zeekr 001 после 320 тыс. км", soh_percent: 91, cell_delta_mv: 19, source: "news.qq.com, 21.06.2024"}

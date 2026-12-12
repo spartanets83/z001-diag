@@ -1,0 +1,53 @@
+# Параметры DoIP и общие DID для профиля SEA / Zeekr 001 (для импорта на этапе 0).
+# Статус для Zeekr 001: verified-elsewhere — подтверждено на Zeekr 001 сторонним источником; остальное — experimental до этапа 7.
+doip:
+  gateway_ips:
+    - {ip: "169.254.19.1", status: verified-elsewhere, source: hanterill, note: "Подключение проверено на Zeekr 001 2024"}
+    - {ip: "169.254.1.1", status: experimental, source: hanterill, note: "Запасной адрес для других платформ"}
+  addressing: {scheme: link-local, network: "169.254.0.0/16", dhcp: false, status: verified-elsewhere, source: hanterill}
+  udp_vehicle_announcement: {expected: false, wait_ms: 2000, note: "SEA часто не отвечает на широковещательный запрос — переходить к прямому подключению", source: hanterill}
+  protocol_version: {value: 2, status: experimental, source: polestar4-doip}
+  port: 13400
+  tls: false
+  tester_address: {value: "0x0E80", range: ["0x0E00", "0x0FFF"], status: experimental, source: polestar4-doip}
+  routing_activation_type: {value: "0x00", status: experimental, source: polestar4-doip}
+  gateway_logical_address: {value: "0x1001", status: experimental, source: polestar4-doip}
+  functional_address: {value: "0x1FFF", rejected: ["0xE400"], status: experimental, source: polestar4-doip}
+  testers_at_once: {value: 1, status: experimental, source: polestar4-doip}
+  read_session: {value: default, security_access: false, status: experimental, source: polestar4-doip}
+  activation_line: {note: "Некоторым машинам SEA нужна разводка контакта 8 в ENET-кабеле (у кабелей BMW обычно резистор 8–16)", status: experimental, source: hanterill}
+
+# Общие DID. family: iso — ISO 14229-1; sea — общие для Volvo/Geely/SEA; obd — PID OBD-II в виде DID (SAE J1979-2).
+common_dids:
+  - {did: F180, family: iso, name_en: bootSoftwareIdentification, name_ru: "Версия загрузчика"}
+  - {did: F181, family: iso, name_en: applicationSoftwareIdentification, name_ru: "Версия прикладного ПО"}
+  - {did: F184, family: iso, name_en: applicationSoftwareFingerprint, name_ru: "Отпечаток прикладного ПО"}
+  - {did: F186, family: iso, name_en: activeDiagnosticSession, name_ru: "Текущий диагностический сеанс", len: 1}
+  - {did: F187, family: iso, name_en: vehicleManufacturerSparePartNumber, name_ru: "Номер запчасти производителя"}
+  - {did: F188, family: iso, name_en: vehicleManufacturerECUSoftwareNumber, name_ru: "Номер ПО блока"}
+  - {did: F189, family: iso, name_en: vehicleManufacturerECUSoftwareVersionNumber, name_ru: "Версия ПО блока"}
+  - {did: F18A, family: iso, name_en: systemSupplierIdentifier, name_ru: "Поставщик"}
+  - {did: F18B, family: iso, name_en: ECUManufacturingDate, name_ru: "Дата изготовления блока"}
+  - {did: F18C, family: iso, name_en: ECUSerialNumber, name_ru: "Серийный номер блока", personal: true}
+  - {did: F190, family: iso, name_en: VIN, name_ru: "VIN", len: 17, personal: true}
+  - {did: F191, family: iso, name_en: vehicleManufacturerECUHardwareNumber, name_ru: "Номер железа блока"}
+  - {did: F192, family: iso, name_en: systemSupplierECUHardwareNumber, name_ru: "Номер железа (поставщик)"}
+  - {did: F193, family: iso, name_en: systemSupplierECUHardwareVersionNumber, name_ru: "Версия железа (поставщик)"}
+  - {did: F194, family: iso, name_en: systemSupplierECUSoftwareNumber, name_ru: "Номер ПО (поставщик)"}
+  - {did: F195, family: iso, name_en: systemSupplierECUSoftwareVersionNumber, name_ru: "Версия ПО (поставщик)"}
+  - {did: F197, family: iso, name_en: systemNameOrEngineType, name_ru: "Название системы"}
+  - {did: F198, family: iso, name_en: repairShopCodeOrTesterSerialNumber, name_ru: "Код сервиса / номер тестера", personal: true}
+  - {did: F199, family: iso, name_en: programmingDate, name_ru: "Дата программирования"}
+  - {did: F19D, family: iso, name_en: ECUInstallationDate, name_ru: "Дата установки блока"}
+  - {did: F120, family: sea, name_ru: "Идентификатор (у P4 — 7 байт на всех блоках)", status: experimental, source: polestar4-doip}
+  - {did: F12E, family: sea, name_ru: "Номера ПО (структура связана с F1AE)", status: experimental, source: polestar4-doip}
+  - {did: F1AB, family: sea, name_ru: "Номер детали поставки", status: experimental, source: polestar4-doip}
+  - {did: F1AE, family: sea, name_ru: "Номера деталей (структура связана с F12E)", status: experimental, source: polestar4-doip}
+  - {did: F80A, family: sea, name_ru: "Текстовое название блока", status: experimental, source: polestar4-doip}
+  - {did: D0D0, family: sea, modules: ["0x1001"], name_ru: "Выпуск ПО автомобиля (ASCII-hex), на шлюзе", status: experimental, source: polestar4-doip}
+  - {did: DD01, family: sea, name_ru: "Пробег (на всех блоках)", status: experimental, source: polestar4-doip, use: [mileage_check]}
+  - {did: DD02, family: sea, name_ru: "Напряжение питания 12 В (шаг 0,25 В или 0,1 В — зависит от блока)", status: experimental, source: polestar4-doip}
+  - {did: DD0A, family: sea, name_ru: "Режим питания (на всех блоках)", status: experimental, source: polestar4-doip}
+  - {did: F40D, family: obd, name_ru: "Скорость, км/ч (PID 0x0D)", status: experimental, source: polestar4-doip, use: [drive_guard]}
+  - {did: F4B2, family: obd, name_ru: "SOH батареи, % (SAE J1979-DA, CARB)", status: experimental, source: unece-eve-sae, note: "Проект стандарта; пробовать на BECM и функционально"}
+  - {did: F4D2, family: obd, name_ru: "SOCE / SOCR по UN GTR 22 (байты B и C, шаг 100/255 %)", status: experimental, source: unece-eve-sae, note: "Черновики стандарта расходятся"}

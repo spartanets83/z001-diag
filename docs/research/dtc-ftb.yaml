@@ -1,0 +1,116 @@
+# Байт типа неисправности (FTB) в 3-байтовом DTC UDS: значения по группам SAE J2012.
+# Тексты на русском и английском написаны для проекта (не копия стандарта); при уточнении — правка с источником.
+# Использование: DTC-04 (описание типа неисправности рядом с кодом).
+groups:
+  - {range: "0x00", ru: "Без уточнения", en: "No sub-type information"}
+  - {range: "0x01-0x0F", ru: "Общие сведения о неисправности", en: "General failure information"}
+  - {range: "0x10-0x1F", ru: "Электрическая неисправность цепи", en: "General electrical failure"}
+  - {range: "0x20-0x2F", ru: "Неисправность сигнала", en: "General signal failure"}
+  - {range: "0x30-0x3F", ru: "Частота или ШИМ", en: "FM/PWM failure"}
+  - {range: "0x40-0x4F", ru: "Внутренняя неисправность блока", en: "System internal failure"}
+  - {range: "0x50-0x5F", ru: "Программирование и конфигурация блока", en: "System programming failure"}
+  - {range: "0x60-0x6F", ru: "Алгоритмическая проверка", en: "Algorithm-based failure"}
+  - {range: "0x70-0x7F", ru: "Механическая неисправность", en: "Mechanical failure"}
+  - {range: "0x80-0x8F", ru: "Шина или сообщение", en: "Bus signal or message failure"}
+  - {range: "0x90-0x9F", ru: "Неисправность компонента", en: "Component failure"}
+  - {range: "0xA0-0xEF", ru: "Зарезервировано", en: "Reserved"}
+  - {range: "0xF0-0xFF", ru: "Определяет производитель", en: "Manufacturer specific"}
+codes:
+  "01": {ru: "Электрическая неисправность", en: "Electrical failure"}
+  "02": {ru: "Неисправность сигнала", en: "Signal failure"}
+  "03": {ru: "Неисправность частотного/ШИМ-сигнала", en: "FM/PWM failure"}
+  "04": {ru: "Внутренняя неисправность системы", en: "System internal failure"}
+  "05": {ru: "Ошибка программирования системы", en: "System programming failure"}
+  "06": {ru: "Неисправность по алгоритму", en: "Algorithm-based failure"}
+  "07": {ru: "Механическая неисправность", en: "Mechanical failure"}
+  "08": {ru: "Неисправность сигнала шины или сообщения", en: "Bus signal/message failure"}
+  "09": {ru: "Неисправность компонента", en: "Component failure"}
+  "11": {ru: "Замыкание цепи на массу", en: "Circuit short to ground"}
+  "12": {ru: "Замыкание цепи на плюс питания", en: "Circuit short to battery"}
+  "13": {ru: "Обрыв цепи", en: "Circuit open"}
+  "14": {ru: "Замыкание на массу или обрыв", en: "Circuit short to ground or open"}
+  "15": {ru: "Замыкание на плюс или обрыв", en: "Circuit short to battery or open"}
+  "16": {ru: "Напряжение в цепи ниже порога", en: "Circuit voltage below threshold"}
+  "17": {ru: "Напряжение в цепи выше порога", en: "Circuit voltage above threshold"}
+  "18": {ru: "Ток в цепи ниже порога", en: "Circuit current below threshold"}
+  "19": {ru: "Ток в цепи выше порога", en: "Circuit current above threshold"}
+  "1A": {ru: "Сопротивление цепи ниже порога", en: "Circuit resistance below threshold"}
+  "1B": {ru: "Сопротивление цепи выше порога", en: "Circuit resistance above threshold"}
+  "1C": {ru: "Напряжение в цепи вне допустимого диапазона", en: "Circuit voltage out of range"}
+  "1D": {ru: "Ток в цепи вне допустимого диапазона", en: "Circuit current out of range"}
+  "1E": {ru: "Сопротивление цепи вне допустимого диапазона", en: "Circuit resistance out of range"}
+  "1F": {ru: "Перемежающаяся неисправность цепи", en: "Circuit intermittent"}
+  "21": {ru: "Амплитуда сигнала меньше минимума", en: "Signal amplitude below minimum"}
+  "22": {ru: "Амплитуда сигнала больше максимума", en: "Signal amplitude above maximum"}
+  "23": {ru: "Сигнал «залип» на низком уровне", en: "Signal stuck low"}
+  "24": {ru: "Сигнал «залип» на высоком уровне", en: "Signal stuck high"}
+  "25": {ru: "Неверная форма сигнала", en: "Signal shape/waveform failure"}
+  "26": {ru: "Сигнал меняется медленнее нормы", en: "Signal rate of change below threshold"}
+  "27": {ru: "Сигнал меняется быстрее нормы", en: "Signal rate of change above threshold"}
+  "28": {ru: "Смещение сигнала вне диапазона / ошибка нуля", en: "Signal bias level out of range / zero adjustment failure"}
+  "29": {ru: "Сигнал недостоверен", en: "Signal invalid"}
+  "2F": {ru: "Сигнал нестабилен", en: "Signal erratic"}
+  "31": {ru: "Нет сигнала", en: "No signal"}
+  "32": {ru: "Время низкого уровня меньше минимума", en: "Signal low time below minimum"}
+  "33": {ru: "Время низкого уровня больше максимума", en: "Signal low time above maximum"}
+  "34": {ru: "Время высокого уровня меньше минимума", en: "Signal high time below minimum"}
+  "35": {ru: "Время высокого уровня больше максимума", en: "Signal high time above maximum"}
+  "36": {ru: "Частота сигнала слишком низкая", en: "Signal frequency too low"}
+  "37": {ru: "Частота сигнала слишком высокая", en: "Signal frequency too high"}
+  "38": {ru: "Неверная частота сигнала", en: "Signal frequency incorrect"}
+  "39": {ru: "Слишком мало импульсов", en: "Too few pulses"}
+  "3A": {ru: "Слишком много импульсов", en: "Too many pulses"}
+  "41": {ru: "Ошибка контрольной суммы", en: "General checksum failure"}
+  "42": {ru: "Неисправность памяти", en: "General memory failure"}
+  "43": {ru: "Неисправность специальной памяти", en: "Special memory failure"}
+  "44": {ru: "Неисправность памяти данных", en: "Data memory failure"}
+  "45": {ru: "Неисправность памяти программ", en: "Program memory failure"}
+  "46": {ru: "Неисправность памяти калибровок/параметров", en: "Calibration/parameter memory failure"}
+  "47": {ru: "Сработал сторожевой таймер / контроллер безопасности", en: "Watchdog/safety microcontroller failure"}
+  "48": {ru: "Ошибка контрольного ПО", en: "Supervision software failure"}
+  "49": {ru: "Внутренняя электронная неисправность", en: "Internal electronic failure"}
+  "4A": {ru: "Установлен неподходящий компонент", en: "Incorrect component installed"}
+  "4B": {ru: "Перегрев", en: "Over temperature"}
+  "51": {ru: "Не запрограммирован", en: "Not programmed"}
+  "52": {ru: "Не активирован", en: "Not activated"}
+  "53": {ru: "Деактивирован", en: "Deactivated"}
+  "54": {ru: "Нет калибровки", en: "Missing calibration"}
+  "55": {ru: "Не сконфигурирован", en: "Not configured"}
+  "56": {ru: "Неверная или несовместимая конфигурация", en: "Invalid/incompatible configuration"}
+  "57": {ru: "Неверный или несовместимый программный компонент", en: "Invalid/incompatible software component"}
+  "61": {ru: "Ошибка вычисления сигнала", en: "Signal calculation failure"}
+  "62": {ru: "Сигналы не сходятся при сравнении", en: "Signal compare failure"}
+  "63": {ru: "Сработала защита цепи/компонента по времени", en: "Circuit/component protection time-out"}
+  "64": {ru: "Сигнал неправдоподобен", en: "Signal plausibility failure"}
+  "65": {ru: "Слишком мало переходов/событий", en: "Signal has too few transitions/events"}
+  "66": {ru: "Слишком много переходов/событий", en: "Signal has too many transitions/events"}
+  "67": {ru: "Неверный сигнал после события", en: "Signal incorrect after event"}
+  "68": {ru: "Информация о событии", en: "Event information"}
+  "71": {ru: "Исполнительный механизм заклинил", en: "Actuator stuck"}
+  "72": {ru: "Исполнительный механизм заклинил открытым", en: "Actuator stuck open"}
+  "73": {ru: "Исполнительный механизм заклинил закрытым", en: "Actuator stuck closed"}
+  "74": {ru: "Проскальзывание исполнительного механизма", en: "Actuator slipping"}
+  "75": {ru: "Аварийное положение недостижимо", en: "Emergency position not reachable"}
+  "76": {ru: "Неверное положение установки", en: "Wrong mounting position"}
+  "77": {ru: "Заданное положение недостижимо", en: "Commanded position not reachable"}
+  "78": {ru: "Неверная регулировка или выравнивание", en: "Alignment or adjustment incorrect"}
+  "79": {ru: "Неисправность механической связи", en: "Mechanical linkage failure"}
+  "7A": {ru: "Утечка жидкости или неисправность уплотнения", en: "Fluid leak or seal failure"}
+  "7B": {ru: "Низкий уровень жидкости", en: "Low fluid level"}
+  "81": {ru: "Получены недостоверные данные по шине", en: "Invalid serial data received"}
+  "82": {ru: "Счётчик сообщений неверный или не обновляется", en: "Alive/sequence counter incorrect or not updated"}
+  "83": {ru: "Неверная защитная сумма сигнала", en: "Signal protection calculation incorrect"}
+  "84": {ru: "Сигнал ниже допустимого диапазона", en: "Signal below allowable range"}
+  "85": {ru: "Сигнал выше допустимого диапазона", en: "Signal above allowable range"}
+  "86": {ru: "Сигнал недействителен", en: "Signal invalid"}
+  "87": {ru: "Сообщение не получено", en: "Missing message"}
+  "88": {ru: "Шина отключена (bus-off)", en: "Bus off"}
+  "8F": {ru: "Нестабильные данные по шине", en: "Erratic"}
+  "91": {ru: "Параметрическая неисправность", en: "Parametric"}
+  "92": {ru: "Неверная работа или характеристики", en: "Performance or incorrect operation"}
+  "93": {ru: "Не работает", en: "No operation"}
+  "94": {ru: "Неожиданная работа", en: "Unexpected operation"}
+  "95": {ru: "Неверная сборка", en: "Incorrect assembly"}
+  "96": {ru: "Внутренняя неисправность компонента", en: "Component internal failure"}
+  "97": {ru: "Работа компонента или системы заблокирована", en: "Component or system operation obstructed or blocked"}
+  "98": {ru: "Перегрев компонента или системы", en: "Component or system over temperature"}
