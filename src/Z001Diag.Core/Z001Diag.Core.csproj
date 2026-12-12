@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <PackageReference Include="YamlDotNet" Version="16.3.0" />
+    <PackageReference Include="JsonSchema.Net" Version="7.4.0" />
+    <EmbeddedResource Include="../../data/**/*.yaml" LogicalName="data/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../schema/*.json" LogicalName="schema/%(Filename)%(Extension)" />
     <ProjectReference Include="../Z001Diag.Protocols/Z001Diag.Protocols.csproj" />
   </ItemGroup>
 </Project>

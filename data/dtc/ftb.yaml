@@ -1,0 +1,792 @@
+[
+  {
+    "id": "code-01",
+    "ru": "Электрическая неисправность",
+    "en": "Electrical failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-02",
+    "ru": "Неисправность сигнала",
+    "en": "Signal failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-03",
+    "ru": "Неисправность частотного/ШИМ-сигнала",
+    "en": "FM/PWM failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-04",
+    "ru": "Внутренняя неисправность системы",
+    "en": "System internal failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-05",
+    "ru": "Ошибка программирования системы",
+    "en": "System programming failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-06",
+    "ru": "Неисправность по алгоритму",
+    "en": "Algorithm-based failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-07",
+    "ru": "Механическая неисправность",
+    "en": "Mechanical failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-08",
+    "ru": "Неисправность сигнала шины или сообщения",
+    "en": "Bus signal/message failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-09",
+    "ru": "Неисправность компонента",
+    "en": "Component failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-11",
+    "ru": "Замыкание цепи на массу",
+    "en": "Circuit short to ground",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-12",
+    "ru": "Замыкание цепи на плюс питания",
+    "en": "Circuit short to battery",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-13",
+    "ru": "Обрыв цепи",
+    "en": "Circuit open",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-14",
+    "ru": "Замыкание на массу или обрыв",
+    "en": "Circuit short to ground or open",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-15",
+    "ru": "Замыкание на плюс или обрыв",
+    "en": "Circuit short to battery or open",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-16",
+    "ru": "Напряжение в цепи ниже порога",
+    "en": "Circuit voltage below threshold",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-17",
+    "ru": "Напряжение в цепи выше порога",
+    "en": "Circuit voltage above threshold",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-18",
+    "ru": "Ток в цепи ниже порога",
+    "en": "Circuit current below threshold",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-19",
+    "ru": "Ток в цепи выше порога",
+    "en": "Circuit current above threshold",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-1A",
+    "ru": "Сопротивление цепи ниже порога",
+    "en": "Circuit resistance below threshold",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-1B",
+    "ru": "Сопротивление цепи выше порога",
+    "en": "Circuit resistance above threshold",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-1C",
+    "ru": "Напряжение в цепи вне допустимого диапазона",
+    "en": "Circuit voltage out of range",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-1D",
+    "ru": "Ток в цепи вне допустимого диапазона",
+    "en": "Circuit current out of range",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-1E",
+    "ru": "Сопротивление цепи вне допустимого диапазона",
+    "en": "Circuit resistance out of range",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-1F",
+    "ru": "Перемежающаяся неисправность цепи",
+    "en": "Circuit intermittent",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-21",
+    "ru": "Амплитуда сигнала меньше минимума",
+    "en": "Signal amplitude below minimum",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-22",
+    "ru": "Амплитуда сигнала больше максимума",
+    "en": "Signal amplitude above maximum",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-23",
+    "ru": "Сигнал «залип» на низком уровне",
+    "en": "Signal stuck low",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-24",
+    "ru": "Сигнал «залип» на высоком уровне",
+    "en": "Signal stuck high",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-25",
+    "ru": "Неверная форма сигнала",
+    "en": "Signal shape/waveform failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-26",
+    "ru": "Сигнал меняется медленнее нормы",
+    "en": "Signal rate of change below threshold",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-27",
+    "ru": "Сигнал меняется быстрее нормы",
+    "en": "Signal rate of change above threshold",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-28",
+    "ru": "Смещение сигнала вне диапазона / ошибка нуля",
+    "en": "Signal bias level out of range / zero adjustment failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-29",
+    "ru": "Сигнал недостоверен",
+    "en": "Signal invalid",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-2F",
+    "ru": "Сигнал нестабилен",
+    "en": "Signal erratic",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-31",
+    "ru": "Нет сигнала",
+    "en": "No signal",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-32",
+    "ru": "Время низкого уровня меньше минимума",
+    "en": "Signal low time below minimum",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-33",
+    "ru": "Время низкого уровня больше максимума",
+    "en": "Signal low time above maximum",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-34",
+    "ru": "Время высокого уровня меньше минимума",
+    "en": "Signal high time below minimum",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-35",
+    "ru": "Время высокого уровня больше максимума",
+    "en": "Signal high time above maximum",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-36",
+    "ru": "Частота сигнала слишком низкая",
+    "en": "Signal frequency too low",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-37",
+    "ru": "Частота сигнала слишком высокая",
+    "en": "Signal frequency too high",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-38",
+    "ru": "Неверная частота сигнала",
+    "en": "Signal frequency incorrect",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-39",
+    "ru": "Слишком мало импульсов",
+    "en": "Too few pulses",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-3A",
+    "ru": "Слишком много импульсов",
+    "en": "Too many pulses",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-41",
+    "ru": "Ошибка контрольной суммы",
+    "en": "General checksum failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-42",
+    "ru": "Неисправность памяти",
+    "en": "General memory failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-43",
+    "ru": "Неисправность специальной памяти",
+    "en": "Special memory failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-44",
+    "ru": "Неисправность памяти данных",
+    "en": "Data memory failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-45",
+    "ru": "Неисправность памяти программ",
+    "en": "Program memory failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-46",
+    "ru": "Неисправность памяти калибровок/параметров",
+    "en": "Calibration/parameter memory failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-47",
+    "ru": "Сработал сторожевой таймер / контроллер безопасности",
+    "en": "Watchdog/safety microcontroller failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-48",
+    "ru": "Ошибка контрольного ПО",
+    "en": "Supervision software failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-49",
+    "ru": "Внутренняя электронная неисправность",
+    "en": "Internal electronic failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-4A",
+    "ru": "Установлен неподходящий компонент",
+    "en": "Incorrect component installed",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-4B",
+    "ru": "Перегрев",
+    "en": "Over temperature",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-51",
+    "ru": "Не запрограммирован",
+    "en": "Not programmed",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-52",
+    "ru": "Не активирован",
+    "en": "Not activated",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-53",
+    "ru": "Деактивирован",
+    "en": "Deactivated",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-54",
+    "ru": "Нет калибровки",
+    "en": "Missing calibration",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-55",
+    "ru": "Не сконфигурирован",
+    "en": "Not configured",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-56",
+    "ru": "Неверная или несовместимая конфигурация",
+    "en": "Invalid/incompatible configuration",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-57",
+    "ru": "Неверный или несовместимый программный компонент",
+    "en": "Invalid/incompatible software component",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-61",
+    "ru": "Ошибка вычисления сигнала",
+    "en": "Signal calculation failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-62",
+    "ru": "Сигналы не сходятся при сравнении",
+    "en": "Signal compare failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-63",
+    "ru": "Сработала защита цепи/компонента по времени",
+    "en": "Circuit/component protection time-out",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-64",
+    "ru": "Сигнал неправдоподобен",
+    "en": "Signal plausibility failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-65",
+    "ru": "Слишком мало переходов/событий",
+    "en": "Signal has too few transitions/events",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-66",
+    "ru": "Слишком много переходов/событий",
+    "en": "Signal has too many transitions/events",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-67",
+    "ru": "Неверный сигнал после события",
+    "en": "Signal incorrect after event",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-68",
+    "ru": "Информация о событии",
+    "en": "Event information",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-71",
+    "ru": "Исполнительный механизм заклинил",
+    "en": "Actuator stuck",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-72",
+    "ru": "Исполнительный механизм заклинил открытым",
+    "en": "Actuator stuck open",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-73",
+    "ru": "Исполнительный механизм заклинил закрытым",
+    "en": "Actuator stuck closed",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-74",
+    "ru": "Проскальзывание исполнительного механизма",
+    "en": "Actuator slipping",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-75",
+    "ru": "Аварийное положение недостижимо",
+    "en": "Emergency position not reachable",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-76",
+    "ru": "Неверное положение установки",
+    "en": "Wrong mounting position",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-77",
+    "ru": "Заданное положение недостижимо",
+    "en": "Commanded position not reachable",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-78",
+    "ru": "Неверная регулировка или выравнивание",
+    "en": "Alignment or adjustment incorrect",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-79",
+    "ru": "Неисправность механической связи",
+    "en": "Mechanical linkage failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-7A",
+    "ru": "Утечка жидкости или неисправность уплотнения",
+    "en": "Fluid leak or seal failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-7B",
+    "ru": "Низкий уровень жидкости",
+    "en": "Low fluid level",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-81",
+    "ru": "Получены недостоверные данные по шине",
+    "en": "Invalid serial data received",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-82",
+    "ru": "Счётчик сообщений неверный или не обновляется",
+    "en": "Alive/sequence counter incorrect or not updated",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-83",
+    "ru": "Неверная защитная сумма сигнала",
+    "en": "Signal protection calculation incorrect",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-84",
+    "ru": "Сигнал ниже допустимого диапазона",
+    "en": "Signal below allowable range",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-85",
+    "ru": "Сигнал выше допустимого диапазона",
+    "en": "Signal above allowable range",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-86",
+    "ru": "Сигнал недействителен",
+    "en": "Signal invalid",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-87",
+    "ru": "Сообщение не получено",
+    "en": "Missing message",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-88",
+    "ru": "Шина отключена (bus-off)",
+    "en": "Bus off",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-8F",
+    "ru": "Нестабильные данные по шине",
+    "en": "Erratic",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-91",
+    "ru": "Параметрическая неисправность",
+    "en": "Parametric",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-92",
+    "ru": "Неверная работа или характеристики",
+    "en": "Performance or incorrect operation",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-93",
+    "ru": "Не работает",
+    "en": "No operation",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-94",
+    "ru": "Неожиданная работа",
+    "en": "Unexpected operation",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-95",
+    "ru": "Неверная сборка",
+    "en": "Incorrect assembly",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-96",
+    "ru": "Внутренняя неисправность компонента",
+    "en": "Component internal failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-97",
+    "ru": "Работа компонента или системы заблокирована",
+    "en": "Component or system operation obstructed or blocked",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "code-98",
+    "ru": "Перегрев компонента или системы",
+    "en": "Component or system over temperature",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "range-0x00",
+    "range": "0x00",
+    "ru": "Без уточнения",
+    "en": "No sub-type information",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "range-0x01-0x0F",
+    "range": "0x01-0x0F",
+    "ru": "Общие сведения о неисправности",
+    "en": "General failure information",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "range-0x10-0x1F",
+    "range": "0x10-0x1F",
+    "ru": "Электрическая неисправность цепи",
+    "en": "General electrical failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "range-0x20-0x2F",
+    "range": "0x20-0x2F",
+    "ru": "Неисправность сигнала",
+    "en": "General signal failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "range-0x30-0x3F",
+    "range": "0x30-0x3F",
+    "ru": "Частота или ШИМ",
+    "en": "FM/PWM failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "range-0x40-0x4F",
+    "range": "0x40-0x4F",
+    "ru": "Внутренняя неисправность блока",
+    "en": "System internal failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "range-0x50-0x5F",
+    "range": "0x50-0x5F",
+    "ru": "Программирование и конфигурация блока",
+    "en": "System programming failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "range-0x60-0x6F",
+    "range": "0x60-0x6F",
+    "ru": "Алгоритмическая проверка",
+    "en": "Algorithm-based failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "range-0x70-0x7F",
+    "range": "0x70-0x7F",
+    "ru": "Механическая неисправность",
+    "en": "Mechanical failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "range-0x80-0x8F",
+    "range": "0x80-0x8F",
+    "ru": "Шина или сообщение",
+    "en": "Bus signal or message failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "range-0x90-0x9F",
+    "range": "0x90-0x9F",
+    "ru": "Неисправность компонента",
+    "en": "Component failure",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "range-0xA0-0xEF",
+    "range": "0xA0-0xEF",
+    "ru": "Зарезервировано",
+    "en": "Reserved",
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "range-0xF0-0xFF",
+    "range": "0xF0-0xFF",
+    "ru": "Определяет производитель",
+    "en": "Manufacturer specific",
+    "source": "project",
+    "status": "experimental"
+  }
+]

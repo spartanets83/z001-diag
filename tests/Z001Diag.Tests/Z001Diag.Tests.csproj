@@ -12,6 +12,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Z001Diag.Protocols/Z001Diag.Protocols.csproj" />
+    <ProjectReference Include="../../src/Z001Diag.Core/Z001Diag.Core.csproj" />
     <None Include="../../src/**/*.csproj" Link="Projects/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

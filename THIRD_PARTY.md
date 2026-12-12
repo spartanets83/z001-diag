@@ -28,6 +28,12 @@
 | xunit.v3.runner.common | 3.2.2 | Apache-2.0 | [NuGet](https://www.nuget.org/packages/xunit.v3.runner.common/3.2.2) |
 | xunit.v3.runner.inproc.console | 3.2.2 | Apache-2.0 | [NuGet](https://www.nuget.org/packages/xunit.v3.runner.inproc.console/3.2.2) |
 
+| JsonSchema.Net | 7.4.0 | MIT | [NuGet](https://www.nuget.org/packages/JsonSchema.Net/7.4.0) |
+| YamlDotNet | 16.3.0 | MIT | [NuGet](https://www.nuget.org/packages/YamlDotNet/16.3.0) |
+| Humanizer.Core | 2.14.1 | MIT | [NuGet](https://www.nuget.org/packages/Humanizer.Core/2.14.1) |
+| Json.More.Net | 2.1.1 | MIT | [NuGet](https://www.nuget.org/packages/Json.More.Net/2.1.1) |
+| JsonPointer.Net | 5.3.1 | MIT | [NuGet](https://www.nuget.org/packages/JsonPointer.Net/5.3.1) |
+
 ## Данные
 
 Часть каталога основана на данных polestar4-doip. Copyright (c) 2026 Kyle Gordon. [Уведомление MIT](docs/research/LICENSES/polestar4-doip-MIT.txt).
