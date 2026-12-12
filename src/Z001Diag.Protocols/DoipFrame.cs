@@ -79,7 +79,14 @@ public sealed class ReadRequest
         }
         return uds switch
         {
+            [0x19, 1, var mask] => DtcCount(mask),
             [0x19, 2, var mask] => DtcList(mask),
+            [0x19, var report] => DtcInformation((DtcReport)report),
+            [0x19, 0x17, var mask, var memory] => DtcUserMemory(mask, memory),
+            [0x19, 4 or 6, var a, var b, var c, var record] =>
+                DtcRecord((uint)(a << 16 | b << 8 | c), record, uds[1] == 6),
+            [0x19, 0x18 or 0x19, var a, var b, var c, var record, var memory] =>
+                DtcRecord((uint)(a << 16 | b << 8 | c), record, uds[1] == 0x19, memory),
             [0x3e, 0] => TesterPresent(),
             [0x3e, 0x80] => TesterPresent(true),
             [0x10, 1] => Session(false),

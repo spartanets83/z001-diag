@@ -85,6 +85,10 @@ public sealed class TraceFile
         if (lines.Length == 0 || (string?)lines[0]["kind"] != "session" || (int?)lines[0]["v"] != 1)
             throw new InvalidDataException("Missing session header.");
         Header = lines[0];
+        if ((int?)Header["tester"] is not (>= 0xe00 and <= 0xfff) ||
+            !IPAddress.TryParse((string?)Header["adapter"],out _) || !IPAddress.TryParse((string?)Header["gateway"],out _) ||
+            string.IsNullOrEmpty((string?)Header["version"]) || string.IsNullOrEmpty((string?)Header["profile"]))
+            throw new InvalidDataException("Invalid session metadata.");
         Records = lines[1..];
     }
     internal static DoipFrame Decode(JsonObject row)
@@ -151,9 +155,10 @@ public sealed class ReplayChannel(TraceFile trace) : IDiagChannel
     public Task<IReadOnlyList<DiagReply>> ReadAsync(ushort target, ReadRequest request, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        while (cursor < trace.Records.Count && (string?)trace.Records[cursor]["kind"] != "begin") cursor++;
+        while (cursor < trace.Records.Count &&
+            !((string?)trace.Records[cursor]["dir"] == "tx" && (string?)trace.Records[cursor]["doip"] == "0x8001")) cursor++;
         if (cursor == trace.Records.Count) throw new EndOfStreamException();
-        int op = (int)trace.Records[cursor++]["op"]!;
+        int op = (int)trace.Records[cursor]["op"]!;
         List<DiagReply> replies = [];
         bool matched = false;
         while (cursor < trace.Records.Count)
