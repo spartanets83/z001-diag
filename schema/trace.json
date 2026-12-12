@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["v", "kind", "t"],
+  "properties": {
+    "v": {"const": 1},
+    "kind": {"enum": ["session", "frame", "begin", "end", "rejected"]},
+    "t": {"type": "string", "format": "date-time"},
+    "op": {"type": "integer", "minimum": 0},
+    "mono_us": {"type": "integer", "minimum": 0},
+    "dir": {"enum": ["tx", "rx"]},
+    "ch": {"enum": ["tcp", "udp"]},
+    "wire": {"type": "string", "pattern": "^([0-9A-F]{2}){8,}$"}
+  },
+  "allOf": [
+    {"if": {"properties": {"kind": {"const": "session"}}}, "then": {"required": ["version", "data_version", "profile", "adapter", "gateway", "tester"]}, "else": {"required": ["op", "mono_us"]}},
+    {"if": {"properties": {"kind": {"const": "frame"}}}, "then": {"required": ["dir", "ch", "doip", "wire", "peer", "port"]}}
+  ]
+}

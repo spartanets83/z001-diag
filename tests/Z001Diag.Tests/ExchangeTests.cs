@@ -1,14 +1,16 @@
 using System.Net;
 using System.Net.Sockets;
 using Z001Diag.Protocols;
+using Z001Diag.Storage;
 
 namespace Z001Diag.Tests;
 
 public sealed class ExchangeTests : IExchangeLog
 {
     private readonly List<bool> operations = [];
-    void IExchangeLog.Frame(bool tx, DoipFrame frame, IPEndPoint peer, bool udp) { }
-    void IExchangeLog.Operation(bool opened) => operations.Add(opened);
+    private TraceWriter? trace;
+    void IExchangeLog.Frame(bool tx, DoipFrame frame, IPEndPoint peer, bool udp) => trace!.Frame(tx,frame,peer,udp);
+    void IExchangeLog.Operation(bool opened) {operations.Add(opened);trace!.Operation(opened); }
     private static readonly IPAddress Local = IPAddress.Loopback;
     private static readonly ReadOnlyGuard Guard = new([], _ => { });
 
@@ -17,6 +19,9 @@ public sealed class ExchangeTests : IExchangeLog
         using var listener = new TcpListener(Local, 39184);
         listener.Start();
         var token = TestContext.Current.CancellationToken;
+        var path=Path.Combine(Environment.GetEnvironmentVariable("Z001_TRACE_DIR")??Path.GetTempPath(),Guid.NewGuid()+".jsonl");
+        using var recording=new TraceWriter(path,Local,Local,0xe80,"exchange-test");
+        trace=recording;
         var opening = DiagnosticChannel.OpenAsync(new(SelectedAdapter.Find(Local), Guard, 0xe80, 39184),
             [Local], 0xe80, Guard, this, new(true), token);
         using var peer = await listener.AcceptSocketAsync(token);
