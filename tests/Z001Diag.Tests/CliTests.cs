@@ -34,7 +34,7 @@ public sealed class CliTests
             Assert.Contains("62F190", await Invoke(true, "replay", "--file", path), StringComparison.OrdinalIgnoreCase);
             Assert.Contains("violations", await Invoke(true, "audit", "--file", path));
             await Invoke(true, "export", "--file", path, "--output", path + ".pcapng");
-            server.Configure(new(Announce: true, DelayMin: 20, DelayMax: 20));
+            server.Configure(new(Announce: true, Pending: 2, DelayMin: 20, DelayMax: 20));
             Assert.Contains("61.262", await Invoke(true, "read", "--port", "39186", "--ecu", "BECM", "--did", "4801", "--trace", PathFor()));
             Assert.Contains("0AA61C", await Invoke(true, "dtc", "--port", "39186", "--ecu", "BECM", "--trace", PathFor()));
             Assert.Contains("read-only", await Invoke(false, "read", "--port", "39186", "--ecu", "ADCU", "--did", "EE13", "--trace", PathFor()));

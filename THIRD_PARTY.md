@@ -37,3 +37,5 @@
 ## Данные
 
 Часть каталога основана на данных polestar4-doip. Copyright (c) 2026 Kyle Gordon. [Уведомление MIT](docs/research/LICENSES/polestar4-doip-MIT.txt).
+
+Самодостаточная поставка содержит Microsoft.NETCore.App.Runtime 10.0.16 для каждого RID. LICENSE.TXT и THIRD-PARTY-NOTICES.TXT соответствующего пакета включены в поставку с префиксом dotnet-. [Исходники и лицензия .NET Runtime](https://github.com/dotnet/runtime).

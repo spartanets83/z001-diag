@@ -152,6 +152,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
             timeout.CancelAfter(TimeSpan.FromSeconds(1));
             int pending = 0;
+            bool pendingBudgetStarted = false;
             while (true)
             {
                 DoipFrame frame;
@@ -162,7 +163,8 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
                     return replies;
                 }
                 if (frame.Type is not (0x8001 or 0x8003) || frame.Payload.Length < 5 ||
-                    frame.Target != tester || (target != ReadOnlyGuard.Functional && frame.Source != target)) continue;
+                    frame.Target != tester || (target != ReadOnlyGuard.Functional && frame.Source != target &&
+                    !(frame.Type == 0x8003 && frame.Source == Gateway))) continue;
                 if (frame.Type == 0x8003) return [new(frame.Source, [], frame.Uds[0])];
                 if (frame.Uds[0] == 0x7f)
                 {
@@ -170,11 +172,16 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
                     if (frame.Uds[2] == 0x78)
                     {
                         if (++pending > 8) throw new InvalidDataException("Too many pending responses.");
-                        if (pending == 1) timeout.CancelAfter(TimeSpan.FromSeconds(5));
+                        if (!pendingBudgetStarted)
+                        {
+                            timeout.CancelAfter(TimeSpan.FromSeconds(5));
+                            pendingBudgetStarted = true;
+                        }
                         continue;
                     }
                 }
                 else if (!Matches(request.Uds, frame.Uds)) continue;
+                pending = 0;
                 replies.Add(new(frame.Source, frame.Uds.ToArray()));
                 if (target != ReadOnlyGuard.Functional) return replies;
             }

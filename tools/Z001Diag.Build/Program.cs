@@ -71,6 +71,15 @@ void Publish()
             if (File.Exists(document))
                 File.Copy(document, Path.Combine(destination, Path.GetFileName(document)), overwrite: true);
         }
+        using (var dependencies = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(destination, "Cli", "Z001Diag.Cli.deps.json"))))
+        {
+            string runtime = dependencies.RootElement.GetProperty("libraries").EnumerateObject()
+                .Single(item => item.Name.StartsWith("runtimepack.Microsoft.NETCore.App.Runtime.",StringComparison.Ordinal)).Name;
+            string[] identity = runtime["runtimepack.".Length..].Split('/');
+            string packagePath = Path.Combine(Environment.GetEnvironmentVariable("NUGET_PACKAGES")!, identity[0].ToLowerInvariant(), identity[1]);
+            foreach (string notice in new[] { "LICENSE.TXT", "THIRD-PARTY-NOTICES.TXT" })
+                File.Copy(Path.Combine(packagePath, notice), Path.Combine(destination, "dotnet-" + notice), true);
+        }
         if (rid.StartsWith("win-", StringComparison.Ordinal))
         {
             string path = Path.Combine(artifacts, $"z001-diag-{rid}.zip");

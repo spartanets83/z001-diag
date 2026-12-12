@@ -75,7 +75,7 @@ public sealed class ExchangeTests : IExchangeLog
             var request = ReadRequest.Identifiers(0x1234);
             var token = TestContext.Current.CancellationToken;
             Assert.Equal("62123409", Convert.ToHexString(Assert.Single(await channel.ReadAsync(0x1001, request, token)).Bytes));
-            Assert.Equal<byte?>(3, Assert.Single(await channel.ReadAsync(0x1001, request, token)).Nack);
+            Assert.Equal<byte?>(3, Assert.Single(await channel.ReadAsync(0x1ffe, request, token)).Nack);
             Assert.Equal("7F2231", Convert.ToHexString(Assert.Single(await channel.ReadAsync(0x1001, request, token)).Bytes));
             Assert.Equal([true, false, true, false, true, false], operations);
         });
