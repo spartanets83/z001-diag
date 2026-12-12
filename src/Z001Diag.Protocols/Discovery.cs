@@ -32,6 +32,17 @@ public sealed record GatewayAnnouncement(IPAddress Address, string Vin, ushort L
 
 public sealed class Discovery(ISelectedAdapter adapter, ReadOnlyGuard guard, ushort tester, int port)
 {
+    private bool IsOnSelectedLink(IPAddress address)
+    {
+        if (address.AddressFamily != AddressFamily.InterNetwork || address.Equals(IPAddress.Any) ||
+            address.Equals(IPAddress.Broadcast) || IPAddress.IsLoopback(address) != IPAddress.IsLoopback(adapter.Address))
+            return false;
+        byte[] remote = address.GetAddressBytes();
+        byte[] local = adapter.Address.GetAddressBytes();
+        byte[] mask = adapter.Mask.GetAddressBytes();
+        return remote[0] < 224 && Enumerable.Range(0,4).All(i => (remote[i] & mask[i]) == (local[i] & mask[i]));
+    }
+
     internal IEnumerable<IPAddress> Destinations(IPAddress localSimulator)
     {
         if (IPAddress.IsLoopback(adapter.Address))
@@ -71,7 +82,7 @@ public sealed class Discovery(ISelectedAdapter adapter, ReadOnlyGuard guard, ush
                 var response = await socket.ReceiveFromAsync(buffer.AsMemory(), SocketFlags.None,
                     new IPEndPoint(IPAddress.Any, 0), deadline.Token);
                 var peer = (IPEndPoint)response.RemoteEndPoint;
-                if (peer.Port != port || IPAddress.IsLoopback(peer.Address) != IPAddress.IsLoopback(adapter.Address))
+                if (peer.Port != port || !IsOnSelectedLink(peer.Address))
                     continue;
                 DoipFrame frame = DoipFrame.Decode(buffer.AsSpan(0, response.ReceivedBytes));
                 trace(false, frame, peer);
@@ -90,8 +101,7 @@ public sealed class Discovery(ISelectedAdapter adapter, ReadOnlyGuard guard, ush
     internal async Task<Socket> ConnectTcpAsync(IEnumerable<IPAddress> candidates, CancellationToken cancellation)
     {
         var addresses = candidates.Distinct().ToArray();
-        if (addresses.Any(a => a.AddressFamily != AddressFamily.InterNetwork ||
-            IPAddress.IsLoopback(a) != IPAddress.IsLoopback(adapter.Address) || a.Equals(IPAddress.Any) || a.Equals(IPAddress.Broadcast)))
+        if (addresses.Any(a => !IsOnSelectedLink(a)))
             throw new ArgumentException("Gateway address is incompatible with the selected interface.");
         foreach (var address in addresses)
         {

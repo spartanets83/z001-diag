@@ -17,10 +17,18 @@ public sealed class Server
     public Server(IPEndPoint endpoint,Vehicle model,Scenario scenario)
     {
         if(!IPAddress.IsLoopback(endpoint.Address)) throw new ArgumentException("Simulator requires loopback.");
+        if(endpoint.Port!=13400 && (!endpoint.Address.Equals(IPAddress.Loopback) || endpoint.Port is <39100 or >39199))
+            throw new ArgumentException("Use simulator port 13400 or 127.0.0.1 ports 39100–39199.");
+        Validate(scenario);
         this.endpoint=endpoint;this.model=model;this.scenario=scenario;
     }
     public void Load(Vehicle vehicle)=>Volatile.Write(ref model,vehicle);
-    public void Configure(Scenario value)=>Volatile.Write(ref scenario,value);
+    public void Configure(Scenario value) { Validate(value);Volatile.Write(ref scenario,value); }
+    private static void Validate(Scenario value)
+    {
+        if(value.DelayMin<0 || value.DelayMax<value.DelayMin || value.DelayMax>60_000 || value.Pending is <0 or >32)
+            throw new ArgumentException("Invalid simulator delay or pending count.");
+    }
     public void Disconnect()=>Volatile.Read(ref active)?.Dispose();
 
     public async Task RunAsync(CancellationToken token)

@@ -91,6 +91,7 @@ public sealed class ReadOnlyGuard
         if (!op.Active || target is < 0x1000 or > Functional)
             return false;
         bool parked = !op.Moving && (op.StationaryInPark ?? op.ParkingConfirmed);
+        if (op.Moving && op.Research) return false;
         if (op.Moving && uds[0] != 0x22)
             return uds.SequenceEqual(new byte[] { 0x10, 1 }) && target != Functional;
         switch (uds[0])

@@ -158,7 +158,22 @@ public static class Commands
     private static void Print(TextWriter writer,object result,bool json)
     {
         var settings=new JsonSerializerOptions{WriteIndented=!json,Converters={new System.Text.Json.Serialization.JsonStringEnumConverter()}};
-        writer.WriteLine(JsonSerializer.Serialize(result,settings));
+        var node=JsonSerializer.SerializeToNode(result,settings);
+        if(json) { writer.WriteLine(node!.ToJsonString()); return; }
+        void Text(JsonNode? value,string indent)
+        {
+            if(value is JsonArray list) foreach(var item in list) Text(item,indent);
+            else if(value is JsonObject fields)
+            {
+                foreach(var (name,field) in fields)
+                {
+                    if(field is JsonArray or JsonObject) {writer.WriteLine(indent+name);Text(field,indent+"  ");}
+                    else writer.WriteLine($"{indent}{name} = {field?.ToString()??"—"}");
+                }
+            }
+            else writer.WriteLine(indent+value?.ToString());
+        }
+        Text(node,"");
     }
 
     private static async Task<int> Simulator(string[] args,CancellationToken token)
