@@ -37,9 +37,14 @@
         "minLength": 1
       },
       "address": {
-        "type": [
-          "null",
-          "string"
+        "oneOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "pattern": "^0x[0-9A-Fa-f]{4}$"
+          }
         ]
       }
     }

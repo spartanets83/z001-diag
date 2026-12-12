@@ -82,6 +82,7 @@ public sealed class Vehicle : IDiagChannel
                     if(value==null) return [0x7f,sid,0x31];
                     byte[] data=value switch
                     {
+                        "session"=>[extended.GetValueOrDefault(address)>clock.GetUtcNow()?(byte)3:(byte)1],
                         "vin"=>Encoding.ASCII.GetBytes(Vin),"name"=>Encoding.ASCII.GetBytes(name),
                         "groups"=>Enumerable.Repeat(new byte[]{0x0f,0x46},Groups).SelectMany(x=>x).ToArray(),
                         "temperatures"=>[0x16,0x44,0x16,0x12],_=>Convert.FromHexString(value)

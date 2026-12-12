@@ -31,7 +31,7 @@
       },
       "module": {
         "type": "string",
-        "minLength": 1
+        "pattern": "^(functional|[0-9A-Fa-f]{4})$"
       },
       "did": {
         "type": "string",

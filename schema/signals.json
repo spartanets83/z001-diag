@@ -36,7 +36,12 @@
       },
       "modules": {
         "type": "array",
-        "minItems": 1
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{4}$"
+        },
+        "minItems": 1,
+        "uniqueItems": true
       },
       "examples": {
         "type": "array",
@@ -63,7 +68,102 @@
       },
       "drive_safe": {
         "type": "boolean"
+      },
+      "type": {
+        "enum": [
+          "u",
+          "s",
+          "bits",
+          "ascii",
+          "ascii-hex",
+          "bcd"
+        ]
+      },
+      "len": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1048576
+      },
+      "offset": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1048576
+      },
+      "scale": {
+        "type": "number"
+      },
+      "add": {
+        "type": "number"
+      },
+      "min": {
+        "type": "number"
+      },
+      "max": {
+        "type": "number"
+      },
+      "endian": {
+        "enum": [
+          "BE",
+          "LE"
+        ]
+      },
+      "repeat": {
+        "type": "object",
+        "required": [
+          "len",
+          "type"
+        ],
+        "properties": {
+          "len": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "type": {
+            "enum": [
+              "s",
+              "u"
+            ]
+          },
+          "count_by_length": {
+            "type": "boolean"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "values": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "unavailable": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^([0-9A-Fa-f]{2})+$"
+        }
       }
-    }
+    },
+    "anyOf": [
+      {
+        "required": [
+          "type"
+        ]
+      },
+      {
+        "required": [
+          "values"
+        ]
+      },
+      {
+        "required": [
+          "repeat"
+        ]
+      }
+    ]
   }
 }

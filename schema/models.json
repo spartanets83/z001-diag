@@ -9,7 +9,10 @@
       "status",
       "vin",
       "modules",
-      "groups"
+      "groups",
+      "common",
+      "signals",
+      "dtcs"
     ],
     "properties": {
       "id": {
@@ -33,10 +36,29 @@
       },
       "modules": {
         "type": "array",
-        "minItems": 1
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true
       },
       "groups": {
         "type": "integer"
+      },
+      "common": {
+        "type": "object"
+      },
+      "signals": {
+        "type": "object"
+      },
+      "dtcs": {
+        "type": "object"
+      },
+      "sleeping": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true
       }
     }
   }

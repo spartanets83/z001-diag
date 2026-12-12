@@ -94,13 +94,24 @@ public static class Commands
                         foreach(var mod in catalog.Rows("modules"))
                         {
                             string name=(string)mod["id"]!;
-                            if(!mod["years"]!.AsArray().Any(y=>(int)y! == 2024)){rows.Add(new {name,status="not-equipped"});continue;}
+                            if(!mod["years"]!.AsArray().Any(y=>(int)y! == (int)catalog.Get("vehicles",profile)["years"]![0]!)){rows.Add(new {name,status="not-equipped"});continue;}
                             if(mod["address"]==null){rows.Add(new {name,status="unknown-address"});continue;}
                             ushort ecu=Hex((string)mod["address"]!);
                             known.Add(ecu);
                             var replies=await channel.ReadAsync(ecu,ReadRequest.TesterPresent(),token);
                             bool physical=replies.Any(r=>r.Bytes is [0x7e,0]);
-                            rows.Add(new {name,ecu,status=physical||found.Contains(ecu)?"responded":"no-response",physical,functional=found.Contains(ecu)});
+                            Dictionary<string,string> identity=[];
+                            if(physical)
+                            {
+                                foreach(var field in catalog.Get("vehicles",profile)["identification_dids"]!.AsArray())
+                                {
+                                    var identityReplies=await channel.ReadAsync(ecu,ReadRequest.Identifiers(Hex((string)field!)),RequestPriority.ModuleScan,token);
+                                    if(identityReplies.FirstOrDefault()?.Bytes is [0x62,_,_,..] raw)
+                                        identity[(string)field!]=Encoding.ASCII.GetString(raw,3,raw.Length-3);
+                                    if(identityReplies.Count==0){await channel.DisposeAsync();channel=await Open();break;}
+                                }
+                            }
+                            rows.Add(new {name,ecu,identity,status=physical||found.Contains(ecu)?"responded":"no-response",physical,functional=found.Contains(ecu)});
                             if(replies.Count==0){await channel.DisposeAsync();channel=await Open();}
                         }
                         foreach(var ecu in found.Except(known))rows.Add(new {ecu,status="unknown"});
