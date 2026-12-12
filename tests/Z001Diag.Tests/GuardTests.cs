@@ -30,8 +30,14 @@ public sealed class GuardTests
         var guard = Guard;
         Dictionary<int, byte[]> legal = new()
         {
-            [1] = [], [2] = new byte[6], [3] = new byte[17], [5] = [14,128,0,0,0,0,0],
-            [8] = [14,128], [0x4001] = [], [0x4003] = [], [0x8001] = [14,128,22,1,0x22,0,1]
+            [1] = [],
+            [2] = new byte[6],
+            [3] = new byte[17],
+            [5] = [14, 128, 0, 0, 0, 0, 0],
+            [8] = [14, 128],
+            [0x4001] = [],
+            [0x4003] = [],
+            [0x8001] = [14, 128, 22, 1, 0x22, 0, 1]
         };
         for (int i = 0; i <= ushort.MaxValue; i++)
         {
@@ -70,7 +76,7 @@ public sealed class GuardTests
                     0x22 or 0x24 => true,
                     0x10 => sub is 1 or 3,
                     0x3e => sub is 0 or 128,
-                    0x19 => sub is 1 or 2 or 3 or 4 or 6 or >=10 and <=14 or 20 or 21 or 23 or 24 or 25,
+                    0x19 => sub is 1 or 2 or 3 or 4 or 6 or >= 10 and <= 14 or 20 or 21 or 23 or 24 or 25,
                     _ => false
                 };
                 var frame = Diagnostic(uds);
@@ -92,19 +98,19 @@ public sealed class GuardTests
             if (allowed) guard.Validate(frame, false, 0xe80, op);
             else Assert.Throws<GuardViolation>(() => guard.Validate(frame, false, 0xe80, op));
         }
-        Check(false, [0x22,0,1,0xee,0x13], Research, ReadOnlyGuard.Functional);
-        Check(false, [0x22,0xee,0x14], Research, 0x1301);
-        Check(false, [0x22,0xd9,0x28], Active);
-        Check(true, [0x22,0xd9,0x28], Research);
-        Check(false, [0x10,3], Research, ReadOnlyGuard.Functional);
-        Check(false, [0x10,3], Active);
-        Check(true, [0x10,3], Research with { StationaryInPark = null, ParkingConfirmed = true });
-        Check(false, [0x10,3], Research with { StationaryInPark = false, ParkingConfirmed = true });
-        Check(false, [0x3e,0], default);
-        Check(false, [0x24,0,1], Active);
-        Check(false, [0x22,0,2], Active with { Moving = true });
-        Check(true, [0x22,0,1], Active with { Moving = true });
-        Check(false, [0x19,3], Active with { Moving = true });
+        Check(false, [0x22, 0, 1, 0xee, 0x13], Research, ReadOnlyGuard.Functional);
+        Check(false, [0x22, 0xee, 0x14], Research, 0x1301);
+        Check(false, [0x22, 0xd9, 0x28], Active);
+        Check(true, [0x22, 0xd9, 0x28], Research);
+        Check(false, [0x10, 3], Research, ReadOnlyGuard.Functional);
+        Check(false, [0x10, 3], Active);
+        Check(true, [0x10, 3], Research with { StationaryInPark = null, ParkingConfirmed = true });
+        Check(false, [0x10, 3], Research with { StationaryInPark = false, ParkingConfirmed = true });
+        Check(false, [0x3e, 0], default);
+        Check(false, [0x24, 0, 1], Active);
+        Check(false, [0x22, 0, 2], Active with { Moving = true });
+        Check(true, [0x22, 0, 1], Active with { Moving = true });
+        Check(false, [0x19, 3], Active with { Moving = true });
         Assert.Throws<GuardViolation>(() => guard.Validate([], false, 0xe80, Active));
     }
 }

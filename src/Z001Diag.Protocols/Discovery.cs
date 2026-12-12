@@ -40,7 +40,7 @@ public sealed class Discovery(ISelectedAdapter adapter, ReadOnlyGuard guard, ush
         byte[] remote = address.GetAddressBytes();
         byte[] local = adapter.Address.GetAddressBytes();
         byte[] mask = adapter.Mask.GetAddressBytes();
-        return remote[0] < 224 && Enumerable.Range(0,4).All(i => (remote[i] & mask[i]) == (local[i] & mask[i]));
+        return remote[0] < 224 && Enumerable.Range(0, 4).All(i => (remote[i] & mask[i]) == (local[i] & mask[i]));
     }
 
     internal IEnumerable<IPAddress> Destinations(IPAddress localSimulator)

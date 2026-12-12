@@ -24,9 +24,15 @@ public sealed class RoutingRefused(byte code) : IOException($"Routing activation
     public byte Code => code;
     private static string Describe(byte code) => code switch
     {
-        0 => "unknown tester address", 1 => "all connections occupied", 2 => "different source on this connection",
-        3 => "tester already connected", 4 => "authentication required", 5 => "confirmation rejected",
-        6 => "unsupported activation type", 7 => "secure connection required", 0x11 => "confirmation pending",
+        0 => "unknown tester address",
+        1 => "all connections occupied",
+        2 => "different source on this connection",
+        3 => "tester already connected",
+        4 => "authentication required",
+        5 => "confirmation rejected",
+        6 => "unsupported activation type",
+        7 => "secure connection required",
+        0x11 => "confirmation pending",
         _ => "gateway refused activation"
     };
 }
@@ -45,6 +51,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
     private readonly Stopwatch clock = Stopwatch.StartNew();
     private readonly RequestLoad load = new();
     private readonly Task receiver;
+    private int disposed;
     private readonly OperationContext context;
     public IPAddress Address => peer.Address;
     public ushort Gateway { get; private set; }
@@ -122,24 +129,24 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
     }
 
     public Task<IReadOnlyList<DiagReply>> ReadAsync(ushort target, ReadRequest request, CancellationToken token) =>
-        ReadAsync(target,request,RequestPriority.User,token);
+        ReadAsync(target, request, RequestPriority.User, token);
 
     public async Task<IReadOnlyList<DiagReply>> ReadAsync(ushort target, ReadRequest request, RequestPriority priority, CancellationToken token)
     {
-        await operation.EnterAsync(priority,token);
+        await operation.EnterAsync(priority, token);
         bool sent = false;
         try
         {
             lifetime.Token.ThrowIfCancellationRequested();
-            log.Operation(true,context);
+            log.Operation(true, context);
             var dids = request.Uds[0] == 0x22 ? Enumerable.Range(0, request.Uds.Length / 2)
                 .Select(i => BinaryPrimitives.ReadUInt16BigEndian(request.Uds[(1 + 2 * i)..])).ToArray() : [];
             long now() => clock.Elapsed.Ticks / 10;
             long wait;
             while ((wait = load.RequiredDelayUs(now(), context.Moving, dids)) > 0)
                 await Task.Delay(TimeSpan.FromMilliseconds(Math.Max(1, Math.Ceiling(wait / 1000d))), token);
-            await SendAsync(request.ToFrame(tester, target), context with { Active = true }, token);
             sent = true;
+            await SendAsync(request.ToFrame(tester, target), context with { Active = true }, token);
             load.Record(now(), context.Moving, dids);
             List<DiagReply> replies = [];
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
@@ -172,6 +179,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
                 if (target != ReadOnlyGuard.Functional) return replies;
             }
         }
+        catch (GuardViolation) { throw; }
         catch
         {
             if (sent) Abort();
@@ -195,6 +203,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        if (Interlocked.Exchange(ref disposed, 1) != 0) return;
         Abort();
         await receiver;
         lifetime.Dispose();

@@ -4,35 +4,35 @@ public enum RequestPriority { User, Live, ModuleScan, Research }
 
 internal sealed class RequestQueue
 {
-    private readonly PriorityQueue<TaskCompletionSource,(RequestPriority,long)> waiting=new();
+    private readonly PriorityQueue<TaskCompletionSource, (RequestPriority, long)> waiting = new();
     private long sequence;
     private bool busy;
 
-    internal async Task EnterAsync(RequestPriority priority,CancellationToken token)
+    internal async Task EnterAsync(RequestPriority priority, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        TaskCompletionSource waiter=new(TaskCreationOptions.RunContinuationsAsynchronously);
-        using var registration=token.Register(()=>waiter.TrySetCanceled(token));
-        lock(waiting)
+        TaskCompletionSource waiter = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var registration = token.Register(() => waiter.TrySetCanceled(token));
+        lock (waiting)
         {
-            if(!busy)
+            if (!busy)
             {
                 token.ThrowIfCancellationRequested();
-                busy=true;
+                busy = true;
                 return;
             }
-            waiting.Enqueue(waiter,(priority,sequence++));
+            waiting.Enqueue(waiter, (priority, sequence++));
         }
         await waiter.Task;
     }
 
     internal void Leave()
     {
-        lock(waiting)
+        lock (waiting)
         {
-            while(waiting.TryDequeue(out var next,out _))
-                if(next.TrySetResult()) return;
-            busy=false;
+            while (waiting.TryDequeue(out var next, out _))
+                if (next.TrySetResult()) return;
+            busy = false;
         }
     }
 }

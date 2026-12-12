@@ -18,15 +18,15 @@ public sealed class Catalog
 
     public Catalog(string? additions = null, Action<string>? warning = null)
     {
-        var resources = Assembly.GetManifestResourceNames().Where(n => n.StartsWith("data/",StringComparison.Ordinal))
-            .OrderBy(n => n != "data/sources.yaml").ThenBy(n => n,StringComparer.Ordinal);
+        var resources = Assembly.GetManifestResourceNames().Where(n => n.StartsWith("data/", StringComparison.Ordinal))
+            .OrderBy(n => n != "data/sources.yaml").ThenBy(n => n, StringComparer.Ordinal);
         foreach (var resource in resources)
-            Load(resource[5..], Resource(resource), false);
+            Load(resource[5..].Replace('\\', '/'), Resource(resource), false);
         if (additions is null || !Directory.Exists(additions)) return;
-        foreach (string file in Directory.GetFiles(additions,"*.yaml",SearchOption.AllDirectories)
-                     .OrderBy(p => Path.GetFileName(p) != "sources.yaml").ThenBy(p => p,StringComparer.Ordinal))
+        foreach (string file in Directory.GetFiles(additions, "*.yaml", SearchOption.AllDirectories)
+                     .OrderBy(p => Path.GetFileName(p) != "sources.yaml").ThenBy(p => p, StringComparer.Ordinal))
         {
-            try { Load(Path.GetRelativePath(additions,file).Replace('\\','/'), File.ReadAllText(file), true); }
+            try { Load(Path.GetRelativePath(additions, file).Replace('\\', '/'), File.ReadAllText(file), true); }
             catch (Exception e) when (e is IOException or ArgumentException or FormatException or InvalidDataException
                                           or YamlDotNet.Core.YamlException or JsonException or InvalidOperationException)
             { warning?.Invoke($"{file}: {e.Message}"); }
@@ -60,9 +60,9 @@ public sealed class Catalog
         }
         if (!schema.Evaluate(document).IsValid) throw new InvalidDataException($"Invalid {kind} document.");
         var updates = document!.AsArray().Select(n => n!.AsObject()).ToDictionary(n => (string)n["id"]!);
-        if (!tables.TryGetValue(kind,out var table)) tables.Add(kind,table = []);
+        if (!tables.TryGetValue(kind, out var table)) tables.Add(kind, table = []);
         List<Hazard> nextHazards = [];
-        foreach (var (id,row) in updates)
+        foreach (var (id, row) in updates)
         {
             if (!addition && table.ContainsKey(id)) throw new InvalidDataException($"Duplicate {kind}/{id}");
             if (kind != "sources" && !tables["sources"].ContainsKey((string)row["source"]!))
@@ -70,11 +70,11 @@ public sealed class Catalog
             if (kind == "hazards")
             {
                 string module = (string)row["module"]!;
-                nextHazards.Add(new(module == "functional" ? ReadOnlyGuard.Functional : Convert.ToUInt16(module,16),
-                    Convert.ToUInt16((string)row["did"]!,16), (string)row["action"]! == "block" ? HazardAction.Block : HazardAction.Caution));
+                nextHazards.Add(new(module == "functional" ? ReadOnlyGuard.Functional : Convert.ToUInt16(module, 16),
+                    Convert.ToUInt16((string)row["did"]!, 16), (string)row["action"]! == "block" ? HazardAction.Block : HazardAction.Caution));
             }
         }
-        foreach (var (id,row) in updates) table[id] = row;
+        foreach (var (id, row) in updates) table[id] = row;
         hazards.AddRange(nextHazards);
     }
 }
