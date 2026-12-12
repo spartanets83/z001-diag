@@ -88,5 +88,20 @@ public sealed class ReadRequest
 
     public static ReadRequest TesterPresent(bool suppress = false) => new([0x3e, suppress ? (byte)0x80 : (byte)0]);
     public static ReadRequest Session(bool extended) => new([0x10, extended ? (byte)3 : (byte)1]);
+    public static ReadRequest DtcCount(byte mask) => new([0x19,1,mask]);
+    public enum DtcReport : byte { SnapshotIdentifiers=3, Supported=10, FirstFailed=11, FirstConfirmed=12, LatestFailed=13, LatestConfirmed=14, Counters=20, Permanent=21 }
+    public static ReadRequest DtcInformation(DtcReport report)
+    {
+        if (!Enum.IsDefined(report)) throw new ArgumentOutOfRangeException(nameof(report));
+        return new([0x19,(byte)report]);
+    }
+    public static ReadRequest DtcUserMemory(byte mask,byte memory) => new([0x19,0x17,mask,memory]);
+    public static ReadRequest DtcRecord(uint code,byte record,bool extendedData,byte? memory=null)
+    {
+        if (code > 0xffffff) throw new ArgumentOutOfRangeException(nameof(code));
+        byte sub = memory.HasValue ? (extendedData ? (byte)0x19 : (byte)0x18) : (extendedData ? (byte)6 : (byte)4);
+        byte[] body = [0x19,sub,(byte)(code>>16),(byte)(code>>8),(byte)code,record];
+        return new(memory.HasValue ? [..body,memory.Value] : body);
+    }
     public static ReadRequest DtcList(byte statusMask = 0xff) => new([0x19,2,statusMask]);
 }

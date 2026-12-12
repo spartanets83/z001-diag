@@ -16,6 +16,7 @@ public interface IExchangeLog
 {
     void Frame(bool tx, DoipFrame frame, IPEndPoint peer, bool udp);
     void Operation(bool opened);
+    void Operation(bool opened, OperationContext state) => Operation(opened);
 }
 
 public sealed class RoutingRefused(byte code) : IOException($"Routing activation 0x{code:X2}: {Describe(code)}")
@@ -39,7 +40,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
     private readonly IExchangeLog log;
     private readonly CancellationTokenSource lifetime = new();
     private readonly Channel<DoipFrame> inbox = Channel.CreateBounded<DoipFrame>(256);
-    private readonly SemaphoreSlim operation = new(1);
+    private readonly RequestQueue operation = new();
     private readonly SemaphoreSlim writer = new(1);
     private readonly Stopwatch clock = Stopwatch.StartNew();
     private readonly RequestLoad load = new();
@@ -120,23 +121,26 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
         finally { writer.Release(); }
     }
 
-    public async Task<IReadOnlyList<DiagReply>> ReadAsync(ushort target, ReadRequest request, CancellationToken token)
+    public Task<IReadOnlyList<DiagReply>> ReadAsync(ushort target, ReadRequest request, CancellationToken token) =>
+        ReadAsync(target,request,RequestPriority.User,token);
+
+    public async Task<IReadOnlyList<DiagReply>> ReadAsync(ushort target, ReadRequest request, RequestPriority priority, CancellationToken token)
     {
-        await operation.WaitAsync(token);
+        await operation.EnterAsync(priority,token);
         bool sent = false;
         try
         {
             lifetime.Token.ThrowIfCancellationRequested();
-            log.Operation(true);
+            log.Operation(true,context);
             var dids = request.Uds[0] == 0x22 ? Enumerable.Range(0, request.Uds.Length / 2)
                 .Select(i => BinaryPrimitives.ReadUInt16BigEndian(request.Uds[(1 + 2 * i)..])).ToArray() : [];
             long now() => clock.Elapsed.Ticks / 10;
             long wait;
             while ((wait = load.RequiredDelayUs(now(), context.Moving, dids)) > 0)
                 await Task.Delay(TimeSpan.FromMilliseconds(Math.Max(1, Math.Ceiling(wait / 1000d))), token);
-            load.Record(now(), context.Moving, dids);
             await SendAsync(request.ToFrame(tester, target), context with { Active = true }, token);
             sent = true;
+            load.Record(now(), context.Moving, dids);
             List<DiagReply> replies = [];
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
             timeout.CancelAfter(TimeSpan.FromSeconds(1));
@@ -176,7 +180,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
         finally
         {
             try { log.Operation(false); }
-            finally { operation.Release(); }
+            finally { operation.Leave(); }
         }
     }
 

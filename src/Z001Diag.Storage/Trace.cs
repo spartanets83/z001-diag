@@ -22,13 +22,14 @@ public sealed class TraceWriter : IExchangeLog, IDisposable
             gateway=gateway.ToString(),tester,t=DateTime.UtcNow});
     }
     private void Write(object value) => file.WriteLine(JsonSerializer.Serialize(value));
-    public void Operation(bool opened)
+    public void Operation(bool opened) => Operation(opened,default);
+    public void Operation(bool opened,OperationContext state)
     {
         lock(sync)
         {
             if (opened) operation++;
             active = opened;
-            Write(new {v=1,kind=opened?"begin":"end",op=operation,t=DateTime.UtcNow,mono_us=clock.Elapsed.Ticks/10});
+            Write(new {v=1,kind=opened?"begin":"end",op=operation,state,t=DateTime.UtcNow,mono_us=clock.Elapsed.Ticks/10});
         }
     }
     public void Reject(string reason)
@@ -81,6 +82,7 @@ public sealed class TraceFile
         ReadOnlyGuard guard=new(hazards,_=>{});
         RequestLoad load=new();
         int? active=null;
+        OperationContext state=default;
         long last=-1;
         for(int i=0;i<Records.Count;i++)
         {
@@ -93,15 +95,20 @@ public sealed class TraceFile
                 last=time;
                 switch ((string?)row["kind"])
                 {
-                    case "begin" when active==null && op>0: active=op; break;
+                    case "begin" when active==null && op>0: active=op; state=row["state"]?.Deserialize<OperationContext>()??default; break;
                     case "end" when active==op: active=null; break;
                     case "rejected": break;
                     case "frame":
                         var frame=Decode(row);
                         if ((string?)row["dir"]=="tx")
                         {
-                            guard.Validate(frame.Encode(),(string?)row["ch"]=="udp",(ushort)(int)Header["tester"]!,new(active==op));
-                            if(frame.Type==0x8001) load.Record(time,false,[]);
+                            guard.Validate(frame.Encode(),(string?)row["ch"]=="udp",(ushort)(int)Header["tester"]!,state with {Active=active==op});
+                            if(frame.Type==0x8001)
+                            {
+                                ushort[] dids=frame.Uds[0]==0x22 ? Enumerable.Range(0,frame.Uds.Length/2)
+                                    .Select(k=>System.Buffers.Binary.BinaryPrimitives.ReadUInt16BigEndian(frame.Uds[(1+2*k)..])).ToArray() : [];
+                                load.Record(time,state.Moving,dids);
+                            }
                         }
                         break;
                     default: throw new InvalidDataException("Invalid operation or event.");
