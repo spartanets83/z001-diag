@@ -1,0 +1,161 @@
+using System.Diagnostics;
+using System.IO.Compression;
+using System.Text.Json;
+using System.Xml.Linq;
+
+const string solution = "Z001Diag.slnx";
+const string artifacts = "artifacts/stage-0";
+
+try
+{
+    switch (args)
+    {
+        case ["check"]:
+            Check();
+            break;
+        case ["publish"]:
+            Publish();
+            break;
+        default:
+            Console.Error.WriteLine("Usage: build check | publish");
+            return 2;
+    }
+    return 0;
+}
+catch (InvalidOperationException failure)
+{
+    Console.Error.WriteLine(failure.Message);
+    return 1;
+}
+
+void Check()
+{
+    Run("restore", solution, "--locked-mode");
+    Run("build", solution, "--no-restore", "-c", "Debug");
+    Run("build", solution, "--no-restore", "-c", "Release");
+    string results = Path.GetFullPath(Path.Combine(artifacts, "tests", Guid.NewGuid().ToString("N")));
+    Directory.CreateDirectory(results);
+    Run("test", solution, "--no-build", "-c", "Debug", "--collect", "XPlat Code Coverage",
+        "--results-directory", results, "--logger", "trx;LogFileName=tests.trx");
+    CheckCoverage(results);
+    CheckLicenses();
+}
+
+void Publish()
+{
+    foreach (string rid in new[] { "win-x64", "win-arm64", "linux-x64" })
+    {
+        string destination = Path.GetFullPath(Path.Combine(artifacts, rid));
+        foreach (string project in new[] { "Cli", "Simulator" })
+        {
+            Run("publish", $"src/Z001Diag.{project}", "-c", "Release", "-r", rid,
+                "--self-contained", "true", "-o", Path.Combine(destination, project));
+        }
+
+        foreach (string document in new[] { "LICENSE", "THIRD_PARTY.md", "README.md", "RELEASE_NOTES.md" })
+        {
+            if (File.Exists(document))
+                File.Copy(document, Path.Combine(destination, document), overwrite: true);
+        }
+        if (rid.StartsWith("win-", StringComparison.Ordinal))
+        {
+            string path = Path.Combine(artifacts, $"z001-diag-{rid}.zip");
+            using FileStream archive = File.Create(path);
+            ZipFile.CreateFromDirectory(destination, archive, CompressionLevel.Optimal, includeBaseDirectory: false);
+        }
+    }
+}
+
+static void CheckCoverage(string results)
+{
+    var reports = Directory.GetDirectories(results)
+        .Where(path => Guid.TryParse(Path.GetFileName(path), out _))
+        .SelectMany(path => Directory.GetFiles(path, "coverage.cobertura.xml"))
+        .ToArray();
+    if (reports.Length != 1)
+        throw new InvalidOperationException("Expected one Cobertura coverage report.");
+    var report = XDocument.Load(reports[0]);
+    foreach (var package in report.Descendants("package"))
+    {
+        string assembly = (string)package.Attribute("name")!;
+        if (!assembly.StartsWith("Z001Diag.", StringComparison.Ordinal) || assembly == "Z001Diag.Tests")
+            continue;
+        decimal required = assembly switch
+        {
+            "Z001Diag.Protocols" => 0.90m,
+            "Z001Diag.Core" => 0.80m,
+            _ => 0.60m
+        };
+        decimal covered = (decimal)package.Attribute("line-rate")!;
+        Console.WriteLine($"{assembly} {covered:P2} / {required:P0}");
+        if (covered < required)
+            throw new InvalidOperationException($"Coverage below target for {assembly}.");
+        if (assembly == "Z001Diag.Protocols")
+        {
+            foreach (var guard in package.Descendants("class").Where(item =>
+                         ((string)item.Attribute("name")!).EndsWith(".ReadOnlyGuard", StringComparison.Ordinal)))
+            {
+                if ((decimal)guard.Attribute("line-rate")! < required)
+                    throw new InvalidOperationException("ReadOnlyGuard coverage below target.");
+            }
+        }
+    }
+    Console.WriteLine($"Coverage: {reports[0]}");
+}
+
+static void CheckLicenses()
+{
+    string packagesFolder = Environment.GetEnvironmentVariable("NUGET_PACKAGES")
+        ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nuget", "packages");
+    var allowed = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "MIT", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0", "MPL-2.0", "ISC", "Zlib", "CC0-1.0"
+    };
+    var packages = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    foreach (string folder in new[] { "src", "tests", "tools" })
+    {
+        foreach (string path in Directory.EnumerateFiles(folder, "packages.lock.json", SearchOption.AllDirectories))
+        {
+            using var document = JsonDocument.Parse(File.ReadAllBytes(path));
+            foreach (var target in document.RootElement.GetProperty("dependencies").EnumerateObject())
+            {
+                foreach (var dependency in target.Value.EnumerateObject())
+                {
+                    if (dependency.Value.TryGetProperty("resolved", out var version))
+                    {
+                        string resolved = version.GetString()!;
+                        packages.TryAdd($"{dependency.Name}/{resolved}", resolved);
+                    }
+                }
+            }
+        }
+    }
+    var notice = File.ReadAllText("THIRD_PARTY.md");
+    foreach (var (identifier, version) in packages)
+    {
+        string name = identifier.Split('/')[0];
+        string lower = name.ToLowerInvariant();
+        string nuspec = Path.Combine(packagesFolder, lower, version, lower + ".nuspec");
+        var metadata = XDocument.Load(nuspec).Descendants().Single(element => element.Name.LocalName == "metadata");
+        var licenseElement = metadata.Elements().SingleOrDefault(element => element.Name.LocalName == "license");
+        string? license = licenseElement?.Value;
+        if ((string?)licenseElement?.Attribute("type") != "expression" || license is null || !allowed.Contains(license))
+            throw new InvalidOperationException($"Review package license for {identifier} ({license ?? "missing"}).");
+        if (!notice.Contains($"| {name} | {version} | {license} |", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException($"Document {identifier} ({license}) in THIRD_PARTY.md.");
+    }
+}
+
+static void Run(params string[] arguments)
+{
+    var configuration = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet")
+    {
+        UseShellExecute = false
+    };
+    foreach (string argument in arguments)
+        configuration.ArgumentList.Add(argument);
+    using var process = Process.Start(configuration) ?? throw new InvalidOperationException("Cannot invoke dotnet.");
+    process.WaitForExit();
+    if (process.ExitCode != 0)
+        throw new InvalidOperationException($"dotnet {arguments[0]} exited with code {process.ExitCode}.");
+}

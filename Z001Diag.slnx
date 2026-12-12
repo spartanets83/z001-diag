@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Z001Diag.Protocols/Z001Diag.Protocols.csproj" />
+    <Project Path="src/Z001Diag.Core/Z001Diag.Core.csproj" />
+    <Project Path="src/Z001Diag.Storage/Z001Diag.Storage.csproj" />
+    <Project Path="src/Z001Diag.Reports/Z001Diag.Reports.csproj" />
+    <Project Path="src/Z001Diag.Adb/Z001Diag.Adb.csproj" />
+    <Project Path="src/Z001Diag.App/Z001Diag.App.csproj" />
+    <Project Path="src/Z001Diag.Cli/Z001Diag.Cli.csproj" />
+    <Project Path="src/Z001Diag.Simulator/Z001Diag.Simulator.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Z001Diag.Tests/Z001Diag.Tests.csproj" />
+  </Folder>
+</Solution>
