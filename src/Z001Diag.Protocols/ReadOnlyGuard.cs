@@ -1,5 +1,7 @@
 using System.Buffers.Binary;
 using System.Collections.Frozen;
+using System.Net;
+using System.Net.Sockets;
 
 namespace Z001Diag.Protocols;
 
@@ -30,6 +32,34 @@ public sealed class ReadOnlyGuard
             .GroupBy(h => (h.Target, h.Did))
             .ToFrozenDictionary(g => g.Key, g => g.All(h => h.Action == HazardAction.Caution)
                 ? HazardAction.Caution : HazardAction.Block);
+    }
+
+    internal static ReadOnlyGuard SimulatorResponses { get; } = new([], _ => { });
+
+    internal void Validate(byte[] frame, Socket socket, IPEndPoint? destination, ushort tester, OperationContext op)
+    {
+        bool udp = socket.SocketType == SocketType.Dgram;
+        if (!ReferenceEquals(this, SimulatorResponses))
+        {
+            Validate(frame, udp, tester, op);
+            return;
+        }
+        var remote = destination ?? socket.RemoteEndPoint as IPEndPoint;
+        if (socket.LocalEndPoint is not IPEndPoint local || remote == null ||
+            !IPAddress.IsLoopback(local.Address) || !IPAddress.IsLoopback(remote.Address))
+            Reject("Simulator requires loopback endpoints.");
+        var response = DoipFrame.Decode(frame);
+        bool valid = response.Type switch
+        {
+            4 => udp && response.Payload.Length is 32 or 33,
+            6 => !udp && response.Payload.Length == 9,
+            7 => !udp && response.Payload.IsEmpty,
+            0x8002 or 0x8003 => !udp && response.Payload.Length >= 5 && response.Target is >= 0xe00 and <= 0xfff,
+            0x8001 => !udp && response.Payload.Length >= 6 && response.Target is >= 0xe00 and <= 0xfff &&
+                response.Source is >= 0x1000 and < Functional && response.Uds[0] is 0x50 or 0x59 or 0x62 or 0x7e or 0x7f,
+            _ => false
+        };
+        if (!valid) Reject("Invalid simulator response.");
     }
 
     public void Validate(ReadOnlySpan<byte> frame, bool udp, ushort tester, OperationContext operation)

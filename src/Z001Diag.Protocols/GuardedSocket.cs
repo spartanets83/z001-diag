@@ -11,7 +11,7 @@ internal static class GuardedSocket
     {
         byte[] bytes = frame.Encode();
         bool udp = socket.SocketType == SocketType.Dgram;
-        guard.Validate(bytes, udp, tester, operation);
+        guard.Validate(bytes, socket, destination, tester, operation);
         if (udp)
         {
             await socket.SendToAsync(bytes, SocketFlags.None, destination!, cancellation);

@@ -14,6 +14,7 @@
     <ProjectReference Include="../../src/Z001Diag.Protocols/Z001Diag.Protocols.csproj" />
     <ProjectReference Include="../../src/Z001Diag.Core/Z001Diag.Core.csproj" />
     <ProjectReference Include="../../src/Z001Diag.Storage/Z001Diag.Storage.csproj" />
+    <ProjectReference Include="../../src/Z001Diag.Simulator/Z001Diag.Simulator.csproj" />
     <None Include="../../src/**/*.csproj" Link="Projects/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
