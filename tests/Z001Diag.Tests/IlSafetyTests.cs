@@ -1,0 +1,98 @@
+using System.Reflection;
+using System.Reflection.Emit;
+using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
+using System.Reflection.PortableExecutable;
+
+namespace Z001Diag.Tests;
+
+public sealed class IlSafetyTests
+{
+    private static readonly Dictionary<ushort, OpCode> Codes = typeof(OpCodes)
+        .GetFields(BindingFlags.Public | BindingFlags.Static)
+        .Select(field => (OpCode)field.GetValue(null)!)
+        .ToDictionary(op => unchecked((ushort)op.Value));
+
+    [Theory]
+    [InlineData("Debug")]
+    [InlineData("Release")]
+    public void SocketWritesAreConfinedToGuardedSend(string configuration)
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root != null && !File.Exists(Path.Combine(root.FullName, "Z001Diag.slnx")))
+            root = root.Parent;
+        Assert.NotNull(root);
+        int sockets = 0;
+        foreach (var project in Directory.GetDirectories(Path.Combine(root.FullName, "src"), "Z001Diag.*"))
+        {
+            string assembly = Path.Combine(project, "bin", configuration, "net10.0", Path.GetFileName(project) + ".dll");
+            using var stream = File.OpenRead(assembly);
+            using var pe = new PEReader(stream);
+            var metadata = pe.GetMetadataReader();
+            foreach (var handle in metadata.MethodDefinitions)
+            {
+                var method = metadata.GetMethodDefinition(handle);
+                if (method.RelativeVirtualAddress == 0) continue;
+                var type = metadata.GetTypeDefinition(method.GetDeclaringType());
+                string name = metadata.GetString(type.Name);
+                bool guarded = false;
+                foreach (var (owner, member) in Calls(pe.GetMethodBody(method.RelativeVirtualAddress), metadata))
+                {
+                    if (owner == "ReadOnlyGuard" && member == "Validate") guarded = true;
+                    if (!(owner switch
+                    {
+                        "Socket" or "UdpClient" => member.StartsWith("Send", StringComparison.Ordinal),
+                        "NetworkStream" => member.Contains("Write", StringComparison.Ordinal),
+                        "HttpClient" or "WebClient" => true,
+                        _ => false
+                    })) continue;
+                    Assert.Equal("Z001Diag.Protocols", Path.GetFileName(project));
+                    Assert.StartsWith("<SendAsync>", name, StringComparison.Ordinal);
+                    Assert.Equal("GuardedSocket", metadata.GetString(metadata.GetTypeDefinition(type.GetDeclaringType()).Name));
+                    Assert.True(guarded, $"Missing guard before {owner}.{member}");
+                    sockets++;
+                }
+            }
+        }
+        Assert.True(sockets >= 2);
+    }
+
+    private static IEnumerable<(string Owner, string Member)> Calls(MethodBodyBlock body, MetadataReader metadata)
+    {
+        var reader = body.GetILReader();
+        while (reader.RemainingBytes > 0)
+        {
+            ushort code = reader.ReadByte();
+            if (code == 0xfe) code = (ushort)(0xfe00 + reader.ReadByte());
+            var op = Codes[code];
+            if (op.OperandType == OperandType.InlineMethod)
+            {
+                var handle = MetadataTokens.EntityHandle(reader.ReadInt32());
+                if (handle.Kind == HandleKind.MemberReference)
+                {
+                    var reference = metadata.GetMemberReference((MemberReferenceHandle)handle);
+                    if (reference.Parent.Kind == HandleKind.TypeReference)
+                        yield return (metadata.GetString(metadata.GetTypeReference((TypeReferenceHandle)reference.Parent).Name),
+                            metadata.GetString(reference.Name));
+                }
+                else if (handle.Kind == HandleKind.MethodDefinition)
+                {
+                    var method = metadata.GetMethodDefinition((MethodDefinitionHandle)handle);
+                    yield return (metadata.GetString(metadata.GetTypeDefinition(method.GetDeclaringType()).Name),
+                        metadata.GetString(method.Name));
+                }
+                continue;
+            }
+            int size = op.OperandType switch
+            {
+                OperandType.InlineNone => 0,
+                OperandType.ShortInlineBrTarget or OperandType.ShortInlineI or OperandType.ShortInlineVar => 1,
+                OperandType.InlineVar => 2,
+                OperandType.InlineI8 or OperandType.InlineR => 8,
+                OperandType.InlineSwitch => checked(reader.ReadInt32() * 4),
+                _ => 4
+            };
+            reader.Offset = checked(reader.Offset + size);
+        }
+    }
+}
