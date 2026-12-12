@@ -35,10 +35,24 @@ void Check()
     Run("build", solution, "--no-restore", "-c", "Release");
     string results = Path.GetFullPath(Path.Combine(artifacts, "tests", Guid.NewGuid().ToString("N")));
     Directory.CreateDirectory(results);
+    string traces = Path.Combine(results, "traces");
+    Directory.CreateDirectory(traces);
+    Environment.SetEnvironmentVariable("Z001_TRACE_DIR", traces);
     Run("test", solution, "--no-build", "-c", "Debug", "--collect", "XPlat Code Coverage",
         "--results-directory", results, "--logger", "trx;LogFileName=tests.trx");
     CheckCoverage(results);
     CheckLicenses();
+    var audits = new List<object>();
+    foreach (string path in Directory.GetFiles(traces, "*.jsonl").Order())
+    {
+        string json = Capture("src/Z001Diag.Cli/bin/Debug/net10.0/Z001Diag.Cli.dll", "audit", "--file", path, "--json");
+        using var report = JsonDocument.Parse(json);
+        audits.Add(new { file = Path.GetRelativePath(results,path), result = report.RootElement.Clone() });
+    }
+    if (audits.Count == 0) throw new InvalidOperationException("No integration traces produced.");
+    File.WriteAllText(Path.Combine(results, "audit.json"), JsonSerializer.Serialize(audits,new JsonSerializerOptions{WriteIndented=true}));
+    File.WriteAllText(Path.Combine(artifacts,"latest-check.txt"), Path.GetRelativePath(artifacts,results));
+    Console.WriteLine($"Audited {audits.Count} traces. Results in {results}");
 }
 
 void Publish()
@@ -52,10 +66,10 @@ void Publish()
                 "--self-contained", "true", "-o", Path.Combine(destination, project));
         }
 
-        foreach (string document in new[] { "LICENSE", "THIRD_PARTY.md", "README.md", "RELEASE_NOTES.md" })
+        foreach (string document in new[] { "LICENSE", "THIRD_PARTY.md", "README.md", "RELEASE_NOTES.md", "data/LICENSES/polestar4-doip-MIT.txt" })
         {
             if (File.Exists(document))
-                File.Copy(document, Path.Combine(destination, document), overwrite: true);
+                File.Copy(document, Path.Combine(destination, Path.GetFileName(document)), overwrite: true);
         }
         if (rid.StartsWith("win-", StringComparison.Ordinal))
         {
@@ -75,11 +89,13 @@ static void CheckCoverage(string results)
     if (reports.Length != 1)
         throw new InvalidOperationException("Expected one Cobertura coverage report.");
     var report = XDocument.Load(reports[0]);
+    var expected = new HashSet<string> { "Z001Diag.Core", "Z001Diag.Protocols", "Z001Diag.Cli", "Z001Diag.Simulator", "Z001Diag.Storage" };
     foreach (var package in report.Descendants("package"))
     {
         string assembly = (string)package.Attribute("name")!;
         if (!assembly.StartsWith("Z001Diag.", StringComparison.Ordinal) || assembly == "Z001Diag.Tests")
             continue;
+        expected.Remove(assembly);
         decimal required = assembly switch
         {
             "Z001Diag.Protocols" => 0.90m,
@@ -100,6 +116,7 @@ static void CheckCoverage(string results)
             }
         }
     }
+    if (expected.Count > 0) throw new InvalidOperationException("Missing coverage: " + string.Join(", ",expected));
     Console.WriteLine($"Coverage: {reports[0]}");
 }
 
@@ -158,4 +175,17 @@ static void Run(params string[] arguments)
     process.WaitForExit();
     if (process.ExitCode != 0)
         throw new InvalidOperationException($"dotnet {arguments[0]} exited with code {process.ExitCode}.");
+}
+
+
+static string Capture(params string[] args)
+{
+    var start = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet")
+    { UseShellExecute=false, RedirectStandardOutput=true };
+    foreach (string arg in args) start.ArgumentList.Add(arg);
+    using var process=Process.Start(start) ?? throw new InvalidOperationException("Cannot invoke dotnet.");
+    string result=process.StandardOutput.ReadToEnd();
+    process.WaitForExit();
+    if (process.ExitCode!=0) throw new InvalidOperationException("Trace audit failed: " + result);
+    return result;
 }
