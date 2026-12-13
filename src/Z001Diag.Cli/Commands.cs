@@ -10,7 +10,7 @@ using Z001Diag.Storage;
 
 namespace Z001Diag.Cli;
 
-public static class Commands
+public static partial class Commands
 {
     private static readonly string[] Names = ["info", "discover", "identify", "dtc", "read", "audit", "replay", "export", "sim"];
     public static async Task<int> Run(string[] args, TextWriter output, TextWriter error, CancellationToken token)
@@ -26,7 +26,9 @@ public static class Commands
             ushort Hex(string s) => Convert.ToUInt16(s, 16);
             var catalog = new Catalog(Opt("--data"), error.WriteLine);
             object result;
-            if (command == "info") result = new { program = "Z001 Diag", version = "0.2.0-rc.1", signals = catalog.Rows("signals").Count() };
+            if (command!="dtc" && options.Keys.Any(k=>k is "--compare" or "--details" or "--all")) throw new ArgumentException(command);
+            if (command == "dtc") result=await DtcCommand(options,catalog,token);
+            else if (command == "info") result = new { program = "Z001 Diag", version = "0.2.0-rc.1", signals = catalog.Rows("signals").Count() };
             else if (command is "audit" or "replay" or "export")
             {
                 var trace = new TraceFile(Opt("--file") ?? Need("--trace"));
@@ -82,6 +84,7 @@ public static class Commands
                         int position = 0;
                         var scan = new Inspection(catalog,connection,connection.Vin,connection.Gateway,Opt("--profile"))
                         {
+                            IncludeFaults=false,
                             SaveModule = m => session.Module(m.Address,m),
                             SaveField = f => session.Reading(1,++position,f.Address,f.Did,Convert.FromHexString(f.Raw),f)
                         };
@@ -125,25 +128,11 @@ public static class Commands
                         string ecuText = Need("--ecu");
                         ushort ecu = catalog.Rows("modules").FirstOrDefault(m => (string?)m["id"] == ecuText) is JsonObject m
                             ? Hex((string)m["address"]!) : Hex(ecuText);
-                        ushort did = command == "read" ? Hex(Need("--did")) : (ushort)0;
-                        var replies = await channel.ReadAsync(ecu, command == "read" ? ReadRequest.Identifiers(did) : ReadRequest.DtcList(), token);
+                        ushort did = Hex(Need("--did"));
+                        var replies = await channel.ReadAsync(ecu, ReadRequest.Identifiers(did), token);
                         var reply = replies.FirstOrDefault();
                         var bytes = reply?.Bytes;
                         if (reply?.Nack is byte nack) throw new IOException($"DoIP NACK 0x{nack:X2} {catalog.Rows("nacks").FirstOrDefault(n => (string?)n["id"] == nack.ToString("X2"))?[System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? "ru" : "en"]}");
-                        if (command == "dtc")
-                        {
-                            if (bytes is not [0x59, 2, _, ..] || (bytes.Length - 3) % 4 != 0)
-                                throw new IOException(bytes is [0x7f, _, var n] ? Decoder.DescribeNrc(n) : "No valid DTC list.");
-                            result = new
-                            {
-                                ecu = $"0x{ecu:X4}",
-                                statusMask = bytes[2],
-                                codes = Enumerable.Range(0, (bytes.Length - 3) / 4)
-                                .Select(i => new { code = Convert.ToHexString(bytes, 3 + i * 4, 3), status = bytes[6 + i * 4] }),
-                                trace = path
-                            };
-                        }
-                        else
                         {
                             var signals = catalog.Rows("signals").Where(s => Hex((string)s["did"]!) == did &&
                                 s["modules"]!.AsArray().Any(n => Hex((string)n!) == ecu)).ToList();
@@ -174,8 +163,13 @@ public static class Commands
         for (int i = 0; i < args.Length; i++)
         {
             string key = args[i];
+            if (key=="--all") { values.Add(key,"true"); continue; }
+            if (key=="--compare" && i+2<args.Length)
+            {
+                values.Add(key,args[++i]); values.Add("--second",args[++i]); continue;
+            }
             if (key == "--json") { json = true; continue; }
-            if (key is not ("--ip" or "--adapter" or "--port" or "--tester" or "--ecu" or "--did" or "--file" or "--output" or "--data" or "--profile" or "--trace" or "--sessions" or "--scope") ||
+            if (key is not ("--details" or "--ip" or "--adapter" or "--port" or "--tester" or "--ecu" or "--did" or "--file" or "--output" or "--data" or "--profile" or "--trace" or "--sessions" or "--scope") ||
                 ++i == args.Length) throw new ArgumentException($"Invalid argument {key}");
             values.Add(key, args[i]);
         }

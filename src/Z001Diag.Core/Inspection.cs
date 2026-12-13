@@ -24,6 +24,11 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
     private readonly JsonObject rules = data.Get("identity", "sea");
     public List<Module> Modules { get; } = [];
     public List<Field> Fields { get; } = [];
+    public bool IncludeFaults { get; init; }=true;
+    public FaultReader? Reader { get; init; }
+    public Func<string,string,int>? BeginCheck { get; init; }
+    public FaultCheck? Check { get; private set; }
+    public Action<FaultCheck>? EndCheck { get; init; }
     public Passport? Result { get; private set; }
     public Action<Module> SaveModule { get; init; } = _ => { };
     public Action<Field> SaveField { get; init; } = _ => { };
@@ -159,10 +164,23 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
                     if (did == Rule("vin") && value.Raw.Length == 34 && vin.Length == 17 && value.Value != vin)
                         module = module with { Foreign = true };
                 }
-                var dtc = await Read(address,ReadRequest.DtcList(),token);
-                int? errors = dtc?.Bytes is [0x59,2,_,..] b && (b.Length - 3) % 4 == 0 ? (b.Length - 3) / 4 : null;
-                Modules[i] = module with { Errors = errors };
-                SaveModule(Modules[i]);
+                Modules[i]=module;
+                SaveModule(module);
+            }
+            if (IncludeFaults)
+            {
+                Check=new(BeginCheck?.Invoke(vin,profile)??0,vin,profile,DateTime.UtcNow);
+                var reader=Reader??new FaultReader(data,channel);
+                reader.Progress=p=>Progress(new(done+p.Done,done+p.Total,p.Seconds));
+                try { await reader.Scan(Check,Modules,token); }
+                finally { EndCheck?.Invoke(Check); }
+                done+=Modules.Count;
+                for (int i=0;i<Modules.Count;i++)
+                {
+                    if (Check.Modules[i].Available==null) continue;
+                    Modules[i]=Modules[i] with { Errors=Check.Codes.Count(c=>c.Address==Modules[i].Address) };
+                    SaveModule(Modules[i]);
+                }
             }
         }
         List<string> reasons = [];
@@ -182,7 +200,7 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
         return Result = new(vin,profile,(string)vehicle["model"]!,Year,Has("front") ? "AWD" : "RWD?",groups,
             (string?)pack?["chemistry"],(int?)pack?["nominal_kwh"],(int?)pack?["voltage_class"],
             GatewayField("release"),GatewayField("odometer"),count,Modules.Sum(m => m.Errors ?? 0),
-            full && Modules.All(m => !m.Responded || m.Errors.HasValue) && Fields.All(f => !f.Missing),
+            full && (!IncludeFaults || Check?.State=="complete") && Fields.All(f => !f.Missing),
             DateTime.UtcNow,profile == "sea" ? 0 : reasons.Contains("conflict") ? 35 : Math.Min(95,reasons.Count*19),reasons.ToArray());
     }
     private void Add(Module module) { Modules.Add(module); SaveModule(module); }
