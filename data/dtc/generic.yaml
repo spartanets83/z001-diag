@@ -6409,7 +6409,7 @@
 - id: "C060E"
   code: "C060E"
   en: "Left Park Brake Actuator Performance/Stuck Off"
-  ru: "Слева, стояночный тормоз, привод, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Слева, стояночный тормоз, привод, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -6449,7 +6449,7 @@
 - id: "C0613"
   code: "C0613"
   en: "Right Park Brake Actuator Performance/Stuck Off"
-  ru: "Справа, стояночный тормоз, привод, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Справа, стояночный тормоз, привод, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -8065,7 +8065,7 @@
 - id: "P003C"
   code: "P003C"
   en: "A Camshaft Profile Actuator A Control Performance/Stuck Off Bank 1"
-  ru: "A, привод изменения профиля распредвала A, управление, нарушение работы или заклинивание в выключенном состоянии, ряд 1"
+  ru: "A, привод изменения профиля распредвала A, управление, нарушение работы или заклинивание в положении «выключено», ряд 1"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -8081,7 +8081,7 @@
 - id: "P003E"
   code: "P003E"
   en: "A Camshaft Profile Actuator A Control Performance/Stuck Off Bank 2"
-  ru: "A, привод изменения профиля распредвала A, управление, нарушение работы или заклинивание в выключенном состоянии, ряд 2"
+  ru: "A, привод изменения профиля распредвала A, управление, нарушение работы или заклинивание в положении «выключено», ряд 2"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -8305,7 +8305,7 @@
 - id: "P005A"
   code: "P005A"
   en: "B Camshaft Profile Actuator A Control Performance/Stuck Off Bank 1"
-  ru: "B, привод изменения профиля распредвала A, управление, нарушение работы или заклинивание в выключенном состоянии, ряд 1"
+  ru: "B, привод изменения профиля распредвала A, управление, нарушение работы или заклинивание в положении «выключено», ряд 1"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -8321,7 +8321,7 @@
 - id: "P005C"
   code: "P005C"
   en: "B Camshaft Profile Actuator A Control Performance/Stuck Off Bank 2"
-  ru: "B, привод изменения профиля распредвала A, управление, нарушение работы или заклинивание в выключенном состоянии, ряд 2"
+  ru: "B, привод изменения профиля распредвала A, управление, нарушение работы или заклинивание в положении «выключено», ряд 2"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -8849,7 +8849,7 @@
 - id: "P009E"
   code: "P009E"
   en: "Fuel Pressure Relief Control Performance/Stuck Off"
-  ru: "Давление топлива, сброс, управление, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Давление топлива, сброс, управление, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -9401,7 +9401,7 @@
 - id: "P00E3"
   code: "P00E3"
   en: "Exhaust Heat Exchanger Exhaust Bypass Valve A Stuck Open"
-  ru: "Выпуск, теплообменник, выпуск, перепускной клапан A — заклинивание в открытом положении"
+  ru: "Теплообменник отработавших газов, перепускной клапан A — заклинивание в открытом положении"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -9409,7 +9409,7 @@
 - id: "P00E4"
   code: "P00E4"
   en: "Exhaust Heat Exchanger Exhaust Bypass Valve A Stuck Closed"
-  ru: "Выпуск, теплообменник, выпуск, перепускной клапан A — заклинивание в закрытом положении"
+  ru: "Теплообменник отработавших газов, перепускной клапан A — заклинивание в закрытом положении"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -10049,7 +10049,7 @@
 - id: "P0134"
   code: "P0134"
   en: "O2 Sensor Circuit No Activity Detected Bank 1 Sensor 1"
-  ru: "Датчик O2, цепь, нет активности, обнаружено, ряд 1, датчик 1"
+  ru: "Датчик O2, цепь, активность отсутствует, ряд 1, датчик 1"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -10145,7 +10145,7 @@
 - id: "P0140"
   code: "P0140"
   en: "O2 Sensor Circuit No Activity Detected Bank 1 Sensor 2"
-  ru: "Датчик O2, цепь, нет активности, обнаружено, ряд 1, датчик 2"
+  ru: "Датчик O2, цепь, активность отсутствует, ряд 1, датчик 2"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -10193,7 +10193,7 @@
 - id: "P0146"
   code: "P0146"
   en: "O2 Sensor Circuit No Activity Detected Bank 1 Sensor 3"
-  ru: "Датчик O2, цепь, нет активности, обнаружено, ряд 1, датчик 3"
+  ru: "Датчик O2, цепь, активность отсутствует, ряд 1, датчик 3"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -10305,7 +10305,7 @@
 - id: "P0154"
   code: "P0154"
   en: "O2 Sensor Circuit No Activity Detected Bank 2 Sensor 1"
-  ru: "Датчик O2, цепь, нет активности, обнаружено, ряд 2, датчик 1"
+  ru: "Датчик O2, цепь, активность отсутствует, ряд 2, датчик 1"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -10401,7 +10401,7 @@
 - id: "P0160"
   code: "P0160"
   en: "O2 Sensor Circuit No Activity Detected Bank 2 Sensor 2"
-  ru: "Датчик O2, цепь, нет активности, обнаружено, ряд 2, датчик 2"
+  ru: "Датчик O2, цепь, активность отсутствует, ряд 2, датчик 2"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -10449,7 +10449,7 @@
 - id: "P0166"
   code: "P0166"
   en: "O2 Sensor Circuit No Activity Detected Bank 2 Sensor 3"
-  ru: "Датчик O2, цепь, нет активности, обнаружено, ряд 2, датчик 3"
+  ru: "Датчик O2, цепь, активность отсутствует, ряд 2, датчик 3"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -10665,7 +10665,7 @@
 - id: "P0181"
   code: "P0181"
   en: "Fuel Temperature Sensor A Circuit Range/Performance"
-  ru: "Топливо, датчик температуры A, цепь — выход за диапазон или нарушение работы"
+  ru: "Датчик температуры топлива A, цепь — выход за диапазон или нарушение работы"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -10673,7 +10673,7 @@
 - id: "P0182"
   code: "P0182"
   en: "Fuel Temperature Sensor A Circuit Low"
-  ru: "Топливо, датчик температуры A, цепь — низкий уровень"
+  ru: "Датчик температуры топлива A, цепь — низкий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -10681,7 +10681,7 @@
 - id: "P0183"
   code: "P0183"
   en: "Fuel Temperature Sensor A Circuit High"
-  ru: "Топливо, датчик температуры A, цепь — высокий уровень"
+  ru: "Датчик температуры топлива A, цепь — высокий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -10689,7 +10689,7 @@
 - id: "P0184"
   code: "P0184"
   en: "Fuel Temperature Sensor A Circuit Intermittent"
-  ru: "Топливо, датчик температуры A, цепь — прерывистый сигнал"
+  ru: "Датчик температуры топлива A, цепь — прерывистый сигнал"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -10705,7 +10705,7 @@
 - id: "P0186"
   code: "P0186"
   en: "Fuel Temperature Sensor B Circuit Range/Performance"
-  ru: "Топливо, датчик температуры B, цепь — выход за диапазон или нарушение работы"
+  ru: "Датчик температуры топлива B, цепь — выход за диапазон или нарушение работы"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -10713,7 +10713,7 @@
 - id: "P0187"
   code: "P0187"
   en: "Fuel Temperature Sensor B Circuit Low"
-  ru: "Топливо, датчик температуры B, цепь — низкий уровень"
+  ru: "Датчик температуры топлива B, цепь — низкий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -10721,7 +10721,7 @@
 - id: "P0188"
   code: "P0188"
   en: "Fuel Temperature Sensor B Circuit High"
-  ru: "Топливо, датчик температуры B, цепь — высокий уровень"
+  ru: "Датчик температуры топлива B, цепь — высокий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -10729,7 +10729,7 @@
 - id: "P0189"
   code: "P0189"
   en: "Fuel Temperature Sensor B Circuit Intermittent"
-  ru: "Топливо, датчик температуры B, цепь — прерывистый сигнал"
+  ru: "Датчик температуры топлива B, цепь — прерывистый сигнал"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -10785,7 +10785,7 @@
 - id: "P0190"
   code: "P0190"
   en: "Fuel Rail Pressure Sensor A Circuit"
-  ru: "Топливо, рампа, датчик давления A — цепь"
+  ru: "Датчик давления в топливной рампе A — цепь"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -10793,7 +10793,7 @@
 - id: "P0191"
   code: "P0191"
   en: "Fuel Rail Pressure Sensor A Circuit Range/Performance"
-  ru: "Топливо, рампа, датчик давления A, цепь — выход за диапазон или нарушение работы"
+  ru: "Датчик давления в топливной рампе A, цепь — выход за диапазон или нарушение работы"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -10801,7 +10801,7 @@
 - id: "P0192"
   code: "P0192"
   en: "Fuel Rail Pressure Sensor A Circuit Low"
-  ru: "Топливо, рампа, датчик давления A, цепь — низкий уровень"
+  ru: "Датчик давления в топливной рампе A, цепь — низкий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -10809,7 +10809,7 @@
 - id: "P0193"
   code: "P0193"
   en: "Fuel Rail Pressure Sensor A Circuit High"
-  ru: "Топливо, рампа, датчик давления A, цепь — высокий уровень"
+  ru: "Датчик давления в топливной рампе A, цепь — высокий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -10817,7 +10817,7 @@
 - id: "P0194"
   code: "P0194"
   en: "Fuel Rail Pressure Sensor A Circuit Intermittent/Erratic"
-  ru: "Топливо, рампа, датчик давления A, цепь — прерывистый или нестабильный сигнал"
+  ru: "Датчик давления в топливной рампе A, цепь — прерывистый или нестабильный сигнал"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -10841,7 +10841,7 @@
 - id: "P0197"
   code: "P0197"
   en: "Engine Oil Temperature Sensor A Circuit Low"
-  ru: "Моторное масло, датчик температуры A, цепь — низкий уровень"
+  ru: "Датчик температуры моторного масла A, цепь — низкий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -10849,7 +10849,7 @@
 - id: "P0198"
   code: "P0198"
   en: "Engine Oil Temperature Sensor A Circuit High"
-  ru: "Моторное масло, датчик температуры A, цепь — высокий уровень"
+  ru: "Датчик температуры моторного масла A, цепь — высокий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -10857,7 +10857,7 @@
 - id: "P0199"
   code: "P0199"
   en: "Engine Oil Temperature Sensor A Circuit Intermittent/Erratic"
-  ru: "Моторное масло, датчик температуры A, цепь — прерывистый или нестабильный сигнал"
+  ru: "Датчик температуры моторного масла A, цепь — прерывистый или нестабильный сигнал"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -11129,7 +11129,7 @@
 - id: "P01BB"
   code: "P01BB"
   en: "Engine Oil Temperature Sensor B Circuit Low"
-  ru: "Моторное масло, датчик температуры B, цепь — низкий уровень"
+  ru: "Датчик температуры моторного масла B, цепь — низкий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -11137,7 +11137,7 @@
 - id: "P01BC"
   code: "P01BC"
   en: "Engine Oil Temperature Sensor B Circuit High"
-  ru: "Моторное масло, датчик температуры B, цепь — высокий уровень"
+  ru: "Датчик температуры моторного масла B, цепь — высокий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -11145,7 +11145,7 @@
 - id: "P01BD"
   code: "P01BD"
   en: "Engine Oil Temperature Sensor B Circuit Intermittent/Erratic"
-  ru: "Моторное масло, датчик температуры B, цепь — прерывистый или нестабильный сигнал"
+  ru: "Датчик температуры моторного масла B, цепь — прерывистый или нестабильный сигнал"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -11153,7 +11153,7 @@
 - id: "P01BE"
   code: "P01BE"
   en: "Fuel Rail Pressure Sensor Circuit Bank 2"
-  ru: "Топливо, рампа, датчик давления, цепь, ряд 2"
+  ru: "Датчик давления в топливной рампе, цепь, ряд 2"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -11161,7 +11161,7 @@
 - id: "P01BF"
   code: "P01BF"
   en: "Fuel Rail Pressure Sensor Circuit Range/Performance Bank 2"
-  ru: "Топливо, рампа, датчик давления, цепь, выход за диапазон или нарушение работы, ряд 2"
+  ru: "Датчик давления в топливной рампе, цепь, выход за диапазон или нарушение работы, ряд 2"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -11169,7 +11169,7 @@
 - id: "P01C0"
   code: "P01C0"
   en: "Fuel Rail Pressure Sensor Circuit Low Bank 2"
-  ru: "Топливо, рампа, датчик давления, цепь — низкий уровень, ряд 2"
+  ru: "Датчик давления в топливной рампе, цепь — низкий уровень, ряд 2"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -11177,7 +11177,7 @@
 - id: "P01C1"
   code: "P01C1"
   en: "Fuel Rail Pressure Sensor Circuit High Bank 2"
-  ru: "Топливо, рампа, датчик давления, цепь — высокий уровень, ряд 2"
+  ru: "Датчик давления в топливной рампе, цепь — высокий уровень, ряд 2"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -11185,7 +11185,7 @@
 - id: "P01C2"
   code: "P01C2"
   en: "Fuel Rail Pressure Sensor Circuit Intermittent/Erratic Bank 2"
-  ru: "Топливо, рампа, датчик давления, цепь, прерывистый или нестабильный сигнал, ряд 2"
+  ru: "Датчик давления в топливной рампе, цепь, прерывистый или нестабильный сигнал, ряд 2"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -11593,7 +11593,7 @@
 - id: "P01F5"
   code: "P01F5"
   en: "O2 Sensor Circuit No Activity Detected Bank 1 Sensor 4"
-  ru: "Датчик O2, цепь, нет активности, обнаружено, ряд 1, датчик 4"
+  ru: "Датчик O2, цепь, активность отсутствует, ряд 1, датчик 4"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -12073,7 +12073,7 @@
 - id: "P0231"
   code: "P0231"
   en: "Fuel Pump Secondary Circuit Low"
-  ru: "Топливный насос, вторичный, цепь — низкий уровень"
+  ru: "Топливный насос, вторичная цепь — низкий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -12081,7 +12081,7 @@
 - id: "P0232"
   code: "P0232"
   en: "Fuel Pump Secondary Circuit High"
-  ru: "Топливный насос, вторичный, цепь — высокий уровень"
+  ru: "Топливный насос, вторичная цепь — высокий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -12089,7 +12089,7 @@
 - id: "P0233"
   code: "P0233"
   en: "Fuel Pump Secondary Circuit Intermittent"
-  ru: "Топливный насос, вторичный, цепь — прерывистый сигнал"
+  ru: "Топливный насос, вторичная цепь — прерывистый сигнал"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -12329,7 +12329,7 @@
 - id: "P0251"
   code: "P0251"
   en: "Injection Pump Fuel Metering Control A (Cam/Rotor/Injector)"
-  ru: "Управление дозированием топлива в ТНВД A, (кулачок/ротор/форсунка)"
+  ru: "Управление дозированием топлива в ТНВД A (кулачок/ротор/форсунка)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -12337,7 +12337,7 @@
 - id: "P0252"
   code: "P0252"
   en: "Injection Pump Fuel Metering Control A Range/Performance (Cam/Rotor/Injector)"
-  ru: "Управление дозированием топлива в ТНВД A, диапазон или работа вне нормы, (кулачок/ротор/форсунка)"
+  ru: "Управление дозированием топлива в ТНВД A, диапазон или работа вне нормы (кулачок/ротор/форсунка)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -12345,7 +12345,7 @@
 - id: "P0253"
   code: "P0253"
   en: "Injection Pump Fuel Metering Control A Low (Cam/Rotor/Injector)"
-  ru: "Управление дозированием топлива в ТНВД A, низкий уровень, (кулачок/ротор/форсунка)"
+  ru: "Управление дозированием топлива в ТНВД A, низкий уровень (кулачок/ротор/форсунка)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -12353,7 +12353,7 @@
 - id: "P0254"
   code: "P0254"
   en: "Injection Pump Fuel Metering Control A High (Cam/Rotor/Injector)"
-  ru: "Управление дозированием топлива в ТНВД A, высокий уровень, (кулачок/ротор/форсунка)"
+  ru: "Управление дозированием топлива в ТНВД A, высокий уровень (кулачок/ротор/форсунка)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -12361,7 +12361,7 @@
 - id: "P0255"
   code: "P0255"
   en: "Injection Pump Fuel Metering Control A Intermittent (Cam/Rotor/Injector)"
-  ru: "Управление дозированием топлива в ТНВД A, прерывистый сигнал, (кулачок/ротор/форсунка)"
+  ru: "Управление дозированием топлива в ТНВД A, прерывистый сигнал (кулачок/ротор/форсунка)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -12369,7 +12369,7 @@
 - id: "P0256"
   code: "P0256"
   en: "Injection Pump Fuel Metering Control B (Cam/Rotor/Injector)"
-  ru: "Управление дозированием топлива в ТНВД B, (кулачок/ротор/форсунка)"
+  ru: "Управление дозированием топлива в ТНВД B (кулачок/ротор/форсунка)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -12377,7 +12377,7 @@
 - id: "P0257"
   code: "P0257"
   en: "Injection Pump Fuel Metering Control B Range/Performance (Cam/Rotor/Injector)"
-  ru: "Управление дозированием топлива в ТНВД B, диапазон или работа вне нормы, (кулачок/ротор/форсунка)"
+  ru: "Управление дозированием топлива в ТНВД B, диапазон или работа вне нормы (кулачок/ротор/форсунка)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -12385,7 +12385,7 @@
 - id: "P0258"
   code: "P0258"
   en: "Injection Pump Fuel Metering Control B Low (Cam/Rotor/Injector)"
-  ru: "Управление дозированием топлива в ТНВД B, низкий уровень, (кулачок/ротор/форсунка)"
+  ru: "Управление дозированием топлива в ТНВД B, низкий уровень (кулачок/ротор/форсунка)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -12393,7 +12393,7 @@
 - id: "P0259"
   code: "P0259"
   en: "Injection Pump Fuel Metering Control B High (Cam/Rotor/Injector)"
-  ru: "Управление дозированием топлива в ТНВД B, высокий уровень, (кулачок/ротор/форсунка)"
+  ru: "Управление дозированием топлива в ТНВД B, высокий уровень (кулачок/ротор/форсунка)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -12449,7 +12449,7 @@
 - id: "P0260"
   code: "P0260"
   en: "Injection Pump Fuel Metering Control B Intermittent (Cam/Rotor/Injector)"
-  ru: "Управление дозированием топлива в ТНВД B, прерывистый сигнал, (кулачок/ротор/форсунка)"
+  ru: "Управление дозированием топлива в ТНВД B, прерывистый сигнал (кулачок/ротор/форсунка)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -12793,7 +12793,7 @@
 - id: "P028B"
   code: "P028B"
   en: "Charge Air Cooler Cooling Fan Performance/Stuck Off"
-  ru: "Охладитель наддувочного воздуха, охлаждение, вентилятор, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Охладитель наддувочного воздуха, охлаждение, вентилятор, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -13897,7 +13897,7 @@
 - id: "P0315"
   code: "P0315"
   en: "Crankshaft Position System Variation Not Learned"
-  ru: "Коленвал, положение, система, отклонение, обучение не пройдено"
+  ru: "Не пройдено обучение отклонениям положения коленвала"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -15617,7 +15617,7 @@
 - id: "P03EF"
   code: "P03EF"
   en: "A Camshaft Profile Actuator C Control Performance/Stuck Off Bank 1"
-  ru: "A, привод изменения профиля распредвала C, управление, нарушение работы или заклинивание в выключенном состоянии, ряд 1"
+  ru: "A, привод изменения профиля распредвала C, управление, нарушение работы или заклинивание в положении «выключено», ряд 1"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -15657,7 +15657,7 @@
 - id: "P03F4"
   code: "P03F4"
   en: "B Camshaft Profile Actuator C Control Performance/Stuck Off Bank 1"
-  ru: "B, привод изменения профиля распредвала C, управление, нарушение работы или заклинивание в выключенном состоянии, ряд 1"
+  ru: "B, привод изменения профиля распредвала C, управление, нарушение работы или заклинивание в положении «выключено», ряд 1"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -17361,7 +17361,7 @@
 - id: "P04C9"
   code: "P04C9"
   en: "Fuel Fill Door Open Request Sensor/Switch Performance/Stuck Off"
-  ru: "Люк заливной горловины бака, обрыв, запрос, датчик или выключатель, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Люк заливной горловины бака, обрыв, запрос, датчик или выключатель, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -19073,7 +19073,7 @@
 - id: "P059F"
   code: "P059F"
   en: "Active Grille Air Shutter A Performance/Stuck Off"
-  ru: "Активные жалюзи решётки радиатора A, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Активные жалюзи решётки радиатора A, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -19193,7 +19193,7 @@
 - id: "P05AE"
   code: "P05AE"
   en: "Active Grille Air Shutter B Performance/Stuck Off"
-  ru: "Активные жалюзи решётки радиатора B, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Активные жалюзи решётки радиатора B, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -19737,7 +19737,7 @@
 - id: "P05F2"
   code: "P05F2"
   en: "Reductant Pump Supply Voltage Circuit Stuck Off"
-  ru: "Насос восстановителя, напряжение питания, цепь — зависание в выключенном состоянии"
+  ru: "Насос восстановителя, напряжение питания, цепь — зависание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -19777,7 +19777,7 @@
 - id: "P05F7"
   code: "P05F7"
   en: "Exhaust Aftertreatment Power Relay Control Circuit Stuck Off"
-  ru: "Система доочистки выхлопа, силовое реле, цепь управления — зависание в выключенном состоянии"
+  ru: "Система доочистки выхлопа, силовое реле, цепь управления — зависание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -19833,7 +19833,7 @@
 - id: "P05FE"
   code: "P05FE"
   en: "Active Grille Air Shutter C Performance/Stuck Off"
-  ru: "Активные жалюзи решётки радиатора C, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Активные жалюзи решётки радиатора C, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -21425,7 +21425,7 @@
 - id: "P06C5"
   code: "P06C5"
   en: "Cylinder 1 Glow Plug Incorrect"
-  ru: "Цилиндр 1, свеча накаливания, неверное значение"
+  ru: "Цилиндр 1, неподходящая свеча накаливания"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -21433,7 +21433,7 @@
 - id: "P06C6"
   code: "P06C6"
   en: "Cylinder 2 Glow Plug Incorrect"
-  ru: "Цилиндр 2, свеча накаливания, неверное значение"
+  ru: "Цилиндр 2, неподходящая свеча накаливания"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -21441,7 +21441,7 @@
 - id: "P06C7"
   code: "P06C7"
   en: "Cylinder 3 Glow Plug Incorrect"
-  ru: "Цилиндр 3, свеча накаливания, неверное значение"
+  ru: "Цилиндр 3, неподходящая свеча накаливания"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -21449,7 +21449,7 @@
 - id: "P06C8"
   code: "P06C8"
   en: "Cylinder 4 Glow Plug Incorrect"
-  ru: "Цилиндр 4, свеча накаливания, неверное значение"
+  ru: "Цилиндр 4, неподходящая свеча накаливания"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -21457,7 +21457,7 @@
 - id: "P06C9"
   code: "P06C9"
   en: "Cylinder 5 Glow Plug Incorrect"
-  ru: "Цилиндр 5, свеча накаливания, неверное значение"
+  ru: "Цилиндр 5, неподходящая свеча накаливания"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -21465,7 +21465,7 @@
 - id: "P06CA"
   code: "P06CA"
   en: "Cylinder 6 Glow Plug Incorrect"
-  ru: "Цилиндр 6, свеча накаливания, неверное значение"
+  ru: "Цилиндр 6, неподходящая свеча накаливания"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -21473,7 +21473,7 @@
 - id: "P06CB"
   code: "P06CB"
   en: "Cylinder 7 Glow Plug Incorrect"
-  ru: "Цилиндр 7, свеча накаливания, неверное значение"
+  ru: "Цилиндр 7, неподходящая свеча накаливания"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -21481,7 +21481,7 @@
 - id: "P06CC"
   code: "P06CC"
   en: "Cylinder 8 Glow Plug Incorrect"
-  ru: "Цилиндр 8, свеча накаливания, неверное значение"
+  ru: "Цилиндр 8, неподходящая свеча накаливания"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -21489,7 +21489,7 @@
 - id: "P06CD"
   code: "P06CD"
   en: "Cylinder 9 Glow Plug Incorrect"
-  ru: "Цилиндр 9, свеча накаливания, неверное значение"
+  ru: "Цилиндр 9, неподходящая свеча накаливания"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -21497,7 +21497,7 @@
 - id: "P06CE"
   code: "P06CE"
   en: "Cylinder 10 Glow Plug Incorrect"
-  ru: "Цилиндр 10, свеча накаливания, неверное значение"
+  ru: "Цилиндр 10, неподходящая свеча накаливания"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -21505,7 +21505,7 @@
 - id: "P06CF"
   code: "P06CF"
   en: "Cylinder 11 Glow Plug Incorrect"
-  ru: "Цилиндр 11, свеча накаливания, неверное значение"
+  ru: "Цилиндр 11, неподходящая свеча накаливания"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -21513,7 +21513,7 @@
 - id: "P06D0"
   code: "P06D0"
   en: "Cylinder 12 Glow Plug Incorrect"
-  ru: "Цилиндр 12, свеча накаливания, неверное значение"
+  ru: "Цилиндр 12, неподходящая свеча накаливания"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -21617,7 +21617,7 @@
 - id: "P06DD"
   code: "P06DD"
   en: "Engine Oil Pressure Control Circuit Performance/Stuck Off"
-  ru: "Моторное масло, регулировка давления, цепь, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Моторное масло, регулировка давления, цепь, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -22153,7 +22153,7 @@
 - id: "P0720"
   code: "P0720"
   en: "Output Shaft Speed Sensor Circuit"
-  ru: "Выход, датчик частоты вращения вала — цепь"
+  ru: "Датчик частоты вращения выходного вала — цепь"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -22161,7 +22161,7 @@
 - id: "P0721"
   code: "P0721"
   en: "Output Shaft Speed Sensor Circuit Range/Performance"
-  ru: "Выход, датчик частоты вращения вала, цепь — выход за диапазон или нарушение работы"
+  ru: "Датчик частоты вращения выходного вала, цепь — выход за диапазон или нарушение работы"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -22169,7 +22169,7 @@
 - id: "P0722"
   code: "P0722"
   en: "Output Shaft Speed Sensor Circuit No Signal"
-  ru: "Выход, датчик частоты вращения вала, цепь, нет, сигнал"
+  ru: "Датчик частоты вращения выходного вала, цепь, нет, сигнал"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -22177,7 +22177,7 @@
 - id: "P0723"
   code: "P0723"
   en: "Output Shaft Speed Sensor Circuit Intermittent"
-  ru: "Выход, датчик частоты вращения вала, цепь — прерывистый сигнал"
+  ru: "Датчик частоты вращения выходного вала, цепь — прерывистый сигнал"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -22417,7 +22417,7 @@
 - id: "P0741"
   code: "P0741"
   en: "Torque Converter Clutch Circuit Performance/Stuck Off"
-  ru: "Гидротрансформатор, сцепление, цепь, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Гидротрансформатор, сцепление, цепь, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -22457,7 +22457,7 @@
 - id: "P0746"
   code: "P0746"
   en: "Pressure Control Solenoid A Performance/Stuck Off"
-  ru: "Электромагнитный клапан регулировки давления A, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан регулировки давления A, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -22545,7 +22545,7 @@
 - id: "P0751"
   code: "P0751"
   en: "Shift Solenoid A Performance/Stuck Off"
-  ru: "Электромагнитный клапан переключения передач A, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан переключения передач A, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -22585,7 +22585,7 @@
 - id: "P0756"
   code: "P0756"
   en: "Shift Solenoid B Performance/Stuck Off"
-  ru: "Электромагнитный клапан переключения передач B, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан переключения передач B, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -22625,7 +22625,7 @@
 - id: "P075B"
   code: "P075B"
   en: "Shift Solenoid G Performance/Stuck Off"
-  ru: "Электромагнитный клапан переключения передач G, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан переключения передач G, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -22673,7 +22673,7 @@
 - id: "P0761"
   code: "P0761"
   en: "Shift Solenoid C Performance/Stuck Off"
-  ru: "Электромагнитный клапан переключения передач C, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан переключения передач C, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -22713,7 +22713,7 @@
 - id: "P0766"
   code: "P0766"
   en: "Shift Solenoid D Performance/Stuck Off"
-  ru: "Электромагнитный клапан переключения передач D, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан переключения передач D, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -22753,7 +22753,7 @@
 - id: "P076B"
   code: "P076B"
   en: "Shift Solenoid H Performance/Stuck Off"
-  ru: "Электромагнитный клапан переключения передач H, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан переключения передач H, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -22801,7 +22801,7 @@
 - id: "P0771"
   code: "P0771"
   en: "Shift Solenoid E Performance/Stuck Off"
-  ru: "Электромагнитный клапан переключения передач E, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан переключения передач E, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -22841,7 +22841,7 @@
 - id: "P0776"
   code: "P0776"
   en: "Pressure Control Solenoid B Performance/Stuck Off"
-  ru: "Электромагнитный клапан регулировки давления B, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан регулировки давления B, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -22873,7 +22873,7 @@
 - id: "P077A"
   code: "P077A"
   en: "Output Shaft Speed Sensor Circuit Loss of Direction Signal"
-  ru: "Выход, датчик частоты вращения вала, цепь, потеря, направление, сигнал"
+  ru: "Датчик частоты вращения выходного вала, цепь, потеря, направление, сигнал"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -22881,7 +22881,7 @@
 - id: "P077B"
   code: "P077B"
   en: "Output Shaft Speed Sensor Circuit Direction Error"
-  ru: "Выход, датчик частоты вращения вала, цепь, направление, ошибка"
+  ru: "Датчик частоты вращения выходного вала, цепь, направление, ошибка"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -22889,7 +22889,7 @@
 - id: "P077C"
   code: "P077C"
   en: "Output Shaft Speed Sensor Circuit Low"
-  ru: "Выход, датчик частоты вращения вала, цепь — низкий уровень"
+  ru: "Датчик частоты вращения выходного вала, цепь — низкий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -22897,7 +22897,7 @@
 - id: "P077D"
   code: "P077D"
   en: "Output Shaft Speed Sensor Circuit High"
-  ru: "Выход, датчик частоты вращения вала, цепь — высокий уровень"
+  ru: "Датчик частоты вращения выходного вала, цепь — высокий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -23097,7 +23097,7 @@
 - id: "P0796"
   code: "P0796"
   en: "Pressure Control Solenoid C Performance/Stuck Off"
-  ru: "Электромагнитный клапан регулировки давления C, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан регулировки давления C, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -23193,7 +23193,7 @@
 - id: "P07A2"
   code: "P07A2"
   en: "Transmission Friction Element A Performance/Stuck Off"
-  ru: "Фрикционный элемент трансмиссии A, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Фрикционный элемент трансмиссии A, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -23209,7 +23209,7 @@
 - id: "P07A4"
   code: "P07A4"
   en: "Transmission Friction Element B Performance/Stuck Off"
-  ru: "Фрикционный элемент трансмиссии B, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Фрикционный элемент трансмиссии B, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -23225,7 +23225,7 @@
 - id: "P07A6"
   code: "P07A6"
   en: "Transmission Friction Element C Performance/Stuck Off"
-  ru: "Фрикционный элемент трансмиссии C, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Фрикционный элемент трансмиссии C, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -23241,7 +23241,7 @@
 - id: "P07A8"
   code: "P07A8"
   en: "Transmission Friction Element D Performance/Stuck Off"
-  ru: "Фрикционный элемент трансмиссии D, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Фрикционный элемент трансмиссии D, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -23257,7 +23257,7 @@
 - id: "P07AA"
   code: "P07AA"
   en: "Transmission Friction Element E Performance/Stuck Off"
-  ru: "Фрикционный элемент трансмиссии E, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Фрикционный элемент трансмиссии E, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -23273,7 +23273,7 @@
 - id: "P07AC"
   code: "P07AC"
   en: "Transmission Friction Element F Performance/Stuck Off"
-  ru: "Фрикционный элемент трансмиссии F, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Фрикционный элемент трансмиссии F, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -23289,7 +23289,7 @@
 - id: "P07AE"
   code: "P07AE"
   en: "Transmission Friction Element G Performance/Stuck Off"
-  ru: "Фрикционный элемент трансмиссии G, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Фрикционный элемент трансмиссии G, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -23305,7 +23305,7 @@
 - id: "P07B0"
   code: "P07B0"
   en: "Transmission Friction Element H Performance/Stuck Off"
-  ru: "Фрикционный элемент трансмиссии H, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Фрикционный элемент трансмиссии H, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -25089,7 +25089,7 @@
 - id: "P0893"
   code: "P0893"
   en: "Multiple Gears Engaged"
-  ru: "Множественные, передачи, включено"
+  ru: "Одновременно включено несколько передач"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -25409,7 +25409,7 @@
 - id: "P08BB"
   code: "P08BB"
   en: "Pressure Control Solenoid L Performance/Stuck Off"
-  ru: "Электромагнитный клапан регулировки давления L, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан регулировки давления L, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -25481,7 +25481,7 @@
 - id: "P08C4"
   code: "P08C4"
   en: "Pressure Control Solenoid M Performance/Stuck Off"
-  ru: "Электромагнитный клапан регулировки давления M, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан регулировки давления M, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -25553,7 +25553,7 @@
 - id: "P08CD"
   code: "P08CD"
   en: "Shift Solenoid J Performance/Stuck Off"
-  ru: "Электромагнитный клапан переключения передач J, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан переключения передач J, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -25625,7 +25625,7 @@
 - id: "P08D6"
   code: "P08D6"
   en: "Shift Solenoid K Performance/Stuck Off"
-  ru: "Электромагнитный клапан переключения передач K, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан переключения передач K, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -25697,7 +25697,7 @@
 - id: "P08DF"
   code: "P08DF"
   en: "Shift Solenoid L Performance/Stuck Off"
-  ru: "Электромагнитный клапан переключения передач L, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан переключения передач L, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -26361,7 +26361,7 @@
 - id: "P094C"
   code: "P094C"
   en: "Hydraulic Pump Performance/Stuck Off"
-  ru: "Гидравлика, насос, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Гидравлика, насос, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -28033,7 +28033,7 @@
 - id: "P0A82"
   code: "P0A82"
   en: "Hybrid/EV Battery Pack Cooling Fan 1 Performance/Stuck Off"
-  ru: "Вентилятор охлаждения ВВБ 1, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Вентилятор охлаждения ВВБ 1, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -28201,7 +28201,7 @@
 - id: "P0A97"
   code: "P0A97"
   en: "Hybrid/EV Battery Pack Cooling Fan 2 Performance/Stuck Off"
-  ru: "Вентилятор охлаждения ВВБ 2, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Вентилятор охлаждения ВВБ 2, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -28657,7 +28657,7 @@
 - id: "P0AD0"
   code: "P0AD0"
   en: "Hybrid/EV Battery Pack Cooling Fan 3 Performance/Stuck Off"
-  ru: "Вентилятор охлаждения ВВБ 3, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Вентилятор охлаждения ВВБ 3, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -32881,7 +32881,7 @@
 - id: "P0CE0"
   code: "P0CE0"
   en: "Hybrid/EV Battery Pack Coolant Control Valve A Performance/Stuck Off"
-  ru: "Клапан охлаждения ВВБ A, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Клапан охлаждения ВВБ A, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -33073,7 +33073,7 @@
 - id: "P0CF8"
   code: "P0CF8"
   en: "Control Pilot Charging Switch A Circuit/Open"
-  ru: "Переключатель зарядки A управляющего сигнала — обрыв цепи"
+  ru: "Переключатель A сигнальной линии управления зарядкой — обрыв цепи"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -33081,7 +33081,7 @@
 - id: "P0CF9"
   code: "P0CF9"
   en: "Control Pilot Charging Switch A Range/Performance"
-  ru: "Переключатель зарядки A управляющего сигнала — выход за диапазон или нарушение работы"
+  ru: "Переключатель A сигнальной линии управления зарядкой — выход за диапазон или нарушение работы"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -33089,7 +33089,7 @@
 - id: "P0CFA"
   code: "P0CFA"
   en: "Control Pilot Charging Switch A Circuit Low"
-  ru: "Цепь переключателя зарядки A управляющего сигнала — низкий уровень"
+  ru: "Цепь переключателя A сигнальной линии управления зарядкой — низкий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -33097,7 +33097,7 @@
 - id: "P0CFB"
   code: "P0CFB"
   en: "Control Pilot Charging Switch A Circuit High"
-  ru: "Цепь переключателя зарядки A управляющего сигнала — высокий уровень"
+  ru: "Цепь переключателя A сигнальной линии управления зарядкой — высокий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -33105,7 +33105,7 @@
 - id: "P0CFC"
   code: "P0CFC"
   en: "Control Pilot Charging Switch A Intermittent/Erratic"
-  ru: "Переключатель зарядки A управляющего сигнала — прерывистый или нестабильный сигнал"
+  ru: "Переключатель A сигнальной линии управления зарядкой — прерывистый или нестабильный сигнал"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -33113,7 +33113,7 @@
 - id: "P0CFD"
   code: "P0CFD"
   en: "Control Pilot Charging Switch A Stuck Off"
-  ru: "Переключатель зарядки A управляющего сигнала — зависание в выключенном состоянии"
+  ru: "Переключатель A сигнальной линии управления зарядкой — зависание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -33121,7 +33121,7 @@
 - id: "P0CFE"
   code: "P0CFE"
   en: "Control Pilot Charging Switch A Stuck On"
-  ru: "Переключатель зарядки A управляющего сигнала — зависание во включённом состоянии"
+  ru: "Переключатель A сигнальной линии управления зарядкой — зависание во включённом состоянии"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -33177,7 +33177,7 @@
 - id: "P0D05"
   code: "P0D05"
   en: "Control Pilot Charging Ventilation Switch Stuck Off"
-  ru: "Переключатель вентиляции при зарядке в цепи управляющего сигнала — зависание в выключенном состоянии"
+  ru: "Переключатель вентиляции при зарядке в цепи управляющего сигнала — зависание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -33353,7 +33353,7 @@
 - id: "P0D1B"
   code: "P0D1B"
   en: "Hybrid/EV Battery Pack Coolant Control Valve B Performance/Stuck Off"
-  ru: "Клапан охлаждения ВВБ B, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Клапан охлаждения ВВБ B, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -34529,7 +34529,7 @@
 - id: "P0DAE"
   code: "P0DAE"
   en: "Hybrid/EV Battery Cell Balancing Circuit A Stuck Off"
-  ru: "Цепь балансировки ячеек ВВБ A — зависание в выключенном состоянии"
+  ru: "Цепь балансировки ячеек ВВБ A — зависание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -34561,7 +34561,7 @@
 - id: "P0DB2"
   code: "P0DB2"
   en: "Hybrid/EV Battery Cell Balancing Circuit B Stuck Off"
-  ru: "Цепь балансировки ячеек ВВБ B — зависание в выключенном состоянии"
+  ru: "Цепь балансировки ячеек ВВБ B — зависание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -34593,7 +34593,7 @@
 - id: "P0DB6"
   code: "P0DB6"
   en: "Hybrid/EV Battery Cell Balancing Circuit C Stuck Off"
-  ru: "Цепь балансировки ячеек ВВБ C — зависание в выключенном состоянии"
+  ru: "Цепь балансировки ячеек ВВБ C — зависание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -34625,7 +34625,7 @@
 - id: "P0DBA"
   code: "P0DBA"
   en: "Hybrid/EV Battery Cell Balancing Circuit D Stuck Off"
-  ru: "Цепь балансировки ячеек ВВБ D — зависание в выключенном состоянии"
+  ru: "Цепь балансировки ячеек ВВБ D — зависание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -34657,7 +34657,7 @@
 - id: "P0DBE"
   code: "P0DBE"
   en: "Hybrid/EV Battery Cell Balancing Circuit E Stuck Off"
-  ru: "Цепь балансировки ячеек ВВБ E — зависание в выключенном состоянии"
+  ru: "Цепь балансировки ячеек ВВБ E — зависание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -34689,7 +34689,7 @@
 - id: "P0DC2"
   code: "P0DC2"
   en: "Hybrid/EV Battery Cell Balancing Circuit F Stuck Off"
-  ru: "Цепь балансировки ячеек ВВБ F — зависание в выключенном состоянии"
+  ru: "Цепь балансировки ячеек ВВБ F — зависание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -34721,7 +34721,7 @@
 - id: "P0DC6"
   code: "P0DC6"
   en: "Hybrid/EV Battery Cell Balancing Circuit G Stuck Off"
-  ru: "Цепь балансировки ячеек ВВБ G — зависание в выключенном состоянии"
+  ru: "Цепь балансировки ячеек ВВБ G — зависание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -34753,7 +34753,7 @@
 - id: "P0DCA"
   code: "P0DCA"
   en: "Hybrid/EV Battery Cell Balancing Circuit H Stuck Off"
-  ru: "Цепь балансировки ячеек ВВБ H — зависание в выключенном состоянии"
+  ru: "Цепь балансировки ячеек ВВБ H — зависание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -34785,7 +34785,7 @@
 - id: "P0DCE"
   code: "P0DCE"
   en: "Hybrid/EV Battery Cell Balancing Circuit I Stuck Off"
-  ru: "Цепь балансировки ячеек ВВБ I — зависание в выключенном состоянии"
+  ru: "Цепь балансировки ячеек ВВБ I — зависание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -34817,7 +34817,7 @@
 - id: "P0DD2"
   code: "P0DD2"
   en: "Hybrid/EV Battery Cell Balancing Circuit J Stuck Off"
-  ru: "Цепь балансировки ячеек ВВБ J — зависание в выключенном состоянии"
+  ru: "Цепь балансировки ячеек ВВБ J — зависание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -34849,7 +34849,7 @@
 - id: "P0DD6"
   code: "P0DD6"
   en: "Hybrid/EV Battery Cell Balancing Circuit K Stuck Off"
-  ru: "Цепь балансировки ячеек ВВБ K — зависание в выключенном состоянии"
+  ru: "Цепь балансировки ячеек ВВБ K — зависание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -34881,7 +34881,7 @@
 - id: "P0DDA"
   code: "P0DDA"
   en: "Hybrid/EV Battery Cell Balancing Circuit L Stuck Off"
-  ru: "Цепь балансировки ячеек ВВБ L — зависание в выключенном состоянии"
+  ru: "Цепь балансировки ячеек ВВБ L — зависание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -34913,7 +34913,7 @@
 - id: "P0DDE"
   code: "P0DDE"
   en: "Hybrid/EV Battery Cell Balancing Circuit M Stuck Off"
-  ru: "Цепь балансировки ячеек ВВБ M — зависание в выключенном состоянии"
+  ru: "Цепь балансировки ячеек ВВБ M — зависание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -34945,7 +34945,7 @@
 - id: "P0DE2"
   code: "P0DE2"
   en: "Hybrid/EV Battery Cell Balancing Circuit N Stuck Off"
-  ru: "Цепь балансировки ячеек ВВБ N — зависание в выключенном состоянии"
+  ru: "Цепь балансировки ячеек ВВБ N — зависание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -35001,7 +35001,7 @@
 - id: "P0DE9"
   code: "P0DE9"
   en: "Hybrid/EV Battery Pack Coolant Control Valve C Performance/Stuck Off"
-  ru: "Клапан охлаждения ВВБ C, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Клапан охлаждения ВВБ C, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -38345,7 +38345,7 @@
 - id: "P208B"
   code: "P208B"
   en: "Reductant Pump A Control Performance/Stuck Off"
-  ru: "Насос восстановителя A, управление, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Насос восстановителя A, управление, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -39241,7 +39241,7 @@
 - id: "P20FB"
   code: "P20FB"
   en: "Reductant Pump B Control Performance/Stuck Off"
-  ru: "Насос восстановителя B, управление, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Насос восстановителя B, управление, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -41945,7 +41945,7 @@
 - id: "P224D"
   code: "P224D"
   en: "Alternative Fuel Tank Shutoff Valve A Control Circuit Performance/Stuck Off"
-  ru: "Бак альтернативного топлива, отсечной клапан A, цепь управления, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Бак альтернативного топлива, отсечной клапан A, цепь управления, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -44369,7 +44369,7 @@
 - id: "P237C"
   code: "P237C"
   en: "Exhaust Heat Exchanger Exhaust Bypass Valve A Control Circuit/Open"
-  ru: "Выпуск, теплообменник, выпуск, перепускной клапан A, управление — обрыв цепи"
+  ru: "Теплообменник отработавших газов, перепускной клапан A, управление — обрыв цепи"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -44377,7 +44377,7 @@
 - id: "P237D"
   code: "P237D"
   en: "Exhaust Heat Exchanger Exhaust Bypass Valve A Control Circuit Low"
-  ru: "Выпуск, теплообменник, выпуск, перепускной клапан A, цепь управления — низкий уровень"
+  ru: "Теплообменник отработавших газов, перепускной клапан A, цепь управления — низкий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -44385,7 +44385,7 @@
 - id: "P237E"
   code: "P237E"
   en: "Exhaust Heat Exchanger Exhaust Bypass Valve A Control Circuit High"
-  ru: "Выпуск, теплообменник, выпуск, перепускной клапан A, цепь управления — высокий уровень"
+  ru: "Теплообменник отработавших газов, перепускной клапан A, цепь управления — высокий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -44393,7 +44393,7 @@
 - id: "P237F"
   code: "P237F"
   en: "Exhaust Heat Exchanger Exhaust Bypass Valve A Control Performance"
-  ru: "Выпуск, теплообменник, выпуск, перепускной клапан A, управление — нарушение работы"
+  ru: "Теплообменник отработавших газов, перепускной клапан A, управление — нарушение работы"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -44673,7 +44673,7 @@
 - id: "P23A2"
   code: "P23A2"
   en: "Exhaust Heat Exchanger Exhaust Bypass Valve B Control Circuit/Open"
-  ru: "Выпуск, теплообменник, выпуск, перепускной клапан B, управление — обрыв цепи"
+  ru: "Теплообменник отработавших газов, перепускной клапан B, управление — обрыв цепи"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -44681,7 +44681,7 @@
 - id: "P23A3"
   code: "P23A3"
   en: "Exhaust Heat Exchanger Exhaust Bypass Valve B Control Circuit Low"
-  ru: "Выпуск, теплообменник, выпуск, перепускной клапан B, цепь управления — низкий уровень"
+  ru: "Теплообменник отработавших газов, перепускной клапан B, цепь управления — низкий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -44689,7 +44689,7 @@
 - id: "P23A4"
   code: "P23A4"
   en: "Exhaust Heat Exchanger Exhaust Bypass Valve B Control Circuit High"
-  ru: "Выпуск, теплообменник, выпуск, перепускной клапан B, цепь управления — высокий уровень"
+  ru: "Теплообменник отработавших газов, перепускной клапан B, цепь управления — высокий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -44697,7 +44697,7 @@
 - id: "P23A5"
   code: "P23A5"
   en: "Exhaust Heat Exchanger Exhaust Bypass Valve B Control Performance"
-  ru: "Выпуск, теплообменник, выпуск, перепускной клапан B, управление — нарушение работы"
+  ru: "Теплообменник отработавших газов, перепускной клапан B, управление — нарушение работы"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -44705,7 +44705,7 @@
 - id: "P23A6"
   code: "P23A6"
   en: "Exhaust Heat Exchanger Exhaust Bypass Valve B Stuck Open"
-  ru: "Выпуск, теплообменник, выпуск, перепускной клапан B — заклинивание в открытом положении"
+  ru: "Теплообменник отработавших газов, перепускной клапан B — заклинивание в открытом положении"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -44713,7 +44713,7 @@
 - id: "P23A7"
   code: "P23A7"
   en: "Exhaust Heat Exchanger Exhaust Bypass Valve B Stuck Closed"
-  ru: "Выпуск, теплообменник, выпуск, перепускной клапан B — заклинивание в закрытом положении"
+  ru: "Теплообменник отработавших газов, перепускной клапан B — заклинивание в закрытом положении"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -44721,7 +44721,7 @@
 - id: "P23A8"
   code: "P23A8"
   en: "Exhaust Heat Exchanger Exhaust Bypass Valve B Position Sensor Stop Performance"
-  ru: "Выпуск, теплообменник, выпуск, перепускной клапан B, датчик положения, остановка — нарушение работы"
+  ru: "Теплообменник отработавших газов, перепускной клапан B, датчик положения, остановка — нарушение работы"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -45977,7 +45977,7 @@
 - id: "P2445"
   code: "P2445"
   en: "AIR System Pump Stuck Off (Bank 1)"
-  ru: "Система подачи вторичного воздуха, насос, зависание в выключенном состоянии (ряд 1)"
+  ru: "Система подачи вторичного воздуха, насос, зависание в положении «выключено» (ряд 1)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -45993,7 +45993,7 @@
 - id: "P2447"
   code: "P2447"
   en: "AIR System Pump Stuck Off (Bank 2)"
-  ru: "Система подачи вторичного воздуха, насос, зависание в выключенном состоянии (ряд 2)"
+  ru: "Система подачи вторичного воздуха, насос, зависание в положении «выключено» (ряд 2)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -46769,7 +46769,7 @@
 - id: "P24A8"
   code: "P24A8"
   en: "EGR Cooler Coolant Pump Performance/Stuck Off"
-  ru: "Охладитель EGR, насос охлаждающей жидкости, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Охладитель EGR, насос охлаждающей жидкости, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -46969,7 +46969,7 @@
 - id: "P24C1"
   code: "P24C1"
   en: "EVAP System Leak Detection Pump Switching Valve Performance/Stuck Off"
-  ru: "Насос обнаружения утечек EVAP, переключение, клапан, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Насос обнаружения утечек EVAP, переключение, клапан, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -48689,7 +48689,7 @@
 - id: "P2598"
   code: "P2598"
   en: "Turbocharger Boost Control Position Sensor A Performance - Stuck Low"
-  ru: "Турбокомпрессор, управление наддувом, датчик положения A, нарушение работы — заклинивание — низкий уровень"
+  ru: "Турбокомпрессор, управление наддувом, датчик положения A, нарушение работы, сигнал зафиксирован на низком уровне"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -48697,7 +48697,7 @@
 - id: "P2599"
   code: "P2599"
   en: "Turbocharger Boost Control Position Sensor A Performance - Stuck High"
-  ru: "Турбокомпрессор, управление наддувом, датчик положения A, нарушение работы — заклинивание — высокий уровень"
+  ru: "Турбокомпрессор, управление наддувом, датчик положения A, нарушение работы, сигнал зафиксирован на высоком уровне"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -48705,7 +48705,7 @@
 - id: "P259A"
   code: "P259A"
   en: "Turbocharger Boost Control Position Sensor B Performance - Stuck Low"
-  ru: "Турбокомпрессор, управление наддувом, датчик положения B, нарушение работы — заклинивание — низкий уровень"
+  ru: "Турбокомпрессор, управление наддувом, датчик положения B, нарушение работы, сигнал зафиксирован на низком уровне"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -48713,7 +48713,7 @@
 - id: "P259B"
   code: "P259B"
   en: "Turbocharger Boost Control Position Sensor B Performance - Stuck High"
-  ru: "Турбокомпрессор, управление наддувом, датчик положения B, нарушение работы — заклинивание — высокий уровень"
+  ru: "Турбокомпрессор, управление наддувом, датчик положения B, нарушение работы, сигнал зафиксирован на высоком уровне"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -48849,7 +48849,7 @@
 - id: "P25AC"
   code: "P25AC"
   en: "Piston Cooling Oil Control Circuit Performance/Stuck Off"
-  ru: "Масло охлаждения поршней, цепь управления, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Масло охлаждения поршней, цепь управления, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -49185,7 +49185,7 @@
 - id: "P25D6"
   code: "P25D6"
   en: "Exhaust Heat Exchanger Exhaust Bypass Valve A Position Sensor Stop Performance"
-  ru: "Выпуск, теплообменник, выпуск, перепускной клапан A, датчик положения, остановка — нарушение работы"
+  ru: "Теплообменник отработавших газов, перепускной клапан A, датчик положения, остановка — нарушение работы"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -49529,7 +49529,7 @@
 - id: "P2601"
   code: "P2601"
   en: "Coolant Pump A Control Circuit Performance/Stuck Off"
-  ru: "Насос охлаждающей жидкости A, цепь управления, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Насос охлаждающей жидкости A, цепь управления, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -49737,7 +49737,7 @@
 - id: "P261B"
   code: "P261B"
   en: "Coolant Pump B Control Circuit Performance/Stuck Off"
-  ru: "Насос охлаждающей жидкости B, цепь управления, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Насос охлаждающей жидкости B, цепь управления, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -50081,7 +50081,7 @@
 - id: "P2646"
   code: "P2646"
   en: "\"A\" Rocker Arm Actuator System Performance/Stuck Off (Bank 1)"
-  ru: "Привод коромысла «A», система, нарушение работы или заклинивание в выключенном состоянии (ряд 1)"
+  ru: "Привод коромысла «A», система, нарушение работы или заклинивание в положении «выключено» (ряд 1)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -50169,7 +50169,7 @@
 - id: "P2651"
   code: "P2651"
   en: "\"B\" Rocker Arm Actuator System Performance/Stuck Off (Bank 1)"
-  ru: "Привод коромысла «B», система, нарушение работы или заклинивание в выключенном состоянии (ряд 1)"
+  ru: "Привод коромысла «B», система, нарушение работы или заклинивание в положении «выключено» (ряд 1)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -50209,7 +50209,7 @@
 - id: "P2656"
   code: "P2656"
   en: "\"A\" Rocker Arm Actuator System Performance/Stuck Off (Bank 2)"
-  ru: "Привод коромысла «A», система, нарушение работы или заклинивание в выключенном состоянии (ряд 2)"
+  ru: "Привод коромысла «A», система, нарушение работы или заклинивание в положении «выключено» (ряд 2)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -50297,7 +50297,7 @@
 - id: "P2661"
   code: "P2661"
   en: "\"B\" Rocker Arm Actuator System Performance/Stuck Off (Bank 2)"
-  ru: "Привод коромысла «B», система, нарушение работы или заклинивание в выключенном состоянии (ряд 2)"
+  ru: "Привод коромысла «B», система, нарушение работы или заклинивание в положении «выключено» (ряд 2)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -50953,7 +50953,7 @@
 - id: "P26B3"
   code: "P26B3"
   en: "Fuel Shutoff Valve A Control Circuit Performance/Stuck Off"
-  ru: "Топливо, отсечной клапан A, цепь управления, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Топливо, отсечной клапан A, цепь управления, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -50969,7 +50969,7 @@
 - id: "P26B5"
   code: "P26B5"
   en: "Fuel Shutoff Valve B Control Circuit Performance/Stuck Off"
-  ru: "Топливо, отсечной клапан B, цепь управления, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Топливо, отсечной клапан B, цепь управления, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -51145,7 +51145,7 @@
 - id: "P26CB"
   code: "P26CB"
   en: "Engine Coolant Pump Performance/Stuck Off"
-  ru: "Насос охлаждения двигателя, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Насос охлаждения двигателя, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -51241,7 +51241,7 @@
 - id: "P26D7"
   code: "P26D7"
   en: "Engine Coolant Pump Clutch Performance/Stuck Off"
-  ru: "Насос охлаждения двигателя, сцепление, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Насос охлаждения двигателя, сцепление, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -51449,7 +51449,7 @@
 - id: "P26F1"
   code: "P26F1"
   en: "Starter Relay A Stuck Off"
-  ru: "Стартер, реле A — зависание в выключенном состоянии"
+  ru: "Стартер, реле A — зависание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -51465,7 +51465,7 @@
 - id: "P26F3"
   code: "P26F3"
   en: "Starter Relay B Stuck Off"
-  ru: "Стартер, реле B — зависание в выключенном состоянии"
+  ru: "Стартер, реле B — зависание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -51625,7 +51625,7 @@
 - id: "P2707"
   code: "P2707"
   en: "Shift Solenoid F Performance/Stuck Off"
-  ru: "Электромагнитный клапан переключения передач F, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан переключения передач F, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -51729,7 +51729,7 @@
 - id: "P2714"
   code: "P2714"
   en: "Pressure Control Solenoid D Performance/Stuck Off"
-  ru: "Электромагнитный клапан регулировки давления D, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан регулировки давления D, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -51849,7 +51849,7 @@
 - id: "P2723"
   code: "P2723"
   en: "Pressure Control Solenoid E Performance/Stuck Off"
-  ru: "Электромагнитный клапан регулировки давления E, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан регулировки давления E, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -51953,7 +51953,7 @@
 - id: "P2732"
   code: "P2732"
   en: "Pressure Control Solenoid F Performance/Stuck Off"
-  ru: "Электромагнитный клапан регулировки давления F, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан регулировки давления F, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -52249,7 +52249,7 @@
 - id: "P2757"
   code: "P2757"
   en: "Torque Converter Clutch Pressure Control Solenoid Control Circuit Performance/Stuck Off"
-  ru: "Гидротрансформатор, сцепление, электромагнитный клапан регулировки давления, цепь управления, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Гидротрансформатор, сцепление, электромагнитный клапан регулировки давления, цепь управления, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -52465,7 +52465,7 @@
 - id: "P2772"
   code: "P2772"
   en: "Four Wheel Drive (4WD) Low Switch Circuit Range/Performance"
-  ru: "Полный привод (4WD), низкий уровень, цепь выключателя — выход за диапазон или нарушение работы"
+  ru: "Полный привод (4WD), цепь выключателя пониженной передачи — выход за диапазон или нарушение работы"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -52473,7 +52473,7 @@
 - id: "P2773"
   code: "P2773"
   en: "Four Wheel Drive (4WD) Low Switch Circuit Low"
-  ru: "Полный привод (4WD), низкий уровень, цепь выключателя — низкий уровень"
+  ru: "Полный привод (4WD), цепь выключателя пониженной передачи — низкий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -52481,7 +52481,7 @@
 - id: "P2774"
   code: "P2774"
   en: "Four Wheel Drive (4WD) Low Switch Circuit High"
-  ru: "Полный привод (4WD), низкий уровень, цепь выключателя — высокий уровень"
+  ru: "Полный привод (4WD), цепь выключателя пониженной передачи — высокий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -52761,7 +52761,7 @@
 - id: "P2797"
   code: "P2797"
   en: "Electric/Auxiliary Transmission Fluid Pump A Performance/Stuck Off"
-  ru: "Электрический или дополнительный насос трансмиссионной жидкости A, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электрический или дополнительный насос трансмиссионной жидкости A, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -52857,7 +52857,7 @@
 - id: "P27A3"
   code: "P27A3"
   en: "Electric/Auxiliary Transmission Fluid Pump B Performance/Stuck Off"
-  ru: "Электрический или дополнительный насос трансмиссионной жидкости B, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электрический или дополнительный насос трансмиссионной жидкости B, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -53017,7 +53017,7 @@
 - id: "P27B9"
   code: "P27B9"
   en: "Pressure Control Solenoid N Performance/Stuck Off"
-  ru: "Электромагнитный клапан регулировки давления N, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан регулировки давления N, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -53081,7 +53081,7 @@
 - id: "P27C1"
   code: "P27C1"
   en: "Pressure Control Solenoid P Performance/Stuck Off"
-  ru: "Электромагнитный клапан регулировки давления P, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан регулировки давления P, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -53145,7 +53145,7 @@
 - id: "P27C9"
   code: "P27C9"
   en: "Pressure Control Solenoid R Performance/Stuck Off"
-  ru: "Электромагнитный клапан регулировки давления R, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан регулировки давления R, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -53209,7 +53209,7 @@
 - id: "P27D1"
   code: "P27D1"
   en: "Pressure Control Solenoid S Performance/Stuck Off"
-  ru: "Электромагнитный клапан регулировки давления S, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан регулировки давления S, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -53273,7 +53273,7 @@
 - id: "P27D9"
   code: "P27D9"
   en: "Pressure Control Solenoid T Performance/Stuck Off"
-  ru: "Электромагнитный клапан регулировки давления T, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан регулировки давления T, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -53497,7 +53497,7 @@
 - id: "P27F5"
   code: "P27F5"
   en: "Gear Shift Lock Solenoid/Actuator A Stuck Off"
-  ru: "Переключение передач, блокировка, электромагнитный клапан или привод A — зависание в выключенном состоянии"
+  ru: "Переключение передач, блокировка, электромагнитный клапан или привод A — зависание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -53569,7 +53569,7 @@
 - id: "P2808"
   code: "P2808"
   en: "Pressure Control Solenoid G Performance/Stuck Off"
-  ru: "Электромагнитный клапан регулировки давления G, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан регулировки давления G, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -53657,7 +53657,7 @@
 - id: "P2817"
   code: "P2817"
   en: "Pressure Control Solenoid H Performance/Stuck Off"
-  ru: "Электромагнитный клапан регулировки давления H, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан регулировки давления H, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -53729,7 +53729,7 @@
 - id: "P2820"
   code: "P2820"
   en: "Pressure Control Solenoid J Performance/Stuck Off"
-  ru: "Электромагнитный клапан регулировки давления J, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан регулировки давления J, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -53801,7 +53801,7 @@
 - id: "P2829"
   code: "P2829"
   en: "Pressure Control Solenoid K Performance/Stuck Off"
-  ru: "Электромагнитный клапан регулировки давления K, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Электромагнитный клапан регулировки давления K, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -54537,7 +54537,7 @@
 - id: "P2885"
   code: "P2885"
   en: "Engine Disconnect Clutch Engagement Fault"
-  ru: "Отключение двигателя, сцепление, включение, неисправность"
+  ru: "Неисправность включения муфты отключения двигателя"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -55385,7 +55385,7 @@
 - id: "P28EF"
   code: "P28EF"
   en: "Engine Disconnect Clutch Actuator Performance/Stuck Off"
-  ru: "Отключение двигателя, сцепление, привод, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Отключение двигателя, сцепление, привод, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -55625,7 +55625,7 @@
 - id: "P2A12"
   code: "P2A12"
   en: "Injection Pump Fuel Metering Control C (Cam/Rotor/Injector)"
-  ru: "Управление дозированием топлива в ТНВД C, (кулачок/ротор/форсунка)"
+  ru: "Управление дозированием топлива в ТНВД C (кулачок/ротор/форсунка)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -55633,7 +55633,7 @@
 - id: "P2A13"
   code: "P2A13"
   en: "Injection Pump Fuel Metering Control C Range/Performance (Cam/Rotor/Injector)"
-  ru: "Управление дозированием топлива в ТНВД C, диапазон или работа вне нормы, (кулачок/ротор/форсунка)"
+  ru: "Управление дозированием топлива в ТНВД C, диапазон или работа вне нормы (кулачок/ротор/форсунка)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -55641,7 +55641,7 @@
 - id: "P2A14"
   code: "P2A14"
   en: "Injection Pump Fuel Metering Control C Low (Cam/Rotor/Injector)"
-  ru: "Управление дозированием топлива в ТНВД C, низкий уровень, (кулачок/ротор/форсунка)"
+  ru: "Управление дозированием топлива в ТНВД C, низкий уровень (кулачок/ротор/форсунка)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -55649,7 +55649,7 @@
 - id: "P2A15"
   code: "P2A15"
   en: "Injection Pump Fuel Metering Control C High (Cam/Rotor/Injector)"
-  ru: "Управление дозированием топлива в ТНВД C, высокий уровень, (кулачок/ротор/форсунка)"
+  ru: "Управление дозированием топлива в ТНВД C, высокий уровень (кулачок/ротор/форсунка)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -55657,7 +55657,7 @@
 - id: "P2A16"
   code: "P2A16"
   en: "Injection Pump Fuel Metering Control D (Cam/Rotor/Injector)"
-  ru: "Управление дозированием топлива в ТНВД D, (кулачок/ротор/форсунка)"
+  ru: "Управление дозированием топлива в ТНВД D (кулачок/ротор/форсунка)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -55665,7 +55665,7 @@
 - id: "P2A17"
   code: "P2A17"
   en: "Injection Pump Fuel Metering Control D Range/Performance (Cam/Rotor/Injector)"
-  ru: "Управление дозированием топлива в ТНВД D, диапазон или работа вне нормы, (кулачок/ротор/форсунка)"
+  ru: "Управление дозированием топлива в ТНВД D, диапазон или работа вне нормы (кулачок/ротор/форсунка)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -55673,7 +55673,7 @@
 - id: "P2A18"
   code: "P2A18"
   en: "Injection Pump Fuel Metering Control D Low (Cam/Rotor/Injector)"
-  ru: "Управление дозированием топлива в ТНВД D, низкий уровень, (кулачок/ротор/форсунка)"
+  ru: "Управление дозированием топлива в ТНВД D, низкий уровень (кулачок/ротор/форсунка)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -55681,7 +55681,7 @@
 - id: "P2A19"
   code: "P2A19"
   en: "Injection Pump Fuel Metering Control D High (Cam/Rotor/Injector)"
-  ru: "Управление дозированием топлива в ТНВД D, высокий уровень, (кулачок/ротор/форсунка)"
+  ru: "Управление дозированием топлива в ТНВД D, высокий уровень (кулачок/ротор/форсунка)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -55689,7 +55689,7 @@
 - id: "P2A1A"
   code: "P2A1A"
   en: "Injection Pump Fuel Metering Control E (Cam/Rotor/Injector)"
-  ru: "Управление дозированием топлива в ТНВД E, (кулачок/ротор/форсунка)"
+  ru: "Управление дозированием топлива в ТНВД E (кулачок/ротор/форсунка)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -55697,7 +55697,7 @@
 - id: "P2A1B"
   code: "P2A1B"
   en: "Injection Pump Fuel Metering Control E Range/Performance (Cam/Rotor/Injector)"
-  ru: "Управление дозированием топлива в ТНВД E, диапазон или работа вне нормы, (кулачок/ротор/форсунка)"
+  ru: "Управление дозированием топлива в ТНВД E, диапазон или работа вне нормы (кулачок/ротор/форсунка)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -55705,7 +55705,7 @@
 - id: "P2A1C"
   code: "P2A1C"
   en: "Injection Pump Fuel Metering Control E Low (Cam/Rotor/Injector)"
-  ru: "Управление дозированием топлива в ТНВД E, низкий уровень, (кулачок/ротор/форсунка)"
+  ru: "Управление дозированием топлива в ТНВД E, низкий уровень (кулачок/ротор/форсунка)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -55713,7 +55713,7 @@
 - id: "P2A1D"
   code: "P2A1D"
   en: "Injection Pump Fuel Metering Control E High (Cam/Rotor/Injector)"
-  ru: "Управление дозированием топлива в ТНВД E, высокий уровень, (кулачок/ротор/форсунка)"
+  ru: "Управление дозированием топлива в ТНВД E, высокий уровень (кулачок/ротор/форсунка)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -55721,7 +55721,7 @@
 - id: "P2A1E"
   code: "P2A1E"
   en: "Injection Pump Fuel Metering Control F (Cam/Rotor/Injector)"
-  ru: "Управление дозированием топлива в ТНВД F, (кулачок/ротор/форсунка)"
+  ru: "Управление дозированием топлива в ТНВД F (кулачок/ротор/форсунка)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -55729,7 +55729,7 @@
 - id: "P2A1F"
   code: "P2A1F"
   en: "Injection Pump Fuel Metering Control F Range/Performance (Cam/Rotor/Injector)"
-  ru: "Управление дозированием топлива в ТНВД F, диапазон или работа вне нормы, (кулачок/ротор/форсунка)"
+  ru: "Управление дозированием топлива в ТНВД F, диапазон или работа вне нормы (кулачок/ротор/форсунка)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -55737,7 +55737,7 @@
 - id: "P2A20"
   code: "P2A20"
   en: "Injection Pump Fuel Metering Control F Low (Cam/Rotor/Injector)"
-  ru: "Управление дозированием топлива в ТНВД F, низкий уровень, (кулачок/ротор/форсунка)"
+  ru: "Управление дозированием топлива в ТНВД F, низкий уровень (кулачок/ротор/форсунка)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -55745,7 +55745,7 @@
 - id: "P2A21"
   code: "P2A21"
   en: "Injection Pump Fuel Metering Control F High (Cam/Rotor/Injector)"
-  ru: "Управление дозированием топлива в ТНВД F, высокий уровень, (кулачок/ротор/форсунка)"
+  ru: "Управление дозированием топлива в ТНВД F, высокий уровень (кулачок/ротор/форсунка)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -55761,7 +55761,7 @@
 - id: "P2A23"
   code: "P2A23"
   en: "Alternative Fuel Tank Shutoff Valve B Control Circuit Performance/Stuck Off"
-  ru: "Бак альтернативного топлива, отсечной клапан B, цепь управления, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Бак альтернативного топлива, отсечной клапан B, цепь управления, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -55793,7 +55793,7 @@
 - id: "P2A27"
   code: "P2A27"
   en: "Alternative Fuel Tank Shutoff Valve C Control Circuit Performance/Stuck Off"
-  ru: "Бак альтернативного топлива, отсечной клапан C, цепь управления, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Бак альтернативного топлива, отсечной клапан C, цепь управления, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -55825,7 +55825,7 @@
 - id: "P2A2B"
   code: "P2A2B"
   en: "Alternative Fuel Tank Shutoff Valve D Control Circuit Performance/Stuck Off"
-  ru: "Бак альтернативного топлива, отсечной клапан D, цепь управления, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Бак альтернативного топлива, отсечной клапан D, цепь управления, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -55857,7 +55857,7 @@
 - id: "P2A2F"
   code: "P2A2F"
   en: "Alternative Fuel Tank Shutoff Valve E Control Circuit Performance/Stuck Off"
-  ru: "Бак альтернативного топлива, отсечной клапан E, цепь управления, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Бак альтернативного топлива, отсечной клапан E, цепь управления, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -57449,7 +57449,7 @@
 - id: "P2AF6"
   code: "P2AF6"
   en: "Starter Relay C Stuck Off"
-  ru: "Стартер, реле C — зависание в выключенном состоянии"
+  ru: "Стартер, реле C — зависание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -57489,7 +57489,7 @@
 - id: "P2AFB"
   code: "P2AFB"
   en: "Starter Relay D Stuck Off"
-  ru: "Стартер, реле D — зависание в выключенном состоянии"
+  ru: "Стартер, реле D — зависание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -57905,7 +57905,7 @@
 - id: "P2B2F"
   code: "P2B2F"
   en: "Fan 1 Performance/Stuck Off"
-  ru: "Вентилятор 1, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Вентилятор 1, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -57921,7 +57921,7 @@
 - id: "P2B31"
   code: "P2B31"
   en: "Fan 2 Performance/Stuck Off"
-  ru: "Вентилятор 2, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Вентилятор 2, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -58161,7 +58161,7 @@
 - id: "P2B4F"
   code: "P2B4F"
   en: "A Camshaft Profile Actuator B Control Performance/Stuck Off Bank 1"
-  ru: "A, привод изменения профиля распредвала B, управление, нарушение работы или заклинивание в выключенном состоянии, ряд 1"
+  ru: "A, привод изменения профиля распредвала B, управление, нарушение работы или заклинивание в положении «выключено», ряд 1"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -58169,7 +58169,7 @@
 - id: "P2B50"
   code: "P2B50"
   en: "A Camshaft Profile Actuator B Control Performance/Stuck Off Bank 2"
-  ru: "A, привод изменения профиля распредвала B, управление, нарушение работы или заклинивание в выключенном состоянии, ряд 2"
+  ru: "A, привод изменения профиля распредвала B, управление, нарушение работы или заклинивание в положении «выключено», ряд 2"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -58177,7 +58177,7 @@
 - id: "P2B51"
   code: "P2B51"
   en: "B Camshaft Profile Actuator B Control Performance/Stuck Off Bank 1"
-  ru: "B, привод изменения профиля распредвала B, управление, нарушение работы или заклинивание в выключенном состоянии, ряд 1"
+  ru: "B, привод изменения профиля распредвала B, управление, нарушение работы или заклинивание в положении «выключено», ряд 1"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -58185,7 +58185,7 @@
 - id: "P2B52"
   code: "P2B52"
   en: "B Camshaft Profile Actuator B Control Performance/Stuck Off Bank 2"
-  ru: "B, привод изменения профиля распредвала B, управление, нарушение работы или заклинивание в выключенном состоянии, ряд 2"
+  ru: "B, привод изменения профиля распредвала B, управление, нарушение работы или заклинивание в положении «выключено», ряд 2"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -58961,7 +58961,7 @@
 - id: "P2BB3"
   code: "P2BB3"
   en: "Fuel Pump Secondary Circuit Performance"
-  ru: "Топливный насос, вторичный, цепь — нарушение работы"
+  ru: "Топливный насос, вторичная цепь — нарушение работы"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -59841,7 +59841,7 @@
 - id: "P2C21"
   code: "P2C21"
   en: "Engine Oil Temperature Sensor A/B Correlation"
-  ru: "Моторное масло, датчик температуры A/B — рассогласование"
+  ru: "Датчик температуры моторного масла A/B — рассогласование"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -59849,7 +59849,7 @@
 - id: "P2C22"
   code: "P2C22"
   en: "Exhaust Heat Exchanger Exhaust Bypass Valve A Position Sensor Circuit"
-  ru: "Выпуск, теплообменник, выпуск, перепускной клапан A, датчик положения — цепь"
+  ru: "Теплообменник отработавших газов, перепускной клапан A, датчик положения — цепь"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -59857,7 +59857,7 @@
 - id: "P2C23"
   code: "P2C23"
   en: "Exhaust Heat Exchanger Exhaust Bypass Valve A Position Sensor Performance"
-  ru: "Выпуск, теплообменник, выпуск, перепускной клапан A, датчик положения — нарушение работы"
+  ru: "Теплообменник отработавших газов, перепускной клапан A, датчик положения — нарушение работы"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -59865,7 +59865,7 @@
 - id: "P2C24"
   code: "P2C24"
   en: "Exhaust Heat Exchanger Exhaust Bypass Valve A Position Sensor Circuit Low"
-  ru: "Выпуск, теплообменник, выпуск, перепускной клапан A, датчик положения, цепь — низкий уровень"
+  ru: "Теплообменник отработавших газов, перепускной клапан A, датчик положения, цепь — низкий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -59873,7 +59873,7 @@
 - id: "P2C25"
   code: "P2C25"
   en: "Exhaust Heat Exchanger Exhaust Bypass Valve A Position Sensor Circuit High"
-  ru: "Выпуск, теплообменник, выпуск, перепускной клапан A, датчик положения, цепь — высокий уровень"
+  ru: "Теплообменник отработавших газов, перепускной клапан A, датчик положения, цепь — высокий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -60097,7 +60097,7 @@
 - id: "P2C41"
   code: "P2C41"
   en: "Fan 3 Performance/Stuck Off"
-  ru: "Вентилятор 3, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Вентилятор 3, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -60105,7 +60105,7 @@
 - id: "P2C42"
   code: "P2C42"
   en: "Fan 4 Performance/Stuck Off"
-  ru: "Вентилятор 4, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Вентилятор 4, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -60153,7 +60153,7 @@
 - id: "P2C48"
   code: "P2C48"
   en: "Coolant Pump C Control Circuit Performance/Stuck Off"
-  ru: "Насос охлаждающей жидкости C, цепь управления, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Насос охлаждающей жидкости C, цепь управления, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -60161,7 +60161,7 @@
 - id: "P2C49"
   code: "P2C49"
   en: "Coolant Pump D Control Circuit Performance/Stuck Off"
-  ru: "Насос охлаждающей жидкости D, цепь управления, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Насос охлаждающей жидкости D, цепь управления, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -60753,7 +60753,7 @@
 - id: "P2C93"
   code: "P2C93"
   en: "Hybrid/EV Battery Contactor Control Supply Circuit Range/Performance"
-  ru: "ВВБ, контактор, управление, питание, цепь — выход за диапазон или нарушение работы"
+  ru: "Цепь питания управления контактором ВВБ — выход за диапазон или нарушение работы"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -60761,7 +60761,7 @@
 - id: "P2C94"
   code: "P2C94"
   en: "Hybrid/EV Battery Contactor Control Supply Circuit Low"
-  ru: "ВВБ, контактор, управление, питание, цепь — низкий уровень"
+  ru: "Цепь питания управления контактором ВВБ — низкий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -60769,7 +60769,7 @@
 - id: "P2C95"
   code: "P2C95"
   en: "Hybrid/EV Battery Contactor Control Supply Circuit High"
-  ru: "ВВБ, контактор, управление, питание, цепь — высокий уровень"
+  ru: "Цепь питания управления контактором ВВБ — высокий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -61929,7 +61929,7 @@
 - id: "P2D26"
   code: "P2D26"
   en: "Coolant Pump E Control Circuit Performance/Stuck Off"
-  ru: "Насос охлаждающей жидкости E, цепь управления, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Насос охлаждающей жидкости E, цепь управления, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -61937,7 +61937,7 @@
 - id: "P2D27"
   code: "P2D27"
   en: "Coolant Pump F Control Circuit Performance/Stuck Off"
-  ru: "Насос охлаждающей жидкости F, цепь управления, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Насос охлаждающей жидкости F, цепь управления, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -62697,7 +62697,7 @@
 - id: "P2D86"
   code: "P2D86"
   en: "Fuel Temperature Sensor A/B Correlation"
-  ru: "Топливо, датчик температуры A/B — рассогласование"
+  ru: "Датчик температуры топлива A/B — рассогласование"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -63273,7 +63273,7 @@
 - id: "P2DCE"
   code: "P2DCE"
   en: "Control Pilot Charging Switch B Circuit/Open"
-  ru: "Переключатель зарядки B управляющего сигнала — обрыв цепи"
+  ru: "Переключатель B сигнальной линии управления зарядкой — обрыв цепи"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -63281,7 +63281,7 @@
 - id: "P2DCF"
   code: "P2DCF"
   en: "Control Pilot Charging Switch B Range/Performance"
-  ru: "Переключатель зарядки B управляющего сигнала — выход за диапазон или нарушение работы"
+  ru: "Переключатель B сигнальной линии управления зарядкой — выход за диапазон или нарушение работы"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -63289,7 +63289,7 @@
 - id: "P2DD0"
   code: "P2DD0"
   en: "Control Pilot Charging Switch B Circuit Low"
-  ru: "Цепь переключателя зарядки B управляющего сигнала — низкий уровень"
+  ru: "Цепь переключателя B сигнальной линии управления зарядкой — низкий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -63297,7 +63297,7 @@
 - id: "P2DD1"
   code: "P2DD1"
   en: "Control Pilot Charging Switch B Circuit High"
-  ru: "Цепь переключателя зарядки B управляющего сигнала — высокий уровень"
+  ru: "Цепь переключателя B сигнальной линии управления зарядкой — высокий уровень"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -63305,7 +63305,7 @@
 - id: "P2DD2"
   code: "P2DD2"
   en: "Control Pilot Charging Switch B Intermittent/Erratic"
-  ru: "Переключатель зарядки B управляющего сигнала — прерывистый или нестабильный сигнал"
+  ru: "Переключатель B сигнальной линии управления зарядкой — прерывистый или нестабильный сигнал"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -63313,7 +63313,7 @@
 - id: "P2DD3"
   code: "P2DD3"
   en: "Control Pilot Charging Switch B Stuck Off"
-  ru: "Переключатель зарядки B управляющего сигнала — зависание в выключенном состоянии"
+  ru: "Переключатель B сигнальной линии управления зарядкой — зависание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -63321,7 +63321,7 @@
 - id: "P2DD4"
   code: "P2DD4"
   en: "Control Pilot Charging Switch B Stuck On"
-  ru: "Переключатель зарядки B управляющего сигнала — зависание во включённом состоянии"
+  ru: "Переключатель B сигнальной линии управления зарядкой — зависание во включённом состоянии"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -63369,7 +63369,7 @@
 - id: "P2DDA"
   code: "P2DDA"
   en: "EVAP System Leak Detection Pump Performance/Stuck Off"
-  ru: "Насос обнаружения утечек EVAP, нарушение работы или заклинивание в выключенном состоянии"
+  ru: "Насос обнаружения утечек EVAP, нарушение работы или заклинивание в положении «выключено»"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -75065,7 +75065,7 @@
 - id: "U3018"
   code: "U3018"
   en: "Control Module Input Power Circuit A/B Correlation"
-  ru: "Блок управления, вход, мощность, цепь A/B — рассогласование"
+  ru: "Блок управления, цепь входного питания A/B — рассогласование"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -75073,7 +75073,7 @@
 - id: "U3019"
   code: "U3019"
   en: "Control Module Input Power Circuit B/C Correlation"
-  ru: "Блок управления, вход, мощность, цепь, B/C — рассогласование"
+  ru: "Блок управления, цепь входного питания, B/C — рассогласование"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -75153,7 +75153,7 @@
 - id: "U3023"
   code: "U3023"
   en: "Control Module Input Power Circuit A - Ignition Input On/Start Circuit Correlation"
-  ru: "Блок управления, вход, мощность, цепь A — зажигание, вход, включение или запуск, цепь — рассогласование"
+  ru: "Блок управления, цепь входного питания A — входная цепь зажигания при включении или запуске — рассогласование"
   source: "obdex"
   status: "provisional"
   machine_translated: true
@@ -75161,7 +75161,7 @@
 - id: "U3024"
   code: "U3024"
   en: "Control Module Input Power Circuit B - Ignition Input On/Start Circuit Correlation"
-  ru: "Блок управления, вход, мощность, цепь B — зажигание, вход, включение или запуск, цепь — рассогласование"
+  ru: "Блок управления, цепь входного питания B — входная цепь зажигания при включении или запуске — рассогласование"
   source: "obdex"
   status: "provisional"
   machine_translated: true

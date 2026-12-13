@@ -113,4 +113,57 @@ public class StageTwoWindow
         }
         finally {window.Close(); lifetime.Cancel();await running;root.Delete(true);}
     }
+    [AvaloniaFact]
+    public async Task E12WindowHistory()
+    {
+        var root=Directory.CreateTempSubdirectory();
+        var paths=new Locations(root.FullName,Path.Combine(root.FullName,"sessions"),true);
+        using var lifetime=CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var vm=new Workspace(paths,39159);
+        var config=new Scenario(Announce:true,DelayMin:0,DelayMax:0);
+        var server=new Server(new(IPAddress.Loopback,39159),new(vm.Data,"zeekr001-2024"),config);
+        var running=server.RunAsync(lifetime.Token);
+        var window=new Shell(vm,new Cards(),automatic:false);
+        async Task<Guid> Read()
+        {
+            using var output=new StringWriter();
+            using var error=new StringWriter();
+            var trace=Path.Combine(Environment.GetEnvironmentVariable("Z001_TRACE_DIR")??root.FullName,Guid.NewGuid()+".jsonl");
+            var exit=await Cli.Commands.Run(["dtc","--all","--json","--sessions",paths.Sessions,
+                "--port","39159","--trace",trace],output,error,lifetime.Token);
+            Assert.True(exit==0,error.ToString());
+            return System.Text.Json.Nodes.JsonNode.Parse(output.ToString())!["session"]!.GetValue<Guid>();
+        }
+        try
+        {
+            Guid a=await Read();
+            server.Configure(config with { Changed=true });
+            Guid b=await Read();
+            lifetime.Cancel();
+            await running;
+            window.Show();
+            vm.AcceptCommand.Execute(null);
+            vm.Open(b,false);
+            window.Navigate(1);
+            window.UpdateLayout();
+            window.GetVisualDescendants().OfType<Button>().Single(x=>x.Content as string==vm.Text("compareLast"))
+                .Command!.Execute(null);
+            Assert.NotNull(vm.Difference);
+            Assert.Equal("0A001C",Assert.Single(vm.Difference.Appeared).Code);
+            Assert.Equal("C10187",Assert.Single(vm.Difference.Disappeared).Code);
+            var expected=vm.Difference.Remaining.Count;
+            vm.Open(a,true);
+            Assert.Equal(expected,vm.Difference!.Remaining.Count);
+            var fault=Assert.Single(vm.Check!.Codes,x=>x.Permanent);
+            Assert.Equal(2,FaultCheck.History(vm.Checks,vm.Check.Vin,fault).Count);
+            vm.Notes.Save(fault.Code,"E12");
+            window.Navigate(3);
+            window.UpdateLayout();
+            Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(),
+                b=>b.Text?.Contains(vm.Text("checks")+"   2")==true);
+            Assert.Equal("E12",window.GetVisualDescendants().OfType<TextBox>().Single(x=>x.Name=="UserNote").Text);
+            Assert.Equal(2,server.Activations);
+        }
+        finally {window.Close(); lifetime.Cancel();await running;root.Delete(true);}
+    }
 }

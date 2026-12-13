@@ -42,9 +42,9 @@ internal static class ReleaseEvidence
             (string?)n.Attribute("outcome")=="Passed").Select(n=>(string)n.Attribute("testName")!).Order().ToList();
         string[] groups = ["ArchitectureTests","GuardTests IlSafetyTests IsolationTests","CliTests ExchangeTests",
             "TraceTests TraceViolationTests","CatalogTests DataIntegrityTests","InspectionTests WindowTests",
-            "InspectionTests PeriodicLateReplies","E08","E09","WindowTests ResourceTests"];
-        using var report = File.CreateText(Path.Combine(folder,"E-01-E-10.md"));
-        report.WriteLine($"# Этап 1 · пройдено тестов {tests.Count}");
+            "InspectionTests PeriodicLateReplies","E08","E09","WindowTests ResourceTests","E11 BookTests DtcTests ScenarioTests","E12"];
+        using var report = File.CreateText(Path.Combine(folder,"E-01-E-12.md"));
+        report.WriteLine($"# Этап 2 · пройдено тестов {tests.Count}");
         for (int i=0;i<groups.Length;i++)
         {
             var names=groups[i].Split(' ');

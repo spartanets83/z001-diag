@@ -39,6 +39,7 @@ void Check()
     Directory.CreateDirectory(traces);
     Environment.SetEnvironmentVariable("Z001_TRACE_DIR", traces);
     Environment.SetEnvironmentVariable("Z001_SCREENSHOTS", Path.GetFullPath(Path.Combine(artifacts,"screenshots")));
+    Environment.SetEnvironmentVariable("Z001_TRANSLATION_SAMPLE",Path.GetFullPath(Path.Combine(artifacts,"translation-sample.md")));
     Run("test", solution, "--no-build", "-c", "Debug", "--collect", "XPlat Code Coverage",
         "--results-directory", results, "--logger", "trx;LogFileName=tests.trx");
     CheckCoverage(results);
