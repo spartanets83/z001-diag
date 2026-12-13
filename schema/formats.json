@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "source",
+      "status",
+      "length"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^(0x[0-9A-F]{4}-)?([0-9A-F]{2}|[0-9A-F]{4})$"
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "status": {
+        "enum": [
+          "verified",
+          "provisional",
+          "experimental",
+          "unknown"
+        ]
+      },
+      "code": {
+        "type": "string",
+        "minLength": 1
+      },
+      "length": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 65535
+      },
+      "demo": {
+        "type": "boolean"
+      },
+      "field": {
+        "type": "string"
+      },
+      "signal": {
+        "type": "string"
+      }
+    }
+  }
+}
