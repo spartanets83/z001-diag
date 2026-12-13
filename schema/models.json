@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "source",
+      "status",
+      "vin",
+      "modules",
+      "groups",
+      "common",
+      "signals",
+      "dtcs"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "status": {
+        "enum": [
+          "verified",
+          "provisional",
+          "experimental",
+          "unknown"
+        ]
+      },
+      "vin": {
+        "pattern": "^XXX[A-Z0-9]{14}$"
+      },
+      "modules": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true
+      },
+      "groups": {
+        "type": "integer"
+      },
+      "common": {
+        "type": "object"
+      },
+      "signals": {
+        "type": "object"
+      },
+      "dtcs": {
+        "type": "object"
+      },
+      "sleeping": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true
+      }
+    }
+  }
+}

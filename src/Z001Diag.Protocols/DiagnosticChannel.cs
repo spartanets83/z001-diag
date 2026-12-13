@@ -1,0 +1,218 @@
+using System.Buffers.Binary;
+using System.Diagnostics;
+using System.Net;
+using System.Net.Sockets;
+using System.Threading.Channels;
+
+namespace Z001Diag.Protocols;
+
+public sealed record DiagReply(ushort Source, byte[] Bytes, byte? Nack = null);
+public interface IDiagChannel
+{
+    Task<IReadOnlyList<DiagReply>> ReadAsync(ushort target, ReadRequest request, CancellationToken token);
+}
+
+public interface IExchangeLog
+{
+    void Frame(bool tx, DoipFrame frame, IPEndPoint peer, bool udp);
+    void Operation(bool opened);
+    void Operation(bool opened, OperationContext state) => Operation(opened);
+}
+
+public sealed class RoutingRefused(byte code) : IOException($"Routing activation 0x{code:X2}: {Describe(code)}")
+{
+    public byte Code => code;
+    private static string Describe(byte code) => code switch
+    {
+        0 => "unknown tester address",
+        1 => "all connections occupied",
+        2 => "different source on this connection",
+        3 => "tester already connected",
+        4 => "authentication required",
+        5 => "confirmation rejected",
+        6 => "unsupported activation type",
+        7 => "secure connection required",
+        0x11 => "confirmation pending",
+        _ => "gateway refused activation"
+    };
+}
+
+public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
+{
+    private readonly Socket socket;
+    private readonly IPEndPoint peer;
+    private readonly ReadOnlyGuard guard;
+    private readonly ushort tester;
+    private readonly IExchangeLog log;
+    private readonly CancellationTokenSource lifetime = new();
+    private readonly Channel<DoipFrame> inbox = Channel.CreateBounded<DoipFrame>(256);
+    private readonly RequestQueue operation = new();
+    private readonly SemaphoreSlim writer = new(1);
+    private readonly Stopwatch clock = Stopwatch.StartNew();
+    private readonly RequestLoad load = new();
+    private readonly Task receiver;
+    private int disposed;
+    private readonly OperationContext context;
+    public IPAddress Address => peer.Address;
+    public ushort Gateway { get; private set; }
+
+    private DiagnosticChannel(Socket socket, ushort tester, ReadOnlyGuard guard, IExchangeLog log, OperationContext context)
+    {
+        this.socket = socket;
+        this.tester = tester;
+        this.guard = guard;
+        this.log = log;
+        this.context = context;
+        peer = (IPEndPoint)socket.RemoteEndPoint!;
+        receiver = ReceiveAsync();
+    }
+
+    public static async Task<DiagnosticChannel> OpenAsync(Discovery discovery, IEnumerable<IPAddress> candidates,
+        ushort tester, ReadOnlyGuard guard, IExchangeLog log, OperationContext context, CancellationToken token)
+    {
+        var channel = new DiagnosticChannel(await discovery.ConnectTcpAsync(candidates, token), tester, guard, log, context);
+        try
+        {
+            byte[] activation = new byte[7];
+            BinaryPrimitives.WriteUInt16BigEndian(activation, tester);
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+            timeout.CancelAfter(TimeSpan.FromSeconds(1));
+            await channel.SendAsync(new(5, activation), default, timeout.Token);
+            var reply = await channel.inbox.Reader.ReadAsync(timeout.Token);
+            if (reply.Type != 6 || reply.Payload.Length is not (9 or 13) || reply.Source != tester)
+                throw new InvalidDataException("Invalid routing activation response.");
+            if (reply.Payload[4] != 0x10) throw new RoutingRefused(reply.Payload[4]);
+            channel.Gateway = reply.Target;
+            return channel;
+        }
+        catch
+        {
+            await channel.DisposeAsync();
+            throw;
+        }
+    }
+
+    private async Task ReceiveAsync()
+    {
+        try
+        {
+            while (!lifetime.IsCancellationRequested)
+            {
+                var frame = await GuardedSocket.ReceiveAsync(socket, lifetime.Token);
+                log.Frame(false, frame, peer, false);
+                if (frame.Type == 7 && frame.Payload.IsEmpty)
+                {
+                    byte[] address = new byte[2];
+                    BinaryPrimitives.WriteUInt16BigEndian(address, tester);
+                    await SendAsync(new(8, address), default, lifetime.Token);
+                }
+                else if (frame.Type != 0x8002)
+                    await inbox.Writer.WriteAsync(frame, lifetime.Token);
+            }
+        }
+        catch (Exception error) when (error is IOException or SocketException or OperationCanceledException or ObjectDisposedException)
+        {
+            inbox.Writer.TryComplete(error);
+        }
+        finally { inbox.Writer.TryComplete(); }
+    }
+
+    private async Task SendAsync(DoipFrame frame, OperationContext state, CancellationToken token)
+    {
+        await writer.WaitAsync(token);
+        try
+        {
+            await GuardedSocket.SendAsync(socket, frame, null, guard, tester, state, token);
+            log.Frame(true, frame, peer, false);
+        }
+        finally { writer.Release(); }
+    }
+
+    public Task<IReadOnlyList<DiagReply>> ReadAsync(ushort target, ReadRequest request, CancellationToken token) =>
+        ReadAsync(target, request, RequestPriority.User, token);
+
+    public async Task<IReadOnlyList<DiagReply>> ReadAsync(ushort target, ReadRequest request, RequestPriority priority, CancellationToken token)
+    {
+        await operation.EnterAsync(priority, token);
+        bool sent = false;
+        try
+        {
+            lifetime.Token.ThrowIfCancellationRequested();
+            log.Operation(true, context);
+            var dids = request.Uds[0] == 0x22 ? Enumerable.Range(0, request.Uds.Length / 2)
+                .Select(i => BinaryPrimitives.ReadUInt16BigEndian(request.Uds[(1 + 2 * i)..])).ToArray() : [];
+            long now() => clock.Elapsed.Ticks / 10;
+            long wait;
+            while ((wait = load.RequiredDelayUs(now(), context.Moving, dids)) > 0)
+                await Task.Delay(TimeSpan.FromMilliseconds(Math.Max(1, Math.Ceiling(wait / 1000d))), token);
+            sent = true;
+            await SendAsync(request.ToFrame(tester, target), context with { Active = true }, token);
+            load.Record(now(), context.Moving, dids);
+            List<DiagReply> replies = [];
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
+            timeout.CancelAfter(TimeSpan.FromSeconds(1));
+            int pending = 0;
+            bool pendingBudgetStarted = false;
+            while (true)
+            {
+                DoipFrame frame;
+                try { frame = await inbox.Reader.ReadAsync(timeout.Token); }
+                catch (OperationCanceledException) when (!token.IsCancellationRequested && !lifetime.IsCancellationRequested)
+                {
+                    if (target != ReadOnlyGuard.Functional) Abort();
+                    return replies;
+                }
+                if (frame.Type is not (0x8001 or 0x8003) || frame.Payload.Length < 5 ||
+                    frame.Target != tester || (target != ReadOnlyGuard.Functional && frame.Source != target &&
+                    !(frame.Type == 0x8003 && frame.Source == Gateway))) continue;
+                if (frame.Type == 0x8003) return [new(frame.Source, [], frame.Uds[0])];
+                if (frame.Uds[0] == 0x7f)
+                {
+                    if (frame.Uds.Length != 3 || frame.Uds[1] != request.Uds[0]) continue;
+                    if (frame.Uds[2] == 0x78)
+                    {
+                        if (++pending > 8) throw new InvalidDataException("Too many pending responses.");
+                        if (!pendingBudgetStarted)
+                        {
+                            timeout.CancelAfter(TimeSpan.FromSeconds(5));
+                            pendingBudgetStarted = true;
+                        }
+                        continue;
+                    }
+                }
+                else if (!Matches(request.Uds, frame.Uds)) continue;
+                pending = 0;
+                replies.Add(new(frame.Source, frame.Uds.ToArray()));
+                if (target != ReadOnlyGuard.Functional) return replies;
+            }
+        }
+        catch (GuardViolation) { throw; }
+        catch
+        {
+            if (sent) Abort();
+            throw;
+        }
+        finally
+        {
+            try { log.Operation(false); }
+            finally { operation.Leave(); }
+        }
+    }
+
+    private static bool Matches(ReadOnlySpan<byte> request, ReadOnlySpan<byte> response)
+    {
+        int echo = request[0] == 0x22 ? 2 : 1;
+        return response.Length > echo && response[0] == request[0] + 0x40 &&
+            response.Slice(1, echo).SequenceEqual(request.Slice(1, echo));
+    }
+
+    private void Abort() { lifetime.Cancel(); socket.Dispose(); }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (Interlocked.Exchange(ref disposed, 1) != 0) return;
+        Abort();
+        await receiver;
+        lifetime.Dispose();
+    }
+}

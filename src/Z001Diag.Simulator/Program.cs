@@ -1,0 +1,50 @@
+using System.Net;
+using System.Text.Json;
+using Z001Diag.Core;
+using Z001Diag.Simulator;
+
+try
+{
+    var options = new Dictionary<string, string>();
+    for (int i = 0; i < args.Length; i += 2)
+    {
+        if (i + 1 == args.Length || args[i] is not ("--ip" or "--port" or "--model" or "--groups" or "--scenario"))
+            throw new ArgumentException("Expected --ip, --port, --model, --groups or --scenario with a value.");
+        options.Add(args[i], args[i + 1]);
+    }
+    Catalog catalog = new();
+    Vehicle Make(string id) => new(catalog, id, options.TryGetValue("--groups", out var count) ? int.Parse(count) : null);
+    Scenario Settings(string path) => JsonSerializer.Deserialize<Scenario>(File.ReadAllText(path)) ?? throw new InvalidDataException(path);
+    var endpoint = new IPEndPoint(IPAddress.Parse(options.GetValueOrDefault("--ip", "127.0.0.1")), int.Parse(options.GetValueOrDefault("--port", "13400")));
+    var server = new Server(endpoint, Make(options.GetValueOrDefault("--model", "zeekr001-2024")),
+        options.TryGetValue("--scenario", out var scenario) ? Settings(scenario) : new());
+    using var lifetime = new CancellationTokenSource();
+    Console.CancelKeyPress += (_, e) => { e.Cancel = true; lifetime.Cancel(); };
+    var running = server.RunAsync(lifetime.Token);
+    if (running.IsCompleted) await running;
+    Console.WriteLine($"READY {endpoint}");
+    var commands = Task.Run(async () =>
+    {
+        while (await Console.In.ReadLineAsync(lifetime.Token) is string line)
+        {
+            var words = line.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+            try
+            {
+                switch (words)
+                {
+                    case ["model", var id]: server.Load(Make(id)); break;
+                    case ["scenario", var path]: server.Configure(Settings(path)); break;
+                    case ["fault", var nrc]: server.Configure(new(Nrc: Convert.ToByte(nrc, 16))); break;
+                    case ["disconnect"]: server.Disconnect(); break;
+                    case ["quit"]: lifetime.Cancel(); return;
+                    default: throw new ArgumentException("Expected model, scenario, fault, disconnect or quit.");
+                }
+                Console.WriteLine("OK");
+            }
+            catch (Exception e) { Console.Error.WriteLine(e.Message); }
+        }
+    });
+    await running;
+    return 0;
+}
+catch (Exception e) { Console.Error.WriteLine(e.Message); return 1; }

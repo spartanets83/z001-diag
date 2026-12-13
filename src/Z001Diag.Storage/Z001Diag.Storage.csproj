@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Z001Diag.Protocols/Z001Diag.Protocols.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "source",
+      "status",
+      "module",
+      "did",
+      "action",
+      "evidence"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "status": {
+        "enum": [
+          "verified",
+          "provisional",
+          "experimental",
+          "unknown"
+        ]
+      },
+      "module": {
+        "type": "string",
+        "pattern": "^(functional|[0-9A-Fa-f]{4})$"
+      },
+      "did": {
+        "type": "string",
+        "pattern": "^[0-9A-F]{4}$"
+      },
+      "action": {
+        "enum": [
+          "block",
+          "caution"
+        ]
+      },
+      "evidence": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

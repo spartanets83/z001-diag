@@ -1,0 +1,79 @@
+[
+  {
+    "id": "zeekr001-2021-ncm-86",
+    "years": [
+      2021,
+      2022,
+      2023
+    ],
+    "chemistry": "NCM",
+    "nominal_kwh": 86,
+    "voltage_class": 400,
+    "series_groups": null,
+    "rated_ah": null,
+    "status": "experimental",
+    "source": "cn-press-2024",
+    "evidence": "autohome/pcauto"
+  },
+  {
+    "id": "zeekr001-2021-ncm-100",
+    "years": [
+      2021,
+      2022,
+      2023
+    ],
+    "chemistry": "NCM",
+    "nominal_kwh": 100,
+    "voltage_class": 400,
+    "series_groups": 110,
+    "rated_ah": 242.73,
+    "status": "provisional",
+    "source": "polestar4-doip",
+    "evidence": "hanterill (110 групп у Zeekr-class 100 кВт·ч); polestar4-doip (110 групп, 242,73 А·ч на Polestar 4 с той же батареей)"
+  },
+  {
+    "id": "zeekr001-2023-qilin-140",
+    "years": [
+      2023
+    ],
+    "chemistry": "NCM",
+    "nominal_kwh": 140,
+    "voltage_class": 400,
+    "series_groups": null,
+    "rated_ah": null,
+    "status": "experimental",
+    "source": "cn-press-2024",
+    "evidence": "sina (2023, Qilin 140 кВт·ч)"
+  },
+  {
+    "id": "zeekr001-2024-qilin-100",
+    "years": [
+      2024
+    ],
+    "chemistry": "NCM",
+    "nominal_kwh": 100,
+    "voltage_class": 800,
+    "series_groups": null,
+    "rated_ah": null,
+    "max_c_rate": 4,
+    "status": "experimental",
+    "source": "cn-press-2024",
+    "customer_car": true,
+    "evidence": "sohu/pcauto/sina, 2024: 800 В на всех версиях, Qilin 100 кВт·ч до 4C"
+  },
+  {
+    "id": "zeekr001-2024-shenxing-95",
+    "years": [
+      2024
+    ],
+    "chemistry": "LFP",
+    "nominal_kwh": 95,
+    "voltage_class": 800,
+    "series_groups": null,
+    "rated_ah": null,
+    "max_c_rate": 5,
+    "status": "experimental",
+    "source": "cn-press-2024",
+    "evidence": "u-car.com.tw, pcauto: Shenxing 95 кВт·ч, 5C, 10–80 % за 11,5 мин"
+  }
+]

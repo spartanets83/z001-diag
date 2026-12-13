@@ -1,0 +1,118 @@
+[
+  {
+    "id": "cell_delta_mv",
+    "definition": {
+      "NCM": {
+        "normal_max": 20,
+        "attention_max": 40,
+        "conditions": "|I| < 5 A, SOC 20–90 %"
+      },
+      "LFP": {
+        "normal_max": 15,
+        "attention_max": 30,
+        "conditions": "|I| < 5 A, SOC 30–80 %"
+      }
+    },
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "single_cell_deviation_mv",
+    "definition": {
+      "normal_max": 10,
+      "attention_max": 20,
+      "sigma": 3,
+      "conditions": "покой"
+    },
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "temperature_spread_c",
+    "definition": {
+      "normal_max": 5,
+      "attention_max": 8
+    },
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "isolation_ohm_per_volt",
+    "definition": {
+      "normal_min": 500,
+      "attention_min": 100,
+      "note": "UNECE R100 / GB 18384: 100 Ом/В — минимум для DC"
+    },
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "soh_percent",
+    "definition": {
+      "normal_min": 90,
+      "attention_min": 80
+    },
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "capacity_estimate",
+    "definition": {
+      "min_delta_soc_percent": 30,
+      "temp_c": [
+        10,
+        40
+      ],
+      "max_gap_s": 120
+    },
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "lv_rest_v",
+    "definition": {
+      "normal_min": 12.4,
+      "attention_min": 12.0,
+      "conditions": "DC-DC выключен"
+    },
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "lv_dcdc_v",
+    "definition": {
+      "normal": [
+        13.2,
+        14.8
+      ],
+      "attention": [
+        12.6,
+        13.2
+      ],
+      "bad_below": 12.6,
+      "bad_above": 15.0
+    },
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "safe6",
+    "definition": {
+      "warn_below_v": 12.0,
+      "stop_long_ops_below_v": 11.8
+    },
+    "source": "project",
+    "status": "experimental"
+  },
+  {
+    "id": "reference",
+    "source": "qq-teardown",
+    "definition": {
+      "what": "Официальный разбор Zeekr 001 после 320 тыс. км",
+      "soh_percent": 91,
+      "cell_delta_mv": 19,
+      "source": "news.qq.com, 21.06.2024"
+    },
+    "status": "experimental"
+  }
+]
