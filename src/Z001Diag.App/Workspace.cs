@@ -65,8 +65,17 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
     }
     public string Text(string key) => TransportMessage.Text(key, Settings.Russian) ?? (Settings.Russian ? ru : en).GetValueOrDefault(key, "—");
 
-    public Workspace(Locations paths)
+    private readonly int? simulatorPort;
+    private FaultReader? reader;
+    public FaultCheck? Check { get; private set; }
+    public FaultDiff? Difference { get; private set; }
+    public List<FaultCheck> Checks { get; private set; }=[];
+    public DtcNotes Notes => new(Paths);
+    public bool HasFaults => Check!=null;
+
+    public Workspace(Locations paths,int? simulatorPort=null)
     {
+        this.simulatorPort=simulatorPort;
         Settings = paths.Load<Preferences>(() => Warning = "invalid");
         Paths = paths;
         Log = new(paths.Config);
@@ -135,6 +144,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         if (Warning is not ("invalid" or "unsafe")) Warning = "";
         Refusal = null;
         History.Clear();
+        Check=null; Checks=[]; Difference=null;
         SavedState = null; Modules = []; Fields = []; Passport = null; Reveal = false;
         Changed?.Invoke();
         try
@@ -158,9 +168,10 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
             if (!ValidTester(tester)) throw new InvalidDataException();
             trace = new(TracePath,adapter.Address,ip ?? IPAddress.Parse((string)settings["gateway_ips"]![0]!["ip"]!),
                 Connection.Hex(tester),profile,demo);
-            Link = new(Data,profile,adapter,ip,trace,trace.Reject,Safety,tester:Connection.Hex(tester)) { Notify = StepChanged, Fault = f => History.Add(f.ToString()) };
+            Link = new(Data,profile,adapter,ip,trace,trace.Reject,Safety,port:IPAddress.IsLoopback(adapter.Address)?simulatorPort:null,tester:Connection.Hex(tester)) { Notify = StepChanged, Fault = f => History.Add(f.ToString()) };
             await Link.Connect(CancellationToken.None);
             Session.Identify(Link.Vin,profile);
+            reader=new(Data,Link,demo || IPAddress.IsLoopback(adapter.Address));
             Log.Write(Event.Connected,identifier:Link.Vin);
         }
         catch (Exception e) { await CloseConnection(); Error(e); }
@@ -190,8 +201,23 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         int position = 0;
         int op = ++operationId;
         var last = Environment.TickCount64;
-        var inspection = new Inspection(Data, Link, Link.Vin, Link.Gateway, Profile)
+        Inspection? inspection=null;
+        Difference=null;
+        if (full) Check=null;
+        inspection = new Inspection(Data, Link, Link.Vin, Link.Gateway, Profile)
         {
+            Reader=reader,
+            BeginCheck=(vin,profile)=>
+            {
+                int id=db.BeginCheck(vin,profile);
+                CheckStorage.Attach(db,reader!,id,()=>inspection!.Check!);
+                return id;
+            },
+            EndCheck=check=>
+            {
+                Check=check;
+                db.SaveCheck(check.Id,check,check.State);
+            },
             SaveModule = m => db.Module(m.Address,m),
             SaveField = f => db.Reading(op,++position,f.Address,f.Did,Convert.FromHexString(f.Raw),f),
             Progress = value =>
@@ -202,6 +228,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
                 Changed?.Invoke();
             }
         };
+
         Modules = inspection.Modules;
         Fields = inspection.Fields;
         Changed?.Invoke();
@@ -210,6 +237,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
             Passport = await inspection.Run(full, token);
             db.Identify(Passport.Vin,Passport.Profile);
             db.Passport(Passport);
+            if (full) ReloadChecks();
             if (Passport.Profile == "sea") Warning = "warningProfile";
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { Warning = "cancelled"; }
@@ -235,21 +263,62 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
                 throw new InvalidDataException();
             if (compare)
             {
-                if (Passport == null || passport == null || Passport.Vin != passport.Vin || Passport.Vin.Length != 17)
-                { Warning = "different"; return; }
-                Changes = Inspection.Compare(Data,passport,Passport,modules,Modules,fields,Fields).ToList();
+                Changes=null;
+                Difference=null;
+                var before=CheckStorage.Load(db).FirstOrDefault();
+                if (Check!=null && before!=null && FaultCheck.SameVehicle(before.Vin,Check.Vin))
+                    Difference=FaultCheck.Compare(before,Check);
+                if (Passport!=null && passport!=null && FaultCheck.SameVehicle(Passport.Vin,passport.Vin))
+                    Changes=Inspection.Compare(Data,passport,Passport,modules,Modules,fields,Fields).ToList();
+                Warning=Changes==null && Difference==null?"different":"";
                 return;
             }
             if (Link != null) return;
             var header = db.Header();
             if (header.State is not ("complete" or "interrupted" or "partial")) throw new InvalidDataException();
             SavedState = header.State; Warning = "";
+            Check=CheckStorage.Load(db).FirstOrDefault();
+            Difference=null;
+            ReloadChecks();
             Passport = passport; Modules = modules; Fields = fields; Demo = header.Demo;
             Reveal = false; Changes = null;
             TracePath = Library.Trace(id);
         }
         catch (Exception error) { Log.Write(Event.FileError,error); Warning = "invalid"; }
         finally { Changed?.Invoke(); }
+    }
+
+    private void ReloadChecks() => Checks=Check==null?[]:
+        CheckStorage.History(Library,Check.Vin,e=>Log.Write(Event.FileError,e));
+
+    [RelayCommand]
+    private void Previous()
+    {
+        if (Check==null) return;
+        ReloadChecks();
+        var before=Checks.FirstOrDefault(x=>x.At<Check.At);
+        Difference=null;
+        if (before==null) Warning="noPrevious";
+        else { Warning=""; Difference=FaultCheck.Compare(before,Check); }
+        Changed?.Invoke();
+    }
+
+    [RelayCommand(IncludeCancelCommand=true)]
+    private async Task DetailAsync(Fault fault,CancellationToken token)
+    {
+        if (Working || reader==null || Session==null || Check==null || !Check.Codes.Contains(fault)) return;
+        Working=true; Warning=""; Operation="details";
+        Changed?.Invoke();
+        try
+        {
+            var detail=await reader.Details(fault.Address,fault.Code,token);
+            Session.SaveDetails(Check.Id,fault.Address,fault.Code,detail);
+            Check.Details.RemoveAll(x=>x.Address==fault.Address && x.Code==fault.Code);
+            Check.Details.Add(detail);
+        }
+        catch (OperationCanceledException) when(token.IsCancellationRequested) { Warning="cancelled"; }
+        catch (Exception e) { Error(e); if (!Online) await CloseConnection(); }
+        finally { Finish(); }
     }
 
     public async Task Tick()
@@ -274,7 +343,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
     private async Task CloseConnection()
     {
         if (Link != null) await Link.DisposeAsync();
-        Link = null;
+        Link = null; reader=null;
         trace?.Dispose(); trace = null;
         Demo = false; Reveal = false;
         if (Session != null)
@@ -294,6 +363,8 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
     }
     private async Task StopWork()
     {
+        DetailCommand.Cancel();
+        if (DetailCommand.ExecutionTask is { } detail) await detail;
         ScanCommand.Cancel();
         if (ScanCommand.ExecutionTask is { } scan) await scan;
         if (ConnectCommand.ExecutionTask is { } connect) await connect;

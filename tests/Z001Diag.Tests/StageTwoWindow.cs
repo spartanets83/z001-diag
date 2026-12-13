@@ -1,0 +1,116 @@
+using System.Diagnostics;
+using System.Net;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.VisualTree;
+using Z001Diag.App;
+using Z001Diag.Core;
+using Z001Diag.Protocols;
+using Z001Diag.Simulator;
+using Z001Diag.Storage;
+
+namespace Z001Diag.Tests;
+
+public class StageTwoWindow
+{
+    private sealed class Cards:ICards
+    {
+        public IEnumerable<Card> Enumerate()=>[new("sim","ENET",true,true,SelectedAdapter.Find(IPAddress.Loopback))];
+    }
+
+    [AvaloniaFact]
+    public async Task E11FullCheck()
+    {
+        var root=Directory.CreateTempSubdirectory();
+        var paths=new Locations(root.FullName,Path.Combine(root.FullName,"sessions"),true);
+        using var lifetime=CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var vm=new Workspace(paths,39157);
+        var data=vm.Data;
+        bool perf=Environment.GetEnvironmentVariable("Z001_PERF")!=null;
+        int delay=perf?50:0;
+        var server=new Server(new(IPAddress.Loopback,39157),new(data,"zeekr001-2024"),
+            new(Announce:true,DelayMin:delay,DelayMax:delay,Stress:perf));
+        var running=server.RunAsync(lifetime.Token);
+        var window=new Shell(vm,new Cards(),automatic:false);
+        try
+        {
+            window.Show();
+            vm.AcceptCommand.Execute(null);
+            await vm.ConnectCommand.ExecuteAsync(false);
+            Assert.True(vm.Online,vm.Warning);
+            window.Navigate(1);
+            var timer=Stopwatch.StartNew();
+            await vm.ScanCommand.ExecuteAsync(true);
+            timer.Stop();
+            Assert.NotNull(vm.Check);
+            Assert.Equal("complete",vm.Check.State);
+            Assert.Equal(perf?324:124,vm.Check.Codes.Count);
+            var trace=new TraceFile(vm.TracePath!);
+            Assert.Empty(trace.Audit(data.Hazards));
+            Assert.DoesNotContain(trace.Records,r=>(string?)r["dir"]=="tx" && ((string?)r["uds"])?[..2]=="19"
+                && (string?)r["uds"] is not ("1902FF" or "190A" or "1915"));
+            if (Environment.GetEnvironmentVariable("Z001_PERF") is string report)
+            {
+                var counts=vm.Check.Codes.GroupBy(c=>c.Module).Where(g=>g.Count()>=20).Select(g=>$"{g.Key} {g.Count()}").ToArray();
+                Assert.Equal(5,counts.Length);
+                File.WriteAllText(report,$"zeekr001-2024, 50 ms, {string.Join(", ",counts)}, {vm.Fields.Count} DID, {vm.Check.Codes.Count} DTC, {timer.Elapsed.TotalSeconds:F2} s");
+            }
+            var fault=vm.Check.Codes.Single(c=>c.Sae=="P0AA6-1C");
+            Assert.True(fault.Permanent);
+            window.Navigate(3);
+            await vm.DetailCommand.ExecuteAsync(fault);
+            Assert.Equal("16980",Assert.Single(vm.Check.Details).Snapshots[0].Value);
+            var folder=Directory.CreateDirectory(Environment.GetEnvironmentVariable("Z001_SCREENSHOTS")??root.FullName);
+            foreach (bool russian in new[]{true,false})
+            foreach (int theme in new[]{1,2})
+            foreach (int width in new[]{1280,1920})
+            {
+                vm.Settings.Russian=russian;
+                vm.Settings.Theme=theme;
+                window.Width=width;
+                window.Height=width==1280?720:1080;
+                vm.Save();
+                foreach (string view in new[]{"codes","network"})
+                {
+                    window.UpdateLayout();
+                    var button=window.GetVisualDescendants().OfType<Button>().Single(b=>b.Content as string==vm.Text(view));
+                    button.Command!.Execute(null);
+                    window.UpdateLayout();
+                    var labels=window.GetVisualDescendants().OfType<TextBlock>().Select(t=>t.Text).ToList();
+                    Assert.Contains(labels,t=>t!=null && t.Contains(view=="codes"?"P0AA6-1C":"WAM"));
+                    Assert.Contains(vm.Text("readOnly"),labels);
+                    using var frame=window.CaptureRenderedFrame();
+                    Assert.Equal(width,frame!.PixelSize.Width);
+                    Assert.Equal((int)window.Height,frame.PixelSize.Height);
+                    var name=$"dtc-{view}-{(russian?"ru":"en")}-{(theme==1?"light":"dark")}-{width}.png";
+                    frame.Save(Path.Combine(folder.FullName,name),Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+                }
+            }
+            window.GetVisualDescendants().OfType<Button>().Single(b=>b.Content as string==vm.Text("codes")).Command!.Execute(null);
+            window.UpdateLayout();
+            var select=window.GetVisualDescendants().OfType<ComboBox>().ToList();
+            select[0].SelectedItem="BECM";
+            window.UpdateLayout();
+            Assert.Equal(2,window.GetVisualDescendants().OfType<ListBox>().Single(c=>c.Name=="FaultList").ItemCount);
+            window.GetVisualDescendants().OfType<ComboBox>().Last().SelectedIndex=7;
+            window.UpdateLayout();
+            Assert.Equal(1,window.GetVisualDescendants().OfType<ListBox>().Single(c=>c.Name=="FaultList").ItemCount);
+            window.GetVisualDescendants().OfType<CheckBox>().Single(c=>c.Name=="RawFaults").IsChecked=true;
+            window.UpdateLayout();
+            Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(),b=>b.Text=="0AA61C");
+            var text=window.GetVisualDescendants().OfType<TextBox>().Single(c=>c.Name=="UserNote");
+            text.Text="test note";
+            window.GetVisualDescendants().OfType<Button>().Single(b=>b.Content as string==vm.Text("save")).Command!.Execute(null);
+            Assert.Equal("test note",vm.Notes.Get("0AA61C"));
+            if (Environment.GetEnvironmentVariable("Z001_TRACE_DIR") is string traces)
+                File.Copy(vm.TracePath!,Path.Combine(traces,"full.jsonl"));
+            var id=vm.Session!.Id;
+            await vm.DisconnectCommand.ExecuteAsync(null);
+            vm.Open(id,false);
+            Assert.NotNull(vm.Check);
+            Assert.Equal("7",Assert.Single(vm.Check.Details).Extended[0].Value);
+        }
+        finally {window.Close(); lifetime.Cancel();await running;root.Delete(true);}
+    }
+}

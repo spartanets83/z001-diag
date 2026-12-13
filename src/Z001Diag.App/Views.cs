@@ -22,7 +22,7 @@ public sealed partial class Shell
             if (!vm.Working)
             {
                 row.Children.Add(Command("scan",vm.ScanCommand,false));
-                row.Children.Add(Command("full",vm.ScanCommand,true,true));
+                row.Children.Add(Command(vm.HasFaults?"repeat":"full",vm.ScanCommand,true,true));
             }
             row.Children.Add(Command("disconnect",vm.DisconnectCommand));
         }
@@ -38,6 +38,7 @@ public sealed partial class Shell
     {
         var panel=Column(Operations());
         if (!vm.Online && vm.TracePath != null) panel.Children.Add(Label(T("previous"),15,Sub));
+        if (vm.Check!=null) panel.Children.Add(Tiles(vm.Check));
         if (vm.SavedState is "partial" or "interrupted") panel.Children.Add(Label(T(vm.SavedState+"Reason"),14,Sub));
         if (vm.Passport is not { } p)
         {
@@ -70,7 +71,7 @@ public sealed partial class Shell
         Item("software",p.Software,"release");
         Item("odometer",p.Odometer==null?null:p.Odometer+" "+T("km"),"odometer");
         Item("blocks",p.Blocks.ToString());
-        Item("errors",p.Errors+(p.Complete?"":" · "+T("partial")));
+        Item("errors",vm.Check==null?T("notChecked"):vm.Check.Codes.Count.ToString());
         Item("date",p.Date.ToLocalTime().ToString(vm.Settings.Russian?"dd.MM.yyyy HH:mm":"yyyy-MM-dd HH:mm"));
         panel.Children.Add(Box(Column(Label(p.Model,21,Accent,true),rows)));
         panel.Children.Add(Box(Column(Label($"{T("confidence")}   {p.Confidence}%",16,Ink,true),
@@ -95,11 +96,14 @@ public sealed partial class Shell
     private Control ModuleView()
     {
         var panel=Column(Operations());
+        if (onlySilent) panel.Children.Add(ActionButton(T("resetFilter"),()=>{onlySilent=false;RenderPage();}));
         if (vm.Modules.Count==0) { panel.Children.Add(Box(Label(T(vm.Online?"scan":"empty"),16,Sub)));return panel; }
-        var module=vm.Modules.FirstOrDefault(m=>m.Address==selected)??vm.Modules[0];
+        var visible=vm.Modules.Where(m=>!onlySilent || m.Status=="no-response").ToList();
+        if (visible.Count==0) return panel;
+        var module=visible.FirstOrDefault(m=>m.Address==selected)??visible[0];
         var list=Column();
         list.Spacing=3;
-        foreach (var m in vm.Modules)
+        foreach (var m in visible)
         {
             var item=ActionButton("",()=>{ selected=m.Address;RenderPage(); });
             item.HorizontalAlignment=HorizontalAlignment.Stretch;
@@ -133,6 +137,7 @@ public sealed partial class Shell
         var panel=Column();
         var entries=vm.Library.List(_=>panel.Children.Add(Label(T("invalid")))).ToList();
         if (entries.Count==0) panel.Children.Add(Box(Label(T("noSession"),16,Sub)));
+        if (vm.Check!=null && vm.Difference!=null) panel.Children.Add(Tiles(vm.Check));
         if (vm.Changes!=null)
         {
             var changes=Column(Label(T(vm.Changes.Count==0?"same":"compare"),16,Accent,true));
@@ -145,7 +150,7 @@ public sealed partial class Shell
             var actions=Row(Label((entry.Demo?T("demo")+"   ":"")+AppLog.Mask(entry.Vin),15,Accent,true),
                 Label(ProfileName(entry.Profile)),Label(entry.Started.ToLocalTime().ToString(vm.Settings.Russian?"dd.MM.yyyy HH:mm":"yyyy-MM-dd HH:mm")));
             if (vm.Link==null) actions.Children.Add(ActionButton(T("open"),()=>{vm.Open(entry.Id,false);Navigate(1);}));
-            if (vm.Passport!=null) actions.Children.Add(ActionButton(T("compare"),()=>vm.Open(entry.Id,true)));
+            if (vm.Passport!=null || vm.Check!=null) actions.Children.Add(ActionButton(T("compare"),()=>vm.Open(entry.Id,true)));
             if (entry.Id!=vm.Session?.Id) actions.Children.Add(ActionButton(T(deleting==entry.Id?"confirm":"delete"),()=>
             {
                 if (deleting==entry.Id) { vm.Library.Delete(entry.Id);deleting=null; }

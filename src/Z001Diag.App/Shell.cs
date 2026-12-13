@@ -144,6 +144,7 @@ public sealed partial class Shell : Window
                 Label($"{progress.Done} / {progress.Total}"),Label(string.Format(T("remaining"),progress.Seconds)),
                 Command("cancel",vm.ScanCancelCommand)));
         }
+        if (vm.Operation=="details") body.Children.Add(Command("cancel",vm.DetailCancelCommand));
         body.Children.Add(Section());
         Content=new DockPanel { Children={menu,status,new ScrollViewer {Content=body}} };
     }
@@ -169,6 +170,7 @@ public sealed partial class Shell : Window
         if (Page==0) return ConnectView();
         if (Page==1) return Overview();
         if (Page==2) return ModuleView();
+        if (Page==3) return FaultView();
         if (Page==9) return Sessions();
         if (Page==10) return Frames();
         if (Page==11)
@@ -182,7 +184,7 @@ public sealed partial class Shell : Window
                 Row(Column(Label(T("idle")),idle),Column(Label(T("tester")),tester)),Label(T("sessions")),folder,
                 ActionButton(T("save"),()=> { vm.Settings.Tester=tester.Text;vm.Settings.Idle=(int?)idle.Value;vm.Settings.Folder=folder.Text;vm.Save(); },true)));
         }
-        if (Page==12) return Box(Column(Label(T("brand")+"  0.2.0-rc.1",20,Accent,true),Label(T("warning"),16,Sub),Label(vm.Log.Folder)));
+        if (Page==12) return Box(Column(Label(T("brand")+"  0.2.0-rc.1",20,Accent,true),Label(T("warning"),16,Sub),Label(T("readOnly")),Label(vm.Log.Folder)));
         int stage=Page switch {3=>2,4 or 8=>3,5 or 6=>4,7=>5,_=>1};
         return Box(Label(string.Format(T("future"),stage),18,Sub));
     }
