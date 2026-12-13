@@ -14,7 +14,7 @@ public sealed class TraceWriter : IExchangeLog, IDisposable
     private int operation;
     private bool active;
 
-    public TraceWriter(string path, IPAddress local, IPAddress gateway, ushort tester, string profile)
+    public TraceWriter(string path, IPAddress local, IPAddress gateway, ushort tester, string profile, bool demo = false)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
         file = new StreamWriter(new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.Read)) { AutoFlush = true };
@@ -22,9 +22,9 @@ public sealed class TraceWriter : IExchangeLog, IDisposable
         {
             v = 1,
             kind = "session",
-            version = "0.1.0-rc.1",
+            version = "0.2.0-rc.1",
             data_version = "1",
-            profile,
+            profile, demo,
             adapter = local.ToString(),
             gateway = gateway.ToString(),
             tester,

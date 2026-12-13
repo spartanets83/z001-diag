@@ -26,7 +26,7 @@ public static class Commands
             ushort Hex(string s) => Convert.ToUInt16(s, 16);
             var catalog = new Catalog(Opt("--data"), error.WriteLine);
             object result;
-            if (command == "info") result = new { program = "Z001 Diag", version = "0.1.0-rc.1", signals = catalog.Rows("signals").Count() };
+            if (command == "info") result = new { program = "Z001 Diag", version = "0.2.0-rc.1", signals = catalog.Rows("signals").Count() };
             else if (command is "audit" or "replay" or "export")
             {
                 var trace = new TraceFile(Opt("--file") ?? Need("--trace"));
