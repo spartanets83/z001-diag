@@ -87,3 +87,7 @@
 
 - Avalonia.Angle.Windows.Natives 2.1.27548.20260419 содержит файловую лицензию [BSD-3-Clause](data/LICENSES/ANGLE.txt) для рендеринга Windows. Проверка закрепляет SHA-256 файла LICENSE.
 - Пакет Avalonia.Fonts.Inter распространяется по MIT. Для встроенного шрифта Inter действует [SIL OFL-1.1](data/LICENSES/Inter.txt). Исключение GEN-05 согласовано только для шрифтов с кириллицей.
+
+## Справочник ошибок
+
+Краткие английские описания взяты из [OBDex, данные CC0 1.0](https://github.com/foerbsnavi/OBDex/blob/9ba1ffa095f3140d9e21b985b322ddea3134bb60/LICENSE-DATA). Перевод выполнен в проекте. Подсказки длин DID из docs/did-map.csv относятся к Polestar 4 и распространяются с тем же уведомлением MIT, что и ранее импортированные данные polestar4-doip.

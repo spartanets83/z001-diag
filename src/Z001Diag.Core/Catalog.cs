@@ -14,15 +14,28 @@ public sealed class Catalog
     private readonly Dictionary<string, Dictionary<string, JsonObject>> tables = [];
     private readonly List<Hazard> hazards = [];
     public IReadOnlyList<Hazard> Hazards => hazards.AsReadOnly();
-    public IEnumerable<JsonObject> Rows(string kind) => tables[kind].Values;
-    public JsonObject Get(string kind, string id) => tables[kind][id];
+    private readonly Dictionary<string,string> deferred = [];
+    private Dictionary<string,JsonObject> Table(string kind)
+    {
+        if (deferred.Remove(kind,out string? resource))
+            Load(resource[5..], Resource(resource), false);
+        return tables[kind];
+    }
+    public IEnumerable<JsonObject> Rows(string kind) => Table(kind).Values;
+    public JsonObject? Find(string kind, string id) => Table(kind).GetValueOrDefault(id);
+    public JsonObject Get(string kind, string id) => Table(kind)[id];
 
     public Catalog(string? additions = null, Action<string>? warning = null)
     {
         var resources = Assembly.GetManifestResourceNames().Where(n => n.StartsWith("data/", StringComparison.Ordinal))
             .OrderBy(n => n != "data/sources.yaml").ThenBy(n => n, StringComparer.Ordinal);
         foreach (var resource in resources)
-            Load(resource[5..].Replace('\\', '/'), Resource(resource), false);
+        {
+            var path = resource.Replace('\\','/');
+            if (path is "data/dtc/generic.yaml" or "data/dtc/p4-lengths.yaml")
+                deferred.Add(Path.GetFileNameWithoutExtension(path),resource);
+            else Load(path[5..],Resource(resource),false);
+        }
         if (additions is null || !Directory.Exists(additions)) return;
         foreach (string file in Directory.GetFiles(additions, "*.yaml", SearchOption.AllDirectories)
                      .OrderBy(p => Path.GetFileName(p) != "sources.yaml").ThenBy(p => p, StringComparer.Ordinal))
@@ -81,6 +94,7 @@ public sealed class Catalog
             "battery" or "dtc" => Path.GetFileNameWithoutExtension(parts[^1]),
             _ => Path.GetFileNameWithoutExtension(parts[0])
         };
+        if (addition && deferred.ContainsKey(kind)) Table(kind);
         var schema = JsonSchema.FromText(Resource($"schema/{kind}.json"));
         JsonNode? document;
         try { document = JsonNode.Parse(content); }
