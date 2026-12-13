@@ -1,0 +1,48 @@
+using Z001Diag.Core;
+using Z001Diag.Storage;
+
+namespace Z001Diag.Tests;
+
+public class BookTests
+{
+    [Fact]
+    public void CodeDescriptionAndNotes()
+    {
+        for(int i=0;i<65536;i++)
+        {
+            var hex=$"{i:X4}FF";
+            Assert.Equal(hex,DtcBook.Hex(DtcBook.Sae(hex)));
+        }
+        Assert.Equal("P0AA6-1C",DtcBook.Sae("0AA61C"));
+        Assert.Throws<FormatException>(()=>DtcBook.Hex("B4444-AA"));
+        Assert.Throws<FormatException>(()=>DtcBook.Sae("XY"));
+        var root=Directory.CreateTempSubdirectory();
+        try
+        {
+            var dtc=root.CreateSubdirectory("dtc");
+            File.WriteAllText(Path.Combine(dtc.FullName,"zeekr.yaml"),
+                """[{"id":"P0AA6-1C","code":"P0AA6-1C","ru":"Тест","en":"Test","status":"experimental","source":"project"}]""");
+            var book=new DtcBook(new(root.FullName));
+            Assert.Equal("Тест",book.Describe("0AA61C",true).Text);
+            Assert.Equal("obdex",book.Describe("0AA600",true).Source);
+            Assert.Contains("изоляции",book.Describe("0AA600",true).Text);
+            Assert.Contains("Isolation",book.Describe("0AA600",false).Text);
+            Assert.Equal("Chassis",book.Describe("7FFFFF",false).Text);
+            Assert.Equal("Missing message",book.Describe("C10187",false).Failure);
+            var view=book.Domains([new("VGM","0x1001","responded",true,true),new("test","0x1010","no-response",false,false)],
+                [("0x1001","C10187")]);
+            Assert.Contains("U0101-87",Assert.Single(view[0].Lost));
+            Assert.Equal("test",Assert.Single(view[1].Silent));
+            var notes=new DtcNotes(new(root.FullName,"",true));
+            Assert.Null(notes.Get("C10187"));
+            notes.Save("C10187","my note");
+            Assert.Equal("my note",notes.Get("C10187"));
+            Assert.Throws<ArgumentException>(()=>notes.Save("../bad",""));
+            bool invalid=false;
+            File.WriteAllText(Directory.GetFiles(root.FullName,"*.json",SearchOption.AllDirectories).Single(),"{");
+            Assert.Null(notes.Get("C10187",()=>invalid=true));
+            Assert.True(invalid);
+        }
+        finally { root.Delete(true); }
+    }
+}

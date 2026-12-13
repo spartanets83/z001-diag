@@ -7,12 +7,14 @@
       "id",
       "source",
       "status",
-      "code"
+      "code",
+      "en",
+      "ru"
     ],
     "properties": {
       "id": {
         "type": "string",
-        "minLength": 1
+        "pattern": "^[PCBU][0-3][0-9A-F]{3}(-[0-9A-F]{2})?$"
       },
       "source": {
         "type": "string",
@@ -27,6 +29,14 @@
         ]
       },
       "code": {
+        "type": "string",
+        "minLength": 1
+      },
+      "en": {
+        "type": "string",
+        "minLength": 1
+      },
+      "ru": {
         "type": "string",
         "minLength": 1
       }

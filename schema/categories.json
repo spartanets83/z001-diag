@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "source",
+      "status",
+      "en",
+      "ru"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[PCBU]$"
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "status": {
+        "enum": [
+          "verified",
+          "provisional",
+          "experimental",
+          "unknown"
+        ]
+      },
+      "en": {
+        "type": "string",
+        "pattern": "^.+$"
+      },
+      "ru": {
+        "type": "string",
+        "pattern": "^.+$"
+      }
+    }
+  }
+}
