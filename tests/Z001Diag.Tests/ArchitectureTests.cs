@@ -16,7 +16,7 @@ public sealed class ArchitectureTests
             ["Adb"] = ["Protocols"],
             ["App"] = ["Protocols", "Core", "Storage", "Reports", "Adb", "Simulator"],
             ["Cli"] = ["Protocols", "Core", "Storage", "Reports", "Adb"],
-            ["Simulator"] = ["Protocols", "Core"]
+            ["Simulator"] = ["Protocols", "Core", "Storage"]
         };
         string projectDirectory = Path.Combine(AppContext.BaseDirectory, "Projects");
         string[] projects = Directory.GetFiles(projectDirectory, "*.csproj");

@@ -9,6 +9,7 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
     <PackageReference Include="coverlet.collector" Version="6.0.4" PrivateAssets="all" />
     <Using Include="Xunit" />
+    <None Include="../traces/*" Link="Traces/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Update="stage0.json.gz" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>

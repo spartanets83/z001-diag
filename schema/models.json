@@ -78,6 +78,47 @@
       },
       "danger_did": {
         "type": "string"
+      },
+      "fictional": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "extra": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "low": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "by_module": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "additional": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true
+      },
+      "physical": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true
       }
     }
   }

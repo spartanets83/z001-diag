@@ -224,7 +224,8 @@
         "type": "Project",
         "dependencies": {
           "Z001Diag.Core": "[0.1.0-rc.1, )",
-          "Z001Diag.Protocols": "[0.1.0-rc.1, )"
+          "Z001Diag.Protocols": "[0.1.0-rc.1, )",
+          "Z001Diag.Storage": "[0.1.0-rc.1, )"
         }
       },
       "z001diag.storage": {

@@ -6,7 +6,7 @@ using Z001Diag.Protocols;
 namespace Z001Diag.Simulator;
 
 public sealed record Scenario(bool Announce = false, byte Activation = 0x10, bool AnswerFirst = false, int Pending = 0,
-    int DelayMin = 20, int DelayMax = 80, byte? Nrc = null, bool Drop = false, int LateAt = 0, int LateEvery = 0, int DisconnectAt = 0);
+    int DelayMin = 20, int DelayMax = 80, byte? Nrc = null, bool Drop = false, int LateAt = 0, int LateEvery = 0, int DisconnectAt = 0, bool LowVoltage = false, string? Software = null);
 
 public sealed class Server
 {
@@ -15,6 +15,7 @@ public sealed class Server
     private Scenario scenario;
     private Socket? active;
     private int requests, activations;
+    public RecordedReplies? Recording { get; init; }
     public int Activations => Volatile.Read(ref activations);
     public Server(IPEndPoint endpoint, Vehicle model, Scenario scenario)
     {
@@ -120,7 +121,10 @@ public sealed class Server
                     bool late = index == settings.LateAt || settings.LateEvery > 0 && index % settings.LateEvery == 0;
                     await Task.Delay(Random.Shared.Next(settings.DelayMin, settings.DelayMax + 1), token);
                     if (settings.Drop) continue;
-                    var replies = Volatile.Read(ref model).Respond(frame.Target, frame.Uds.ToArray());
+                    var vehicle = Volatile.Read(ref model);
+                    vehicle.LowVoltage = settings.LowVoltage;
+                    vehicle.Software = settings.Software;
+                    var replies = Recording?.Next(frame.Target, frame.Uds) ?? vehicle.Respond(frame.Target, frame.Uds.ToArray());
                     var ack = DoipFrame.Addressed(0x8002, frame.Target, tester, [0]);
                     if (!settings.AnswerFirst && !replies.Any(r => r.Nack != null)) await Reply(ack);
                     foreach (var reply in replies)
