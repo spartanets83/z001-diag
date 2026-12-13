@@ -89,3 +89,23 @@
 | REL-03 | Storage/Library, Core/Catalog | StorageTests, CatalogTests | Пропуск повреждений |
 | REL-04 | Core/Connection, Workspace | StageOneTests, ConnectionTests | Частичный результат |
 | RPT-02 | Storage/Library, App/Views | WindowTests, StorageTests | Список, открыть, удалить |
+
+## Этап 2
+
+| Требование | Реализация | Проверка | Статус |
+|---|---|---|---|
+| З1-1 | Protocols/DiagnosticChannel, TransportMessage | WindowTests, ExchangeTests | Проверено |
+| З1-2…З1-6 | App/Shell, Views, Workspace | WindowTests, снимки | Проверено |
+| З1-7 | Protocols/DiagnosticChannel, Core/Inspection | PeriodicTests, ExchangeTests, StageOneTests | Проверено |
+| DTC-01 | Core/FaultReader, Cli/DtcCommand | StageTwoTests | Е-11 |
+| DTC-02 | Core/DtcDecoder, App/FaultView | DtcTests, StageTwoWindow | Е-11 |
+| DTC-03 | Core/FaultReader, DtcDecoder | DtcTests, StageTwoTests | Е-11 |
+| DTC-04 | Core/DtcBook, data/dtc | BookTests, DictionaryTests | Е-11 |
+| DTC-05 | Core/DtcBook, App/FaultView | BookTests, StageTwoWindow | Е-11 |
+| DTC-06 | Storage/Checks, Core/Faults, CheckStorage | CheckTests, StageTwoTests, StageTwoWindow | Е-12 |
+| DTC-07 | App/FaultView, Shell, Protocols/ReadOnlyGuard | GuardTests, StageTwoWindow | Е-11 |
+| DTC-08 | Storage/DtcNotes | BookTests, StageTwoWindow | Е-12 |
+| DATA-04 | tools/import-dtc.py, data/dtc | DictionaryTests | Выборка передана на проверку |
+| UI-02 | App/Workspace, Views, FaultView | StageTwoWindow | Е-11, Е-12 |
+| SIM-02 | Simulator/Vehicle, Server | ScenarioTests | Три модели |
+| PERF-02 | Core/Inspection | StageTwoWindow с Z001_PERF | Предварительный замер, цель этапа 6 не достигнута |
