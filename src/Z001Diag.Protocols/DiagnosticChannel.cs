@@ -160,7 +160,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
                     await inbox.Writer.WriteAsync(frame, lifetime.Token);
             }
         }
-        catch (Exception error) when (error is IOException or SocketException or OperationCanceledException or ObjectDisposedException)
+        catch (Exception error) when (error is InvalidDataException or IOException or SocketException or OperationCanceledException or ObjectDisposedException)
         {
             inbox.Writer.TryComplete(error);
         }
