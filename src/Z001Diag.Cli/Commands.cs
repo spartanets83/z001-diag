@@ -67,6 +67,34 @@ public static class Commands
                 gateways.Add(explicitIp);
                 ushort tester = Hex(Opt("--tester") ?? (string)settings["tester_address"]!["value"]!);
                 int port = Opt("--port") is string p ? int.Parse(p) : (int)settings["port"]!;
+                if (command == "identify")
+                {
+                    var library = new Library(Opt("--sessions") ?? Locations.Resolve().Sessions);
+                    using var session = library.Create(profile,false);
+                    string file = Opt("--trace") ?? library.Trace(session.Id);
+                    using var recording = new TraceWriter(file,local,gateways[0],tester,profile);
+                    await using var connection = new Connection(catalog,profile,adapter,explicitIp,recording,recording.Reject,
+                        Safety.From(catalog,null,()=>error.WriteLine("SAFE-06")),port,tester);
+                    try
+                    {
+                        await connection.Connect(token);
+                        session.Identify(connection.Vin,profile);
+                        int position = 0;
+                        var scan = new Inspection(catalog,connection,connection.Vin,connection.Gateway,Opt("--profile"))
+                        {
+                            SaveModule = m => session.Module(m.Address,m),
+                            SaveField = f => session.Reading(1,++position,f.Address,f.Did,Convert.FromHexString(f.Raw),f)
+                        };
+                        var passport = await scan.Run(Opt("--scope") != "search",token);
+                        session.Identify(connection.Vin,passport.Profile);
+                        session.Passport(passport);
+                        session.Finish(passport.Complete ? "complete" : "partial");
+                        Print(output,new { vin = connection.Vin, modules = scan.Modules, fields = scan.Fields,
+                            passport, trace = file, session = session.Id },json);
+                        return 0;
+                    }
+                    catch { session.Finish("partial"); throw; }
+                }
                 string path = Opt("--trace") ?? Path.Combine("sessions", Guid.NewGuid().ToString("N"), "trace.jsonl");
                 using var trace = new TraceWriter(path, local, gateways[0], tester, profile);
                 var guard = new ReadOnlyGuard(catalog.Hazards, trace.Reject);
@@ -91,37 +119,6 @@ public static class Commands
                             gid = announcement?.Gid,
                             trace = path
                         };
-                    }
-                    else if (command == "identify")
-                    {
-                        var functional = await channel.ReadAsync(ReadOnlyGuard.Functional, ReadRequest.TesterPresent(), token);
-                        var found = functional.Select(r => r.Source).ToHashSet();
-                        var rows = new List<object>();
-                        var known = new HashSet<ushort>();
-                        foreach (var mod in catalog.Rows("modules"))
-                        {
-                            string name = (string)mod["id"]!;
-                            if (!mod["years"]!.AsArray().Any(y => (int)y! == (int)catalog.Get("vehicles", profile)["years"]![0]!)) { rows.Add(new { name, status = "not-equipped" }); continue; }
-                            if (mod["address"] == null) { rows.Add(new { name, status = "unknown-address" }); continue; }
-                            ushort ecu = Hex((string)mod["address"]!);
-                            known.Add(ecu);
-                            var replies = await channel.ReadAsync(ecu, ReadRequest.TesterPresent(), token);
-                            bool physical = replies.Any(r => r.Bytes is [0x7e, 0]);
-                            Dictionary<string, string> identity = [];
-                            if (physical)
-                            {
-                                foreach (var field in catalog.Get("vehicles", profile)["identification_dids"]!.AsArray())
-                                {
-                                    var identityReplies = await channel.ReadAsync(ecu, ReadRequest.Identifiers(Hex((string)field!)), RequestPriority.ModuleScan, token);
-                                    if (identityReplies.FirstOrDefault()?.Bytes is [0x62, _, _, ..] raw)
-                                        identity[(string)field!] = Encoding.ASCII.GetString(raw, 3, raw.Length - 3);
-                                }
-                            }
-                            rows.Add(new { name, ecu = $"0x{ecu:X4}", identity, status = physical || found.Contains(ecu) ? "responded" : "no-response", physical, functional = found.Contains(ecu) });
-                        }
-                        foreach (var ecu in found.Except(known)) rows.Add(new { ecu = $"0x{ecu:X4}", status = "unknown" });
-                        var id = await channel.ReadAsync(channel.Gateway, ReadRequest.Identifiers(vinDid), token);
-                        result = new { modules = rows, vin = id.FirstOrDefault()?.Bytes is { Length: 20 } vin ? Encoding.ASCII.GetString(vin, 3, 17) : null, trace = path };
                     }
                     else
                     {
@@ -176,7 +173,7 @@ public static class Commands
         {
             string key = args[i];
             if (key == "--json") { json = true; continue; }
-            if (key is not ("--ip" or "--adapter" or "--port" or "--tester" or "--ecu" or "--did" or "--file" or "--output" or "--data" or "--profile" or "--trace") ||
+            if (key is not ("--ip" or "--adapter" or "--port" or "--tester" or "--ecu" or "--did" or "--file" or "--output" or "--data" or "--profile" or "--trace" or "--sessions" or "--scope") ||
                 ++i == args.Length) throw new ArgumentException($"Invalid argument {key}");
             values.Add(key, args[i]);
         }

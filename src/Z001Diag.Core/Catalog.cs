@@ -95,6 +95,7 @@ public sealed class Catalog
         }
         if (!schema.Evaluate(document).IsValid) throw new InvalidDataException($"Invalid {kind} document.");
         var updates = document!.AsArray().Select(n => n!.AsObject()).ToDictionary(n => (string)n["id"]!);
+        if (updates.Values.Any(r => r["version"] != null && (int)r["version"]! != 1)) throw new InvalidDataException("Unsupported data version.");
         if (!tables.TryGetValue(kind, out var table)) tables.Add(kind, table = []);
         List<Hazard> nextHazards = [];
         foreach (var (id, row) in updates)
