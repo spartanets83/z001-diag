@@ -163,7 +163,9 @@ public static class Commands
             Print(output, result, json);
             return 0;
         }
-        catch (Exception e) { error.WriteLine(e.Message); return 1; }
+        catch (Exception e) { error.WriteLine(TransportMessage.Cause(e) is { } cause
+            ? TransportMessage.Text(cause.ToString(),System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="ru")
+            : e.Message); return 1; }
     }
 
     private static (Dictionary<string, string>, bool) Options(string[] args)

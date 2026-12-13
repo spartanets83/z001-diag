@@ -1,0 +1,5 @@
+{
+  "BadHeader": ["Некорректный заголовок DoIP. Проверьте выбранную сеть и настройки VPN.", "Invalid DoIP header. Check the selected network and VPN settings."],
+  "Truncated": ["Соединение оборвалось внутри кадра DoIP. Проверьте кабель ENET.", "Connection lost during a DoIP frame. Check the ENET cable."],
+  "Oversize": ["Длина данных DoIP превышает 1 МиБ. Проверьте адрес шлюза и выбор виртуального адаптера.", "DoIP payload exceeds 1 MiB. Check the gateway address and virtual adapter selection."]
+}

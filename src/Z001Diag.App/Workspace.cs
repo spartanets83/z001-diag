@@ -62,7 +62,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         using var stream = typeof(Workspace).Assembly.GetManifestResourceStream($"Z001Diag.App.Strings.{name}.json")!;
         return JsonSerializer.Deserialize<Dictionary<string,string>>(stream)!;
     }
-    public string Text(string key) => (Settings.Russian ? ru : en).GetValueOrDefault(key, "—");
+    public string Text(string key) => TransportMessage.Text(key, Settings.Russian) ?? (Settings.Russian ? ru : en).GetValueOrDefault(key, "—");
 
     public Workspace(Locations paths)
     {
@@ -103,7 +103,9 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
     {
         Log.Write(Event.Failed,error);
         Refusal = (error as RoutingRefused)?.Code;
-        Warning = error switch
+        var cause = TransportMessage.Cause(error)?.ToString();
+        if (cause != null && History.LastOrDefault() != cause) History.Add(cause);
+        Warning = cause ?? error switch
         {
             RoutingRefused { Code: 1 or 3 } => "Busy",
             InvalidOperationException { Message: "Stopped" or "Changed" } => error.Message,
@@ -155,7 +157,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
             if (!ValidTester(tester)) throw new InvalidDataException();
             trace = new(TracePath,adapter.Address,ip ?? IPAddress.Parse((string)settings["gateway_ips"]![0]!["ip"]!),
                 Connection.Hex(tester),profile,demo);
-            Link = new(Data,profile,adapter,ip,trace,trace.Reject,Safety,tester:Connection.Hex(tester)) { Notify = StepChanged };
+            Link = new(Data,profile,adapter,ip,trace,trace.Reject,Safety,tester:Connection.Hex(tester)) { Notify = StepChanged, Fault = f => History.Add(f.ToString()) };
             await Link.Connect(CancellationToken.None);
             Session.Identify(Link.Vin,profile);
             Log.Write(Event.Connected,identifier:Link.Vin);

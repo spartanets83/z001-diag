@@ -22,6 +22,7 @@ public sealed class Connection : IDiagChannel, IAsyncDisposable
     private readonly HashSet<ushort> extended = [];
     private DiagnosticChannel? channel;
     private long touched;
+    public Action<FrameFault>? Fault { get; set; }
     public Action<Step> Notify { get; set; } = _ => { };
     public Safety Safety { get; private set; }
     public void UpdateSafety(Safety safety) => Safety = safety;
@@ -112,6 +113,7 @@ public sealed class Connection : IDiagChannel, IAsyncDisposable
     {
         if (Status.Speed > 0) throw new GuardViolation(nameof(Step.Moving));
         Exception? failure = null;
+        Exception? original = null;
         for (int attempt = 0; attempt <= 5; attempt++)
         {
             if (attempt > 0)
@@ -141,12 +143,17 @@ public sealed class Connection : IDiagChannel, IAsyncDisposable
             {
                 if (channel != null) await channel.DisposeAsync();
                 channel = null;
-                failure = e is ChannelClosedException { InnerException: InvalidDataException invalid } ? invalid : e;
+                failure = e;
+                if (TransportMessage.Cause(e) is { } fault)
+                {
+                    original ??= e;
+                    Fault?.Invoke(fault);
+                }
                 Notify(e is RoutingRefused { Code: 1 or 3 } ? Step.Busy : Step.Lost);
             }
         }
         Notify(Step.Failed);
-        throw new IOException(nameof(Step.Failed), failure);
+        throw new IOException(nameof(Step.Failed), original ?? failure);
     }
 
     public async ValueTask DisposeAsync()

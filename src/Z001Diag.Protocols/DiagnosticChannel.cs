@@ -79,7 +79,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
             timeout.CancelAfter(TimeSpan.FromSeconds(1));
             await channel.SendAsync(new(5, activation), default, timeout.Token);
-            var reply = await channel.inbox.Reader.ReadAsync(timeout.Token);
+            var reply = await channel.Next(timeout.Token);
             if (reply.Type != 6 || reply.Payload.Length is not (9 or 13) || reply.Source != tester)
                 throw new InvalidDataException("Invalid routing activation response.");
             if (reply.Payload[4] != 0x10) throw new RoutingRefused(reply.Payload[4]);
@@ -138,6 +138,16 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
                 item.Received.TrySetResult();
             }
             return true;
+        }
+    }
+
+    private async ValueTask<DoipFrame> Next(CancellationToken token)
+    {
+        try { return await inbox.Reader.ReadAsync(token); }
+        catch (ChannelClosedException e) when (e.InnerException != null)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(e.InnerException);
+            throw;
         }
     }
 
@@ -211,7 +221,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
             while (true)
             {
                 DoipFrame frame;
-                try { frame = await inbox.Reader.ReadAsync(timeout.Token); }
+                try { frame = await Next(timeout.Token); }
                 catch (OperationCanceledException) when (!token.IsCancellationRequested && !lifetime.IsCancellationRequested)
                 {
                     if (pending > 0) throw new InvalidDataException("Pending response deadline exceeded.");
