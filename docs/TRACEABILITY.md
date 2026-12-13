@@ -44,3 +44,48 @@
 | DOC-01 | README.md | Ревью и запуск примера | Заготовка RU/EN |
 | DOC-03 | docs/DEVELOPMENT.md, docs/DECISIONS.md | Ревью | Заготовка |
 | DOC-04 | SECURITY, DISCLAIMER, THIRD_PARTY, CHANGELOG, CONTRIBUTING, документы этапа | Ревью | Заготовки |
+
+## Этап 1
+
+Статусы отражают проверки на моделях. Для работы на автомобиле остаётся этап 7.
+
+| Требование | Реализация | Проверка | Статус |
+|---|---|---|---|
+| GEN-03 | App/Strings, Shell | ResourceTests, WindowTests.E10 | RU и EN |
+| GEN-08 | App/Shell, Workspace | WindowTests.E10 | Первый запуск |
+| GEN-09 | App/Shell | Е-10, снимки | Собственное оформление |
+| ARCH-07 | Storage/Locations в Library.cs | StorageTests | portable.flag и каталоги ОС |
+| DATA-07 | Core/Catalog, Inspection, data/identity | CatalogTests, InspectionTests | Версия 1, общий SEA |
+| CONN-01 | Core/Adapters, Protocols/Discovery | DiscoveryTests, ConnectionTests | Подмена карт, привязка |
+| CONN-02 | Core/Connection, Protocols/Discovery | CliTests, WindowTests | UDP и TCP |
+| CONN-03 | Protocols/DiagnosticChannel, data/nacks | ExchangeTests, SimulatorTests | Коды отказа, alive |
+| CONN-04 | Core/Connection, Protocols/DiagnosticChannel | StageOneTests, ConnectionTests | З0-1, повторы без дублей |
+| CONN-05 | Core/Connection.Refresh, App/Shell | WindowTests, ConnectionTests | P при наличии сигнала |
+| CONN-06 | App/Workspace.History, Strings | WindowTests | Журнал шагов |
+| CONN-07 | Core/Connection.DisposeAsync, Workspace | WindowTests, GuardTests | В этапе 1 только штатный сеанс |
+| ID-01 | Core/Inspection, Cli/Commands | CliTests, InspectionTests | Функциональный и физический поиск |
+| ID-02 | data/identity, Core/Inspection | StageOneTests, InspectionTests | 63 общих DID и поля шлюза |
+| ID-03 | Core/Inspection.Predicted | InspectionTests | Профиль, причины, ручной выбор |
+| ID-04 | Core/Passport, App/Views | InspectionTests, WindowTests | Паспорт |
+| ID-05 | Core/Module, App/Views | InspectionTests | Чужой VIN, неизвестный, нет ответа |
+| ID-06 | Core/Inspection.Compare | InspectionTests | Сравнение одного VIN |
+| ID-07 | data/identity, Core/Inspection | InspectionTests | Экспериментальная конфигурация |
+| SAFE-06 | Core/Safety, Connection, Workspace.Tick | ConnectionTests, WindowTests | Пороги и простой |
+| SAFE-09 | Core/Connection, App/Workspace | ConnectionTests, SimulatorTests | Один тестер и задержки |
+| UI-01 | App/Shell | WindowTests | 13 разделов |
+| UI-03 | App/Shell, Desktop | Е-10 | Fluent, Inter, два размера |
+| UI-04 | App/Views | Е-10, InspectionTests | Время, единицы, источник, байты |
+| UI-05 | App/Workspace.ScanAsync | WindowTests | Прогресс и отмена |
+| UI-06 | App/Shell.Failure, Storage/AppLog | StorageTests, CatalogTests | Журналы, изоляция ошибок |
+| UI-07 | App/Workspace.ConnectAsync | WindowTests | Встроенный DoIP |
+| UI-08 | App/Views.Frames | WindowTests, TraceTests | Поиск, фильтрация, экспорт |
+| SIM-02 | Simulator/Vehicle, data/models | ModelTests, InspectionTests | Три модели |
+| SIM-04 | Simulator/RecordedReplies | ModelTests | По адресу и байтам |
+| TEST-03 | tests/Z001Diag.Tests | WindowTests, CliTests, StageOneTests | Headless, сокеты, снимки |
+| TEST-04 | tests/traces | ModelTests.GoldenTraces | VIN и SOC |
+| PERF-01 | Protocols/Discovery | CliTests | До 5 с с ожиданием UDP |
+| REL-01 | Storage/Session | StorageTests, StageOneTests.CrashLeavesCommittedReadings | SQLite WAL, аварийное завершение |
+| REL-02 | Storage/AppLog | StorageTests | Ротация и маска |
+| REL-03 | Storage/Library, Core/Catalog | StorageTests, CatalogTests | Пропуск повреждений |
+| REL-04 | Core/Connection, Workspace | StageOneTests, ConnectionTests | Частичный результат |
+| RPT-02 | Storage/Library, App/Views | WindowTests, StorageTests | Список, открыть, удалить |

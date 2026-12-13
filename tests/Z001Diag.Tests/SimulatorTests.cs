@@ -54,6 +54,13 @@ public sealed class SimulatorTests
             Assert.Equal(car.Vin, System.Text.Encoding.ASCII.GetString(vin[3..]));
             server.Configure(new(Nrc: 0x33));
             Assert.Equal("7F2233", Convert.ToHexString(Assert.Single(await channel.ReadAsync(car.Gateway, ReadRequest.Identifiers(0xf190), token)).Bytes));
+            server.Configure(new(LateAt: 3));
+            Assert.Empty(await channel.ReadAsync(car.Gateway, ReadRequest.Identifiers(0xf190), token));
+            server.Configure(new(Nrc: 0x31, LateEvery: 4));
+            Assert.Empty(await channel.ReadAsync(car.Gateway, ReadRequest.Identifiers(0xf190), token));
+            server.Configure(new());
+            Assert.Equal(vin, Assert.Single(await channel.ReadAsync(car.Gateway, ReadRequest.Identifiers(0xf190), token)).Bytes);
+            Assert.Equal(1, server.Activations);
             server.Disconnect();
         }
         finally { lifetime.Cancel(); await running; }

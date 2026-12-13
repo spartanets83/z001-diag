@@ -14,6 +14,9 @@ public sealed class Vehicle : IDiagChannel
     private readonly Dictionary<ushort, DateTimeOffset> extended = [];
     private readonly ReadOnlyGuard guard;
     private readonly TimeProvider clock;
+    public bool LowVoltage { get; set; }
+    public string? Software { get; set; }
+    public int ModuleCount => modules.Count;
     public string Vin => (string)model["vin"]!;
     public ushort Gateway { get; }
     public int Groups { get; }
@@ -21,8 +24,10 @@ public sealed class Vehicle : IDiagChannel
     {
         this.clock = clock ?? TimeProvider.System;
         model = data.Get("models", id);
-        modules = model["modules"]!.AsArray().Select(n => data.Get("modules", (string)n!))
+        modules = model["modules"]!.AsArray().Concat(model["additional"]!.AsArray()).Select(n => data.Get("modules", (string)n!))
             .ToDictionary(n => Convert.ToUInt16((string)n["address"]!, 16));
+        foreach (var (name, value) in model["fictional"]!.AsObject())
+            modules.Add(Convert.ToUInt16((string)value!, 16), data.Get("modules", name));
         Gateway = Convert.ToUInt16((string)data.Get("modules", "VGM")["address"]!, 16);
         Groups = groups ?? (int)model["groups"]!;
         if (Groups is < 1 or > 1024) throw new ArgumentOutOfRangeException(nameof(groups));
@@ -45,6 +50,7 @@ public sealed class Vehicle : IDiagChannel
             bool functional = target == ReadOnlyGuard.Functional;
             if (!functional && address != target || functional && (bool?)module["physical_only"] == true) continue;
             string name = (string)module["id"]!;
+            if (functional && model["physical"]!.AsArray().Any(n => (string?)n == name)) continue;
             if (model["sleeping"]!.AsArray().Any(n => (string?)n == name) || offline.GetValueOrDefault(address) > clock.GetUtcNow()) continue;
             byte[]? reply = Answer(address, name, uds);
             if (reply != null) result.Add(new(address, reply));
@@ -78,12 +84,16 @@ public sealed class Vehicle : IDiagChannel
                     string did = Convert.ToHexString(uds, i, 2);
                     if (name == (string?)model["danger_module"] && did == (string?)model["danger_did"])
                     { offline[address] = clock.GetUtcNow().AddSeconds(60); return null; }
-                    string? value = (string?)model["common"]![did] ?? (name == "BECM" ? (string?)model["signals"]![did] : null);
+                    string? value = (LowVoltage ? (string?)model["low"]![did] : null)
+                        ?? (string?)model["by_module"]![name]?[did] ?? (string?)model["extra"]![did] ?? (string?)model["common"]![did] ?? (name == "BECM" ? (string?)model["signals"]![did] : null);
+                    if (Software != null && did == (string?)model["software_did"])
+                        value = Convert.ToHexString(Encoding.ASCII.GetBytes(Software));
                     if (value == null) return [0x7f, sid, 0x31];
                     byte[] data = value switch
                     {
                         "session" => [extended.GetValueOrDefault(address) > clock.GetUtcNow() ? (byte)3 : (byte)1],
-                        "vin" => Encoding.ASCII.GetBytes(Vin),
+                        "vin" => Encoding.ASCII.GetBytes(name == (string?)model["foreign_module"] ? (string)model["foreign_vin"]! : Vin),
+                        "serial" => Encoding.ASCII.GetBytes($"SIM-{name}-{address:X4}"),
                         "name" => Encoding.ASCII.GetBytes(name),
                         "groups" => Enumerable.Repeat(new byte[] { 0x0f, 0x46 }, Groups).SelectMany(x => x).ToArray(),
                         "temperatures" => [0x16, 0x44, 0x16, 0x12],

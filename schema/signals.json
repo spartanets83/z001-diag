@@ -131,6 +131,9 @@
           "count": {
             "type": "integer",
             "minimum": 1
+          },
+          "padding": {
+            "type": "string"
           }
         }
       },

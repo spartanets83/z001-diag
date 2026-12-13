@@ -1,294 +1,225 @@
-[
-  {
-    "did": "F180",
-    "family": "iso",
-    "name_en": "bootSoftwareIdentification",
-    "name_ru": "Версия загрузчика",
-    "id": "F180",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "did": "F181",
-    "family": "iso",
-    "name_en": "applicationSoftwareIdentification",
-    "name_ru": "Версия прикладного ПО",
-    "id": "F181",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "did": "F184",
-    "family": "iso",
-    "name_en": "applicationSoftwareFingerprint",
-    "name_ru": "Отпечаток прикладного ПО",
-    "id": "F184",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "did": "F186",
-    "family": "iso",
-    "name_en": "activeDiagnosticSession",
-    "name_ru": "Текущий диагностический сеанс",
-    "len": 1,
-    "id": "F186",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "did": "F187",
-    "family": "iso",
-    "name_en": "vehicleManufacturerSparePartNumber",
-    "name_ru": "Номер запчасти производителя",
-    "id": "F187",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "did": "F188",
-    "family": "iso",
-    "name_en": "vehicleManufacturerECUSoftwareNumber",
-    "name_ru": "Номер ПО блока",
-    "id": "F188",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "did": "F189",
-    "family": "iso",
-    "name_en": "vehicleManufacturerECUSoftwareVersionNumber",
-    "name_ru": "Версия ПО блока",
-    "id": "F189",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "did": "F18A",
-    "family": "iso",
-    "name_en": "systemSupplierIdentifier",
-    "name_ru": "Поставщик",
-    "id": "F18A",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "did": "F18B",
-    "family": "iso",
-    "name_en": "ECUManufacturingDate",
-    "name_ru": "Дата изготовления блока",
-    "id": "F18B",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "did": "F18C",
-    "family": "iso",
-    "name_en": "ECUSerialNumber",
-    "name_ru": "Серийный номер блока",
-    "personal": true,
-    "id": "F18C",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "did": "F190",
-    "family": "iso",
-    "name_en": "VIN",
-    "name_ru": "VIN",
-    "len": 17,
-    "personal": true,
-    "id": "F190",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "did": "F191",
-    "family": "iso",
-    "name_en": "vehicleManufacturerECUHardwareNumber",
-    "name_ru": "Номер железа блока",
-    "id": "F191",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "did": "F192",
-    "family": "iso",
-    "name_en": "systemSupplierECUHardwareNumber",
-    "name_ru": "Номер железа (поставщик)",
-    "id": "F192",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "did": "F193",
-    "family": "iso",
-    "name_en": "systemSupplierECUHardwareVersionNumber",
-    "name_ru": "Версия железа (поставщик)",
-    "id": "F193",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "did": "F194",
-    "family": "iso",
-    "name_en": "systemSupplierECUSoftwareNumber",
-    "name_ru": "Номер ПО (поставщик)",
-    "id": "F194",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "did": "F195",
-    "family": "iso",
-    "name_en": "systemSupplierECUSoftwareVersionNumber",
-    "name_ru": "Версия ПО (поставщик)",
-    "id": "F195",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "did": "F197",
-    "family": "iso",
-    "name_en": "systemNameOrEngineType",
-    "name_ru": "Название системы",
-    "id": "F197",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "did": "F198",
-    "family": "iso",
-    "name_en": "repairShopCodeOrTesterSerialNumber",
-    "name_ru": "Код сервиса / номер тестера",
-    "personal": true,
-    "id": "F198",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "did": "F199",
-    "family": "iso",
-    "name_en": "programmingDate",
-    "name_ru": "Дата программирования",
-    "id": "F199",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "did": "F19D",
-    "family": "iso",
-    "name_en": "ECUInstallationDate",
-    "name_ru": "Дата установки блока",
-    "id": "F19D",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "did": "F120",
-    "family": "sea",
-    "name_ru": "Идентификатор (у P4 — 7 байт на всех блоках)",
-    "status": "experimental",
-    "source": "polestar4-doip",
-    "id": "F120"
-  },
-  {
-    "did": "F12E",
-    "family": "sea",
-    "name_ru": "Номера ПО (структура связана с F1AE)",
-    "status": "experimental",
-    "source": "polestar4-doip",
-    "id": "F12E"
-  },
-  {
-    "did": "F1AB",
-    "family": "sea",
-    "name_ru": "Номер детали поставки",
-    "status": "experimental",
-    "source": "polestar4-doip",
-    "id": "F1AB"
-  },
-  {
-    "did": "F1AE",
-    "family": "sea",
-    "name_ru": "Номера деталей (структура связана с F12E)",
-    "status": "experimental",
-    "source": "polestar4-doip",
-    "id": "F1AE"
-  },
-  {
-    "did": "F80A",
-    "family": "sea",
-    "name_ru": "Текстовое название блока",
-    "status": "experimental",
-    "source": "polestar4-doip",
-    "id": "F80A"
-  },
-  {
-    "did": "D0D0",
-    "family": "sea",
-    "modules": [
-      "0x1001"
-    ],
-    "name_ru": "Выпуск ПО автомобиля (ASCII-hex), на шлюзе",
-    "status": "experimental",
-    "source": "polestar4-doip",
-    "id": "D0D0"
-  },
-  {
-    "did": "DD01",
-    "family": "sea",
-    "name_ru": "Пробег (на всех блоках)",
-    "status": "experimental",
-    "source": "polestar4-doip",
-    "use": [
-      "mileage_check"
-    ],
-    "id": "DD01"
-  },
-  {
-    "did": "DD02",
-    "family": "sea",
-    "name_ru": "Напряжение питания 12 В (шаг 0,25 В или 0,1 В — зависит от блока)",
-    "status": "experimental",
-    "source": "polestar4-doip",
-    "id": "DD02"
-  },
-  {
-    "did": "DD0A",
-    "family": "sea",
-    "name_ru": "Режим питания (на всех блоках)",
-    "status": "experimental",
-    "source": "polestar4-doip",
-    "id": "DD0A"
-  },
-  {
-    "did": "F40D",
-    "family": "obd",
-    "name_ru": "Скорость, км/ч (PID 0x0D)",
-    "status": "experimental",
-    "source": "polestar4-doip",
-    "use": [
-      "drive_guard"
-    ],
-    "id": "F40D"
-  },
-  {
-    "did": "F4B2",
-    "family": "obd",
-    "name_ru": "SOH батареи, % (SAE J1979-DA, CARB)",
-    "status": "experimental",
-    "source": "unece-eve-sae",
-    "note": "Проект стандарта; пробовать на BECM и функционально",
-    "id": "F4B2"
-  },
-  {
-    "did": "F4D2",
-    "family": "obd",
-    "name_ru": "SOCE / SOCR по UN GTR 22 (байты B и C, шаг 100/255 %)",
-    "status": "experimental",
-    "source": "unece-eve-sae",
-    "note": "Черновики стандарта расходятся",
-    "id": "F4D2"
-  }
-]
+- did: "F180"
+  family: "iso"
+  name_en: "bootSoftwareIdentification"
+  name_ru: "Версия загрузчика"
+  id: "F180"
+  source: "project"
+  status: "experimental"
+- did: "F181"
+  family: "iso"
+  name_en: "applicationSoftwareIdentification"
+  name_ru: "Версия прикладного ПО"
+  id: "F181"
+  source: "project"
+  status: "experimental"
+- did: "F184"
+  family: "iso"
+  name_en: "applicationSoftwareFingerprint"
+  name_ru: "Отпечаток прикладного ПО"
+  id: "F184"
+  source: "project"
+  status: "experimental"
+- did: "F186"
+  family: "iso"
+  name_en: "activeDiagnosticSession"
+  name_ru: "Текущий диагностический сеанс"
+  len: 1
+  id: "F186"
+  source: "project"
+  status: "experimental"
+- did: "F187"
+  family: "iso"
+  name_en: "vehicleManufacturerSparePartNumber"
+  name_ru: "Номер запчасти производителя"
+  id: "F187"
+  source: "project"
+  status: "experimental"
+- did: "F188"
+  family: "iso"
+  name_en: "vehicleManufacturerECUSoftwareNumber"
+  name_ru: "Номер ПО блока"
+  id: "F188"
+  source: "project"
+  status: "experimental"
+- did: "F189"
+  family: "iso"
+  name_en: "vehicleManufacturerECUSoftwareVersionNumber"
+  name_ru: "Версия ПО блока"
+  id: "F189"
+  source: "project"
+  status: "experimental"
+- did: "F18A"
+  family: "iso"
+  name_en: "systemSupplierIdentifier"
+  name_ru: "Поставщик"
+  id: "F18A"
+  source: "project"
+  status: "experimental"
+- did: "F18B"
+  family: "iso"
+  name_en: "ECUManufacturingDate"
+  name_ru: "Дата изготовления блока"
+  id: "F18B"
+  source: "project"
+  status: "experimental"
+- did: "F18C"
+  family: "iso"
+  name_en: "ECUSerialNumber"
+  name_ru: "Серийный номер блока"
+  personal: true
+  id: "F18C"
+  source: "project"
+  status: "experimental"
+- did: "F190"
+  family: "iso"
+  name_en: "VIN"
+  name_ru: "VIN"
+  len: 17
+  personal: true
+  id: "F190"
+  source: "project"
+  status: "experimental"
+- did: "F191"
+  family: "iso"
+  name_en: "vehicleManufacturerECUHardwareNumber"
+  name_ru: "Номер железа блока"
+  id: "F191"
+  source: "project"
+  status: "experimental"
+- did: "F192"
+  family: "iso"
+  name_en: "systemSupplierECUHardwareNumber"
+  name_ru: "Номер железа (поставщик)"
+  id: "F192"
+  source: "project"
+  status: "experimental"
+- did: "F193"
+  family: "iso"
+  name_en: "systemSupplierECUHardwareVersionNumber"
+  name_ru: "Версия железа (поставщик)"
+  id: "F193"
+  source: "project"
+  status: "experimental"
+- did: "F194"
+  family: "iso"
+  name_en: "systemSupplierECUSoftwareNumber"
+  name_ru: "Номер ПО (поставщик)"
+  id: "F194"
+  source: "project"
+  status: "experimental"
+- did: "F195"
+  family: "iso"
+  name_en: "systemSupplierECUSoftwareVersionNumber"
+  name_ru: "Версия ПО (поставщик)"
+  id: "F195"
+  source: "project"
+  status: "experimental"
+- did: "F197"
+  family: "iso"
+  name_en: "systemNameOrEngineType"
+  name_ru: "Название системы"
+  id: "F197"
+  source: "project"
+  status: "experimental"
+- did: "F198"
+  family: "iso"
+  name_en: "repairShopCodeOrTesterSerialNumber"
+  name_ru: "Код сервиса / номер тестера"
+  personal: true
+  id: "F198"
+  source: "project"
+  status: "experimental"
+- did: "F199"
+  family: "iso"
+  name_en: "programmingDate"
+  name_ru: "Дата программирования"
+  id: "F199"
+  source: "project"
+  status: "experimental"
+- did: "F19D"
+  family: "iso"
+  name_en: "ECUInstallationDate"
+  name_ru: "Дата установки блока"
+  id: "F19D"
+  source: "project"
+  status: "experimental"
+- did: "F120"
+  family: "sea"
+  name_ru: "Идентификатор (у P4 — 7 байт на всех блоках)"
+  status: "experimental"
+  source: "polestar4-doip"
+  id: "F120"
+- did: "F12E"
+  family: "sea"
+  name_ru: "Номера ПО (структура связана с F1AE)"
+  status: "experimental"
+  source: "polestar4-doip"
+  id: "F12E"
+- did: "F1AB"
+  family: "sea"
+  name_ru: "Номер детали поставки"
+  status: "experimental"
+  source: "polestar4-doip"
+  id: "F1AB"
+- did: "F1AE"
+  family: "sea"
+  name_ru: "Номера деталей (структура связана с F12E)"
+  status: "experimental"
+  source: "polestar4-doip"
+  id: "F1AE"
+- did: "F80A"
+  family: "sea"
+  name_ru: "Текстовое название блока"
+  status: "experimental"
+  source: "polestar4-doip"
+  id: "F80A"
+- did: "D0D0"
+  family: "sea"
+  modules:
+  - "0x1001"
+  name_ru: "Выпуск ПО автомобиля (ASCII-hex), на шлюзе"
+  status: "experimental"
+  source: "polestar4-doip"
+  id: "D0D0"
+- did: "DD01"
+  family: "sea"
+  name_ru: "Пробег (на всех блоках)"
+  status: "experimental"
+  source: "polestar4-doip"
+  use:
+  - "mileage_check"
+  id: "DD01"
+- did: "DD02"
+  family: "sea"
+  name_ru: "Напряжение питания 12 В (шаг 0,25 В или 0,1 В — зависит от блока)"
+  status: "experimental"
+  source: "polestar4-doip"
+  id: "DD02"
+- did: "DD0A"
+  family: "sea"
+  name_ru: "Режим питания (на всех блоках)"
+  status: "experimental"
+  source: "polestar4-doip"
+  id: "DD0A"
+- did: "F40D"
+  family: "obd"
+  name_ru: "Скорость, км/ч (PID 0x0D)"
+  status: "experimental"
+  source: "polestar4-doip"
+  use:
+  - "drive_guard"
+  id: "F40D"
+- did: "F4B2"
+  family: "obd"
+  name_ru: "SOH батареи, % (SAE J1979-DA, CARB)"
+  status: "experimental"
+  source: "unece-eve-sae"
+  note: "Проект стандарта; пробовать на BECM и функционально"
+  id: "F4B2"
+- did: "F4D2"
+  family: "obd"
+  name_ru: "SOCE / SOCR по UN GTR 22 (байты B и C, шаг 100/255 %)"
+  status: "experimental"
+  source: "unece-eve-sae"
+  note: "Черновики стандарта расходятся"
+  id: "F4D2"

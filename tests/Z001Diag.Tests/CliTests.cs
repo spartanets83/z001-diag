@@ -29,7 +29,9 @@ public sealed class CliTests
         {
             string PathFor() => Path.Combine(root, Guid.NewGuid() + ".jsonl");
             var path = PathFor();
+            var timer = System.Diagnostics.Stopwatch.StartNew();
             var discover = await Invoke(true, "discover", "--ip", "127.0.0.1", "--port", "39186", "--json", "--trace", path);
+            Assert.True(timer.Elapsed.TotalSeconds <= 5);
             Assert.Equal(car.Vin, (string?)JsonNode.Parse(discover)!["vin"]);
             Assert.Contains("62F190", await Invoke(true, "replay", "--file", path), StringComparison.OrdinalIgnoreCase);
             Assert.Contains("violations", await Invoke(true, "audit", "--file", path));
@@ -38,7 +40,7 @@ public sealed class CliTests
             Assert.Contains("61.262", await Invoke(true, "read", "--port", "39186", "--ecu", "BECM", "--did", "4801", "--trace", PathFor()));
             Assert.Contains("0AA61C", await Invoke(true, "dtc", "--port", "39186", "--ecu", "BECM", "--trace", PathFor()));
             Assert.Contains("read-only", await Invoke(false, "read", "--port", "39186", "--ecu", "ADCU", "--did", "EE13", "--trace", PathFor()));
-            string modules = await Invoke(true, "identify", "--port", "39186", "--trace", PathFor());
+            string modules = await Invoke(true, "identify", "--sessions", root, "--scope", "search", "--port", "39186", "--trace", PathFor());
             Assert.Contains("HUD", modules);
             Assert.Contains("no-response", modules);
             Assert.Contains(car.Vin, modules);

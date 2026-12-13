@@ -32,7 +32,8 @@
         ]
       },
       "vin": {
-        "pattern": "^XXX[A-Z0-9]{14}$"
+        "pattern": "^XXX[A-Z0-9]{14}$",
+        "type": "string"
       },
       "modules": {
         "type": "array",
@@ -45,13 +46,25 @@
         "type": "integer"
       },
       "common": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
       },
       "signals": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
       },
       "dtcs": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       },
       "sleeping": {
         "type": "array",
@@ -59,6 +72,56 @@
           "type": "string"
         },
         "uniqueItems": true
+      },
+      "snapshot": {
+        "type": "string"
+      },
+      "danger_did": {
+        "type": "string"
+      },
+      "fictional": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "extra": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "low": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "by_module": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "additional": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true
+      },
+      "physical": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true
+      },
+      "software_did": {
+        "type": "string"
       }
     }
   }

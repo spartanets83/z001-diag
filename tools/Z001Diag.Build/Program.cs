@@ -4,7 +4,7 @@ using System.Text.Json;
 using System.Xml.Linq;
 
 const string solution = "Z001Diag.slnx";
-const string artifacts = "artifacts/stage-0";
+const string artifacts = "artifacts/stage-1";
 
 try
 {
@@ -38,6 +38,7 @@ void Check()
     string traces = Path.Combine(results, "traces");
     Directory.CreateDirectory(traces);
     Environment.SetEnvironmentVariable("Z001_TRACE_DIR", traces);
+    Environment.SetEnvironmentVariable("Z001_SCREENSHOTS", Path.GetFullPath(Path.Combine(artifacts,"screenshots")));
     Run("test", solution, "--no-build", "-c", "Debug", "--collect", "XPlat Code Coverage",
         "--results-directory", results, "--logger", "trx;LogFileName=tests.trx");
     CheckCoverage(results);
@@ -51,6 +52,7 @@ void Check()
     }
     if (audits.Count == 0) throw new InvalidOperationException("No integration traces produced.");
     File.WriteAllText(Path.Combine(results, "audit.json"), JsonSerializer.Serialize(audits,new JsonSerializerOptions{WriteIndented=true}));
+    ReleaseEvidence.Tests(artifacts,results);
     File.WriteAllText(Path.Combine(artifacts,"latest-check.txt"), Path.GetRelativePath(artifacts,results));
     Console.WriteLine($"Audited {audits.Count} traces. Results in {results}");
 }
@@ -60,13 +62,13 @@ void Publish()
     foreach (string rid in new[] { "win-x64", "win-arm64", "linux-x64" })
     {
         string destination = Path.GetFullPath(Path.Combine(artifacts, rid));
-        foreach (string project in new[] { "Cli", "Simulator" })
+        foreach (string project in new[] { "Cli", "Simulator", "App" })
         {
             Run("publish", $"src/Z001Diag.{project}", "-c", "Release", "-r", rid,
                 "--self-contained", "true", "-o", Path.Combine(destination, project));
         }
 
-        foreach (string document in new[] { "LICENSE", "THIRD_PARTY.md", "README.md", "RELEASE_NOTES.md", "data/LICENSES/polestar4-doip-MIT.txt" })
+        foreach (string document in new[] { "LICENSE", "THIRD_PARTY.md", "README.md", "RELEASE_NOTES.md", "data/LICENSES/polestar4-doip-MIT.txt", "data/LICENSES/Inter.txt", "data/LICENSES/ANGLE.txt" })
         {
             if (File.Exists(document))
                 File.Copy(document, Path.Combine(destination, Path.GetFileName(document)), overwrite: true);
@@ -83,8 +85,9 @@ void Publish()
         if (rid.StartsWith("win-", StringComparison.Ordinal))
         {
             string path = Path.Combine(artifacts, $"z001-diag-{rid}.zip");
-            using FileStream archive = File.Create(path);
-            ZipFile.CreateFromDirectory(destination, archive, CompressionLevel.Optimal, includeBaseDirectory: false);
+            using (FileStream archive = File.Create(path))
+                ZipFile.CreateFromDirectory(destination, archive, CompressionLevel.Optimal, includeBaseDirectory: false);
+            ReleaseEvidence.VerifyWindows(path,rid,artifacts);
         }
     }
 }
@@ -98,7 +101,7 @@ static void CheckCoverage(string results)
     if (reports.Length != 1)
         throw new InvalidOperationException("Expected one Cobertura coverage report.");
     var report = XDocument.Load(reports[0]);
-    var expected = new HashSet<string> { "Z001Diag.Core", "Z001Diag.Protocols", "Z001Diag.Cli", "Z001Diag.Simulator", "Z001Diag.Storage" };
+    var expected = new HashSet<string> { "Z001Diag.App", "Z001Diag.Core", "Z001Diag.Protocols", "Z001Diag.Cli", "Z001Diag.Simulator", "Z001Diag.Storage" };
     foreach (var package in report.Descendants("package"))
     {
         string assembly = (string)package.Attribute("name")!;
@@ -165,7 +168,14 @@ static void CheckLicenses()
         var metadata = XDocument.Load(nuspec).Descendants().Single(element => element.Name.LocalName == "metadata");
         var licenseElement = metadata.Elements().SingleOrDefault(element => element.Name.LocalName == "license");
         string? license = licenseElement?.Value;
-        if ((string?)licenseElement?.Attribute("type") != "expression" || license is null || !allowed.Contains(license))
+        // Reviewed file licenses are pinned by package, version, path and complete file hash.
+        if ((string?)licenseElement?.Attribute("type") == "file" && license == "LICENSE" &&
+            identifier == "Avalonia.Angle.Windows.Natives/2.1.27548.20260419" &&
+            Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(
+                Path.Combine(packagesFolder, lower, version, license)))) ==
+            "54AFF7276217DF9F6B5181613999D208C9E40D2B1D51BF55217837E6871A4A63")
+            license = "BSD-3-Clause";
+        else if ((string?)licenseElement?.Attribute("type") != "expression" || license is null || !allowed.Contains(license))
             throw new InvalidOperationException($"Review package license for {identifier} ({license ?? "missing"}).");
         if (!notice.Contains($"| {name} | {version} | {license} |", StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException($"Document {identifier} ({license}) in THIRD_PARTY.md.");

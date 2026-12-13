@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "source",
+      "status",
+      "vin",
+      "serial",
+      "release",
+      "odometer",
+      "groups",
+      "common",
+      "gateway",
+      "software",
+      "version",
+      "config"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "status": {
+        "enum": [
+          "verified",
+          "provisional",
+          "experimental",
+          "unknown"
+        ]
+      },
+      "vin": {
+        "type": "string",
+        "pattern": "^[0-9A-F]{4}$"
+      },
+      "serial": {
+        "type": "string",
+        "pattern": "^[0-9A-F]{4}$"
+      },
+      "release": {
+        "type": "string",
+        "pattern": "^[0-9A-F]{4}$"
+      },
+      "odometer": {
+        "type": "string",
+        "pattern": "^[0-9A-F]{4}$"
+      },
+      "groups": {
+        "type": "string",
+        "pattern": "^[0-9A-F]{4}$"
+      },
+      "common": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-F]{4}$"
+        },
+        "uniqueItems": true
+      },
+      "gateway": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-F]{4}$"
+        },
+        "uniqueItems": true
+      },
+      "software": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-F]{4}$"
+        },
+        "uniqueItems": true
+      },
+      "version": {
+        "const": 1
+      },
+      "config": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^[0-9A-F]{4}$"
+        },
+        "additionalProperties": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

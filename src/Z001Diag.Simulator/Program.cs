@@ -8,8 +8,8 @@ try
     var options = new Dictionary<string, string>();
     for (int i = 0; i < args.Length; i += 2)
     {
-        if (i + 1 == args.Length || args[i] is not ("--ip" or "--port" or "--model" or "--groups" or "--scenario"))
-            throw new ArgumentException("Expected --ip, --port, --model, --groups or --scenario with a value.");
+        if (i + 1 == args.Length || args[i] is not ("--ip" or "--port" or "--model" or "--groups" or "--scenario" or "--trace"))
+            throw new ArgumentException("Expected --ip, --port, --model, --groups --trace or --scenario with a value.");
         options.Add(args[i], args[i + 1]);
     }
     Catalog catalog = new();
@@ -17,7 +17,7 @@ try
     Scenario Settings(string path) => JsonSerializer.Deserialize<Scenario>(File.ReadAllText(path)) ?? throw new InvalidDataException(path);
     var endpoint = new IPEndPoint(IPAddress.Parse(options.GetValueOrDefault("--ip", "127.0.0.1")), int.Parse(options.GetValueOrDefault("--port", "13400")));
     var server = new Server(endpoint, Make(options.GetValueOrDefault("--model", "zeekr001-2024")),
-        options.TryGetValue("--scenario", out var scenario) ? Settings(scenario) : new());
+        options.TryGetValue("--scenario", out var scenario) ? Settings(scenario) : new()) { Recording = options.TryGetValue("--trace", out var input) ? new RecordedReplies(input) : null };
     using var lifetime = new CancellationTokenSource();
     Console.CancelKeyPress += (_, e) => { e.Cancel = true; lifetime.Cancel(); };
     var running = server.RunAsync(lifetime.Token);

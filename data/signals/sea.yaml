@@ -1,2471 +1,1893 @@
-[
-  {
-    "id": "hv_soc",
-    "modules": [
-      "1635"
-    ],
-    "did": "4801",
-    "name_en": "HV battery state of charge",
-    "name_ru": "SOC высоковольтной батареи",
-    "type": "u",
-    "scale": 0.002,
-    "unit": "%",
-    "examples": [
-      {
-        "raw": "77a7",
-        "value": 61.262
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 2,
-    "status": "experimental"
-  },
-  {
-    "id": "cell_soc_avg",
-    "modules": [
-      "1635"
-    ],
-    "did": "DA19",
-    "name_en": "Average cell SOC",
-    "name_ru": "Средний SOC ячеек",
-    "offset": 1,
-    "len": 4,
-    "type": "u",
-    "scale": 1e-06,
-    "unit": "%",
-    "examples": [
-      {
-        "raw": "ff03a6cf37",
-        "value": 61.263671
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "status": "experimental"
-  },
-  {
-    "id": "cell_soc_max",
-    "modules": [
-      "1635"
-    ],
-    "did": "DA17",
-    "name_en": "Max cell SOC",
-    "name_ru": "Максимальный SOC ячейки",
-    "offset": 1,
-    "len": 4,
-    "type": "u",
-    "scale": 1e-06,
-    "unit": "%",
-    "examples": [
-      {
-        "raw": "0003aa1673",
-        "value": 61.478515
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "status": "experimental"
-  },
-  {
-    "id": "cell_soc_min",
-    "modules": [
-      "1635"
-    ],
-    "did": "DA18",
-    "name_en": "Min cell SOC",
-    "name_ru": "Минимальный SOC ячейки",
-    "offset": 1,
-    "len": 4,
-    "type": "u",
-    "scale": 1e-06,
-    "unit": "%",
-    "examples": [
-      {
-        "raw": "0003a19fb4",
-        "value": 60.923828
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "status": "experimental"
-  },
-  {
-    "id": "charging_flag",
-    "modules": [
-      "1635"
-    ],
-    "did": "49EF",
-    "name_en": "Charging flag",
-    "name_ru": "Признак зарядки",
-    "values": {
-      "01": "idle",
-      "00": "charging"
-    },
-    "examples": [
-      {
-        "raw": "00",
-        "value": "charging"
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 1,
-    "status": "experimental"
-  },
-  {
-    "id": "charging_flag_copy",
-    "modules": [
-      "1635"
-    ],
-    "did": "49E5",
-    "name_en": "Charging flag, second copy (same as 49EF except for a one-pass lag at changes)",
-    "name_ru": null,
-    "values": {
-      "01": "idle",
-      "00": "charging"
-    },
-    "examples": [
-      {
-        "raw": "01",
-        "value": "idle"
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 1,
-    "status": "experimental"
-  },
-  {
-    "id": "ac_charging_nonzero_49dd",
-    "modules": [
-      "1635"
-    ],
-    "did": "49DD",
-    "name_en": "Nonzero while AC charging (36 at 6-32 A on 2026-12-05, 23 on 2026-11-22; meaning unknown)",
-    "name_ru": null,
-    "type": "u",
-    "examples": [
-      {
-        "raw": "24",
-        "value": 36
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 1,
-    "status": "experimental"
-  },
-  {
-    "id": "charge_counter",
-    "modules": [
-      "1635"
-    ],
-    "did": "EE14",
-    "name_en": "Accumulated charge counter (mAh)",
-    "name_ru": "Счётчик заряда, мА·ч",
-    "type": "u",
-    "unit": " mAh",
-    "examples": [
-      {
-        "raw": "009e5d88",
-        "value": 10378632
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 4,
-    "status": "experimental"
-  },
-  {
-    "id": "discharge_counter",
-    "modules": [
-      "1635"
-    ],
-    "did": "EE13",
-    "name_en": "Accumulated discharge counter (mAh, gross: regen not netted off)",
-    "name_ru": "Счётчик разряда, мА·ч (без вычета рекуперации)",
-    "type": "u",
-    "unit": " mAh",
-    "examples": [
-      {
-        "raw": "00d3cf44",
-        "value": 13881156
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 4,
-    "status": "experimental"
-  },
-  {
-    "id": "last_charge_avg_power",
-    "modules": [
-      "1650"
-    ],
-    "did": "EE72",
-    "name_en": "Average power of last charge",
-    "name_ru": null,
-    "type": "u",
-    "unit": "W",
-    "examples": [
-      {
-        "raw": "196a",
-        "value": 6506
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 2,
-    "status": "experimental"
-  },
-  {
-    "id": "last_charge_energy",
-    "modules": [
-      "1650"
-    ],
-    "did": "EE74",
-    "name_en": "Energy of last charge",
-    "name_ru": null,
-    "type": "u",
-    "unit": "Wh",
-    "examples": [
-      {
-        "raw": "000123",
-        "value": 291
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 3,
-    "status": "experimental"
-  },
-  {
-    "id": "charge_energy_counter",
-    "modules": [
-      "1650"
-    ],
-    "did": "EE71",
-    "name_en": "Lifetime AC charge energy (about 4.9 MWh by 2026-12; not per charge; holds during DC charging)",
-    "name_ru": "Энергия зарядок AC за всё время",
-    "type": "u",
-    "scale": 0.1,
-    "unit": "kWh",
-    "examples": [
-      {
-        "raw": "00b082",
-        "value": 4518.6
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 3,
-    "status": "experimental"
-  },
-  {
-    "id": "cdd_level_ee06",
-    "modules": [
-      "1650"
-    ],
-    "did": "EE06",
-    "name_en": "Level that rose at climate starts and fell at stops, highest with other loads (meaning and unit unknown)",
-    "name_ru": null,
-    "type": "u",
-    "examples": [
-      {
-        "raw": "0108",
-        "value": 264
-      },
-      {
-        "raw": "0140",
-        "value": 320
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 2,
-    "status": "experimental"
-  },
-  {
-    "id": "cdd_level_fd40",
-    "modules": [
-      "1650"
-    ],
-    "did": "FD40",
-    "name_en": "Follows 1650 EE06 closely (meaning and unit unknown)",
-    "name_ru": null,
-    "type": "u",
-    "examples": [
-      {
-        "raw": "0153",
-        "value": 339
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 2,
-    "status": "experimental"
-  },
-  {
-    "id": "cdd_level_ee09",
-    "modules": [
-      "1650"
-    ],
-    "did": "EE09",
-    "name_en": "Moves with 1650 EE06 in steps of about 40 (meaning and unit unknown)",
-    "name_ru": null,
-    "type": "u",
-    "examples": [
-      {
-        "raw": "0162",
-        "value": 354
-      },
-      {
-        "raw": "01b2",
-        "value": 434
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 2,
-    "status": "experimental"
-  },
-  {
-    "id": "charge_cable_lock",
-    "modules": [
-      "1650"
-    ],
-    "did": "EE24",
-    "name_en": "Charge cable lock",
-    "name_ru": "Замок кабеля зарядки",
-    "values": {
-      "00000202": "not locked (or no cable)",
-      "00000201": "locked (cable locked in the inlet)",
-      "00000101": "101 (brief, at an AC charge start; meaning unknown)",
-      "00000002": "002 (brief, at an AC charge stop; meaning unknown)"
-    },
-    "examples": [
-      {
-        "raw": "00000201",
-        "value": "locked (cable locked in the inlet)"
-      },
-      {
-        "raw": "00000202",
-        "value": "not locked (or no cable)"
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 4,
-    "status": "experimental"
-  },
-  {
-    "id": "inlet_leds",
-    "modules": [
-      "1650"
-    ],
-    "did": "EE32",
-    "name_en": "Charge inlet LEDs",
-    "name_ru": null,
-    "values": {
-      "00000000": "off",
-      "01010100": "lid open",
-      "00010000": "charging pulse"
-    },
-    "examples": [
-      {
-        "raw": "01010100",
-        "value": "lid open"
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 4,
-    "status": "experimental"
-  },
-  {
-    "id": "vddm_speed",
-    "modules": [
-      "1601"
-    ],
-    "did": "E36E",
-    "name_en": "Vehicle speed per the brake controller",
-    "name_ru": "Скорость (по VDDM)",
-    "type": "u",
-    "scale": 0.00390625,
-    "unit": " km/h",
-    "examples": [
-      {
-        "raw": "2138",
-        "value": 33.21875
-      },
-      {
-        "raw": "0000",
-        "value": 0
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 2,
-    "status": "experimental"
-  },
-  {
-    "id": "vehicle_speed",
-    "modules": [
-      "1631"
-    ],
-    "did": "D003",
-    "name_en": "Vehicle speed",
-    "name_ru": "Скорость",
-    "type": "u",
-    "scale": 0.0140625,
-    "unit": " km/h",
-    "examples": [
-      {
-        "raw": "1544",
-        "value": 76.55625
-      },
-      {
-        "raw": "0000",
-        "value": 0
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 2,
-    "status": "experimental"
-  },
-  {
-    "id": "power_mode",
-    "modules": [
-      "1001",
-      "1011",
-      "1012",
-      "1015",
-      "1023",
-      "1201",
-      "1212",
-      "1213",
-      "1301",
-      "1314",
-      "1316",
-      "1317",
-      "1344",
-      "1601",
-      "1614",
-      "1615",
-      "1631",
-      "1633",
-      "1635",
-      "1637",
-      "1650",
-      "1670",
-      "1672",
-      "1675",
-      "1676",
-      "1691",
-      "1701",
-      "1A01",
-      "1A11",
-      "1A12",
-      "1A13",
-      "1A15",
-      "1A21",
-      "1A22",
-      "1A27",
-      "1A28",
-      "1A29",
-      "1A30",
-      "1BB3",
-      "1BB4",
-      "1C01"
-    ],
-    "did": "DD0A",
-    "name_en": "Power mode (same DID on every module)",
-    "name_ru": "Режим питания",
-    "values": {
-      "01": "parked",
-      "02": "awake",
-      "0d": "on (P, R, N, D or moving; not specific to driving)"
-    },
-    "examples": [
-      {
-        "raw": "0d",
-        "value": "on (P, R, N, D or moving; not specific to driving)"
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 1,
-    "status": "experimental"
-  },
-  {
-    "id": "odometer",
-    "modules": [
-      "1001",
-      "1011",
-      "1012",
-      "1015",
-      "1023",
-      "1201",
-      "1212",
-      "1301",
-      "1314",
-      "1316",
-      "1317",
-      "1344",
-      "1601",
-      "1614",
-      "1631",
-      "1633",
-      "1637",
-      "1650",
-      "1670",
-      "1672",
-      "1675",
-      "1676",
-      "1691",
-      "1701",
-      "1A01",
-      "1A11",
-      "1A12",
-      "1A13",
-      "1A15",
-      "1A21",
-      "1A22",
-      "1A27",
-      "1A28",
-      "1A29",
-      "1A30",
-      "1BB3",
-      "1BB4",
-      "1C01"
-    ],
-    "did": "DD01",
-    "name_en": "Odometer (same DID on every module)",
-    "name_ru": "Пробег",
-    "type": "u",
-    "unit": " km",
-    "examples": [
-      {
-        "raw": "004254",
-        "value": 16980
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 3,
-    "status": "experimental"
-  },
-  {
-    "id": "pack_current",
-    "modules": [
-      "1635"
-    ],
-    "did": "4802",
-    "name_en": "HV pack current (+ = discharge)",
-    "name_ru": "Ток батареи (+ разряд)",
-    "type": "u",
-    "scale": 0.1,
-    "add": -1638.4,
-    "unit": " A",
-    "examples": [
-      {
-        "raw": "4000",
-        "value": 0
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 2,
-    "status": "experimental"
-  },
-  {
-    "id": "pack_voltage",
-    "modules": [
-      "1635"
-    ],
-    "did": "497C",
-    "name_en": "HV pack voltage",
-    "name_ru": "Напряжение батареи",
-    "type": "u",
-    "scale": 0.01,
-    "unit": " V",
-    "examples": [
-      {
-        "raw": "a83e",
-        "value": 430.7
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 2,
-    "status": "experimental"
-  },
-  {
-    "id": "cell_v_mean",
-    "modules": [
-      "1635"
-    ],
-    "did": "DA1D",
-    "name_en": "Mean cell voltage",
-    "name_ru": "Среднее напряжение ячейки",
-    "type": "u",
-    "scale": 1e-06,
-    "unit": " V",
-    "examples": [
-      {
-        "raw": "003bb140",
-        "value": 3.912
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 4,
-    "status": "experimental"
-  },
-  {
-    "id": "cell_max_index",
-    "modules": [
-      "1635"
-    ],
-    "did": "4907",
-    "name_en": "Highest cell (0-based index)",
-    "name_ru": "Номер самой высокой ячейки",
-    "offset": 0,
-    "len": 1,
-    "type": "u",
-    "examples": [
-      {
-        "raw": "460f4d",
-        "value": 70
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "status": "experimental"
-  },
-  {
-    "id": "cell_max_v",
-    "modules": [
-      "1635"
-    ],
-    "did": "4907",
-    "name_en": "Highest cell voltage",
-    "name_ru": "Напряжение самой высокой ячейки",
-    "offset": 1,
-    "len": 2,
-    "type": "u",
-    "scale": 0.001,
-    "unit": " V",
-    "examples": [
-      {
-        "raw": "460f4d",
-        "value": 3.917
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "status": "experimental"
-  },
-  {
-    "id": "cell_min_index",
-    "modules": [
-      "1635"
-    ],
-    "did": "4908",
-    "name_en": "Lowest cell (0-based index)",
-    "name_ru": "Номер самой низкой ячейки",
-    "offset": 0,
-    "len": 1,
-    "type": "u",
-    "examples": [
-      {
-        "raw": "070f47",
-        "value": 7
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "status": "experimental"
-  },
-  {
-    "id": "cell_min_v",
-    "modules": [
-      "1635"
-    ],
-    "did": "4908",
-    "name_en": "Lowest cell voltage",
-    "name_ru": "Напряжение самой низкой ячейки",
-    "offset": 1,
-    "len": 2,
-    "type": "u",
-    "scale": 0.001,
-    "unit": " V",
-    "examples": [
-      {
-        "raw": "070f47",
-        "value": 3.911
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "status": "experimental"
-  },
-  {
-    "id": "low_volt_rail_bms",
-    "modules": [
-      "1635"
-    ],
-    "did": "EE02",
-    "name_en": "12 V rail (BMS)",
-    "name_ru": "12 В по данным BECM",
-    "type": "u",
-    "scale": 0.001,
-    "unit": " V",
-    "examples": [
-      {
-        "raw": "36ab",
-        "value": 13.995
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 2,
-    "status": "experimental"
-  },
-  {
-    "id": "charge_power_limit_kw",
-    "modules": [
-      "1635"
-    ],
-    "did": "489C",
-    "name_en": "Charge power limit",
-    "name_ru": "Предел мощности заряда",
-    "type": "u",
-    "scale": 1e-06,
-    "unit": " kW",
-    "examples": [
-      {
-        "raw": "04f27ac0",
-        "value": 83.0
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 4,
-    "status": "experimental"
-  },
-  {
-    "id": "discharge_power_limit_kw",
-    "modules": [
-      "1635"
-    ],
-    "did": "489E",
-    "name_en": "Discharge power limit",
-    "name_ru": "Предел мощности разряда",
-    "type": "u",
-    "scale": 1e-06,
-    "unit": " kW",
-    "examples": [
-      {
-        "raw": "1755d0e0",
-        "value": 391.5
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 4,
-    "status": "experimental"
-  },
-  {
-    "id": "low_volt_rail",
-    "modules": [
-      "1635",
-      "1656"
-    ],
-    "did": "4947",
-    "name_en": "12 V rail",
-    "name_ru": "12 В",
-    "type": "u",
-    "scale": 0.001,
-    "unit": " V",
-    "examples": [
-      {
-        "raw": "39de",
-        "value": 14.814
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 2,
-    "status": "experimental"
-  },
-  {
-    "id": "obd_speed_bscm",
-    "modules": [
-      "1701"
-    ],
-    "did": "F40D",
-    "name_en": "Vehicle speed (OBD PID 0D)",
-    "name_ru": null,
-    "type": "u",
-    "unit": " km/h",
-    "examples": [
-      {
-        "raw": "00",
-        "value": 0
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 1,
-    "status": "experimental"
-  },
-  {
-    "id": "bscm_supply_v",
-    "modules": [
-      "1701"
-    ],
-    "did": "F442",
-    "name_en": "Module supply voltage (OBD PID 42)",
-    "name_ru": null,
-    "type": "u",
-    "scale": 0.001,
-    "unit": " V",
-    "examples": [
-      {
-        "raw": "37b5",
-        "value": 14.261
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 2,
-    "status": "experimental"
-  },
-  {
-    "id": "outside_temp_becm",
-    "modules": [
-      "1635"
-    ],
-    "did": "EE07",
-    "name_en": "Outside air temperature (offset per issue 2; not yet checked against the dash)",
-    "name_ru": "Наружная температура (по BECM)",
-    "type": "u",
-    "scale": 0.01,
-    "add": -50,
-    "unit": " C",
-    "examples": [
-      {
-        "raw": "1644",
-        "value": 7.0
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 2,
-    "status": "experimental"
-  },
-  {
-    "id": "wheel_speed_1",
-    "modules": [
-      "1601"
-    ],
-    "did": "E3E4",
-    "name_en": "Wheel speed, left front",
-    "name_ru": null,
-    "type": "u",
-    "scale": 0.0140625,
-    "unit": " km/h",
-    "examples": [
-      {
-        "raw": "0ddc",
-        "value": 49.89375
-      },
-      {
-        "raw": "0000",
-        "value": 0
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 2,
-    "status": "experimental"
-  },
-  {
-    "id": "wheel_speed_2",
-    "modules": [
-      "1601"
-    ],
-    "did": "E3E5",
-    "name_en": "Wheel speed, right front",
-    "name_ru": null,
-    "type": "u",
-    "scale": 0.0140625,
-    "unit": " km/h",
-    "examples": [
-      {
-        "raw": "0d2a",
-        "value": 47.390625
-      },
-      {
-        "raw": "0000",
-        "value": 0
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 2,
-    "status": "experimental"
-  },
-  {
-    "id": "wheel_speed_3",
-    "modules": [
-      "1601"
-    ],
-    "did": "E3E6",
-    "name_en": "Wheel speed, left rear",
-    "name_ru": null,
-    "type": "u",
-    "scale": 0.0140625,
-    "unit": " km/h",
-    "examples": [
-      {
-        "raw": "0d35",
-        "value": 47.545312
-      },
-      {
-        "raw": "0000",
-        "value": 0
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 2,
-    "status": "experimental"
-  },
-  {
-    "id": "wheel_speed_4",
-    "modules": [
-      "1601"
-    ],
-    "did": "E3E7",
-    "name_en": "Wheel speed, right rear",
-    "name_ru": null,
-    "type": "u",
-    "scale": 0.0140625,
-    "unit": " km/h",
-    "examples": [
-      {
-        "raw": "0dec",
-        "value": 50.11875
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 2,
-    "status": "experimental"
-  },
-  {
-    "id": "motor_speed_front",
-    "modules": [
-      "1601"
-    ],
-    "did": "E3E8",
-    "name_en": "Front motor speed (about 0, within 2, when stopped or disconnected, as when cruising in Range; unit rpm is provisional)",
-    "name_ru": null,
-    "type": "u",
-    "add": -20000,
-    "unit": " rpm",
-    "examples": [
-      {
-        "raw": "4e20",
-        "value": 0
-      },
-      {
-        "raw": "5dd6",
-        "value": 4022
-      },
-      {
-        "raw": "4e1e",
-        "value": -2
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 2,
-    "status": "experimental"
-  },
-  {
-    "id": "motor_speed_rear",
-    "modules": [
-      "1601"
-    ],
-    "did": "E3E9",
-    "name_en": "Rear motor speed (0 = stopped; unit rpm is provisional)",
-    "name_ru": null,
-    "type": "u",
-    "add": -20000,
-    "unit": " rpm",
-    "examples": [
-      {
-        "raw": "4e20",
-        "value": 0
-      },
-      {
-        "raw": "5e56",
-        "value": 4150
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 2,
-    "status": "experimental"
-  },
-  {
-    "id": "long_accel_vddm",
-    "modules": [
-      "1601"
-    ],
-    "did": "2B11",
-    "name_en": "Longitudinal acceleration (+ = speeding up; includes slope)",
-    "name_ru": null,
-    "type": "s",
-    "scale": 0.0078125,
-    "unit": " m/s2",
-    "examples": [
-      {
-        "raw": "00000012",
-        "value": 0.140625
-      },
-      {
-        "raw": "fffffff4",
-        "value": -0.09375
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 4,
-    "status": "experimental"
-  },
-  {
-    "id": "long_accel_bscm",
-    "modules": [
-      "1701"
-    ],
-    "did": "2B11",
-    "name_en": "Longitudinal acceleration (+ = speeding up; includes slope and an offset)",
-    "name_ru": null,
-    "type": "s",
-    "scale": 0.0078125,
-    "unit": " m/s2",
-    "examples": [
-      {
-        "raw": "ffe0",
-        "value": -0.25
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 2,
-    "status": "experimental"
-  },
-  {
-    "id": "srs_supply_v",
-    "modules": [
-      "1C01",
-      "1316",
-      "1317",
-      "1344",
-      "1672"
-    ],
-    "did": "D112",
-    "name_en": "Module supply voltage",
-    "name_ru": null,
-    "type": "u",
-    "scale": 0.08,
-    "unit": " V",
-    "examples": [
-      {
-        "raw": "b2",
-        "value": 14.24
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 1,
-    "status": "experimental"
-  },
-  {
-    "id": "front_drive_engaged",
-    "modules": [
-      "1631"
-    ],
-    "did": "E307",
-    "name_en": "Front drive unit active (02 on pull-aways and with Performance in D; also seen at a standstill in Range, cause unknown)",
-    "name_ru": null,
-    "values": {
-      "01": "inactive",
-      "02": "active",
-      "09": "changing over (about 2 s between inactive and active, both ways)"
-    },
-    "examples": [
-      {
-        "raw": "01",
-        "value": "inactive"
-      },
-      {
-        "raw": "02",
-        "value": "active"
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 1,
-    "status": "experimental"
-  },
-  {
-    "id": "obd_speed_1675",
-    "modules": [
-      "1675"
-    ],
-    "did": "F40D",
-    "name_en": "OBD PID 0D vehicle speed",
-    "name_ru": null,
-    "type": "u",
-    "unit": " km/h",
-    "examples": [
-      {
-        "raw": "00",
-        "value": 0
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 1,
-    "status": "experimental"
-  },
-  {
-    "id": "cell_group_voltages",
-    "modules": [
-      "1635"
-    ],
-    "did": "DA31",
-    "name_en": "Cell-group voltages, groups 1-110",
-    "name_ru": "Напряжения групп ячеек",
-    "repeat": {
-      "count": 110,
-      "len": 2,
-      "type": "u",
-      "scale": 0.001,
-      "unit": " V",
-      "count_by_length": true,
-      "padding": "FFFF"
-    },
-    "examples": [
-      {
-        "raw": "0f460f480f480f480f480f480f470f450f450f450f460f460f470f450f480f450f480f480f460f460f470f450f450f470f4a0f480f480f490f490f470f480f470f490f480f490f480f4a0f470f480f480f470f490f470f480f470f470f480f460f460f470f470f480f460f470f480f460f450f460f460f470f450f470f460f490f480f480f480f490f470f470f4b0f470f4a0f480f4a0f4a0f450f470f460f480f480f490f4b0f490f490f4a0f4b0f4a0f480f480f490f490f480f4a0f480f480f4b0f480f470f490f470f490f470f460f480f470f4a0f4a0f480f46ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-        "value": [
-          3.91,
-          3.912,
-          3.912,
-          3.912,
-          3.912,
-          3.912,
-          3.911,
-          3.909,
-          3.909,
-          3.909,
-          3.91,
-          3.91,
-          3.911,
-          3.909,
-          3.912,
-          3.909,
-          3.912,
-          3.912,
-          3.91,
-          3.91,
-          3.911,
-          3.909,
-          3.909,
-          3.911,
-          3.914,
-          3.912,
-          3.912,
-          3.913,
-          3.913,
-          3.911,
-          3.912,
-          3.911,
-          3.913,
-          3.912,
-          3.913,
-          3.912,
-          3.914,
-          3.911,
-          3.912,
-          3.912,
-          3.911,
-          3.913,
-          3.911,
-          3.912,
-          3.911,
-          3.911,
-          3.912,
-          3.91,
-          3.91,
-          3.911,
-          3.911,
-          3.912,
-          3.91,
-          3.911,
-          3.912,
-          3.91,
-          3.909,
-          3.91,
-          3.91,
-          3.911,
-          3.909,
-          3.911,
-          3.91,
-          3.913,
-          3.912,
-          3.912,
-          3.912,
-          3.913,
-          3.911,
-          3.911,
-          3.915,
-          3.911,
-          3.914,
-          3.912,
-          3.914,
-          3.914,
-          3.909,
-          3.911,
-          3.91,
-          3.912,
-          3.912,
-          3.913,
-          3.915,
-          3.913,
-          3.913,
-          3.914,
-          3.915,
-          3.914,
-          3.912,
-          3.912,
-          3.913,
-          3.913,
-          3.912,
-          3.914,
-          3.912,
-          3.912,
-          3.915,
-          3.912,
-          3.911,
-          3.913,
-          3.911,
-          3.913,
-          3.911,
-          3.91,
-          3.912,
-          3.911,
-          3.914,
-          3.914,
-          3.912,
-          3.91
-        ]
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "status": "experimental"
-  },
-  {
-    "id": "pack_temperatures",
-    "modules": [
-      "1635"
-    ],
-    "did": "EE83",
-    "name_en": "Pack temperature sensors 1-28",
-    "name_ru": "Температуры датчиков батареи",
-    "repeat": {
-      "count": 28,
-      "len": 2,
-      "type": "u",
-      "scale": 0.01,
-      "add": -50,
-      "unit": " C",
-      "count_by_length": true,
-      "padding": "FFFF"
-    },
-    "examples": [
-      {
-        "raw": "164416441612161215e015e01612161215e016121612161215e01612161215e015e015e01612161215e015e015e015e015e015e0161215e0ffffffff",
-        "value": [
-          7.0,
-          7.0,
-          6.5,
-          6.5,
-          6.0,
-          6.0,
-          6.5,
-          6.5,
-          6.0,
-          6.5,
-          6.5,
-          6.5,
-          6.0,
-          6.5,
-          6.5,
-          6.0,
-          6.0,
-          6.0,
-          6.5,
-          6.5,
-          6.0,
-          6.0,
-          6.0,
-          6.0,
-          6.0,
-          6.0,
-          6.5,
-          6.0
-        ]
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "status": "experimental"
-  },
-  {
-    "id": "drive_mode",
-    "modules": [
-      "1601"
-    ],
-    "did": "E450",
-    "name_en": "Drive mode (power delivery)",
-    "name_ru": "Режим движения",
-    "values": {
-      "01": "Range",
-      "04": "Performance"
-    },
-    "examples": [
-      {
-        "raw": "01",
-        "value": "Range"
-      },
-      {
-        "raw": "04",
-        "value": "Performance"
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 1,
-    "status": "experimental"
-  },
-  {
-    "id": "charge_state",
-    "modules": [
-      "1650"
-    ],
-    "did": "EE31",
-    "name_en": "AC charge state (00 no cable)",
-    "name_ru": "Состояние зарядки AC",
-    "len": 1,
-    "values": {
-      "00": "no cable",
-      "01": "cable in, not AC charging (charger stopped, not yet started, charge finished, or a DC charge)",
-      "02": "paused (car unlocked; also briefly on resume)",
-      "03": "charging"
-    },
-    "examples": [
-      {
-        "raw": "03",
-        "value": "charging"
-      },
-      {
-        "raw": "01",
-        "value": "cable in, not AC charging (charger stopped, not yet started, charge finished, or a DC charge)"
-      },
-      {
-        "raw": "02",
-        "value": "paused (car unlocked; also briefly on resume)"
-      },
-      {
-        "raw": "00",
-        "value": "no cable"
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "status": "experimental"
-  },
-  {
-    "id": "ac_charge_power",
-    "modules": [
-      "1650"
-    ],
-    "did": "EE1C",
-    "name_en": "AC charge power",
-    "name_ru": "Мощность зарядки AC",
-    "len": 2,
-    "type": "u",
-    "unit": " W",
-    "examples": [
-      {
-        "raw": "1ac6",
-        "value": 6854
-      },
-      {
-        "raw": "0000",
-        "value": 0
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "status": "experimental"
-  },
-  {
-    "id": "charger_dc_voltage",
-    "modules": [
-      "1650"
-    ],
-    "did": "EE00",
-    "name_en": "Charger DC voltage (reads ~1 % above the 1635 pack voltage)",
-    "name_ru": null,
-    "len": 2,
-    "type": "u",
-    "scale": 0.1,
-    "unit": " V",
-    "examples": [
-      {
-        "raw": "112b",
-        "value": 439.5
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "status": "experimental"
-  },
-  {
-    "id": "speed_ms_sum",
-    "modules": [
-      "1614"
-    ],
-    "did": "D92D",
-    "name_en": "Road speed (whole m/s)",
-    "name_ru": null,
-    "offset": 0,
-    "len": 1,
-    "type": "u",
-    "unit": " m/s",
-    "examples": [
-      {
-        "raw": "090400",
-        "value": 9
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "status": "experimental"
-  },
-  {
-    "id": "vehicle_speed_1675",
-    "modules": [
-      "1675"
-    ],
-    "did": "D941",
-    "name_en": "Wheel speed, left front",
-    "name_ru": null,
-    "len": 2,
-    "type": "u",
-    "scale": 0.0140625,
-    "unit": " km/h",
-    "unavailable": [
-      "ffff"
-    ],
-    "examples": [
-      {
-        "raw": "0f7a",
-        "value": 55.715625
-      },
-      {
-        "raw": "0000",
-        "value": 0
-      },
-      {
-        "raw": "ffff",
-        "value": "not available"
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "status": "experimental"
-  },
-  {
-    "id": "wheel_speed_1675_2",
-    "modules": [
-      "1675"
-    ],
-    "did": "D942",
-    "name_en": "Wheel speed, right front",
-    "name_ru": null,
-    "len": 2,
-    "type": "u",
-    "scale": 0.0140625,
-    "unit": " km/h",
-    "unavailable": [
-      "ffff"
-    ],
-    "examples": [
-      {
-        "raw": "0c1b",
-        "value": 43.5796875
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "status": "experimental"
-  },
-  {
-    "id": "wheel_speed_1675_3",
-    "modules": [
-      "1675"
-    ],
-    "did": "D943",
-    "name_en": "Wheel speed, left rear",
-    "name_ru": null,
-    "len": 2,
-    "type": "u",
-    "scale": 0.0140625,
-    "unit": " km/h",
-    "unavailable": [
-      "ffff"
-    ],
-    "examples": [
-      {
-        "raw": "0c05",
-        "value": 43.2703125
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "status": "experimental"
-  },
-  {
-    "id": "wheel_speed_1675_4",
-    "modules": [
-      "1675"
-    ],
-    "did": "D944",
-    "name_en": "Wheel speed, right rear",
-    "name_ru": null,
-    "len": 2,
-    "type": "u",
-    "scale": 0.0140625,
-    "unit": " km/h",
-    "unavailable": [
-      "ffff"
-    ],
-    "examples": [
-      {
-        "raw": "0c34",
-        "value": 43.93125
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "status": "experimental"
-  },
-  {
-    "id": "supply_v_1212",
-    "modules": [
-      "1212"
-    ],
-    "did": "DD02",
-    "name_en": "12 V supply (0.25 V steps)",
-    "name_ru": null,
-    "type": "u",
-    "scale": 0.25,
-    "unit": " V",
-    "examples": [
-      {
-        "raw": "39",
-        "value": 14.25
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 1,
-    "status": "experimental"
-  },
-  {
-    "id": "ac_supply_voltage",
-    "modules": [
-      "1650"
-    ],
-    "did": "EE12",
-    "name_en": "AC supply voltage while charging (about 1530 through a DC charge, meaning unknown)",
-    "name_ru": null,
-    "len": 2,
-    "type": "u",
-    "unit": " V",
-    "unavailable": [
-      "ffff"
-    ],
-    "examples": [
-      {
-        "raw": "00e8",
-        "value": 232
-      },
-      {
-        "raw": "ffff",
-        "value": "not available"
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "status": "experimental"
-  },
-  {
-    "id": "pilot_duty",
-    "modules": [
-      "1650"
-    ],
-    "did": "EE13",
-    "name_en": "Charge pilot duty cycle (%; about the charger's current limit / 0.6)",
-    "name_ru": "Скважность пилот-сигнала",
-    "offset": 0,
-    "len": 1,
-    "type": "u",
-    "unit": " %",
-    "examples": [
-      {
-        "raw": "343b03e7",
-        "value": 52
-      },
-      {
-        "raw": "093b03e7",
-        "value": 9
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "status": "experimental"
-  },
-  {
-    "id": "pilot_duty_1656",
-    "modules": [
-      "1656"
-    ],
-    "did": "EE13",
-    "name_en": "Charge pilot duty cycle (%; about the charger's current limit / 0.6; 100 with the charger stopped)",
-    "name_ru": null,
-    "offset": 0,
-    "len": 1,
-    "type": "u",
-    "unit": " %",
-    "examples": [
-      {
-        "raw": "353c03ee00",
-        "value": 53
-      },
-      {
-        "raw": "645a000000",
-        "value": 100
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "status": "experimental"
-  },
-  {
-    "id": "pilot_level",
-    "modules": [
-      "1650",
-      "1656"
-    ],
-    "did": "EE13",
-    "name_en": "Charge pilot level (about 9 V plugged in idle, 6 V charging, near 0 with no cable)",
-    "name_ru": "Уровень пилот-сигнала",
-    "offset": 1,
-    "len": 1,
-    "type": "u",
-    "scale": 0.1,
-    "unit": " V",
-    "examples": [
-      {
-        "raw": "343b03e7",
-        "value": 5.9
-      },
-      {
-        "raw": "005a0000",
-        "value": 9.0
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "status": "experimental"
-  },
-  {
-    "id": "pilot_frequency",
-    "modules": [
-      "1650",
-      "1656"
-    ],
-    "did": "EE13",
-    "name_en": "Charge pilot frequency? (about 1000 while the pilot oscillates, 0 otherwise)",
-    "name_ru": null,
-    "offset": 2,
-    "len": 2,
-    "type": "u",
-    "unit": " Hz",
-    "examples": [
-      {
-        "raw": "343b03e7",
-        "value": 999
-      },
-      {
-        "raw": "353c03ee00",
-        "value": 1006
-      },
-      {
-        "raw": "005a0000",
-        "value": 0
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "status": "experimental"
-  },
-  {
-    "id": "charge_current_ee17",
-    "modules": [
-      "1650"
-    ],
-    "did": "EE17",
-    "name_en": "Current that steps with the wallbox limit (0.1 A; 0 when not charging; what it measures not tested)",
-    "name_ru": null,
-    "len": 2,
-    "type": "u",
-    "scale": 0.1,
-    "unit": " A",
-    "examples": [
-      {
-        "raw": "013000000000",
-        "value": 30.4
-      },
-      {
-        "raw": "000000000000",
-        "value": 0.0
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "status": "experimental"
-  },
-  {
-    "id": "charge_current_ee19",
-    "modules": [
-      "1650"
-    ],
-    "did": "EE19",
-    "name_en": "Current about 0.4-0.9 A above the pack charge current (0.1 A; what it measures not tested)",
-    "name_ru": null,
-    "len": 2,
-    "type": "u",
-    "scale": 0.1,
-    "unit": " A",
-    "examples": [
-      {
-        "raw": "0060005f00000000",
-        "value": 9.6
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "status": "experimental"
-  },
-  {
-    "id": "front_motor_speed_1631",
-    "modules": [
-      "1631"
-    ],
-    "did": "E303",
-    "name_en": "Front motor speed (0 = stopped or disconnected; about 83 counts per km/h)",
-    "name_ru": null,
-    "type": "u",
-    "add": -16384,
-    "examples": [
-      {
-        "raw": "4000",
-        "value": 0
-      },
-      {
-        "raw": "4c79",
-        "value": 3193
-      }
-    ],
-    "p4_confidence": "C",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "provisional",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 2,
-    "status": "experimental"
-  },
-  {
-    "id": "rear_motor_speed_1637",
-    "modules": [
-      "1637"
-    ],
-    "did": "E303",
-    "name_en": "Rear motor speed (same value as 1601:E3E9; 0 = stopped)",
-    "name_ru": null,
-    "type": "u",
-    "add": -16384,
-    "examples": [
-      {
-        "raw": "4000",
-        "value": 0
-      },
-      {
-        "raw": "5003",
-        "value": 4099
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 2,
-    "status": "experimental"
-  },
-  {
-    "id": "rear_speed_scaled_1631",
-    "modules": [
-      "1631"
-    ],
-    "did": "E312",
-    "name_en": "In proportion to the rear motor speed (about 0.86 x 1601:E3E9; what it is not known)",
-    "name_ru": null,
-    "type": "u",
-    "add": -16384,
-    "examples": [
-      {
-        "raw": "4000",
-        "value": 0
-      },
-      {
-        "raw": "50cc",
-        "value": 4300
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 2,
-    "status": "experimental"
-  },
-  {
-    "id": "rear_speed_scaled_1637",
-    "modules": [
-      "1637"
-    ],
-    "did": "E312",
-    "name_en": "In proportion to the rear motor speed (about 0.89 x 1601:E3E9; what it is not known)",
-    "name_ru": null,
-    "type": "u",
-    "add": -16384,
-    "examples": [
-      {
-        "raw": "4000",
-        "value": 0
-      },
-      {
-        "raw": "5137",
-        "value": 4407
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 2,
-    "status": "experimental"
-  },
-  {
-    "id": "supply_v_dd02",
-    "modules": [
-      "1001",
-      "1012",
-      "1015",
-      "1201",
-      "1301",
-      "1314",
-      "1316",
-      "1317",
-      "1344",
-      "1601",
-      "1614",
-      "1631",
-      "1633",
-      "1635",
-      "1637",
-      "1650",
-      "1670",
-      "1672",
-      "1675",
-      "1676",
-      "1691",
-      "1701",
-      "1A12",
-      "1A13",
-      "1A15",
-      "1A21",
-      "1A22",
-      "1A27",
-      "1A28",
-      "1A29",
-      "1A30",
-      "1BB3",
-      "1BB4",
-      "1C01"
-    ],
-    "did": "DD02",
-    "name_en": "12 V supply (0.25 V steps)",
-    "name_ru": null,
-    "type": "u",
-    "scale": 0.25,
-    "unit": " V",
-    "examples": [
-      {
-        "raw": "3c",
-        "value": 15.0
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 1,
-    "status": "experimental"
-  },
-  {
-    "id": "supply_v_dd02_tenths",
-    "modules": [
-      "1011",
-      "1023",
-      "1A01",
-      "1A11"
-    ],
-    "did": "DD02",
-    "name_en": "12 V supply (0.1 V steps)",
-    "name_ru": null,
-    "type": "u",
-    "scale": 0.1,
-    "unit": " V",
-    "examples": [
-      {
-        "raw": "96",
-        "value": 15.0
-      }
-    ],
-    "p4_confidence": "P",
-    "source": "polestar4-doip",
-    "confidence_by_profile": {
-      "zeekr001_2021_2023": "experimental",
-      "zeekr001_2024": "experimental"
-    },
-    "revision_source": "polestar4-doip@cef65c2:catalogue/signals.yaml",
-    "session": "default",
-    "drive_safe": false,
-    "len": 1,
-    "status": "experimental"
-  }
-]
+- id: "hv_soc"
+  modules:
+  - "1635"
+  did: "4801"
+  name_en: "HV battery state of charge"
+  name_ru: "SOC высоковольтной батареи"
+  type: "u"
+  scale: 0.002
+  unit: "%"
+  examples:
+  - raw: "77a7"
+    value: 61.262
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 2
+  status: "experimental"
+- id: "cell_soc_avg"
+  modules:
+  - "1635"
+  did: "DA19"
+  name_en: "Average cell SOC"
+  name_ru: "Средний SOC ячеек"
+  offset: 1
+  len: 4
+  type: "u"
+  scale: 1.0e-06
+  unit: "%"
+  examples:
+  - raw: "ff03a6cf37"
+    value: 61.263671
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
+- id: "cell_soc_max"
+  modules:
+  - "1635"
+  did: "DA17"
+  name_en: "Max cell SOC"
+  name_ru: "Максимальный SOC ячейки"
+  offset: 1
+  len: 4
+  type: "u"
+  scale: 1.0e-06
+  unit: "%"
+  examples:
+  - raw: "0003aa1673"
+    value: 61.478515
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
+- id: "cell_soc_min"
+  modules:
+  - "1635"
+  did: "DA18"
+  name_en: "Min cell SOC"
+  name_ru: "Минимальный SOC ячейки"
+  offset: 1
+  len: 4
+  type: "u"
+  scale: 1.0e-06
+  unit: "%"
+  examples:
+  - raw: "0003a19fb4"
+    value: 60.923828
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
+- id: "charging_flag"
+  modules:
+  - "1635"
+  did: "49EF"
+  name_en: "Charging flag"
+  name_ru: "Признак зарядки"
+  values:
+    "01": "idle"
+    "00": "charging"
+  examples:
+  - raw: "00"
+    value: "charging"
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 1
+  status: "experimental"
+- id: "charging_flag_copy"
+  modules:
+  - "1635"
+  did: "49E5"
+  name_en: "Charging flag, second copy (same as 49EF except for a one-pass lag at changes)"
+  name_ru: null
+  values:
+    "01": "idle"
+    "00": "charging"
+  examples:
+  - raw: "01"
+    value: "idle"
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 1
+  status: "experimental"
+- id: "ac_charging_nonzero_49dd"
+  modules:
+  - "1635"
+  did: "49DD"
+  name_en: "Nonzero while AC charging (36 at 6-32 A on 2026-12-05, 23 on 2026-11-22; meaning unknown)"
+  name_ru: null
+  type: "u"
+  examples:
+  - raw: "24"
+    value: 36
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 1
+  status: "experimental"
+- id: "charge_counter"
+  modules:
+  - "1635"
+  did: "EE14"
+  name_en: "Accumulated charge counter (mAh)"
+  name_ru: "Счётчик заряда, мА·ч"
+  type: "u"
+  unit: " mAh"
+  examples:
+  - raw: "009e5d88"
+    value: 10378632
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 4
+  status: "experimental"
+- id: "discharge_counter"
+  modules:
+  - "1635"
+  did: "EE13"
+  name_en: "Accumulated discharge counter (mAh, gross: regen not netted off)"
+  name_ru: "Счётчик разряда, мА·ч (без вычета рекуперации)"
+  type: "u"
+  unit: " mAh"
+  examples:
+  - raw: "00d3cf44"
+    value: 13881156
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 4
+  status: "experimental"
+- id: "last_charge_avg_power"
+  modules:
+  - "1650"
+  did: "EE72"
+  name_en: "Average power of last charge"
+  name_ru: null
+  type: "u"
+  unit: "W"
+  examples:
+  - raw: "196a"
+    value: 6506
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 2
+  status: "experimental"
+- id: "last_charge_energy"
+  modules:
+  - "1650"
+  did: "EE74"
+  name_en: "Energy of last charge"
+  name_ru: null
+  type: "u"
+  unit: "Wh"
+  examples:
+  - raw: "000123"
+    value: 291
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 3
+  status: "experimental"
+- id: "charge_energy_counter"
+  modules:
+  - "1650"
+  did: "EE71"
+  name_en: "Lifetime AC charge energy (about 4.9 MWh by 2026-12; not per charge; holds during DC charging)"
+  name_ru: "Энергия зарядок AC за всё время"
+  type: "u"
+  scale: 0.1
+  unit: "kWh"
+  examples:
+  - raw: "00b082"
+    value: 4518.6
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 3
+  status: "experimental"
+- id: "cdd_level_ee06"
+  modules:
+  - "1650"
+  did: "EE06"
+  name_en: "Level that rose at climate starts and fell at stops, highest with other loads (meaning and unit unknown)"
+  name_ru: null
+  type: "u"
+  examples:
+  - raw: "0108"
+    value: 264
+  - raw: "0140"
+    value: 320
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 2
+  status: "experimental"
+- id: "cdd_level_fd40"
+  modules:
+  - "1650"
+  did: "FD40"
+  name_en: "Follows 1650 EE06 closely (meaning and unit unknown)"
+  name_ru: null
+  type: "u"
+  examples:
+  - raw: "0153"
+    value: 339
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 2
+  status: "experimental"
+- id: "cdd_level_ee09"
+  modules:
+  - "1650"
+  did: "EE09"
+  name_en: "Moves with 1650 EE06 in steps of about 40 (meaning and unit unknown)"
+  name_ru: null
+  type: "u"
+  examples:
+  - raw: "0162"
+    value: 354
+  - raw: "01b2"
+    value: 434
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 2
+  status: "experimental"
+- id: "charge_cable_lock"
+  modules:
+  - "1650"
+  did: "EE24"
+  name_en: "Charge cable lock"
+  name_ru: "Замок кабеля зарядки"
+  values:
+    "00000202": "not locked (or no cable)"
+    "00000201": "locked (cable locked in the inlet)"
+    "00000101": "101 (brief, at an AC charge start; meaning unknown)"
+    "00000002": "002 (brief, at an AC charge stop; meaning unknown)"
+  examples:
+  - raw: "00000201"
+    value: "locked (cable locked in the inlet)"
+  - raw: "00000202"
+    value: "not locked (or no cable)"
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 4
+  status: "experimental"
+- id: "inlet_leds"
+  modules:
+  - "1650"
+  did: "EE32"
+  name_en: "Charge inlet LEDs"
+  name_ru: null
+  values:
+    "00000000": "off"
+    "01010100": "lid open"
+    "00010000": "charging pulse"
+  examples:
+  - raw: "01010100"
+    value: "lid open"
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 4
+  status: "experimental"
+- id: "vddm_speed"
+  modules:
+  - "1601"
+  did: "E36E"
+  name_en: "Vehicle speed per the brake controller"
+  name_ru: "Скорость (по VDDM)"
+  type: "u"
+  scale: 0.00390625
+  unit: " km/h"
+  examples:
+  - raw: "2138"
+    value: 33.21875
+  - raw: "0000"
+    value: 0
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 2
+  status: "experimental"
+- id: "vehicle_speed"
+  modules:
+  - "1631"
+  did: "D003"
+  name_en: "Vehicle speed"
+  name_ru: "Скорость"
+  type: "u"
+  scale: 0.0140625
+  unit: " km/h"
+  examples:
+  - raw: "1544"
+    value: 76.55625
+  - raw: "0000"
+    value: 0
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 2
+  status: "experimental"
+- id: "power_mode"
+  modules:
+  - "1001"
+  - "1011"
+  - "1012"
+  - "1015"
+  - "1023"
+  - "1201"
+  - "1212"
+  - "1213"
+  - "1301"
+  - "1314"
+  - "1316"
+  - "1317"
+  - "1344"
+  - "1601"
+  - "1614"
+  - "1615"
+  - "1631"
+  - "1633"
+  - "1635"
+  - "1637"
+  - "1650"
+  - "1670"
+  - "1672"
+  - "1675"
+  - "1676"
+  - "1691"
+  - "1701"
+  - "1A01"
+  - "1A11"
+  - "1A12"
+  - "1A13"
+  - "1A15"
+  - "1A21"
+  - "1A22"
+  - "1A27"
+  - "1A28"
+  - "1A29"
+  - "1A30"
+  - "1BB3"
+  - "1BB4"
+  - "1C01"
+  did: "DD0A"
+  name_en: "Power mode (same DID on every module)"
+  name_ru: "Режим питания"
+  values:
+    "01": "parked"
+    "02": "awake"
+    "0d": "on (P, R, N, D or moving; not specific to driving)"
+  examples:
+  - raw: "0d"
+    value: "on (P, R, N, D or moving; not specific to driving)"
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 1
+  status: "experimental"
+- id: "odometer"
+  modules:
+  - "1001"
+  - "1011"
+  - "1012"
+  - "1015"
+  - "1023"
+  - "1201"
+  - "1212"
+  - "1301"
+  - "1314"
+  - "1316"
+  - "1317"
+  - "1344"
+  - "1601"
+  - "1614"
+  - "1631"
+  - "1633"
+  - "1637"
+  - "1650"
+  - "1670"
+  - "1672"
+  - "1675"
+  - "1676"
+  - "1691"
+  - "1701"
+  - "1A01"
+  - "1A11"
+  - "1A12"
+  - "1A13"
+  - "1A15"
+  - "1A21"
+  - "1A22"
+  - "1A27"
+  - "1A28"
+  - "1A29"
+  - "1A30"
+  - "1BB3"
+  - "1BB4"
+  - "1C01"
+  did: "DD01"
+  name_en: "Odometer (same DID on every module)"
+  name_ru: "Пробег"
+  type: "u"
+  unit: " km"
+  examples:
+  - raw: "004254"
+    value: 16980
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 3
+  status: "experimental"
+- id: "pack_current"
+  modules:
+  - "1635"
+  did: "4802"
+  name_en: "HV pack current (+ = discharge)"
+  name_ru: "Ток батареи (+ разряд)"
+  type: "u"
+  scale: 0.1
+  add: -1638.4
+  unit: " A"
+  examples:
+  - raw: "4000"
+    value: 0
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 2
+  status: "experimental"
+- id: "pack_voltage"
+  modules:
+  - "1635"
+  did: "497C"
+  name_en: "HV pack voltage"
+  name_ru: "Напряжение батареи"
+  type: "u"
+  scale: 0.01
+  unit: " V"
+  examples:
+  - raw: "a83e"
+    value: 430.7
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 2
+  status: "experimental"
+- id: "cell_v_mean"
+  modules:
+  - "1635"
+  did: "DA1D"
+  name_en: "Mean cell voltage"
+  name_ru: "Среднее напряжение ячейки"
+  type: "u"
+  scale: 1.0e-06
+  unit: " V"
+  examples:
+  - raw: "003bb140"
+    value: 3.912
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 4
+  status: "experimental"
+- id: "cell_max_index"
+  modules:
+  - "1635"
+  did: "4907"
+  name_en: "Highest cell (0-based index)"
+  name_ru: "Номер самой высокой ячейки"
+  offset: 0
+  len: 1
+  type: "u"
+  examples:
+  - raw: "460f4d"
+    value: 70
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
+- id: "cell_max_v"
+  modules:
+  - "1635"
+  did: "4907"
+  name_en: "Highest cell voltage"
+  name_ru: "Напряжение самой высокой ячейки"
+  offset: 1
+  len: 2
+  type: "u"
+  scale: 0.001
+  unit: " V"
+  examples:
+  - raw: "460f4d"
+    value: 3.917
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
+- id: "cell_min_index"
+  modules:
+  - "1635"
+  did: "4908"
+  name_en: "Lowest cell (0-based index)"
+  name_ru: "Номер самой низкой ячейки"
+  offset: 0
+  len: 1
+  type: "u"
+  examples:
+  - raw: "070f47"
+    value: 7
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
+- id: "cell_min_v"
+  modules:
+  - "1635"
+  did: "4908"
+  name_en: "Lowest cell voltage"
+  name_ru: "Напряжение самой низкой ячейки"
+  offset: 1
+  len: 2
+  type: "u"
+  scale: 0.001
+  unit: " V"
+  examples:
+  - raw: "070f47"
+    value: 3.911
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
+- id: "low_volt_rail_bms"
+  modules:
+  - "1635"
+  did: "EE02"
+  name_en: "12 V rail (BMS)"
+  name_ru: "12 В по данным BECM"
+  type: "u"
+  scale: 0.001
+  unit: " V"
+  examples:
+  - raw: "36ab"
+    value: 13.995
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 2
+  status: "experimental"
+- id: "charge_power_limit_kw"
+  modules:
+  - "1635"
+  did: "489C"
+  name_en: "Charge power limit"
+  name_ru: "Предел мощности заряда"
+  type: "u"
+  scale: 1.0e-06
+  unit: " kW"
+  examples:
+  - raw: "04f27ac0"
+    value: 83.0
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 4
+  status: "experimental"
+- id: "discharge_power_limit_kw"
+  modules:
+  - "1635"
+  did: "489E"
+  name_en: "Discharge power limit"
+  name_ru: "Предел мощности разряда"
+  type: "u"
+  scale: 1.0e-06
+  unit: " kW"
+  examples:
+  - raw: "1755d0e0"
+    value: 391.5
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 4
+  status: "experimental"
+- id: "low_volt_rail"
+  modules:
+  - "1635"
+  - "1656"
+  did: "4947"
+  name_en: "12 V rail"
+  name_ru: "12 В"
+  type: "u"
+  scale: 0.001
+  unit: " V"
+  examples:
+  - raw: "39de"
+    value: 14.814
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 2
+  status: "experimental"
+- id: "obd_speed_bscm"
+  modules:
+  - "1701"
+  did: "F40D"
+  name_en: "Vehicle speed (OBD PID 0D)"
+  name_ru: null
+  type: "u"
+  unit: " km/h"
+  examples:
+  - raw: "00"
+    value: 0
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 1
+  status: "experimental"
+- id: "bscm_supply_v"
+  modules:
+  - "1701"
+  did: "F442"
+  name_en: "Module supply voltage (OBD PID 42)"
+  name_ru: null
+  type: "u"
+  scale: 0.001
+  unit: " V"
+  examples:
+  - raw: "37b5"
+    value: 14.261
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 2
+  status: "experimental"
+- id: "outside_temp_becm"
+  modules:
+  - "1635"
+  did: "EE07"
+  name_en: "Outside air temperature (offset per issue 2; not yet checked against the dash)"
+  name_ru: "Наружная температура (по BECM)"
+  type: "u"
+  scale: 0.01
+  add: -50
+  unit: " C"
+  examples:
+  - raw: "1644"
+    value: 7.0
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 2
+  status: "experimental"
+- id: "wheel_speed_1"
+  modules:
+  - "1601"
+  did: "E3E4"
+  name_en: "Wheel speed, left front"
+  name_ru: null
+  type: "u"
+  scale: 0.0140625
+  unit: " km/h"
+  examples:
+  - raw: "0ddc"
+    value: 49.89375
+  - raw: "0000"
+    value: 0
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 2
+  status: "experimental"
+- id: "wheel_speed_2"
+  modules:
+  - "1601"
+  did: "E3E5"
+  name_en: "Wheel speed, right front"
+  name_ru: null
+  type: "u"
+  scale: 0.0140625
+  unit: " km/h"
+  examples:
+  - raw: "0d2a"
+    value: 47.390625
+  - raw: "0000"
+    value: 0
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 2
+  status: "experimental"
+- id: "wheel_speed_3"
+  modules:
+  - "1601"
+  did: "E3E6"
+  name_en: "Wheel speed, left rear"
+  name_ru: null
+  type: "u"
+  scale: 0.0140625
+  unit: " km/h"
+  examples:
+  - raw: "0d35"
+    value: 47.545312
+  - raw: "0000"
+    value: 0
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 2
+  status: "experimental"
+- id: "wheel_speed_4"
+  modules:
+  - "1601"
+  did: "E3E7"
+  name_en: "Wheel speed, right rear"
+  name_ru: null
+  type: "u"
+  scale: 0.0140625
+  unit: " km/h"
+  examples:
+  - raw: "0dec"
+    value: 50.11875
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 2
+  status: "experimental"
+- id: "motor_speed_front"
+  modules:
+  - "1601"
+  did: "E3E8"
+  name_en: "Front motor speed (about 0, within 2, when stopped or disconnected, as when cruising in Range; unit rpm is provisional)"
+  name_ru: null
+  type: "u"
+  add: -20000
+  unit: " rpm"
+  examples:
+  - raw: "4e20"
+    value: 0
+  - raw: "5dd6"
+    value: 4022
+  - raw: "4e1e"
+    value: -2
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 2
+  status: "experimental"
+- id: "motor_speed_rear"
+  modules:
+  - "1601"
+  did: "E3E9"
+  name_en: "Rear motor speed (0 = stopped; unit rpm is provisional)"
+  name_ru: null
+  type: "u"
+  add: -20000
+  unit: " rpm"
+  examples:
+  - raw: "4e20"
+    value: 0
+  - raw: "5e56"
+    value: 4150
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 2
+  status: "experimental"
+- id: "long_accel_vddm"
+  modules:
+  - "1601"
+  did: "2B11"
+  name_en: "Longitudinal acceleration (+ = speeding up; includes slope)"
+  name_ru: null
+  type: "s"
+  scale: 0.0078125
+  unit: " m/s2"
+  examples:
+  - raw: "00000012"
+    value: 0.140625
+  - raw: "fffffff4"
+    value: -0.09375
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 4
+  status: "experimental"
+- id: "long_accel_bscm"
+  modules:
+  - "1701"
+  did: "2B11"
+  name_en: "Longitudinal acceleration (+ = speeding up; includes slope and an offset)"
+  name_ru: null
+  type: "s"
+  scale: 0.0078125
+  unit: " m/s2"
+  examples:
+  - raw: "ffe0"
+    value: -0.25
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 2
+  status: "experimental"
+- id: "srs_supply_v"
+  modules:
+  - "1C01"
+  - "1316"
+  - "1317"
+  - "1344"
+  - "1672"
+  did: "D112"
+  name_en: "Module supply voltage"
+  name_ru: null
+  type: "u"
+  scale: 0.08
+  unit: " V"
+  examples:
+  - raw: "b2"
+    value: 14.24
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 1
+  status: "experimental"
+- id: "front_drive_engaged"
+  modules:
+  - "1631"
+  did: "E307"
+  name_en: "Front drive unit active (02 on pull-aways and with Performance in D; also seen at a standstill in Range, cause unknown)"
+  name_ru: null
+  values:
+    "01": "inactive"
+    "02": "active"
+    "09": "changing over (about 2 s between inactive and active, both ways)"
+  examples:
+  - raw: "01"
+    value: "inactive"
+  - raw: "02"
+    value: "active"
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 1
+  status: "experimental"
+- id: "obd_speed_1675"
+  modules:
+  - "1675"
+  did: "F40D"
+  name_en: "OBD PID 0D vehicle speed"
+  name_ru: null
+  type: "u"
+  unit: " km/h"
+  examples:
+  - raw: "00"
+    value: 0
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 1
+  status: "experimental"
+- id: "cell_group_voltages"
+  modules:
+  - "1635"
+  did: "DA31"
+  name_en: "Cell-group voltages, groups 1-110"
+  name_ru: "Напряжения групп ячеек"
+  repeat:
+    count: 110
+    len: 2
+    type: "u"
+    scale: 0.001
+    unit: " V"
+    count_by_length: true
+    padding: "FFFF"
+  examples:
+  - raw: "0f460f480f480f480f480f480f470f450f450f450f460f460f470f450f480f450f480f480f460f460f470f450f450f470f4a0f480f480f490f490f470f480f470f490f480f490f480f4a0f470f480f480f470f490f470f480f470f470f480f460f460f470f470f480f460f470f480f460f450f460f460f470f450f470f460f490f480f480f480f490f470f470f4b0f470f4a0f480f4a0f4a0f450f470f460f480f480f490f4b0f490f490f4a0f4b0f4a0f480f480f490f490f480f4a0f480f480f4b0f480f470f490f470f490f470f460f480f470f4a0f4a0f480f46ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    value:
+    - 3.91
+    - 3.912
+    - 3.912
+    - 3.912
+    - 3.912
+    - 3.912
+    - 3.911
+    - 3.909
+    - 3.909
+    - 3.909
+    - 3.91
+    - 3.91
+    - 3.911
+    - 3.909
+    - 3.912
+    - 3.909
+    - 3.912
+    - 3.912
+    - 3.91
+    - 3.91
+    - 3.911
+    - 3.909
+    - 3.909
+    - 3.911
+    - 3.914
+    - 3.912
+    - 3.912
+    - 3.913
+    - 3.913
+    - 3.911
+    - 3.912
+    - 3.911
+    - 3.913
+    - 3.912
+    - 3.913
+    - 3.912
+    - 3.914
+    - 3.911
+    - 3.912
+    - 3.912
+    - 3.911
+    - 3.913
+    - 3.911
+    - 3.912
+    - 3.911
+    - 3.911
+    - 3.912
+    - 3.91
+    - 3.91
+    - 3.911
+    - 3.911
+    - 3.912
+    - 3.91
+    - 3.911
+    - 3.912
+    - 3.91
+    - 3.909
+    - 3.91
+    - 3.91
+    - 3.911
+    - 3.909
+    - 3.911
+    - 3.91
+    - 3.913
+    - 3.912
+    - 3.912
+    - 3.912
+    - 3.913
+    - 3.911
+    - 3.911
+    - 3.915
+    - 3.911
+    - 3.914
+    - 3.912
+    - 3.914
+    - 3.914
+    - 3.909
+    - 3.911
+    - 3.91
+    - 3.912
+    - 3.912
+    - 3.913
+    - 3.915
+    - 3.913
+    - 3.913
+    - 3.914
+    - 3.915
+    - 3.914
+    - 3.912
+    - 3.912
+    - 3.913
+    - 3.913
+    - 3.912
+    - 3.914
+    - 3.912
+    - 3.912
+    - 3.915
+    - 3.912
+    - 3.911
+    - 3.913
+    - 3.911
+    - 3.913
+    - 3.911
+    - 3.91
+    - 3.912
+    - 3.911
+    - 3.914
+    - 3.914
+    - 3.912
+    - 3.91
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
+- id: "pack_temperatures"
+  modules:
+  - "1635"
+  did: "EE83"
+  name_en: "Pack temperature sensors 1-28"
+  name_ru: "Температуры датчиков батареи"
+  repeat:
+    count: 28
+    len: 2
+    type: "u"
+    scale: 0.01
+    add: -50
+    unit: " C"
+    count_by_length: true
+    padding: "FFFF"
+  examples:
+  - raw: "164416441612161215e015e01612161215e016121612161215e01612161215e015e015e01612161215e015e015e015e015e015e0161215e0ffffffff"
+    value:
+    - 7.0
+    - 7.0
+    - 6.5
+    - 6.5
+    - 6.0
+    - 6.0
+    - 6.5
+    - 6.5
+    - 6.0
+    - 6.5
+    - 6.5
+    - 6.5
+    - 6.0
+    - 6.5
+    - 6.5
+    - 6.0
+    - 6.0
+    - 6.0
+    - 6.5
+    - 6.5
+    - 6.0
+    - 6.0
+    - 6.0
+    - 6.0
+    - 6.0
+    - 6.0
+    - 6.5
+    - 6.0
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
+- id: "drive_mode"
+  modules:
+  - "1601"
+  did: "E450"
+  name_en: "Drive mode (power delivery)"
+  name_ru: "Режим движения"
+  values:
+    "01": "Range"
+    "04": "Performance"
+  examples:
+  - raw: "01"
+    value: "Range"
+  - raw: "04"
+    value: "Performance"
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 1
+  status: "experimental"
+- id: "charge_state"
+  modules:
+  - "1650"
+  did: "EE31"
+  name_en: "AC charge state (00 no cable)"
+  name_ru: "Состояние зарядки AC"
+  len: 1
+  values:
+    "00": "no cable"
+    "01": "cable in, not AC charging (charger stopped, not yet started, charge finished, or a DC charge)"
+    "02": "paused (car unlocked; also briefly on resume)"
+    "03": "charging"
+  examples:
+  - raw: "03"
+    value: "charging"
+  - raw: "01"
+    value: "cable in, not AC charging (charger stopped, not yet started, charge finished, or a DC charge)"
+  - raw: "02"
+    value: "paused (car unlocked; also briefly on resume)"
+  - raw: "00"
+    value: "no cable"
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
+- id: "ac_charge_power"
+  modules:
+  - "1650"
+  did: "EE1C"
+  name_en: "AC charge power"
+  name_ru: "Мощность зарядки AC"
+  len: 2
+  type: "u"
+  unit: " W"
+  examples:
+  - raw: "1ac6"
+    value: 6854
+  - raw: "0000"
+    value: 0
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
+- id: "charger_dc_voltage"
+  modules:
+  - "1650"
+  did: "EE00"
+  name_en: "Charger DC voltage (reads ~1 % above the 1635 pack voltage)"
+  name_ru: null
+  len: 2
+  type: "u"
+  scale: 0.1
+  unit: " V"
+  examples:
+  - raw: "112b"
+    value: 439.5
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
+- id: "speed_ms_sum"
+  modules:
+  - "1614"
+  did: "D92D"
+  name_en: "Road speed (whole m/s)"
+  name_ru: null
+  offset: 0
+  len: 1
+  type: "u"
+  unit: " m/s"
+  examples:
+  - raw: "090400"
+    value: 9
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
+- id: "vehicle_speed_1675"
+  modules:
+  - "1675"
+  did: "D941"
+  name_en: "Wheel speed, left front"
+  name_ru: null
+  len: 2
+  type: "u"
+  scale: 0.0140625
+  unit: " km/h"
+  unavailable:
+  - "ffff"
+  examples:
+  - raw: "0f7a"
+    value: 55.715625
+  - raw: "0000"
+    value: 0
+  - raw: "ffff"
+    value: "not available"
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
+- id: "wheel_speed_1675_2"
+  modules:
+  - "1675"
+  did: "D942"
+  name_en: "Wheel speed, right front"
+  name_ru: null
+  len: 2
+  type: "u"
+  scale: 0.0140625
+  unit: " km/h"
+  unavailable:
+  - "ffff"
+  examples:
+  - raw: "0c1b"
+    value: 43.5796875
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
+- id: "wheel_speed_1675_3"
+  modules:
+  - "1675"
+  did: "D943"
+  name_en: "Wheel speed, left rear"
+  name_ru: null
+  len: 2
+  type: "u"
+  scale: 0.0140625
+  unit: " km/h"
+  unavailable:
+  - "ffff"
+  examples:
+  - raw: "0c05"
+    value: 43.2703125
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
+- id: "wheel_speed_1675_4"
+  modules:
+  - "1675"
+  did: "D944"
+  name_en: "Wheel speed, right rear"
+  name_ru: null
+  len: 2
+  type: "u"
+  scale: 0.0140625
+  unit: " km/h"
+  unavailable:
+  - "ffff"
+  examples:
+  - raw: "0c34"
+    value: 43.93125
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
+- id: "supply_v_1212"
+  modules:
+  - "1212"
+  did: "DD02"
+  name_en: "12 V supply (0.25 V steps)"
+  name_ru: null
+  type: "u"
+  scale: 0.25
+  unit: " V"
+  examples:
+  - raw: "39"
+    value: 14.25
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 1
+  status: "experimental"
+- id: "ac_supply_voltage"
+  modules:
+  - "1650"
+  did: "EE12"
+  name_en: "AC supply voltage while charging (about 1530 through a DC charge, meaning unknown)"
+  name_ru: null
+  len: 2
+  type: "u"
+  unit: " V"
+  unavailable:
+  - "ffff"
+  examples:
+  - raw: "00e8"
+    value: 232
+  - raw: "ffff"
+    value: "not available"
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
+- id: "pilot_duty"
+  modules:
+  - "1650"
+  did: "EE13"
+  name_en: "Charge pilot duty cycle (%; about the charger's current limit / 0.6)"
+  name_ru: "Скважность пилот-сигнала"
+  offset: 0
+  len: 1
+  type: "u"
+  unit: " %"
+  examples:
+  - raw: "343b03e7"
+    value: 52
+  - raw: "093b03e7"
+    value: 9
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
+- id: "pilot_duty_1656"
+  modules:
+  - "1656"
+  did: "EE13"
+  name_en: "Charge pilot duty cycle (%; about the charger's current limit / 0.6; 100 with the charger stopped)"
+  name_ru: null
+  offset: 0
+  len: 1
+  type: "u"
+  unit: " %"
+  examples:
+  - raw: "353c03ee00"
+    value: 53
+  - raw: "645a000000"
+    value: 100
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
+- id: "pilot_level"
+  modules:
+  - "1650"
+  - "1656"
+  did: "EE13"
+  name_en: "Charge pilot level (about 9 V plugged in idle, 6 V charging, near 0 with no cable)"
+  name_ru: "Уровень пилот-сигнала"
+  offset: 1
+  len: 1
+  type: "u"
+  scale: 0.1
+  unit: " V"
+  examples:
+  - raw: "343b03e7"
+    value: 5.9
+  - raw: "005a0000"
+    value: 9.0
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
+- id: "pilot_frequency"
+  modules:
+  - "1650"
+  - "1656"
+  did: "EE13"
+  name_en: "Charge pilot frequency? (about 1000 while the pilot oscillates, 0 otherwise)"
+  name_ru: null
+  offset: 2
+  len: 2
+  type: "u"
+  unit: " Hz"
+  examples:
+  - raw: "343b03e7"
+    value: 999
+  - raw: "353c03ee00"
+    value: 1006
+  - raw: "005a0000"
+    value: 0
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
+- id: "charge_current_ee17"
+  modules:
+  - "1650"
+  did: "EE17"
+  name_en: "Current that steps with the wallbox limit (0.1 A; 0 when not charging; what it measures not tested)"
+  name_ru: null
+  len: 2
+  type: "u"
+  scale: 0.1
+  unit: " A"
+  examples:
+  - raw: "013000000000"
+    value: 30.4
+  - raw: "000000000000"
+    value: 0.0
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
+- id: "charge_current_ee19"
+  modules:
+  - "1650"
+  did: "EE19"
+  name_en: "Current about 0.4-0.9 A above the pack charge current (0.1 A; what it measures not tested)"
+  name_ru: null
+  len: 2
+  type: "u"
+  scale: 0.1
+  unit: " A"
+  examples:
+  - raw: "0060005f00000000"
+    value: 9.6
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
+- id: "front_motor_speed_1631"
+  modules:
+  - "1631"
+  did: "E303"
+  name_en: "Front motor speed (0 = stopped or disconnected; about 83 counts per km/h)"
+  name_ru: null
+  type: "u"
+  add: -16384
+  examples:
+  - raw: "4000"
+    value: 0
+  - raw: "4c79"
+    value: 3193
+  p4_confidence: "C"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "provisional"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 2
+  status: "experimental"
+- id: "rear_motor_speed_1637"
+  modules:
+  - "1637"
+  did: "E303"
+  name_en: "Rear motor speed (same value as 1601:E3E9; 0 = stopped)"
+  name_ru: null
+  type: "u"
+  add: -16384
+  examples:
+  - raw: "4000"
+    value: 0
+  - raw: "5003"
+    value: 4099
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 2
+  status: "experimental"
+- id: "rear_speed_scaled_1631"
+  modules:
+  - "1631"
+  did: "E312"
+  name_en: "In proportion to the rear motor speed (about 0.86 x 1601:E3E9; what it is not known)"
+  name_ru: null
+  type: "u"
+  add: -16384
+  examples:
+  - raw: "4000"
+    value: 0
+  - raw: "50cc"
+    value: 4300
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 2
+  status: "experimental"
+- id: "rear_speed_scaled_1637"
+  modules:
+  - "1637"
+  did: "E312"
+  name_en: "In proportion to the rear motor speed (about 0.89 x 1601:E3E9; what it is not known)"
+  name_ru: null
+  type: "u"
+  add: -16384
+  examples:
+  - raw: "4000"
+    value: 0
+  - raw: "5137"
+    value: 4407
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 2
+  status: "experimental"
+- id: "supply_v_dd02"
+  modules:
+  - "1001"
+  - "1012"
+  - "1015"
+  - "1201"
+  - "1301"
+  - "1314"
+  - "1316"
+  - "1317"
+  - "1344"
+  - "1601"
+  - "1614"
+  - "1631"
+  - "1633"
+  - "1635"
+  - "1637"
+  - "1650"
+  - "1670"
+  - "1672"
+  - "1675"
+  - "1676"
+  - "1691"
+  - "1701"
+  - "1A12"
+  - "1A13"
+  - "1A15"
+  - "1A21"
+  - "1A22"
+  - "1A27"
+  - "1A28"
+  - "1A29"
+  - "1A30"
+  - "1BB3"
+  - "1BB4"
+  - "1C01"
+  did: "DD02"
+  name_en: "12 V supply (0.25 V steps)"
+  name_ru: null
+  type: "u"
+  scale: 0.25
+  unit: " V"
+  examples:
+  - raw: "3c"
+    value: 15.0
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 1
+  status: "experimental"
+- id: "supply_v_dd02_tenths"
+  modules:
+  - "1011"
+  - "1023"
+  - "1A01"
+  - "1A11"
+  did: "DD02"
+  name_en: "12 V supply (0.1 V steps)"
+  name_ru: null
+  type: "u"
+  scale: 0.1
+  unit: " V"
+  examples:
+  - raw: "96"
+    value: 15.0
+  p4_confidence: "P"
+  source: "polestar4-doip"
+  confidence_by_profile:
+    zeekr001_2021_2023: "experimental"
+    zeekr001_2024: "experimental"
+  revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
+  session: "default"
+  drive_safe: false
+  len: 1
+  status: "experimental"

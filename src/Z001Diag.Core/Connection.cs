@@ -1,0 +1,168 @@
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using System.Threading.Channels;
+using Z001Diag.Protocols;
+
+namespace Z001Diag.Core;
+
+public enum Step { Udp, Announced, Silent, Tcp, Activated, Busy, Lost, Retrying, Failed, Changed, Idle, Low, Stopped, Moving, Closed }
+public sealed record State(string? Power, decimal? Volts, decimal? Speed, bool? Park, bool Charging);
+
+public sealed class Connection : IDiagChannel, IAsyncDisposable
+{
+    private readonly Catalog data;
+    private readonly Discovery discovery;
+    private readonly List<IPAddress> candidates;
+    private readonly ReadOnlyGuard guard;
+    private readonly IExchangeLog trace;
+    private readonly ushort tester;
+    private readonly TimeProvider time;
+    private readonly Func<TimeSpan, CancellationToken, Task> delay;
+    private readonly HashSet<ushort> extended = [];
+    private DiagnosticChannel? channel;
+    private long touched;
+    public Action<Step> Notify { get; set; } = _ => { };
+    public Safety Safety { get; private set; }
+    public void UpdateSafety(Safety safety) => Safety = safety;
+    public string Vin { get; private set; } = "";
+    public ushort Gateway => channel!.Gateway;
+    public IPAddress? Address => channel?.Address;
+    public GatewayAnnouncement? Announcement { get; private set; }
+    public bool Connected => channel != null;
+    public State Status { get; private set; } = new(null, null, null, null, false);
+    public bool Stop => Status.Volts < Safety.Stop || Status.Speed > 0;
+    public bool Idle => time.GetElapsedTime(touched).TotalSeconds >= Safety.Idle;
+    public void Touch() => touched = time.GetTimestamp();
+    public static ushort Hex(string s) => Convert.ToUInt16(s, 16);
+
+    public Connection(Catalog data, string profile, ISelectedAdapter card, IPAddress? manual, IExchangeLog trace,
+        Action<string> reject, Safety safety, int? port = null, ushort? tester = null, TimeProvider? time = null,
+        Func<TimeSpan, CancellationToken, Task>? delay = null)
+    {
+        this.data = data;
+        this.trace = trace;
+        this.time = time ?? TimeProvider.System;
+        this.delay = delay ?? Task.Delay;
+        Safety = safety;
+        var settings = data.Get("vehicles", profile)["doip"]!;
+        this.tester = tester ?? Hex((string)settings["tester_address"]!["value"]!);
+        candidates = IPAddress.IsLoopback(card.Address) ? [manual ?? card.Address] :
+            settings["gateway_ips"]!.AsArray().Select(n => IPAddress.Parse((string)n!["ip"]!)).ToList();
+        if (manual != null && !candidates.Contains(manual)) candidates.Add(manual);
+        guard = new(data.Hazards, reject);
+        discovery = new(card, guard, this.tester, port ?? (int)settings["port"]!);
+    }
+
+    private Task<DiagnosticChannel> Open(CancellationToken token) =>
+        DiagnosticChannel.OpenAsync(discovery, candidates, tester, guard, trace, new(true), token);
+
+    public async Task Connect(CancellationToken token)
+    {
+        if (Connected) throw new InvalidOperationException();
+        Notify(Step.Udp);
+        var announcement = await discovery.IdentifyUdpAsync(candidates[0], (tx, f, e) => trace.Frame(tx, f, e, true), token);
+        Announcement = announcement;
+        Notify(announcement == null ? Step.Silent : Step.Announced);
+        if (announcement != null) candidates.Insert(0, announcement.Address);
+        Notify(Step.Tcp);
+        try { channel = await Open(token); }
+        catch (RoutingRefused e) when (e.Code is 1 or 3) { Notify(Step.Busy); throw; }
+        Notify(Step.Activated);
+        Touch();
+        Vin = await GetVin(channel, token) ?? announcement?.Vin ?? "";
+        await Refresh(token);
+    }
+
+    private async Task<string?> GetVin(DiagnosticChannel current, CancellationToken token)
+    {
+        string did = (string)data.Rows("dids").Single(r => (string?)r["name_en"] == "VIN")["did"]!;
+        var reply = await current.ReadAsync(current.Gateway, ReadRequest.Identifiers(Hex(did)), token);
+        return reply.FirstOrDefault()?.Bytes is [0x62, _, _, ..] bytes && bytes.Length == 20
+            ? Encoding.ASCII.GetString(bytes, 3, 17) : null;
+    }
+
+    public async Task<Reading> Signal(string name, CancellationToken token)
+    {
+        var row = data.Get("signals", name);
+        var result = await ReadAsync(Hex((string)row["modules"]![0]!), ReadRequest.Identifiers(Hex((string)row["did"]!)), token);
+        return Decoder.Decode(row, result.FirstOrDefault()?.Bytes is [0x62, _, _, ..] b ? b[3..] : null);
+    }
+
+    public async Task Refresh(CancellationToken token)
+    {
+        if (Status.Speed > 0) return;
+        var power = (await Signal("power_mode", token)).Value as string;
+        var volts = (await Signal("supply_v_dd02", token)).Value as decimal? ??
+            (await Signal("low_volt_rail", token)).Value as decimal?;
+        bool charging = volts < Safety.Warn && (await Signal("charge_state", token)).Value as string == "charging";
+        var speed = (await Signal("vddm_speed", token)).Value as decimal?;
+        bool? park = data.Rows("signals").Any(x => (string?)x["id"] == "park")
+            ? (await Signal("park", token)).Value?.ToString() == "P" : null;
+        Status = new(power, volts, speed, park, charging);
+        if (speed > 0) Notify(Step.Moving);
+        if (volts < Safety.Stop) Notify(Step.Stopped);
+        else if (volts < Safety.Warn && !charging) Notify(Step.Low);
+    }
+
+    private static bool Transport(Exception e, CancellationToken token) => !token.IsCancellationRequested &&
+        e is IOException or SocketException or ChannelClosedException or InvalidDataException or OperationCanceledException;
+
+    public async Task<IReadOnlyList<DiagReply>> ReadAsync(ushort target, ReadRequest request, CancellationToken token)
+    {
+        if (Status.Speed > 0) throw new GuardViolation(nameof(Step.Moving));
+        Exception? failure = null;
+        for (int attempt = 0; attempt <= 5; attempt++)
+        {
+            if (attempt > 0)
+            {
+                Notify(Step.Retrying);
+                int seconds = attempt switch { 1 when failure is InvalidDataException => 2, <= 2 => 5, _ => 10 };
+                await delay(TimeSpan.FromSeconds(seconds), token);
+            }
+            try
+            {
+                if (channel == null)
+                {
+                    channel = await Open(token);
+                    if (Vin.Length != 17 || await GetVin(channel, token) != Vin)
+                    {
+                        Notify(Step.Changed);
+                        await DisposeAsync();
+                        throw new InvalidOperationException(nameof(Step.Changed));
+                    }
+                    Notify(Step.Activated);
+                }
+                var replies = await channel.ReadAsync(target, request, token);
+                if (replies.FirstOrDefault()?.Bytes is [0x50, 3, ..]) extended.Add(target);
+                return replies;
+            }
+            catch (Exception e) when (Transport(e, token))
+            {
+                if (channel != null) await channel.DisposeAsync();
+                channel = null;
+                failure = e is ChannelClosedException { InnerException: InvalidDataException invalid } ? invalid : e;
+                Notify(e is RoutingRefused { Code: 1 or 3 } ? Step.Busy : Step.Lost);
+            }
+        }
+        Notify(Step.Failed);
+        throw new IOException(nameof(Step.Failed), failure);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (channel == null) return;
+        try
+        {
+            foreach (ushort address in extended)
+                await channel.ReadAsync(address, ReadRequest.Session(false), CancellationToken.None);
+        }
+        catch (Exception e) when (Transport(e, default)) { Notify(Step.Lost); }
+        finally
+        {
+            await channel.DisposeAsync();
+            channel = null;
+            Notify(Step.Closed);
+        }
+    }
+}

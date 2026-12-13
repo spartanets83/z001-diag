@@ -13,6 +13,28 @@ public sealed class IlSafetyTests
         .Select(field => (OpCode)field.GetValue(null)!)
         .ToDictionary(op => unchecked((ushort)op.Value));
 
+    // Reading directly from Socket lets us exclude NetworkStream even through Stream aliases.
+    private static readonly string[] Forbidden = ["TcpClient", "UdpClient", "SslStream", "ClientWebSocket",
+        "HttpClient", "WebClient", "SocketTaskExtensions", "NetworkStream"];
+
+    private static IEnumerable<string> Violations(MetadataReader metadata) =>
+        metadata.TypeReferences.Select(h => metadata.GetString(metadata.GetTypeReference(h).Name)).Intersect(Forbidden);
+
+    private static void NegativeFixture() => GC.KeepAlive(Array.Empty<System.Net.Sockets.TcpClient>());
+
+    [Fact]
+    public void GenericAndStreamBypassesDetected()
+    {
+        using var file = File.OpenRead(typeof(IlSafetyTests).Assembly.Location);
+        using var pe = new PEReader(file);
+        var metadata = pe.GetMetadataReader();
+        Assert.Contains("TcpClient", Violations(metadata));
+        Assert.Contains("NetworkStream", Violations(metadata));
+        var method = metadata.GetMethodDefinition(metadata.MethodDefinitions.Single(h =>
+            metadata.GetString(metadata.GetMethodDefinition(h).Name) == nameof(NegativeFixture)));
+        Assert.Contains(("Array", "Empty"), Calls(pe.GetMethodBody(method.RelativeVirtualAddress), metadata));
+    }
+
     [Theory]
     [InlineData("Debug")]
     [InlineData("Release")]
@@ -29,6 +51,7 @@ public sealed class IlSafetyTests
             using var stream = File.OpenRead(assembly);
             using var pe = new PEReader(stream);
             var metadata = pe.GetMetadataReader();
+            Assert.Empty(Violations(metadata));
             foreach (var handle in metadata.MethodDefinitions)
             {
                 var method = metadata.GetMethodDefinition(handle);
@@ -41,7 +64,7 @@ public sealed class IlSafetyTests
                     if (owner == "ReadOnlyGuard" && member == "Validate") guarded = true;
                     if (!(owner switch
                     {
-                        "Socket" or "UdpClient" => member.StartsWith("Send", StringComparison.Ordinal),
+                        "Socket" => member.Contains("Send", StringComparison.Ordinal),
                         "NetworkStream" => member.Contains("Write", StringComparison.Ordinal),
                         "HttpClient" or "WebClient" => true,
                         _ => false
@@ -68,6 +91,8 @@ public sealed class IlSafetyTests
             if (op.OperandType == OperandType.InlineMethod)
             {
                 var handle = MetadataTokens.EntityHandle(reader.ReadInt32());
+                if (handle.Kind == HandleKind.MethodSpecification)
+                    handle = metadata.GetMethodSpecification((MethodSpecificationHandle)handle).Method;
                 if (handle.Kind == HandleKind.MemberReference)
                 {
                     var reference = metadata.GetMemberReference((MemberReferenceHandle)handle);

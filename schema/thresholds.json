@@ -27,7 +27,24 @@
         ]
       },
       "definition": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "idle_seconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999
+          },
+          "warn_below_v": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 999999
+          },
+          "stop_long_ops_below_v": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 999999
+          }
+        }
       }
     }
   }

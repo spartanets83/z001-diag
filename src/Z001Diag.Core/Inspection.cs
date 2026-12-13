@@ -1,0 +1,195 @@
+using System.Diagnostics;
+using System.Text;
+using System.Text.Json.Nodes;
+using Z001Diag.Protocols;
+using static Z001Diag.Core.Connection;
+
+namespace Z001Diag.Core;
+
+public sealed record Field(string Address, string Did, string Raw, string Value, DateTime At,
+    string Confidence, string? Unit = null, byte? Nrc = null, byte? Nack = null, bool Missing = false);
+public sealed record Module(string Name, string Address, string Status, bool Physical, bool Functional,
+    bool Foreign = false, int? Errors = null)
+{
+    public bool Responded => Physical || Functional;
+}
+public sealed record Passport(string Vin, string Profile, string Model, int? Year, string Drive, int? Groups,
+    string? Chemistry, int? Capacity, int? Voltage, string? Software, string? Odometer, int Blocks, int Errors,
+    bool Complete, DateTime Date, int Confidence, string[] Reasons);
+public sealed record Change(string Address, string Kind, string? Did = null, string? Before = null, string? After = null);
+public sealed record ProgressInfo(int Done, int Total, int Seconds);
+
+public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, ushort gateway, string? manual = null)
+{
+    private readonly JsonObject rules = data.Get("identity", "sea");
+    public List<Module> Modules { get; } = [];
+    public List<Field> Fields { get; } = [];
+    public Passport? Result { get; private set; }
+    public Action<Module> SaveModule { get; init; } = _ => { };
+    public Action<Field> SaveField { get; init; } = _ => { };
+    public Action<ProgressInfo> Progress { get; init; } = _ => { };
+    private readonly Stopwatch timer = new();
+    private int done, total;
+    private static string Address(ushort address) => $"0x{address:X4}";
+    private string Rule(string key) => (string)rules[key]!;
+    private string[] Set(string key) => rules[key]!.AsArray().Select(v => (string)v!).ToArray();
+    private int? Year => vin.Length == 17 ? (int?)rules["year_codes"]![vin[9].ToString()] : null;
+    private string Predicted()
+    {
+        if (manual != null) return manual;
+        var prefix = rules["prefixes"]!.AsObject().FirstOrDefault(p => vin.StartsWith(p.Key,StringComparison.Ordinal));
+        return (string?)data.Rows("vehicles").FirstOrDefault(r => prefix.Value != null &&
+            ((string)r["id"]!).StartsWith(prefix.Value.ToString(), StringComparison.Ordinal) &&
+            r["years"]!.AsArray().Any(y => (int)y! == Year))?["id"] ?? "sea";
+    }
+
+    private async Task<DiagReply?> Read(ushort address, ReadRequest request, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (channel is Connection connection)
+        {
+            if (timer.Elapsed.TotalSeconds - lastCheck >= 5)
+            {
+                await connection.Refresh(token);
+                lastCheck = timer.Elapsed.TotalSeconds;
+            }
+            if (connection.Stop) throw new InvalidOperationException(nameof(Step.Stopped));
+        }
+        var result = await channel.ReadAsync(address, request, token);
+        done++;
+        Progress(new(done,total,(int)Math.Ceiling(timer.Elapsed.TotalSeconds * Math.Max(0,total-done)/done)));
+        return result.FirstOrDefault();
+    }
+    private double lastCheck;
+
+    private async Task<Field> Identifier(ushort address, string did, CancellationToken token)
+    {
+        var reply = await Read(address, ReadRequest.Identifiers(Hex(did)), token);
+        byte[] raw = reply?.Bytes is [0x62, _, _, ..] bytes ? bytes[3..] : [];
+        string hex = Convert.ToHexString(raw);
+        string text = raw.All(b => b is >= 32 and <= 126) ? Encoding.ASCII.GetString(raw) : hex;
+        string? unit = null;
+        if (raw.Length > 0)
+        {
+            if (did == Rule("odometer"))
+            {
+                var signal = data.Get("signals","odometer");
+                text = Decoder.Decode(signal, raw).Value?.ToString() ?? hex;
+                unit = (string?)signal["unit"];
+            }
+            if (did == Rule("release") && text.Length % 2 == 0 && text.All(Uri.IsHexDigit)
+                && Convert.FromHexString(text).All(b => b is >= 32 and <= 126)) text = Encoding.ASCII.GetString(Convert.FromHexString(text));
+            if (address == gateway && rules["config"]?[did]?[hex[..2]] is JsonNode label) text = label + " " + hex[2..];
+        }
+        byte? nrc = reply?.Bytes is [0x7f, _, var n] ? n : null;
+        if (nrc.HasValue) text = Decoder.DescribeNrc(nrc.Value);
+        var field = new Field(Address(address),did,hex,text,DateTime.UtcNow,"experimental",unit,nrc,reply?.Nack,reply == null);
+        Fields.Add(field);
+        SaveField(field);
+        return field;
+    }
+
+    public async Task<Passport> Run(bool full, CancellationToken token)
+    {
+        if (channel is Connection { Stop: true }) throw new InvalidOperationException(nameof(Step.Stopped));
+        timer.Start();
+        string profile = Predicted();
+        var vehicle = data.Get("vehicles",profile);
+        int year = (manual == null ? Year : null) ?? (int)vehicle["years"]![0]!;
+        var functional = (await channel.ReadAsync(ReadOnlyGuard.Functional, ReadRequest.TesterPresent(), token))
+            .Where(r => r.Bytes is [0x7e,0] && r.Source is >= 0x1000 and < ReadOnlyGuard.Functional)
+            .Select(r => r.Source).ToHashSet();
+        var modules = data.Rows("modules").Where(m => m["address"] != null).ToArray();
+        var common = Set("common").Concat(vehicle["identification_dids"]!.AsArray().Select(n => (string)n!)).Distinct().ToArray();
+        var extra = Set("gateway").Concat(rules["config"]!.AsObject().Select(k => k.Key)).Except(common).ToArray();
+        total = modules.Length + 1 + (full ? (common.Length + 1) * functional.Count + extra.Length : 0);
+        foreach (var m in modules)
+        {
+            ushort address = Hex((string)m["address"]!);
+            bool seen = functional.Remove(address);
+            bool expected = profile == "sea" || m["years"]!.AsArray().Any(y => (int)y! == year);
+            bool physical = expected && (await Read(address,ReadRequest.TesterPresent(),token))?.Bytes is [0x7e,0];
+            Add(new((string)m["id"]!, Address(address), !expected ? seen ? "unknown" : "not-equipped" :
+                seen || physical ? "responded" : "no-response",physical,seen));
+        }
+        foreach (ushort address in functional.Order()) Add(new(Address(address),Address(address),"unknown",false,true));
+        bool Has(string key) => Modules.Any(m => m.Name == Rule(key) && m.Responded);
+        int? groups = null;
+        if (Has("battery"))
+        {
+            ushort target = Hex((string)data.Get("modules", Rule("battery"))["address"]!);
+            var cells = await Identifier(target,Rule("groups"),token);
+            if (cells.Raw.Length > 0 && cells.Raw.Length % 4 == 0) groups = cells.Raw.Length / 4;
+        }
+        int count = Modules.Count(m => m.Responded);
+        total = done + (full ? (common.Length + 1) * count + extra.Length : 0);
+        if (!full)
+        {
+            var summary = Set("gateway").Append(Rule("vin")).Concat(rules["config"]!.AsObject().Select(k=>k.Key)).Distinct().ToList();
+            total += summary.Count;
+            foreach (var did in summary) await Identifier(gateway,did,token);
+        }
+        else
+        {
+            for (int i = 0; i < Modules.Count; i++)
+            {
+                var module = Modules[i];
+                if (!module.Responded) continue;
+                ushort address = Hex(module.Address);
+                foreach (string did in address == gateway ? common.Concat(extra) : common)
+                {
+                    var value = await Identifier(address,did,token);
+                    if (did == Rule("vin") && value.Raw.Length == 34 && vin.Length == 17 && value.Value != vin)
+                        module = module with { Foreign = true };
+                }
+                var dtc = await Read(address,ReadRequest.DtcList(),token);
+                int? errors = dtc?.Bytes is [0x59,2,_,..] b && (b.Length - 3) % 4 == 0 ? (b.Length - 3) / 4 : null;
+                Modules[i] = module with { Errors = errors };
+                SaveModule(Modules[i]);
+            }
+        }
+        List<string> reasons = [];
+        if (manual != null) reasons.Add("manual");
+        if (Year != null) reasons.Add("year");
+        if (profile != "sea" && manual == null) reasons.Add("wmi");
+        if (Modules.Count(m => m.Status == "responded") >= 10) reasons.Add("modules");
+        if (Has("front")) reasons.Add("front");
+        if (groups.HasValue && rules["expected_groups"]![profile]?.AsArray().Any(g => (int)g! == groups) == true)
+            reasons.Add("groups");
+        if (profile == "sea") reasons.Add("unknown");
+        if (groups.HasValue && profile != "sea" && !reasons.Contains("groups")) reasons.Add("conflict");
+        var pack = data.Rows("packs").FirstOrDefault(p => (string?)p["id"] == (string?)vehicle["battery"]);
+        string? GatewayField(string key) => Fields.FirstOrDefault(f => f.Address == Address(gateway) &&
+            f.Did == Rule(key) && f.Raw.Length > 0)?.Value;
+        Progress(new(done,done,0));
+        return Result = new(vin,profile,(string)vehicle["model"]!,Year,Has("front") ? "AWD" : "RWD?",groups,
+            (string?)pack?["chemistry"],(int?)pack?["nominal_kwh"],(int?)pack?["voltage_class"],
+            GatewayField("release"),GatewayField("odometer"),count,Modules.Sum(m => m.Errors ?? 0),
+            full && Modules.All(m => !m.Responded || m.Errors.HasValue) && Fields.All(f => !f.Missing),
+            DateTime.UtcNow,profile == "sea" ? 0 : reasons.Contains("conflict") ? 35 : Math.Min(95,reasons.Count*19),reasons.ToArray());
+    }
+    private void Add(Module module) { Modules.Add(module); SaveModule(module); }
+
+    public static IEnumerable<Change> Compare(Catalog data, Passport a, Passport b, List<Module> before, List<Module> after,
+        List<Field> oldFields, List<Field> newFields)
+    {
+        if (a.Vin.Length != 17 || a.Vin != b.Vin) throw new ArgumentException(nameof(Passport.Vin));
+        var rules = data.Get("identity","sea");
+        var versions = rules["software"]!.AsArray().Select(n => (string)n!).ToHashSet();
+        string serial = (string)rules["serial"]!;
+        foreach (var (name,left,right) in new (string,string?,string?)[]
+        {
+            ("profile",a.Profile,b.Profile),("drive",a.Drive,b.Drive),("groups",a.Groups?.ToString(),b.Groups?.ToString()),
+            ("battery",a.Chemistry,b.Chemistry),("software",a.Software,b.Software)
+        })
+            if (left != null && right != null && left != right) yield return new("",name,null,left,right);
+        var previous = before.Where(m=>m.Responded).Select(m=>m.Address).ToHashSet();
+        var current = after.Where(m=>m.Responded).Select(m=>m.Address).ToHashSet();
+        if (a.Complete) foreach (string addr in current.Except(previous)) yield return new(addr,"appeared");
+        if (b.Complete) foreach (string addr in previous.Except(current)) yield return new(addr,"disappeared");
+        var map = oldFields.Where(x=>x.Raw.Length>0).ToDictionary(f=>(f.Address,f.Did));
+        foreach (var f in newFields.Where(x=>x.Raw.Length>0 && (versions.Contains(x.Did) || x.Did == serial)))
+            if (map.TryGetValue((f.Address,f.Did),out var old) && old.Raw != f.Raw)
+                yield return new(f.Address,f.Did == serial ? "replaced" : "updated",f.Did,old.Value,f.Value);
+    }
+}

@@ -1,0 +1,107 @@
+- id: "sea"
+  version: 1
+  source: "project"
+  status: "experimental"
+  common:
+  - "F180"
+  - "F181"
+  - "F182"
+  - "F183"
+  - "F184"
+  - "F185"
+  - "F186"
+  - "F187"
+  - "F188"
+  - "F189"
+  - "F18A"
+  - "F18B"
+  - "F18C"
+  - "F18D"
+  - "F18E"
+  - "F18F"
+  - "F190"
+  - "F191"
+  - "F192"
+  - "F193"
+  - "F194"
+  - "F195"
+  - "F196"
+  - "F197"
+  - "F198"
+  - "F199"
+  - "F19A"
+  - "F19B"
+  - "F19C"
+  - "F19D"
+  - "F19E"
+  - "F19F"
+  - "F120"
+  - "F121"
+  - "F122"
+  - "F123"
+  - "F124"
+  - "F125"
+  - "F126"
+  - "F127"
+  - "F128"
+  - "F129"
+  - "F12A"
+  - "F12B"
+  - "F12C"
+  - "F12D"
+  - "F12E"
+  - "F1A0"
+  - "F1A1"
+  - "F1A2"
+  - "F1A3"
+  - "F1A4"
+  - "F1A5"
+  - "F1A6"
+  - "F1A7"
+  - "F1A8"
+  - "F1A9"
+  - "F1AA"
+  - "F1AB"
+  - "F1AC"
+  - "F1AD"
+  - "F1AE"
+  - "F80A"
+  gateway:
+  - "D0D0"
+  - "DD01"
+  vin: "F190"
+  serial: "F18C"
+  software:
+  - "F180"
+  - "F181"
+  - "F188"
+  - "F189"
+  - "F194"
+  - "F195"
+  - "D0D0"
+  release: "D0D0"
+  odometer: "DD01"
+  groups: "DA31"
+  battery: "BECM"
+  front: "MGM"
+  config:
+    "F120":
+      "01": "AWD"
+      "02": "RWD"
+  year_codes:
+    "M": 2021
+    "N": 2022
+    "P": 2023
+    "R": 2024
+  prefixes:
+    "XXX001": "zeekr001"
+    "XXXPS4": "polestar4"
+  expected_groups:
+    "zeekr001-2024":
+    - 192
+    - 200
+    - 216
+    "zeekr001-2021":
+    - 110
+    "polestar4-reference":
+    - 110
