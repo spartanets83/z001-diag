@@ -7,7 +7,7 @@ using static Z001Diag.Core.Connection;
 namespace Z001Diag.Core;
 
 public sealed record Field(string Address, string Did, string Raw, string Value, DateTime At,
-    string Confidence, string? Unit = null, byte? Nrc = null, byte? Nack = null, bool Missing = false);
+    string Confidence, string? Unit = null, byte? Nrc = null, byte? Nack = null, bool Missing = false, byte? AmbiguousNrc = null);
 public sealed record Module(string Name, string Address, string Status, bool Physical, bool Functional,
     bool Foreign = false, int? Errors = null)
 {
@@ -64,7 +64,24 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
 
     private async Task<Field> Identifier(ushort address, string did, CancellationToken token)
     {
-        var reply = await Read(address, ReadRequest.Identifiers(Hex(did)), token);
+        byte? suspect = null;
+        void Flag(ushort source, ushort[] dids, byte code)
+        {
+            if (address != source || dids[^1] != Hex(did)) return;
+            suspect = code;
+            foreach (ushort previous in dids[..^1])
+            {
+                int i = Fields.FindLastIndex(f => f.Address == Address(source) && Hex(f.Did) == previous && f.Missing);
+                if (i < 0) continue;
+                Fields[i] = Fields[i] with { AmbiguousNrc = code };
+                SaveField(Fields[i]);
+            }
+        }
+        var link = channel as Connection;
+        if (link != null) link.Ambiguous += Flag;
+        DiagReply? reply;
+        try { reply = await Read(address, ReadRequest.Identifiers(Hex(did)), token); }
+        finally { if (link != null) link.Ambiguous -= Flag; }
         byte[] raw = reply?.Bytes is [0x62, _, _, ..] bytes ? bytes[3..] : [];
         string hex = Convert.ToHexString(raw);
         string text = raw.All(b => b is >= 32 and <= 126) ? Encoding.ASCII.GetString(raw) : hex;
@@ -83,7 +100,7 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
         }
         byte? nrc = reply?.Bytes is [0x7f, _, var n] ? n : null;
         if (nrc.HasValue) text = Decoder.DescribeNrc(nrc.Value);
-        var field = new Field(Address(address),did,hex,text,DateTime.UtcNow,"experimental",unit,nrc,reply?.Nack,reply == null);
+        var field = new Field(Address(address),did,hex,text,DateTime.UtcNow,"experimental",unit,nrc,reply?.Nack,reply == null,suspect);
         Fields.Add(field);
         SaveField(field);
         return field;

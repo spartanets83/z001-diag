@@ -55,8 +55,13 @@ public sealed class Connection : IDiagChannel, IAsyncDisposable
         discovery = new(card, guard, this.tester, port ?? (int)settings["port"]!);
     }
 
-    private Task<DiagnosticChannel> Open(CancellationToken token) =>
-        DiagnosticChannel.OpenAsync(discovery, candidates, tester, guard, trace, new(true), token);
+    public event Action<ushort,ushort[],byte>? Ambiguous;
+    private async Task<DiagnosticChannel> Open(CancellationToken token)
+    {
+        var opened = await DiagnosticChannel.OpenAsync(discovery,candidates,tester,guard,trace,new(true),token);
+        opened.Ambiguous = (address,dids,nrc) => Ambiguous?.Invoke(address,dids,nrc);
+        return opened;
+    }
 
     public async Task Connect(CancellationToken token)
     {

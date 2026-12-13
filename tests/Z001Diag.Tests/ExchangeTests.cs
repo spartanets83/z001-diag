@@ -7,6 +7,41 @@ namespace Z001Diag.Tests;
 
 public sealed class ExchangeTests : IExchangeLog
 {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task DifferentDidAfterTimeout(bool negative)
+    {
+        var token = TestContext.Current.CancellationToken;
+        await Run(async s =>
+        {
+            await Read(s,5);
+            await Send(s,Activated(16));
+            await Read(s,0x8001);
+            var timer = System.Diagnostics.Stopwatch.StartNew();
+            await Read(s,0x8001);
+            Assert.InRange(timer.ElapsedMilliseconds,900,1450);
+            await Task.Delay(1500-(int)timer.ElapsedMilliseconds,token);
+            await Send(s,DoipFrame.Addressed(0x8001,0x1001,0xe80,negative ? [0x7f,0x22,0x31] : [0x62,1,1,1]));
+            await Send(s,DoipFrame.Addressed(0x8001,0x1001,0xe80,[0x62,1,2,2]));
+            if (negative)
+            {
+                await Read(s,0x8001);
+                await Send(s,DoipFrame.Addressed(0x8001,0x1001,0xe80,[0x62,1,2,3]));
+            }
+        },async opening =>
+        {
+            await using var channel = await opening;
+            ushort[] ambiguous = [];
+            channel.Ambiguous = (_,dids,_)=>ambiguous=dids;
+            Assert.Empty(await channel.ReadAsync(0x1001,ReadRequest.Identifiers(0x101),token));
+            var result = Assert.Single(await channel.ReadAsync(0x1001,ReadRequest.Identifiers(0x102),token));
+            Assert.Equal(negative ? 3 : 2,result.Bytes[^1]);
+            Assert.Equal<ushort>(negative ? [0x101,0x102] : [],ambiguous);
+            Assert.Equal(negative ? 6 : 4,operations.Count);
+        });
+    }
+
     private readonly List<bool> operations = [];
     private TraceWriter? trace;
     void IExchangeLog.Frame(bool tx, DoipFrame frame, IPEndPoint peer, bool udp) => trace!.Frame(tx, frame, peer, udp);

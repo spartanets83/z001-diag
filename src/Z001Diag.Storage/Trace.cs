@@ -42,6 +42,11 @@ public sealed class TraceWriter : IExchangeLog, IDisposable
             Write(new { v = 1, kind = opened ? "begin" : "end", op = operation, state, t = DateTime.UtcNow, mono_us = clock.Elapsed.Ticks / 10 });
         }
     }
+    public void Ambiguous(ushort target, ushort[] dids, byte nrc)
+    {
+        lock (sync) Write(new { v = 1, kind = "ambiguous", op = operation, t = DateTime.UtcNow,
+            mono_us = clock.Elapsed.Ticks / 10, target, dids, nrc });
+    }
     public void Reject(string reason)
     {
         lock (sync) Write(new { v = 1, kind = "rejected", op = operation, t = DateTime.UtcNow, mono_us = clock.Elapsed.Ticks / 10, note = reason });
@@ -126,6 +131,7 @@ public sealed class TraceFile
                 {
                     case "begin" when active == null && op > 0: active = op; state = row["state"]?.Deserialize<OperationContext>() ?? default; break;
                     case "end" when active == op: active = null; break;
+                    case "ambiguous" when active == op:
                     case "rejected": break;
                     case "frame":
                         var frame = Decode(row);

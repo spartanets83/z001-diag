@@ -1,4 +1,5 @@
 {
+  "suspect": "Ambiguous attempt",
   "brand": "Z001 Diag",
   "tag": "READ ONLY",
   "nav": "Connection;Overview;Modules;Faults;Parameters;Battery;Charging & 12 V;Multimedia;Research;Sessions & reports;Exchange log;Settings;About",

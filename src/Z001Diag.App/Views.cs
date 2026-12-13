@@ -114,6 +114,7 @@ public sealed partial class Shell
             var caption=Label("◇ "+field.Did,14,Accent,true);
             caption.Width=78;
             var content=Column(Label(Describe(field),14,Ink));
+            if (field.AmbiguousNrc is byte code) content.Children.Add(Label(T("suspect")+$" NRC 0x{code:X2}",12,Sub));
             content.Width=275;
             if (vm.Raw && (vm.Reveal || field.Did!=(string?)vm.Data.Get("identity","sea")["vin"]))
                 content.Children.Add(Label(field.Raw,12,Sub));
