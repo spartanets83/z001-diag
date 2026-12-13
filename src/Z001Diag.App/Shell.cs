@@ -136,6 +136,13 @@ public sealed partial class Shell : Window
         var body = Column(Label(Sections[Page],27,Ink,true));
         body.Margin=new Thickness(30,22);
         if (vm.Warning.Length>0) body.Children.Add(Label(T(vm.Warning),15,Brush(Dark?"#FFCF82":"#924400"),true));
+        if (vm.Progress != null || vm.Operation is "scan" or "full")
+        {
+            var progress = vm.Progress ?? new(0,1,0);
+            body.Children.Add(Row(new ProgressBar { Width=350, Maximum=progress.Total,Value=progress.Done },
+                Label($"{progress.Done} / {progress.Total}"),Label(string.Format(T("remaining"),progress.Seconds)),
+                Command("cancel",vm.ScanCancelCommand)));
+        }
         body.Children.Add(Section());
         Content=new DockPanel { Children={menu,status,new ScrollViewer {Content=body}} };
     }
@@ -150,7 +157,7 @@ public sealed partial class Shell : Window
             Label((state?.Volts?.ToString("0.00")??"—")+" "+T("volts"),14,Ink,true),
             Label(mode==""?"—":T(mode)),Label((state?.Speed?.ToString("0.#")??"—")+" "+T("speed")),
             Label(state?.Park switch {true=>"P",false=>"≠ P",_=>"P —"}),
-            Label(T("power")+" · "+(state?.Power??"—")),Label(T(vm.Operation),13,Accent,true));
+            Label(T("power")+" · "+(state?.Power switch { "parked"=>T("parked"),"awake"=>T("awake"),null=>"—",_=>T("on")})),Label(T(vm.Operation),13,Accent,true));
         ToolTip.SetTip(line.Children[2],T(vm.Reveal?"hideVin":"showVin"));
         return new Border {Background=Surface,Padding=new Thickness(24,12),Child=line};
     }
@@ -158,6 +165,10 @@ public sealed partial class Shell : Window
     private Control Section()
     {
         if (Page==0) return ConnectView();
+        if (Page==1) return Overview();
+        if (Page==2) return ModuleView();
+        if (Page==9) return Sessions();
+        if (Page==10) return Frames();
         if (Page==11)
         {
             var idle=new NumericUpDown { Minimum=15,Maximum=600,Value=vm.Safety.Idle,Width=150,HorizontalAlignment=HorizontalAlignment.Left };
@@ -190,12 +201,14 @@ public sealed partial class Shell : Window
             else selection.Children.Add(Select(list.Select(c=>$"{c.Name}   {c.Adapter?.Address}   ·   {T(c.State(DateTime.UtcNow-started).ToString())}").ToArray(),
                 Array.IndexOf(list,vm.Card),i=>{vm.Card=list[i]; RenderPage();},650));
             selection.Children.Add(Row(manual,connect));
+            string[] profiles=[T("choose"),..vm.Data.Rows("vehicles").Select(m=>(string)m["id"]!)];
+            selection.Children.Add(Row(Label(T("profile")),Select(profiles,Math.Max(0,Array.IndexOf(profiles,vm.Profile)),i=>vm.Profile=i==0?null:profiles[i])));
             main.Children.Add(Box(selection));
             string[] names=vm.Data.Rows("models").Select(m=>(string)m["id"]!).ToArray();
             main.Children.Add(Box(Column(Label(T("demo"),16,Accent,true),Label(T("demoHelp"),15,Sub),
                 Row(Select(names,Array.IndexOf(names,vm.Model),i=>vm.Model=names[i]),Command("connectDemo",vm.ConnectCommand,true,true)))));
         }
-        else if (vm.Online) main.Children.Add(Row(Command("disconnect",vm.DisconnectCommand),Label(vm.Model,16,Accent,true)));
+        else if (vm.Online) main.Children.Add(Box(Column(Label(vm.Demo?vm.Model:vm.DisplayVin,19,Accent,true),Operations())));
         if (vm.History.Count>0) main.Children.Add(Box(Column([Label(T("log"),18,Ink,true),..vm.History.TakeLast(8).Select(s=>Label(T(s),14,Sub))])));
         return main;
     }

@@ -1,0 +1,189 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Z001Diag.Core;
+using Z001Diag.Storage;
+using System.Text.Json.Nodes;
+
+namespace Z001Diag.App;
+
+public sealed partial class Shell
+{
+    private string? selected;
+    private Guid? deleting;
+    private string query="";
+    private int direction;
+    private Control Operations()
+    {
+        var row=Row();
+        if (vm.Online)
+        {
+            if (!vm.Working)
+            {
+                row.Children.Add(Command("scan",vm.ScanCommand,false));
+                row.Children.Add(Command("full",vm.ScanCommand,true,true));
+            }
+            row.Children.Add(Command("disconnect",vm.DisconnectCommand));
+        }
+        if (Page is 1 or 2)
+        {
+            var raw=new CheckBox { Content=T("raw"),IsChecked=vm.Raw };
+            raw.IsCheckedChanged+=(_,_)=>{vm.Raw=raw.IsChecked==true;RenderPage();};
+            row.Children.Add(raw);
+        }
+        return row;
+    }
+    private Control Overview()
+    {
+        var panel=Column(Operations());
+        if (vm.Passport is not { } p)
+        {
+            panel.Children.Add(Box(Label(T(vm.Online?"full":"empty"),16,Sub)));
+            return panel;
+        }
+        var rules=vm.Data.Get("identity","sea");
+        var rows=Column();
+        void Item(string key,string? value,string? field=null)
+        {
+            var reading=field==null ? null : vm.Fields.FirstOrDefault(f=>f.Did==(string?)rules[field] && f.Raw.Length>0);
+            var title=Label(key=="VIN"?key:T(key),14,Sub);
+            title.Width=190;
+            var displayed=Label(value??"—",15,Ink,true); displayed.Width=290;
+            var time=Label((reading?.At??p.Date).ToLocalTime().ToString("HH:mm:ss"),13,Sub);
+            var line=Row(title,displayed,time,Label("◇",17,Accent,true));
+            ToolTip.SetTip(line,reading==null ? T("experimental")+" · "+p.Profile :
+                $"{reading.Address} · {reading.Did} · {T(reading.Confidence)}");
+            if (vm.Raw && reading!=null && (key!="VIN" || vm.Reveal))
+                line.Children.Add(Label(Short(reading.Raw),12,Sub));
+            rows.Children.Add(line);
+        }
+        Item("VIN",vm.DisplayVin,"vin");
+        Item("profile",p.Profile);
+        Item("year",p.Year?.ToString(),"vin");
+        Item("battery",p.Capacity==null?null:$"{p.Chemistry}   {p.Capacity} {T("kwh")}   ·   {p.Voltage} {T("volts")}","groups");
+        Item("groups",p.Groups?.ToString(),"groups");
+        Item("drive",p.Drive);
+        Item("software",p.Software,"release");
+        Item("odometer",p.Odometer==null?null:p.Odometer+" "+T("km"),"odometer");
+        Item("blocks",p.Blocks.ToString());
+        Item("errors",p.Errors+(p.Complete?"":" · "+T("partial")));
+        Item("date",p.Date.ToLocalTime().ToString("g"));
+        panel.Children.Add(Box(Column(Label(p.Model,21,Accent,true),rows)));
+        panel.Children.Add(Box(Column(Label($"{T("confidence")}   {p.Confidence}%",16,Ink,true),
+            Label(string.Join("  ·  ",p.Reasons.Select(k=>T(k=="manual"?"profile":k))),14,Sub))));
+        return panel;
+    }
+
+    private static string Short(string text) => text.Length>34 ? text[..32]+"…" : text;
+    private string Describe(Field field)
+    {
+        if (field.Missing) return T("no-response");
+        if (field.Nack is byte nack)
+            return $"NACK 0x{nack:X2} "+vm.Data.Rows("nacks").FirstOrDefault(n=>(string?)n["id"]==nack.ToString("X2"))?[vm.Settings.Russian?"ru":"en"];
+        if (field.Nrc is byte n)
+        {
+            int index=n switch {0x11=>0,0x12=>1,0x13=>2,0x22=>3,0x31=>4,0x33=>5,0x78=>6,0x7e or 0x7f=>7,_=>8};
+            return $"NRC 0x{n:X2}  "+T("nrc").Split(';')[index];
+        }
+        if (!vm.Reveal && field.Did==(string?)vm.Data.Get("identity","sea")["vin"]) return AppLog.Mask(field.Value);
+        return field.Value+field.Unit;
+    }
+    private Control ModuleView()
+    {
+        var panel=Column(Operations());
+        if (vm.Modules.Count==0) { panel.Children.Add(Box(Label(T(vm.Online?"scan":"empty"),16,Sub)));return panel; }
+        var module=vm.Modules.FirstOrDefault(m=>m.Address==selected)??vm.Modules[0];
+        var list=Column();
+        list.Spacing=3;
+        foreach (var m in vm.Modules)
+        {
+            var item=ActionButton("",()=>{ selected=m.Address;RenderPage(); });
+            item.HorizontalAlignment=HorizontalAlignment.Stretch;
+            item.Content=Column(Label(m.Address+"    "+m.Name,15,Ink,true),
+                Label(T(m.Foreign?"foreign":m.Physical&&!m.Functional?"physical":m.Status),13,m.Foreign?Accent:Sub));
+            if (m==module) item.BorderBrush=Accent;
+            list.Children.Add(item);
+        }
+        var details=Column(Label(module.Name+"   "+module.Address,18,Accent,true));
+        foreach (var field in vm.Fields.Where(f=>f.Address==module.Address))
+        {
+            var caption=Label("◇ "+field.Did,14,Accent,true);
+            caption.Width=78;
+            var content=Column(Label(Describe(field),14,Ink));
+            content.Width=275;
+            if (vm.Raw && (vm.Reveal || field.Did!=(string?)vm.Data.Get("identity","sea")["vin"]))
+                content.Children.Add(Label(field.Raw,12,Sub));
+            var line=Row(caption,content,Label(field.At.ToLocalTime().ToString("HH:mm:ss"),12,Sub));
+            ToolTip.SetTip(line,field.Address+" · "+field.Did+" · "+T(field.Confidence));
+            details.Children.Add(line);
+        }
+        if (details.Children.Count==1) details.Children.Add(Label(T("tip"),14,Sub));
+        panel.Children.Add(Row(Box(new ScrollViewer {Width=290,Height=Bounds.Height-300,Content=list}),
+            Box(new ScrollViewer {Width=505,Height=Bounds.Height-300,Content=details})));
+        return panel;
+    }
+
+    private Control Sessions()
+    {
+        var panel=Column();
+        var entries=vm.Library.List(_=>panel.Children.Add(Label(T("invalid")))).ToList();
+        if (entries.Count==0) panel.Children.Add(Box(Label(T("noSession"),16,Sub)));
+        if (vm.Changes!=null)
+        {
+            var changes=Column(Label(T(vm.Changes.Count==0?"same":"compare"),16,Accent,true));
+            foreach (var change in vm.Changes)
+                changes.Children.Add(Label($"{change.Address}   {T(change.Kind)}   {change.Did}   {change.Before} → {change.After}"));
+            panel.Children.Add(Box(changes));
+        }
+        foreach (var entry in entries)
+        {
+            var actions=Row(Label((entry.Demo?T("demo")+"   ":"")+AppLog.Mask(entry.Vin),15,Accent,true),
+                Label(entry.Profile),Label(entry.Started.ToLocalTime().ToString("g")));
+            if (vm.Link==null) actions.Children.Add(ActionButton(T("open"),()=>{vm.Open(entry.Id,false);Navigate(1);}));
+            if (vm.Passport!=null) actions.Children.Add(ActionButton(T("compare"),()=>vm.Open(entry.Id,true)));
+            if (entry.Id!=vm.Session?.Id) actions.Children.Add(ActionButton(T(deleting==entry.Id?"confirm":"delete"),()=>
+            {
+                if (deleting==entry.Id) { vm.Library.Delete(entry.Id);deleting=null; }
+                else deleting=entry.Id;
+                RenderPage();
+            }));
+            panel.Children.Add(Box(Column(actions,Label(T(entry.Id==vm.Session?.Id?"connected":entry.State),13,Sub))));
+        }
+        return panel;
+    }
+
+    private Control Frames()
+    {
+        if (vm.TracePath==null || !File.Exists(vm.TracePath)) return Box(Label(T("empty"),16,Sub));
+        TraceFile trace;
+        try { trace=new(vm.TracePath); }
+        catch (Exception) { return Box(Label(T("invalid"))); }
+        var search=new TextBox {Text=query,PlaceholderText=T("search"),Width=300};
+        var lines=new ListBox { Height=Math.Max(230,Bounds.Height-320) };
+        string Format(JsonObject row)
+        {
+            string note=(string)row["note"]!;
+            string bytes=(string?)row["uds"]??(string)row["wire"]!;
+            if (!vm.Reveal && vm.Vin.Length>0)
+                bytes=bytes.Replace(Convert.ToHexString(System.Text.Encoding.ASCII.GetBytes(vm.Vin)),"***",StringComparison.Ordinal);
+            return $"{(DateTime)row["t"]!:HH:mm:ss.fff}   {row["dir"]}    {row["sa"]} → {row["ta"]}   {row["doip"]}   {T(note)}   {bytes}";
+        }
+        void Filter() => lines.ItemsSource=trace.Records.Where(r=>(string?)r["kind"]=="frame" &&
+            (direction==0 || (string?)r["dir"]==(direction==1?"tx":"rx"))).Reverse().Select(Format)
+            .Where(s=>s.Contains(query,StringComparison.OrdinalIgnoreCase)).ToArray();
+        search.TextChanged+=(_,_)=>{query=search.Text??"";Filter();};
+        Filter();
+        void Export(bool pcap)
+        {
+            string path=System.IO.Path.Combine(vm.Log.Folder,Guid.NewGuid()+(pcap?".pcapng":".jsonl"));
+            if (pcap) { using var file=File.Create(path);PcapExport.Write(trace,file); }
+            else File.Copy(vm.TracePath!,path);
+            vm.Warning="export";
+            RenderPage();
+        }
+        return Box(Column(Row(search,Select(T("directions").Split(';'),direction,i=>{direction=i;Filter();},185),
+            ActionButton("JSONL",()=>Export(false)),ActionButton("pcapng",()=>Export(true)),ActionButton(T("refresh"),RenderPage)),
+            Label(T("trace"),13,Sub,true),lines));
+    }
+}

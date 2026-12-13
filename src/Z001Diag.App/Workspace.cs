@@ -125,6 +125,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
                 running = server.RunAsync(simulator.Token);
                 if (running.IsCompleted) await running;
             }
+            operationId = 0; Changes = null;
             Session = Library.Create(profile,demo);
             TracePath = Library.Trace(Session.Id);
             var settings = Data.Get("vehicles",profile)["doip"]!;
@@ -146,6 +147,79 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         Changed?.Invoke();
     }
 
+    private int operationId;
+    public List<Change>? Changes { get; private set; }
+
+    [RelayCommand(IncludeCancelCommand = true)]
+    private async Task ScanAsync(bool full, CancellationToken token)
+    {
+        if (Working || Link == null || Session == null) return;
+        Working = true;
+        Operation = full ? "full" : "scan";
+        Warning = "";
+        var db = Session;
+        Passport = null;
+        Changes = null;
+        int position = 0;
+        int op = ++operationId;
+        var last = Environment.TickCount64;
+        var inspection = new Inspection(Data, Link, Link.Vin, Link.Gateway, Profile)
+        {
+            SaveModule = m => db.Module(m.Address,m),
+            SaveField = f => db.Reading(op,++position,f.Address,f.Did,Convert.FromHexString(f.Raw),f),
+            Progress = value =>
+            {
+                Progress = value;
+                if (Environment.TickCount64 - last < 500) return;
+                last = Environment.TickCount64;
+                Changed?.Invoke();
+            }
+        };
+        Modules = inspection.Modules;
+        Fields = inspection.Fields;
+        Changed?.Invoke();
+        try
+        {
+            Passport = await inspection.Run(full, token);
+            db.Identify(Passport.Vin,Passport.Profile);
+            db.Passport(Passport);
+            if (Passport.Profile == "sea") Warning = "warningProfile";
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { Warning = "cancelled"; }
+        catch (Exception e)
+        {
+            Error(e);
+            if (!Online) await CloseConnection();
+        }
+        finally { Finish(); }
+    }
+
+    public void Open(Guid id, bool compare)
+    {
+        try
+        {
+            using var db = Library.Open(id);
+            var passport = db.Passport<Passport>();
+            var modules = db.Modules<Module>();
+            var fields = db.Readings<Field>().DistinctBy(f=>(f.Address,f.Did)).ToList();
+            if (compare)
+            {
+                if (Passport == null || passport == null || Passport.Vin != passport.Vin || Passport.Vin.Length != 17)
+                { Warning = "different"; return; }
+                Changes = Inspection.Compare(Data,passport,Passport,modules,Modules,fields,Fields).ToList();
+                return;
+            }
+            if (Link != null) return;
+            var header = db.Header();
+            Warning = header.State == "complete" ? "" : header.State;
+            Passport = passport; Modules = modules; Fields = fields; Demo = header.Demo;
+            Reveal = false; Changes = null;
+            TracePath = Library.Trace(id);
+        }
+        catch (Exception error) { Log.Write(Event.FileError,error); Warning = "invalid"; }
+        finally { Changed?.Invoke(); }
+    }
+
     public async Task Tick()
     {
         if (Working || Link == null) return;
@@ -159,6 +233,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
     [RelayCommand]
     private async Task DisconnectAsync()
     {
+        await StopWork();
         await CloseConnection();
         Changed?.Invoke();
     }
@@ -179,8 +254,17 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         }
         Log.Write(Event.Closed);
     }
+    private async Task StopWork()
+    {
+        ScanCommand.Cancel();
+        if (ScanCommand.ExecutionTask is { } scan) await scan;
+        if (ConnectCommand.ExecutionTask is { } connect) await connect;
+        while (Working) await Task.Delay(20);
+    }
+
     public async ValueTask DisposeAsync()
     {
+        await StopWork();
         await CloseConnection();
         Log.Dispose();
     }

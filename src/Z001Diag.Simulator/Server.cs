@@ -47,6 +47,7 @@ public sealed class Server
             while (true)
             {
                 var socket = await tcp.AcceptAsync(token);
+                socket.NoDelay = true;
                 clients.RemoveAll(t => t.IsCompletedSuccessfully);
                 clients.Add(Serve(socket, lifetime.Token));
             }
