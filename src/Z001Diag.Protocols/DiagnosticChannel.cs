@@ -148,6 +148,9 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
             while (!lifetime.IsCancellationRequested)
             {
                 var frame = await GuardedSocket.ReceiveAsync(socket, lifetime.Token);
+                if ((frame.Type is 0x8001 or 0x8002 or 0x8003 && frame.Payload.Length < 5) ||
+                    (frame.Type == 7 && !frame.Payload.IsEmpty))
+                    throw new InvalidDataException("Malformed DoIP response.");
                 if (Late(frame)) continue;
                 log.Frame(false, frame, peer, false);
                 if (frame.Type == 7 && frame.Payload.IsEmpty)
@@ -196,6 +199,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
             while ((wait = load.RequiredDelayUs(now(), context.Moving, dids)) > 0)
                 await Task.Delay(TimeSpan.FromMilliseconds(Math.Max(1, Math.Ceiling(wait / 1000d))), token);
             await WaitForLate(target, request.Uds[0], token);
+            if (inbox.Reader.Completion.IsCompleted) await inbox.Reader.Completion;
             sent = true;
             await SendAsync(request.ToFrame(tester, target), context with { Active = true }, token);
             load.Record(now(), context.Moving, dids);

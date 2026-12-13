@@ -2,9 +2,11 @@
 
 ## Русский
 
-Z001 Diag — неофициальная программа диагностики Zeekr 001 по DoIP. Этап 0 поставляет CLI и отдельный симулятор для Windows 11. Для подключения по ENET предусмотрены проводная сетевая карта и пассивный кабель OBD-II → RJ45. Этот выпуск проверяется на локальной модели 2024 YOU. Чтение нагружает блоки. Гипотезы о батарее и адресах 2024 года имеют статус experimental.
+Z001 Diag — неофициальная программа диагностики Zeekr 001 по DoIP. Этап 1 поставляет окно, CLI и отдельный симулятор для Windows 11. Для подключения по ENET предусмотрены проводная сетевая карта и пассивный кабель OBD-II → RJ45. Этот выпуск проверяется на локальной модели 2024 YOU. Чтение нагружает блоки. Гипотезы о батарее и адресах 2024 года имеют статус experimental.
 
-Распакуйте ZIP своей архитектуры. В первом терминале запустите симулятор, во втором — диагностику. Команды PowerShell выполняются из каталога распакованного архива.
+Распакуйте ZIP своей архитектуры. Запустите `App/Z001Diag.App.exe`, подтвердите предупреждение и нажмите «Подключиться к демо-автомобилю». Выберите «Поиск блоков» для краткой проверки или «Прочитать паспорт» для полного опроса. Для автономного просмотра откройте «Сессии и отчёты». Трассы и базы содержат полные идентификаторы. Закройте демо перед запуском отдельного симулятора на том же порту.
+
+Для CLI используйте два терминала. В первом терминале запустите симулятор, во втором — диагностику. Команды PowerShell выполняются из каталога распакованного архива.
 
 ```powershell
 .\Simulator\Z001Diag.Simulator.exe --ip 127.0.0.1 --groups 192
@@ -22,14 +24,16 @@ Z001 Diag — неофициальная программа диагностик
 
 Симулятор слушает UDP и TCP 13400. В базовом сценарии он пропускает запрос идентификации UDP, и через две секунды CLI переходит на TCP. Для чтения 4801 ожидайте 61,262 %. Имя файла для новой трассы должно быть свободно. По умолчанию CLI создаёт каталог сессии. Параметр `--data` задаёт папку YAML-дополнений. Команда `info` показывает версию и число расшифровок.
 
-Сборка из корня репозитория требует .NET SDK по global.json. Запустите `./build.sh check` на Linux или `.\build.ps1 check` в PowerShell. Команда `./build.sh publish` создаёт самодостаточные каталоги трёх платформ и два ZIP в artifacts/stage-0. Исходники и данные имеют лицензию MIT и уведомления, указанные в THIRD_PARTY.md.
+Сборка из корня репозитория требует .NET SDK по global.json. Запустите `./build.sh check` на Linux или `.\build.ps1 check` в PowerShell. Команда `./build.sh publish` создаёт самодостаточные каталоги трёх платформ и два ZIP в artifacts/stage-1. Исходники и данные имеют лицензию MIT и уведомления, указанные в THIRD_PARTY.md.
 
 ## English
 
-Z001 Diag is an unofficial read-only DoIP diagnostic tool for Zeekr 001. Stage 0 ships a Windows 11 CLI and a standalone simulator. The intended hardware is a wired Ethernet adapter and a passive OBD-II to RJ45 ENET cable. The 2024 YOU profile is experimental. Reading an ECU places load on it. Stage 0 has been exercised against a local simulator.
+Z001 Diag is an unofficial read-only DoIP diagnostic tool for Zeekr 001. Stage 1 ships a Windows 11 desktop application, CLI and a standalone simulator. The intended hardware is a wired Ethernet adapter and a passive OBD-II to RJ45 ENET cable. The 2024 YOU profile is experimental. Reading an ECU places load on it. Stage 1 has been exercised against a local simulator.
 
-Extract the ZIP for your Windows architecture and run the PowerShell commands above from its root in two terminals. The simulator defaults to a silent UDP gateway on loopback port 13400. Discovery switches to TCP after two seconds. The sample BECM read returns 61.262 %. Each diagnostic run writes a new trace. Use a fresh output filename for each run. Use `--json` for machine-readable output, `--data DIR` for local data overlays, and `info` for version information.
+Extract the ZIP for your Windows architecture. Open `App/Z001Diag.App.exe`, accept the first-run warning and choose **Connect to demo vehicle**. Use **Find modules** or **Read passport**. Open saved sessions offline from **Sessions & reports**. Traces and databases retain full identifiers. Disconnect the demo before running a separate simulator on the same port.
 
-To build from source, install the .NET SDK specified in global.json and run `./build.sh check` or `.\build.ps1 check`. Use `./build.sh publish` for win-x64, win-arm64 and linux-x64. Build outputs live in artifacts/stage-0. The CLI and simulator work offline.
+For the CLI, run the PowerShell commands above from its root in two terminals. The simulator defaults to a silent UDP gateway on loopback port 13400. Discovery switches to TCP after two seconds. The sample BECM read returns 61.262 %. Each diagnostic run writes a new trace. Use a fresh output filename for each run. Use `--json` for machine-readable output, `--data DIR` for local data overlays, and `info` for version information.
+
+To build from source, install the .NET SDK specified in global.json and run `./build.sh check` or `.\build.ps1 check`. Use `./build.sh publish` for win-x64, win-arm64 and linux-x64. Build outputs live in artifacts/stage-1. The CLI and simulator work offline.
 
 [Developer guide](docs/DEVELOPMENT.md) · [Safety](SECURITY.md) · [Release notes](RELEASE_NOTES.md) · [Third-party notices](THIRD_PARTY.md)

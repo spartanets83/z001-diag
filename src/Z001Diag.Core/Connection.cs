@@ -27,6 +27,8 @@ public sealed class Connection : IDiagChannel, IAsyncDisposable
     public void UpdateSafety(Safety safety) => Safety = safety;
     public string Vin { get; private set; } = "";
     public ushort Gateway => channel!.Gateway;
+    public IPAddress? Address => channel?.Address;
+    public GatewayAnnouncement? Announcement { get; private set; }
     public bool Connected => channel != null;
     public State Status { get; private set; } = new(null, null, null, null, false);
     public bool Stop => Status.Volts < Safety.Stop || Status.Speed > 0;
@@ -60,6 +62,7 @@ public sealed class Connection : IDiagChannel, IAsyncDisposable
         if (Connected) throw new InvalidOperationException();
         Notify(Step.Udp);
         var announcement = await discovery.IdentifyUdpAsync(candidates[0], (tx, f, e) => trace.Frame(tx, f, e, true), token);
+        Announcement = announcement;
         Notify(announcement == null ? Step.Silent : Step.Announced);
         if (announcement != null) candidates.Insert(0, announcement.Address);
         Notify(Step.Tcp);

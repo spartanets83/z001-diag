@@ -159,7 +159,7 @@ public sealed partial class Shell : Window
             Label(mode==""?"—":T(mode)),Label((state?.Speed?.ToString("0.#")??"—")+" "+T("speed")),
             Label(state?.Park switch {true=>"P",false=>"≠ P",_=>"P —"}),
             Label(T("power")+" · "+(state?.Power switch { "parked"=>T("parked"),"awake"=>T("awake"),null=>"—",_=>T("on")})),Label(T(vm.Operation),13,Accent,true));
-        ToolTip.SetTip(line.Children[2],T(vm.Reveal?"hideVin":"showVin"));
+        ToolTip.SetTip(line.Children[3],T(vm.Reveal?"hideVin":"showVin"));
         return new Border {Background=Surface,Padding=new Thickness(24,12),Child=line};
     }
 
@@ -173,11 +173,13 @@ public sealed partial class Shell : Window
         if (Page==11)
         {
             var idle=new NumericUpDown { Minimum=15,Maximum=600,Value=vm.Safety.Idle,Width=150,HorizontalAlignment=HorizontalAlignment.Left };
+            var tester=new TextBox {Text=vm.Settings.Tester ?? (string)vm.Data.Get("vehicles","sea")["doip"]!["tester_address"]!["value"]!,
+                Width=150,HorizontalAlignment=HorizontalAlignment.Left,IsEnabled=vm.Link==null};
             var folder=new TextBox {Text=vm.Paths.Sessions,IsEnabled=!vm.Paths.Portable && vm.Link==null};
             return Box(Column(Label(T("language")),Language(),Label(T("theme")),
                 Select(T("themes").Split(';'),vm.Settings.Theme,i=>{vm.Settings.Theme=i;vm.Save();}),
-                Label(T("idle")),idle,Label(T("sessions")),folder,
-                ActionButton(T("save"),()=> { vm.Settings.Idle=(int?)idle.Value;vm.Settings.Folder=folder.Text;vm.Save(); },true)));
+                Row(Column(Label(T("idle")),idle),Column(Label(T("tester")),tester)),Label(T("sessions")),folder,
+                ActionButton(T("save"),()=> { vm.Settings.Tester=tester.Text;vm.Settings.Idle=(int?)idle.Value;vm.Settings.Folder=folder.Text;vm.Save(); },true)));
         }
         if (Page==12) return Box(Column(Label(T("brand")+"  0.2.0-rc.1",20,Accent,true),Label(T("warning"),16,Sub),Label(vm.Log.Folder)));
         int stage=Page switch {3=>2,4 or 8=>3,5 or 6=>4,7=>5,_=>1};
@@ -209,7 +211,14 @@ public sealed partial class Shell : Window
             main.Children.Add(Box(Column(Label(T("demo"),16,Accent,true),Label(T("demoHelp"),15,Sub),
                 Row(Select(names,Array.IndexOf(names,vm.Model),i=>vm.Model=names[i]),Command("connectDemo",vm.ConnectCommand,true,true)))));
         }
-        else if (vm.Online) main.Children.Add(Box(Column(Label(vm.Demo?vm.Model:vm.DisplayVin,19,Accent,true),Operations())));
+        else if (vm.Link is {Connected:true} link)
+        {
+            var a=link.Announcement;
+            main.Children.Add(Box(Column(Label(vm.Demo?vm.Model:vm.DisplayVin,19,Accent,true),
+                Label($"{T("gateway")}   {link.Address}    ·    0x{link.Gateway:X4}    ·    EID {a?.Eid??"—"}    ·    GID {a?.Gid??"—"}",14,Sub),Operations())));
+        }
+        if (vm.Refusal is byte code)
+            main.Children.Add(Label($"0x{code:X2}  {T("routing").Split(';')[Math.Min(8,(int)code)]}",15,Sub,true));
         if (vm.History.Count>0) main.Children.Add(Box(Column([Label(T("log"),18,Ink,true),..vm.History.TakeLast(8).Select(s=>Label(T(s),14,Sub))])));
         return main;
     }

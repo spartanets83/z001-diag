@@ -8,6 +8,12 @@ namespace Z001Diag.Tests;
 
 public class ConnectionTests
 {
+    private sealed class Clock : TimeProvider
+    {
+        public int Seconds { get; set; }
+        public override long GetTimestamp() => Seconds * TimestampFrequency;
+    }
+
     private sealed class Cards : ICards
     {
         public IEnumerable<Card> Enumerate() =>
@@ -53,16 +59,23 @@ public class ConnectionTests
         var server = new Server(new(local,39171),car,new(Announce:true,DelayMin:0,DelayMax:0,LowVoltage:true));
         var running = server.RunAsync(token);
         using var trace = new TraceWriter(Path.Combine(Environment.GetEnvironmentVariable("Z001_TRACE_DIR") ?? Path.GetTempPath(),Guid.NewGuid()+".jsonl"),local,local,0xe80,"sea");
+        var clock = new Clock();
         List<double> pauses = [];
         List<Step> steps = [];
         Connection Make() => new(data,"zeekr001-2024",SelectedAdapter.Find(local),local,trace,trace.Reject,
-            Safety.From(data,null,()=>Assert.Fail()),39171,delay:async (t,ct)=>{pauses.Add(t.TotalSeconds);await Task.Delay(50,ct);}) {Notify=steps.Add};
+            Safety.From(data,null,()=>Assert.Fail()),39171,time:clock,delay:async (t,ct)=>{pauses.Add(t.TotalSeconds);await Task.Delay(50,ct);}) {Notify=steps.Add};
         try
         {
             await using var connection = Make();
             await connection.Connect(token);
             Assert.Equal(car.Vin,connection.Vin);
             Assert.True(connection.Stop);
+            clock.Seconds=59;
+            Assert.False(connection.Idle);
+            clock.Seconds=60;
+            Assert.True(connection.Idle);
+            connection.Touch();
+            Assert.False(connection.Idle);
             Assert.Equal(11.5m,connection.Status.Volts);
             await using var second = Make();
             await Assert.ThrowsAsync<RoutingRefused>(()=>second.Connect(token));

@@ -52,6 +52,7 @@ void Check()
     }
     if (audits.Count == 0) throw new InvalidOperationException("No integration traces produced.");
     File.WriteAllText(Path.Combine(results, "audit.json"), JsonSerializer.Serialize(audits,new JsonSerializerOptions{WriteIndented=true}));
+    ReleaseEvidence.Tests(artifacts,results);
     File.WriteAllText(Path.Combine(artifacts,"latest-check.txt"), Path.GetRelativePath(artifacts,results));
     Console.WriteLine($"Audited {audits.Count} traces. Results in {results}");
 }
@@ -84,8 +85,9 @@ void Publish()
         if (rid.StartsWith("win-", StringComparison.Ordinal))
         {
             string path = Path.Combine(artifacts, $"z001-diag-{rid}.zip");
-            using FileStream archive = File.Create(path);
-            ZipFile.CreateFromDirectory(destination, archive, CompressionLevel.Optimal, includeBaseDirectory: false);
+            using (FileStream archive = File.Create(path))
+                ZipFile.CreateFromDirectory(destination, archive, CompressionLevel.Optimal, includeBaseDirectory: false);
+            ReleaseEvidence.VerifyWindows(path,rid,artifacts);
         }
     }
 }

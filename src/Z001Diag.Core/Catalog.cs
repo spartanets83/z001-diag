@@ -29,7 +29,7 @@ public sealed class Catalog
         {
             try { Load(Path.GetRelativePath(additions, file).Replace('\\', '/'), File.ReadAllText(file), true); }
             catch (Exception e) when (e is IOException or ArgumentException or FormatException or InvalidDataException
-                                          or YamlDotNet.Core.YamlException or JsonException or InvalidOperationException)
+                                          or YamlDotNet.Core.YamlException or JsonException or InvalidOperationException or OverflowException or InvalidCastException or UnauthorizedAccessException)
             { warning?.Invoke($"{file}: {e.Message}"); }
         }
     }

@@ -17,6 +17,7 @@ public sealed class Preferences
     public bool Russian { get; set; } = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru";
     public int Theme { get; set; }
     public int? Idle { get; set; }
+    public string? Tester { get; set; }
     public string? Folder { get; set; }
 }
 
@@ -27,6 +28,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
     public Catalog Data { get; }
     public AppLog Log { get; }
     public List<string> History { get; } = [];
+    public byte? Refusal { get; private set; }
     public string Warning { get; set; } = "";
     public string Model { get; set; } = "zeekr001-2024";
     public string? Profile { get; set; }
@@ -77,6 +79,11 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
     public void Save()
     {
         Safety = Safety.From(Data,Settings.Idle,()=>Warning="unsafe");
+        if (Settings.Tester != null && !ValidTester(Settings.Tester))
+        {
+            Settings.Tester = null;
+            Warning = "badTester";
+        }
         Link?.UpdateSafety(Safety);
         Settings.Idle = Safety.Idle;
         if (!Paths.Portable && !Working && Link == null) Paths = Locations.Resolve(Settings.Folder);
@@ -86,9 +93,16 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
     [RelayCommand]
     private void Accept() { Settings.Accepted = true; Save(); }
 
+    private static bool ValidTester(string value)
+    {
+        try { return Connection.Hex(value) is >= 0xe00 and <= 0xfff; }
+        catch (Exception e) when (e is ArgumentException or FormatException or OverflowException) { return false; }
+    }
+
     public void Error(Exception error)
     {
         Log.Write(Event.Failed,error);
+        Refusal = (error as RoutingRefused)?.Code;
         Warning = error switch
         {
             RoutingRefused { Code: 1 or 3 } => "Busy",
@@ -116,6 +130,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         Operation = "busy";
         Demo = demo;
         if (Warning is not ("invalid" or "unsafe")) Warning = "";
+        Refusal = null;
         History.Clear();
         Modules = []; Fields = []; Passport = null; Reveal = false;
         Changed?.Invoke();
@@ -136,9 +151,11 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
             Session = Library.Create(profile,demo);
             TracePath = Library.Trace(Session.Id);
             var settings = Data.Get("vehicles",profile)["doip"]!;
+            string tester = Settings.Tester ?? (string)settings["tester_address"]!["value"]!;
+            if (!ValidTester(tester)) throw new InvalidDataException();
             trace = new(TracePath,adapter.Address,ip ?? IPAddress.Parse((string)settings["gateway_ips"]![0]!["ip"]!),
-                Connection.Hex((string)settings["tester_address"]!["value"]!),profile,demo);
-            Link = new(Data,profile,adapter,ip,trace,trace.Reject,Safety) { Notify = StepChanged };
+                Connection.Hex(tester),profile,demo);
+            Link = new(Data,profile,adapter,ip,trace,trace.Reject,Safety,tester:Connection.Hex(tester)) { Notify = StepChanged };
             await Link.Connect(CancellationToken.None);
             Session.Identify(Link.Vin,profile);
             Log.Write(Event.Connected,identifier:Link.Vin);
@@ -237,9 +254,10 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         if (Working || Link == null) return;
         if (Link.Idle) { StepChanged(Step.Idle); await DisconnectAsync(); return; }
         Working = true;
+        var previous = Link.Status;
         try { await Link.Refresh(CancellationToken.None); }
         catch (Exception e) { Error(e); await CloseConnection(); }
-        finally { Working = false; Changed?.Invoke(); }
+        finally { Working = false; if (Link == null || Link.Status != previous) Changed?.Invoke(); }
     }
 
     [RelayCommand]

@@ -88,7 +88,7 @@ public sealed partial class Shell
             return $"NRC 0x{n:X2}  "+T("nrc").Split(';')[index];
         }
         if (!vm.Reveal && field.Did==(string?)vm.Data.Get("identity","sea")["vin"]) return AppLog.Mask(field.Value);
-        return field.Value+field.Unit;
+        return field.Value+(field.Unit?.Trim()=="km"?" "+T("km"):field.Unit);
     }
     private Control ModuleView()
     {
@@ -178,7 +178,8 @@ public sealed partial class Shell
             (direction==0 || (string?)r["dir"]==(direction==1?"tx":"rx"))).Reverse().Select(Format)
             .Where(s=>s.Contains(query,StringComparison.OrdinalIgnoreCase)).ToArray();
         search.TextChanged+=(_,_)=>{query=search.Text??"";Filter();};
-        Filter();
+        try { Filter(); }
+        catch (Exception) { return Box(Label(T("invalid"))); }
         void Export(bool pcap)
         {
             string path=System.IO.Path.Combine(vm.Log.Folder,Guid.NewGuid()+(pcap?".pcapng":".jsonl"));
