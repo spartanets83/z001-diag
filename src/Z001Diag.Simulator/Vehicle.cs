@@ -8,6 +8,47 @@ namespace Z001Diag.Simulator;
 
 public sealed class Vehicle : IDiagChannel
 {
+    private readonly Catalog catalog;
+    public bool Changed { get; set; }
+    public bool Stress { get; set; }
+
+    internal bool Pending(ushort address, ReadOnlySpan<byte> uds) => uds is [0x19,2,_] &&
+        modules.TryGetValue(address,out var row) && (bool?)catalog.Find("scenario",(string)row["id"]!)?["pending"]==true;
+
+    private byte[] Dtc(string name,byte[] uds)
+    {
+        var config=catalog.Find("scenario",name);
+        byte Byte(string key,byte fallback=0) => (string?)config?[key] is string value ? Convert.ToByte(value,16) : fallback;
+        byte mask=Stress?(byte)255:Byte("mask",255);
+        IEnumerable<byte[]> Rows(JsonNode? list) => (list?.AsArray()??[]).Select(x=>Convert.FromHexString((string)x!));
+        var codes=(Changed && config?["changed"]!=null ? Rows(config["changed"]) :
+            Rows(model["dtcs"]![name]).Concat(Rows(config?["codes"]))).Concat(Stress?Rows(config?["stress"]):[]).ToList();
+        var records=Rows(config?["records"]).ToList();
+        var first=codes.FirstOrDefault();
+        switch (uds[1])
+        {
+            case 2 when uds.Length==3:
+                return [0x59,2,mask,..codes.Where(b=>(b[3]&mask&uds[2])!=0).SelectMany(b=>b)];
+            case 10 when ((bool?)config?["unsupported"]!=true):
+                byte[] extra=config?["supported_only"] is {} value ? Convert.FromHexString((string)value!) : [];
+                return [0x59,10,mask,..codes.SelectMany(b=>b),..extra];
+            case 21:
+                return [0x59,21,mask,..Rows(config?["permanent"]).SelectMany(b=>b)];
+            case 3:
+                return [0x59,3,..records.SelectMany(r=>first![..3].Append(r[0]))];
+            case 4 or 6 when uds.Length==6:
+                var found=codes.Find(b=>b.AsSpan(0,3).SequenceEqual(uds.AsSpan(2,3)));
+                if (found==null) return [0x7f,0x19,0x31];
+                byte[] body=found!=first ? [] : uds[1]==4
+                    ? records.Where(r=>uds[5]==255 || r[0]==uds[5]).SelectMany(r=>r).ToArray()
+                    : Convert.FromHexString((string?)config?["extended"]??"");
+                return [0x59,uds[1],..found,..body];
+            case 20:
+                return [0x59,20,..codes.SelectMany(b=>b[..3].Append(Byte("counter")))];
+            default: return [0x7f,0x19,0x12];
+        }
+    }
+
     private readonly JsonObject model;
     private readonly Dictionary<ushort, JsonObject> modules;
     private readonly Dictionary<ushort, DateTimeOffset> offline = [];
@@ -22,6 +63,7 @@ public sealed class Vehicle : IDiagChannel
     public int Groups { get; }
     public Vehicle(Catalog data, string id, int? groups = null, TimeProvider? clock = null)
     {
+        catalog = data;
         this.clock = clock ?? TimeProvider.System;
         model = data.Get("models", id);
         modules = model["modules"]!.AsArray().Concat(model["additional"]!.AsArray()).Select(n => data.Get("modules", (string)n!))
@@ -71,12 +113,7 @@ public sealed class Vehicle : IDiagChannel
                 if (extended.GetValueOrDefault(address) > clock.GetUtcNow()) extended[address] = clock.GetUtcNow().AddSeconds(5);
                 return uds[1] == 0x80 ? null : [0x7e, 0];
             case 0x19:
-                var dtcs = model["dtcs"]![name]?.AsArray();
-                if (uds[1] == 2 && uds.Length == 3)
-                    return [0x59, 2, 0xff, .. (dtcs ?? []).Select(n => Convert.FromHexString((string)n!)).Where(b => (b[3] & uds[2]) != 0).SelectMany(b => b)];
-                if (uds[1] is 4 or 6 && uds.Length == 6 && dtcs != null)
-                    return [0x59, uds[1], .. uds[2..5], 9, .. Convert.FromHexString((string)model["snapshot"]!)];
-                return [0x7f, sid, 0x12];
+                return Dtc(name,uds);
             case 0x22 when uds.Length >= 3 && uds.Length % 2 == 1:
                 List<byte> result = [0x62];
                 for (int i = 1; i < uds.Length; i += 2)
