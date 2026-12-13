@@ -23,6 +23,18 @@ public class WindowTests
         try
         {
             window.Show();
+            string folder = Directory.CreateDirectory(Environment.GetEnvironmentVariable("Z001_SCREENSHOTS") ?? root.FullName).FullName;
+            void Shot(string name)
+            {
+                window.UpdateLayout();
+                using var frame=window.CaptureRenderedFrame();
+                Assert.Equal((int)window.Width,frame!.PixelSize.Width);
+                Assert.Equal((int)window.Height,frame.PixelSize.Height);
+                string file=Path.Combine(folder,name+".png");
+                frame.Save(file,Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+                Assert.True(new FileInfo(file).Length>5000);
+            }
+            Shot("first-run");
             Assert.False(vm.Settings.Accepted);
             vm.AcceptCommand.Execute(null);
             Assert.True(vm.Settings.Accepted);
@@ -36,11 +48,44 @@ public class WindowTests
             Assert.True(vm.Session!.Header().Demo);
             Assert.True((bool)new TraceFile(vm.TracePath!).Header["demo"]!);
             await vm.Tick();
-            for(int i=0;i<13;i++) window.Navigate(i);
+            await vm.ScanCommand.ExecuteAsync(false);
+            Assert.Equal(56,vm.Passport!.Blocks);
+            Assert.Equal(192,vm.Passport.Groups);
+            Assert.Contains(vm.Modules,m=>m.Status=="unknown");
+            Assert.Contains(vm.Modules,m=>m.Name=="HUD" && m.Physical && !m.Functional);
+            var id=vm.Session.Id;
+            foreach (bool russian in new[] {true,false})
+            foreach (int theme in new[] {1,2})
+            foreach (int width in new[] {1280,1920})
+            {
+                window.Width=width;window.Height=width==1280?720:1080;
+                vm.Settings.Russian=russian;
+                vm.Settings.Theme=theme;
+                vm.Save();
+                for(int i=0;i<13;i++)
+                {
+                    window.Navigate(i);
+                    Shot($"{(russian?"ru":"en")}-{(theme==1?"light":"dark")}-{width}-{i+1:00}");
+                }
+            }
+            window.Width=1280;window.Height=720;
+            window.Navigate(2);
+            var scan=vm.ScanCommand.ExecuteAsync(true);
+            await Task.Delay(1500,TestContext.Current.CancellationToken);
+            Shot("progress");
+            vm.ScanCommand.Cancel();
+            await scan;
+            Assert.Equal("cancelled",vm.Warning);
             using var frame=window.CaptureRenderedFrame();
             Assert.Equal(1280,frame!.PixelSize.Width);
             await vm.DisconnectCommand.ExecuteAsync(null);
             Assert.False(vm.Online);
+            if (Environment.GetEnvironmentVariable("Z001_TRACE_DIR") is string traces)
+                File.Copy(vm.TracePath!,Path.Combine(traces,"window.jsonl"));
+            vm.Open(id,false);
+            Assert.NotEmpty(vm.Modules);
+            window.Navigate(0);
+            Shot("adapters");
         }
         finally {window.Close(); root.Delete(true);}
     }
