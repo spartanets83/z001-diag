@@ -15,6 +15,7 @@ public interface IDiagChannel
 public interface IExchangeLog
 {
     void Frame(bool tx, DoipFrame frame, IPEndPoint peer, bool udp);
+    void Late(DoipFrame frame, IPEndPoint peer) => Frame(false, frame, peer, false);
     void Operation(bool opened);
     void Operation(bool opened, OperationContext state) => Operation(opened);
 }
@@ -92,6 +93,54 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
         }
     }
 
+    // A negative response echoes the SID but not the DID. Serialize ambiguous retries.
+    private sealed record Expired(ReadRequest Request, long Until, TaskCompletionSource Received);
+    private readonly Dictionary<(ushort, byte), Expired> expired = [];
+
+    private void Remember(ushort target, ReadRequest request)
+    {
+        if (target == ReadOnlyGuard.Functional) return;
+        lock (expired)
+            expired[(target, request.Uds[0])] = new(request, clock.ElapsedMilliseconds + 5000,
+                new(TaskCreationOptions.RunContinuationsAsynchronously));
+    }
+
+    private async Task WaitForLate(ushort target, byte sid, CancellationToken token)
+    {
+        Expired[] conflicts;
+        lock (expired)
+            conflicts = expired.Where(x => (target == ReadOnlyGuard.Functional || x.Key.Item1 == target)
+                && x.Key.Item2 == sid).Select(x => x.Value).ToArray();
+        foreach (var item in conflicts)
+        {
+            long remaining = item.Until - clock.ElapsedMilliseconds;
+            if (remaining <= 0) continue;
+            try { await item.Received.Task.WaitAsync(TimeSpan.FromMilliseconds(remaining), token); }
+            catch (TimeoutException) { }
+        }
+        // There is no outstanding request while we own the queue.
+        while (inbox.Reader.TryRead(out _)) { }
+    }
+
+    private bool Late(DoipFrame frame)
+    {
+        if (frame.Type != 0x8001 || frame.Payload.Length < 6 || frame.Target != tester) return false;
+        bool negative = frame.Uds[0] == 0x7f;
+        var key = (frame.Source, negative ? frame.Uds[1] : (byte)(frame.Uds[0] - 0x40));
+        lock (expired)
+        {
+            if (!expired.TryGetValue(key, out var item) || item.Until <= clock.ElapsedMilliseconds ||
+                (!negative && !Matches(item.Request.Uds, frame.Uds))) return false;
+            log.Late(frame, peer);
+            if (frame.Uds is not [0x7f, _, 0x78])
+            {
+                expired.Remove(key);
+                item.Received.TrySetResult();
+            }
+            return true;
+        }
+    }
+
     private async Task ReceiveAsync()
     {
         try
@@ -99,6 +148,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
             while (!lifetime.IsCancellationRequested)
             {
                 var frame = await GuardedSocket.ReceiveAsync(socket, lifetime.Token);
+                if (Late(frame)) continue;
                 log.Frame(false, frame, peer, false);
                 if (frame.Type == 7 && frame.Payload.IsEmpty)
                 {
@@ -145,6 +195,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
             long wait;
             while ((wait = load.RequiredDelayUs(now(), context.Moving, dids)) > 0)
                 await Task.Delay(TimeSpan.FromMilliseconds(Math.Max(1, Math.Ceiling(wait / 1000d))), token);
+            await WaitForLate(target, request.Uds[0], token);
             sent = true;
             await SendAsync(request.ToFrame(tester, target), context with { Active = true }, token);
             load.Record(now(), context.Moving, dids);
@@ -159,7 +210,8 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
                 try { frame = await inbox.Reader.ReadAsync(timeout.Token); }
                 catch (OperationCanceledException) when (!token.IsCancellationRequested && !lifetime.IsCancellationRequested)
                 {
-                    if (target != ReadOnlyGuard.Functional) Abort();
+                    if (pending > 0) throw new InvalidDataException("Pending response deadline exceeded.");
+                    Remember(target, request);
                     return replies;
                 }
                 if (frame.Type is not (0x8001 or 0x8003) || frame.Payload.Length < 5 ||
@@ -185,6 +237,11 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
                 replies.Add(new(frame.Source, frame.Uds.ToArray()));
                 if (target != ReadOnlyGuard.Functional) return replies;
             }
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            if (sent) Remember(target, request);
+            throw;
         }
         catch (GuardViolation) { throw; }
         catch

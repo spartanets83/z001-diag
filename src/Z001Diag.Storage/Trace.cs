@@ -46,7 +46,9 @@ public sealed class TraceWriter : IExchangeLog, IDisposable
     {
         lock (sync) Write(new { v = 1, kind = "rejected", op = operation, t = DateTime.UtcNow, mono_us = clock.Elapsed.Ticks / 10, note = reason });
     }
-    public void Frame(bool tx, DoipFrame frame, IPEndPoint peer, bool udp)
+    public void Late(DoipFrame frame, IPEndPoint peer) => Record(false, frame, peer, false, true);
+    public void Frame(bool tx, DoipFrame frame, IPEndPoint peer, bool udp) => Record(tx, frame, peer, udp, false);
+    private void Record(bool tx, DoipFrame frame, IPEndPoint peer, bool udp, bool late)
     {
         lock (sync)
         {
@@ -57,7 +59,7 @@ public sealed class TraceWriter : IExchangeLog, IDisposable
                 kind = "frame",
                 t = DateTime.UtcNow,
                 mono_us = clock.Elapsed.Ticks / 10,
-                op = active ? operation : 0,
+                op = active && !late ? operation : 0,
                 dir = tx ? "tx" : "rx",
                 ch = udp ? "udp" : "tcp",
                 doip = $"0x{frame.Type:X4}",
@@ -68,7 +70,7 @@ public sealed class TraceWriter : IExchangeLog, IDisposable
                 uds = addressed && frame.Type == 0x8001 ? Convert.ToHexString(frame.Uds) : null,
                 ack = addressed && frame.Type != 0x8001 && frame.Uds.Length > 0 ? $"0x{frame.Uds[0]:X2}" : null,
                 wire = Convert.ToHexString(frame.Encode()),
-                note = frame.Type switch { 5 => "routing activation", 6 => "routing result", 7 or 8 => "alive check", 0x8001 => "diagnostic message", 0x8002 => "ACK", 0x8003 => "NACK", _ => "identification" }
+                note = late ? "late response" : frame.Type switch { 5 => "routing activation", 6 => "routing result", 7 or 8 => "alive check", 0x8001 => "diagnostic message", 0x8002 => "ACK", 0x8003 => "NACK", _ => "identification" }
             });
         }
     }

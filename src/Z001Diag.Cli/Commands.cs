@@ -115,11 +115,9 @@ public static class Commands
                                     var identityReplies = await channel.ReadAsync(ecu, ReadRequest.Identifiers(Hex((string)field!)), RequestPriority.ModuleScan, token);
                                     if (identityReplies.FirstOrDefault()?.Bytes is [0x62, _, _, ..] raw)
                                         identity[(string)field!] = Encoding.ASCII.GetString(raw, 3, raw.Length - 3);
-                                    if (identityReplies.Count == 0) { await channel.DisposeAsync(); channel = await Open(); break; }
                                 }
                             }
                             rows.Add(new { name, ecu, identity, status = physical || found.Contains(ecu) ? "responded" : "no-response", physical, functional = found.Contains(ecu) });
-                            if (replies.Count == 0) { await channel.DisposeAsync(); channel = await Open(); }
                         }
                         foreach (var ecu in found.Except(known)) rows.Add(new { ecu, status = "unknown" });
                         var id = await channel.ReadAsync(channel.Gateway, ReadRequest.Identifiers(vinDid), token);

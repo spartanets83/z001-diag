@@ -6,7 +6,7 @@ using Z001Diag.Protocols;
 namespace Z001Diag.Simulator;
 
 public sealed record Scenario(bool Announce = false, byte Activation = 0x10, bool AnswerFirst = false, int Pending = 0,
-    int DelayMin = 20, int DelayMax = 80, byte? Nrc = null, bool Drop = false);
+    int DelayMin = 20, int DelayMax = 80, byte? Nrc = null, bool Drop = false, int LateAt = 0, int LateEvery = 0, int DisconnectAt = 0);
 
 public sealed class Server
 {
@@ -14,6 +14,8 @@ public sealed class Server
     private Vehicle model;
     private Scenario scenario;
     private Socket? active;
+    private int requests, activations;
+    public int Activations => Volatile.Read(ref activations);
     public Server(IPEndPoint endpoint, Vehicle model, Scenario scenario)
     {
         if (!IPAddress.IsLoopback(endpoint.Address)) throw new ArgumentException("Simulator requires loopback.");
@@ -26,7 +28,7 @@ public sealed class Server
     public void Configure(Scenario value) { Validate(value); Volatile.Write(ref scenario, value); }
     private static void Validate(Scenario value)
     {
-        if (value.DelayMin < 0 || value.DelayMax < value.DelayMin || value.DelayMax > 60_000 || value.Pending is < 0 or > 32)
+        if (value.LateAt < 0 || value.LateEvery < 0 || value.DelayMin < 0 || value.DelayMax < value.DelayMin || value.DelayMax > 60_000 || value.Pending is < 0 or > 32)
             throw new ArgumentException("Invalid simulator delay or pending count.");
     }
     public void Disconnect() => Volatile.Read(ref active)?.Dispose();
@@ -83,6 +85,16 @@ public sealed class Server
 
     private async Task Serve(Socket socket, CancellationToken token)
     {
+        using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(token);
+        using var gate = new SemaphoreSlim(1);
+        List<Task> delayed = [];
+        async Task Reply(DoipFrame message, bool late = false)
+        {
+            if (late) await Task.Delay(1500, lifetime.Token);
+            await gate.WaitAsync(lifetime.Token);
+            try { await Send(socket, message, lifetime.Token); }
+            finally { gate.Release(); }
+        }
         using (socket)
             try
             {
@@ -95,6 +107,7 @@ public sealed class Server
                 if (code == 0x10 && Interlocked.CompareExchange(ref active, socket, null) != null) code = 1;
                 await Send(socket, new(6, [(byte)(tester >> 8), (byte)tester, (byte)(car.Gateway >> 8), (byte)car.Gateway, code, 0, 0, 0, 0]), token);
                 if (code != 0x10) return;
+                Interlocked.Increment(ref activations);
                 await Send(socket, new(7, []), token);
                 while (true)
                 {
@@ -102,24 +115,35 @@ public sealed class Server
                     if (frame.Type == 8) continue;
                     if (frame.Type != 0x8001 || frame.Payload.Length < 6 || frame.Source != tester) return;
                     var settings = Volatile.Read(ref scenario);
+                    int index = Interlocked.Increment(ref requests);
+                    if (index == settings.DisconnectAt) return;
+                    bool late = index == settings.LateAt || settings.LateEvery > 0 && index % settings.LateEvery == 0;
                     await Task.Delay(Random.Shared.Next(settings.DelayMin, settings.DelayMax + 1), token);
                     if (settings.Drop) continue;
                     var replies = Volatile.Read(ref model).Respond(frame.Target, frame.Uds.ToArray());
                     var ack = DoipFrame.Addressed(0x8002, frame.Target, tester, [0]);
-                    if (!settings.AnswerFirst && !replies.Any(r => r.Nack != null)) await Send(socket, ack, token);
+                    if (!settings.AnswerFirst && !replies.Any(r => r.Nack != null)) await Reply(ack);
                     foreach (var reply in replies)
                     {
                         if (reply.Nack is byte nack)
-                        { await Send(socket, DoipFrame.Addressed(0x8003, reply.Source, tester, [nack]), token); continue; }
+                        { await Reply(DoipFrame.Addressed(0x8003, reply.Source, tester, [nack])); continue; }
                         for (int i = 0; i < settings.Pending; i++)
-                            await Send(socket, DoipFrame.Addressed(0x8001, reply.Source, tester, [0x7f, frame.Uds[0], 0x78]), token);
+                            await Reply(DoipFrame.Addressed(0x8001, reply.Source, tester, [0x7f, frame.Uds[0], 0x78]));
                         byte[] bytes = settings.Nrc is byte nrc ? [0x7f, frame.Uds[0], nrc] : reply.Bytes;
-                        await Send(socket, DoipFrame.Addressed(0x8001, reply.Source, tester, bytes), token);
+                        var send = Reply(DoipFrame.Addressed(0x8001, reply.Source, tester, bytes), late);
+                        if (!late) await send;
+                        else { delayed.RemoveAll(t => t.IsCompletedSuccessfully); delayed.Add(send); }
                     }
-                    if (settings.AnswerFirst && !replies.Any(r => r.Nack != null)) await Send(socket, ack, token);
+                    if (settings.AnswerFirst && !replies.Any(r => r.Nack != null)) await Reply(ack);
                 }
             }
             catch (Exception e) when (e is IOException or SocketException or ObjectDisposedException or OperationCanceledException or GuardViolation) { }
-            finally { Interlocked.CompareExchange(ref active, null, socket); }
+            finally
+            {
+                Interlocked.CompareExchange(ref active, null, socket);
+                lifetime.Cancel();
+                try { await Task.WhenAll(delayed); }
+                catch (Exception e) when (e is OperationCanceledException or SocketException or ObjectDisposedException or IOException) { }
+            }
     }
 }
