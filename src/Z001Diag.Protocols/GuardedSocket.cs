@@ -29,12 +29,20 @@ internal static class GuardedSocket
 
     internal static async ValueTask<DoipFrame> ReceiveAsync(Socket socket, CancellationToken cancellation)
     {
-        using NetworkStream input = new(socket, ownsSocket: false);
+        async Task ReadExactly(Memory<byte> destination)
+        {
+            while (!destination.IsEmpty)
+            {
+                int count = await socket.ReceiveAsync(destination, SocketFlags.None, cancellation);
+                if (count == 0) throw new EndOfStreamException();
+                destination = destination[count..];
+            }
+        }
         byte[] header = new byte[DoipFrame.HeaderSize];
-        await input.ReadExactlyAsync(header, cancellation);
+        await ReadExactly(header);
         byte[] buffer = new byte[header.Length + DoipFrame.PayloadLength(header)];
         header.CopyTo(buffer, 0);
-        await input.ReadExactlyAsync(buffer.AsMemory(header.Length), cancellation);
+        await ReadExactly(buffer.AsMemory(header.Length));
         return DoipFrame.Decode(buffer);
     }
 }
