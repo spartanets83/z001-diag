@@ -86,7 +86,7 @@ public sealed class Vehicle : IDiagChannel
                     { offline[address] = clock.GetUtcNow().AddSeconds(60); return null; }
                     string? value = (LowVoltage ? (string?)model["low"]![did] : null)
                         ?? (string?)model["by_module"]![name]?[did] ?? (string?)model["extra"]![did] ?? (string?)model["common"]![did] ?? (name == "BECM" ? (string?)model["signals"]![did] : null);
-                    if (Software != null && value == (string?)model["common"]!["F189"] && value != null)
+                    if (Software != null && did == (string?)model["software_did"])
                         value = Convert.ToHexString(Encoding.ASCII.GetBytes(Software));
                     if (value == null) return [0x7f, sid, 0x31];
                     byte[] data = value switch

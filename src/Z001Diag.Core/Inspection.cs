@@ -95,7 +95,7 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
         timer.Start();
         string profile = Predicted();
         var vehicle = data.Get("vehicles",profile);
-        int year = Year ?? (int)vehicle["years"]![0]!;
+        int year = (manual == null ? Year : null) ?? (int)vehicle["years"]![0]!;
         var functional = (await channel.ReadAsync(ReadOnlyGuard.Functional, ReadRequest.TesterPresent(), token))
             .Where(r => r.Bytes is [0x7e,0] && r.Source is >= 0x1000 and < ReadOnlyGuard.Functional)
             .Select(r => r.Source).ToHashSet();
@@ -123,7 +123,13 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
         }
         int count = Modules.Count(m => m.Responded);
         total = done + (full ? (common.Length + 1) * count + extra.Length : 0);
-        if (full)
+        if (!full)
+        {
+            var summary = Set("gateway").Append(Rule("vin")).Concat(rules["config"]!.AsObject().Select(k=>k.Key)).Distinct().ToList();
+            total += summary.Count;
+            foreach (var did in summary) await Identifier(gateway,did,token);
+        }
+        else
         {
             for (int i = 0; i < Modules.Count; i++)
             {
@@ -151,6 +157,7 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
         if (groups.HasValue && rules["expected_groups"]![profile]?.AsArray().Any(g => (int)g! == groups) == true)
             reasons.Add("groups");
         if (profile == "sea") reasons.Add("unknown");
+        if (groups.HasValue && profile != "sea" && !reasons.Contains("groups")) reasons.Add("conflict");
         var pack = data.Rows("packs").FirstOrDefault(p => (string?)p["id"] == (string?)vehicle["battery"]);
         string? GatewayField(string key) => Fields.FirstOrDefault(f => f.Address == Address(gateway) &&
             f.Did == Rule(key) && f.Raw.Length > 0)?.Value;
@@ -159,7 +166,7 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
             (string?)pack?["chemistry"],(int?)pack?["nominal_kwh"],(int?)pack?["voltage_class"],
             GatewayField("release"),GatewayField("odometer"),count,Modules.Sum(m => m.Errors ?? 0),
             full && Modules.All(m => !m.Responded || m.Errors.HasValue) && Fields.All(f => !f.Missing),
-            DateTime.UtcNow,profile == "sea" ? 0 : Math.Min(95,reasons.Count*19),reasons.ToArray());
+            DateTime.UtcNow,profile == "sea" ? 0 : reasons.Contains("conflict") ? 35 : Math.Min(95,reasons.Count*19),reasons.ToArray());
     }
     private void Add(Module module) { Modules.Add(module); SaveModule(module); }
 
@@ -170,6 +177,12 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
         var rules = data.Get("identity","sea");
         var versions = rules["software"]!.AsArray().Select(n => (string)n!).ToHashSet();
         string serial = (string)rules["serial"]!;
+        foreach (var (name,left,right) in new (string,string?,string?)[]
+        {
+            ("profile",a.Profile,b.Profile),("drive",a.Drive,b.Drive),("groups",a.Groups?.ToString(),b.Groups?.ToString()),
+            ("battery",a.Chemistry,b.Chemistry),("software",a.Software,b.Software)
+        })
+            if (left != null && right != null && left != right) yield return new("",name,null,left,right);
         var previous = before.Where(m=>m.Responded).Select(m=>m.Address).ToHashSet();
         var current = after.Where(m=>m.Responded).Select(m=>m.Address).ToHashSet();
         if (a.Complete) foreach (string addr in current.Except(previous)) yield return new(addr,"appeared");

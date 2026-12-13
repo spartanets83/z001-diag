@@ -23,7 +23,8 @@ public sealed class Connection : IDiagChannel, IAsyncDisposable
     private DiagnosticChannel? channel;
     private long touched;
     public Action<Step> Notify { get; set; } = _ => { };
-    public Safety Safety { get; }
+    public Safety Safety { get; private set; }
+    public void UpdateSafety(Safety safety) => Safety = safety;
     public string Vin { get; private set; } = "";
     public ushort Gateway => channel!.Gateway;
     public bool Connected => channel != null;
@@ -121,7 +122,7 @@ public sealed class Connection : IDiagChannel, IAsyncDisposable
                 if (channel == null)
                 {
                     channel = await Open(token);
-                    if (Vin.Length != 0 && await GetVin(channel, token) != Vin)
+                    if (Vin.Length != 17 || await GetVin(channel, token) != Vin)
                     {
                         Notify(Step.Changed);
                         await DisposeAsync();
@@ -137,7 +138,7 @@ public sealed class Connection : IDiagChannel, IAsyncDisposable
             {
                 if (channel != null) await channel.DisposeAsync();
                 channel = null;
-                failure = e;
+                failure = e is ChannelClosedException { InnerException: InvalidDataException invalid } ? invalid : e;
                 Notify(e is RoutingRefused { Code: 1 or 3 } ? Step.Busy : Step.Lost);
             }
         }

@@ -124,5 +124,6 @@
   "on": "On",
   "awake": "Awake",
   "warningProfile": "Unknown vehicle. Using the generic SEA profile.",
-  "lost": "Partial data saved. Check connection."
+  "lost": "Partial data saved. Check connection.",
+  "conflict": "Cell group count differs from profile"
 }

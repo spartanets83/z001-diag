@@ -46,7 +46,8 @@ public sealed partial class Shell
         var rows=Column();
         void Item(string key,string? value,string? field=null)
         {
-            var reading=field==null ? null : vm.Fields.FirstOrDefault(f=>f.Did==(string?)rules[field] && f.Raw.Length>0);
+            var reading=field==null ? null : vm.Fields.FirstOrDefault(f=>f.Did==(string?)rules[field] && f.Raw.Length>0 &&
+                (field=="groups" || f.Address==(string?)vm.Data.Get("modules","VGM")["address"]));
             var title=Label(key=="VIN"?key:T(key),14,Sub);
             title.Width=190;
             var displayed=Label(value??"—",15,Ink,true); displayed.Width=290;
@@ -59,7 +60,7 @@ public sealed partial class Shell
             rows.Children.Add(line);
         }
         Item("VIN",vm.DisplayVin,"vin");
-        Item("profile",p.Profile);
+        Item("profile",p.Profile,"vin");
         Item("year",p.Year?.ToString(),"vin");
         Item("battery",p.Capacity==null?null:$"{p.Chemistry}   {p.Capacity} {T("kwh")}   ·   {p.Voltage} {T("volts")}","groups");
         Item("groups",p.Groups?.ToString(),"groups");
@@ -68,7 +69,7 @@ public sealed partial class Shell
         Item("odometer",p.Odometer==null?null:p.Odometer+" "+T("km"),"odometer");
         Item("blocks",p.Blocks.ToString());
         Item("errors",p.Errors+(p.Complete?"":" · "+T("partial")));
-        Item("date",p.Date.ToLocalTime().ToString("g"));
+        Item("date",p.Date.ToLocalTime().ToString(vm.Settings.Russian?"dd.MM.yyyy HH:mm":"yyyy-MM-dd HH:mm"));
         panel.Children.Add(Box(Column(Label(p.Model,21,Accent,true),rows)));
         panel.Children.Add(Box(Column(Label($"{T("confidence")}   {p.Confidence}%",16,Ink,true),
             Label(string.Join("  ·  ",p.Reasons.Select(k=>T(k=="manual"?"profile":k))),14,Sub))));
@@ -161,13 +162,17 @@ public sealed partial class Shell
         catch (Exception) { return Box(Label(T("invalid"))); }
         var search=new TextBox {Text=query,PlaceholderText=T("search"),Width=300};
         var lines=new ListBox { Height=Math.Max(230,Bounds.Height-320) };
+        Avalonia.Controls.ScrollViewer.SetHorizontalScrollBarVisibility(lines,Avalonia.Controls.Primitives.ScrollBarVisibility.Auto);
         string Format(JsonObject row)
         {
-            string note=(string)row["note"]!;
+            string note=(string?)row["note"]??"unknown";
             string bytes=(string?)row["uds"]??(string)row["wire"]!;
+            string vinDid=(string)vm.Data.Get("identity","sea")["vin"]!;
+            if (!vm.Reveal && bytes.StartsWith("62"+vinDid,StringComparison.Ordinal)) bytes="62"+vinDid+"***";
             if (!vm.Reveal && vm.Vin.Length>0)
                 bytes=bytes.Replace(Convert.ToHexString(System.Text.Encoding.ASCII.GetBytes(vm.Vin)),"***",StringComparison.Ordinal);
-            return $"{(DateTime)row["t"]!:HH:mm:ss.fff}   {row["dir"]}    {row["sa"]} → {row["ta"]}   {row["doip"]}   {T(note)}   {bytes}";
+            string service=(string?)row["uds"] is {Length:>=2} uds ? "0x"+uds[..2] : (string)row["doip"]!;
+            return $"{((DateTime)row["t"]!).ToLocalTime():HH:mm:ss.fff}   {row["dir"]}    {row["sa"]} → {row["ta"]}   {service}   {T(note)}   {bytes}";
         }
         void Filter() => lines.ItemsSource=trace.Records.Where(r=>(string?)r["kind"]=="frame" &&
             (direction==0 || (string?)r["dir"]==(direction==1?"tx":"rx"))).Reverse().Select(Format)

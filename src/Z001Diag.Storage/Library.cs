@@ -86,7 +86,10 @@ public sealed class Library(string root)
     {
         if (!Directory.Exists(root)) return [];
         List<Summary> items = [];
-        foreach (var path in Directory.GetDirectories(root))
+        string[] paths;
+        try { paths = Directory.GetDirectories(root); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { warning(e); return []; }
+        foreach (var path in paths)
         {
             if (!Guid.TryParseExact(Path.GetFileName(path), "N", out var id)) continue;
             try
@@ -123,7 +126,8 @@ public sealed class Session : IDisposable
             db.Open();
             if (profile == null)
             {
-                if ((long)Command("PRAGMA user_version").ExecuteScalar()! != 1) throw new InvalidDataException();
+                using var version = Command("PRAGMA user_version");
+                if ((long)version.ExecuteScalar()! != 1) throw new InvalidDataException();
                 return;
             }
             Execute("""

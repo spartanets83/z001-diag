@@ -60,7 +60,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         using var stream = typeof(Workspace).Assembly.GetManifestResourceStream($"Z001Diag.App.Strings.{name}.json")!;
         return JsonSerializer.Deserialize<Dictionary<string,string>>(stream)!;
     }
-    public string Text(string key) => (Settings.Russian ? ru : en)[key];
+    public string Text(string key) => (Settings.Russian ? ru : en).GetValueOrDefault(key, "—");
 
     public Workspace(Locations paths)
     {
@@ -70,11 +70,14 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         Log.Write(Event.Started);
         Data = new(Path.Combine(paths.Config,"data"), _ => Warning = "invalid");
         Safety = Safety.From(Data, Settings.Idle, () => Warning = "unsafe");
-        if (!paths.Portable && Settings.Folder != null) Paths = Locations.Resolve(Settings.Folder);
+        if (Settings.Theme is < 0 or > 2) { Warning = "invalid"; Settings.Theme = 0; }
+        try { if (!paths.Portable && Settings.Folder != null) Paths = Locations.Resolve(Settings.Folder); }
+        catch (Exception e) when (e is ArgumentException or IOException) { Warning = "invalid"; Settings.Folder = null; }
     }
     public void Save()
     {
         Safety = Safety.From(Data,Settings.Idle,()=>Warning="unsafe");
+        Link?.UpdateSafety(Safety);
         Settings.Idle = Safety.Idle;
         if (!Paths.Portable && !Working && Link == null) Paths = Locations.Resolve(Settings.Folder);
         Paths.Save(Settings);
@@ -90,6 +93,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         {
             RoutingRefused { Code: 1 or 3 } => "Busy",
             InvalidOperationException { Message: "Stopped" or "Changed" } => error.Message,
+            IOException { Message: "Failed" } => "Failed",
             _ => "failed"
         };
         Changed?.Invoke();
@@ -97,6 +101,8 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
     private void StepChanged(Step step)
     {
         History.Add(step.ToString());
+        if (step is Step.Udp or Step.Tcp or Step.Retrying or Step.Lost or Step.Activated)
+            Changed?.Invoke();
         if (step is Step.Stopped or Step.Low or Step.Busy or Step.Moving or Step.Failed) Warning = step.ToString();
         if (step is Step.Busy or Step.Lost) retry = DateTime.UtcNow.AddSeconds(5);
     }
@@ -109,6 +115,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         Working = true;
         Operation = "busy";
         Demo = demo;
+        if (Warning is not ("invalid" or "unsafe")) Warning = "";
         History.Clear();
         Modules = []; Fields = []; Passport = null; Reveal = false;
         Changed?.Invoke();
@@ -201,7 +208,11 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
             using var db = Library.Open(id);
             var passport = db.Passport<Passport>();
             var modules = db.Modules<Module>();
-            var fields = db.Readings<Field>().DistinctBy(f=>(f.Address,f.Did)).ToList();
+            var fields = db.Readings<Field>().AsEnumerable().Reverse().DistinctBy(f=>(f.Address,f.Did)).ToList();
+            if (modules.Any(m => m.Name == null || m.Address == null || m.Status is not ("responded" or "no-response" or "not-equipped" or "unknown"))
+                || fields.Any(f => f.Raw == null || f.Value == null || f.Did == null || f.Address == null)
+                || passport != null && (passport.Vin == null || passport.Reasons == null || passport.Model == null))
+                throw new InvalidDataException();
             if (compare)
             {
                 if (Passport == null || passport == null || Passport.Vin != passport.Vin || Passport.Vin.Length != 17)
@@ -211,6 +222,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
             }
             if (Link != null) return;
             var header = db.Header();
+            if (header.State is not ("complete" or "interrupted" or "partial")) throw new InvalidDataException();
             Warning = header.State == "complete" ? "" : header.State;
             Passport = passport; Modules = modules; Fields = fields; Demo = header.Demo;
             Reveal = false; Changes = null;

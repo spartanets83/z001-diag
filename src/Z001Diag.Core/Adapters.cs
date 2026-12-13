@@ -50,8 +50,9 @@ public sealed record Safety(decimal Warn, decimal Stop, int Idle)
         var row = data.Get("thresholds", "safe6")["definition"]!;
         decimal stop = (decimal?)row["stop_long_ops_below_v"] ?? 11.8m;
         decimal warning = (decimal?)row["warn_below_v"] ?? 12m;
-        int seconds = idle ?? (int?)row["idle_seconds"] ?? 60;
-        if (stop < 11.8m || warning < 12m || seconds is < 15 or > 600) warn();
+        int supplied = (int?)row["idle_seconds"] ?? 60;
+        int seconds = idle ?? supplied;
+        if (stop < 11.8m || warning < 12m || supplied is < 15 or > 600 || seconds is < 15 or > 600) warn();
         return new(Math.Max(12m, Math.Max(stop, warning)), Math.Max(11.8m, stop), seconds is >= 15 and <= 600 ? seconds : 60);
     }
 }

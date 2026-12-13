@@ -75,7 +75,7 @@ public sealed partial class Shell : Window
         timer.Tick += async (_,_) =>
         {
             await vm.Tick();
-            if (Page == 0 && !vm.Online && !vm.Working && vm.Settings.Accepted && vm.Card?.Adapter == null) RenderPage();
+            if (Page == 0 && !vm.Online && !vm.Working && vm.Settings.Accepted && vm.Card?.Adapter == null && FocusManager?.GetFocusedElement() is not TextBox) RenderPage();
         };
         if (automatic) timer.Start();
         Closing += async (_,e) =>
@@ -153,6 +153,7 @@ public sealed partial class Shell : Window
         string mode=state?.Speed switch { >0=>"moving",0=>"parked",_=>"" };
         var line = Row(Label(vm.Demo?T("demo"):T("tag"),12,Accent,true),
             Label(vm.Online?T("connected"):T("disconnected"),14,Ink,true),
+            Label(vm.Passport?.Model??(vm.Demo?vm.Model:""),13,Sub),
             ActionButton(vm.DisplayVin,()=> {vm.Reveal=!vm.Reveal; RenderPage();}),
             Label((state?.Volts?.ToString("0.00")??"—")+" "+T("volts"),14,Ink,true),
             Label(mode==""?"—":T(mode)),Label((state?.Speed?.ToString("0.#")??"—")+" "+T("speed")),

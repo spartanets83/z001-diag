@@ -119,6 +119,9 @@
           "type": "string"
         },
         "uniqueItems": true
+      },
+      "software_did": {
+        "type": "string"
       }
     }
   }

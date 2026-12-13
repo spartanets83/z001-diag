@@ -49,6 +49,8 @@ public class WindowTests
             Assert.True((bool)new TraceFile(vm.TracePath!).Header["demo"]!);
             await vm.Tick();
             await vm.ScanCommand.ExecuteAsync(false);
+            Assert.Equal("16980",vm.Passport!.Odometer);
+            Assert.Equal("2024.02",vm.Passport.Software);
             Assert.Equal(56,vm.Passport!.Blocks);
             Assert.Equal(192,vm.Passport.Groups);
             Assert.Contains(vm.Modules,m=>m.Status=="unknown");
