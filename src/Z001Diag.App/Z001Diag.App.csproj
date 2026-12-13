@@ -1,2 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>WinExe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1"/>
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1"/>
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1"/>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0"/>
+    <ProjectReference Include="../Z001Diag.Core/Z001Diag.Core.csproj" />
+    <ProjectReference Include="../Z001Diag.Storage/Z001Diag.Storage.csproj" />
+    <ProjectReference Include="../Z001Diag.Simulator/Z001Diag.Simulator.csproj" />
+    <EmbeddedResource Include="Strings/*.json"/>
+  </ItemGroup>
 </Project>

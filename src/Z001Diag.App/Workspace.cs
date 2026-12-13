@@ -1,0 +1,187 @@
+using System.Globalization;
+using System.Net;
+using System.Text.Json;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Z001Diag.Core;
+using Z001Diag.Protocols;
+using Z001Diag.Simulator;
+using Z001Diag.Storage;
+using Event = Z001Diag.Storage.Event;
+
+namespace Z001Diag.App;
+
+public sealed class Preferences
+{
+    public bool Accepted { get; set; }
+    public bool Russian { get; set; } = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru";
+    public int Theme { get; set; }
+    public int? Idle { get; set; }
+    public string? Folder { get; set; }
+}
+
+public sealed partial class Workspace : ObservableObject, IAsyncDisposable
+{
+    public Preferences Settings { get; }
+    public Locations Paths { get; private set; }
+    public Catalog Data { get; }
+    public AppLog Log { get; }
+    public List<string> History { get; } = [];
+    public string Warning { get; set; } = "";
+    public string Model { get; set; } = "zeekr001-2024";
+    public string? Profile { get; set; }
+    public Card? Card { get; set; }
+    public string Manual { get; set; } = "";
+    public Session? Session { get; private set; }
+    public Library Library => new(Paths.Sessions);
+    public Connection? Link { get; private set; }
+    public bool Demo { get; private set; }
+    public bool Online => Link?.Connected == true;
+    public bool Reveal { get; set; }
+    public bool Raw { get; set; }
+    public string Vin => Link?.Vin ?? Passport?.Vin ?? "";
+    public string DisplayVin => Vin.Length == 0 ? "—" : Reveal ? Vin : AppLog.Mask(Vin);
+    public Safety Safety { get; private set; }
+    public string? TracePath { get; private set; }
+    public Passport? Passport { get; private set; }
+    public List<Module> Modules { get; private set; } = [];
+    public List<Field> Fields { get; private set; } = [];
+    public event Action? Changed;
+    private TraceWriter? trace;
+    private CancellationTokenSource? simulator;
+    private Task? running;
+    private DateTime retry;
+    public bool Working { get; private set; }
+    public string Operation { get; private set; } = "ready";
+    public ProgressInfo? Progress { get; private set; }
+    private readonly Dictionary<string,string> ru = Resource("ru"), en = Resource("en");
+    private static Dictionary<string,string> Resource(string name)
+    {
+        using var stream = typeof(Workspace).Assembly.GetManifestResourceStream($"Z001Diag.App.Strings.{name}.json")!;
+        return JsonSerializer.Deserialize<Dictionary<string,string>>(stream)!;
+    }
+    public string Text(string key) => (Settings.Russian ? ru : en)[key];
+
+    public Workspace(Locations paths)
+    {
+        Settings = paths.Load<Preferences>(() => Warning = "invalid");
+        Paths = paths;
+        Log = new(paths.Config);
+        Log.Write(Event.Started);
+        Data = new(Path.Combine(paths.Config,"data"), _ => Warning = "invalid");
+        Safety = Safety.From(Data, Settings.Idle, () => Warning = "unsafe");
+        if (!paths.Portable && Settings.Folder != null) Paths = Locations.Resolve(Settings.Folder);
+    }
+    public void Save()
+    {
+        Safety = Safety.From(Data,Settings.Idle,()=>Warning="unsafe");
+        Settings.Idle = Safety.Idle;
+        if (!Paths.Portable && !Working && Link == null) Paths = Locations.Resolve(Settings.Folder);
+        Paths.Save(Settings);
+        Changed?.Invoke();
+    }
+    [RelayCommand]
+    private void Accept() { Settings.Accepted = true; Save(); }
+
+    public void Error(Exception error)
+    {
+        Log.Write(Event.Failed,error);
+        Warning = error switch
+        {
+            RoutingRefused { Code: 1 or 3 } => "Busy",
+            InvalidOperationException { Message: "Stopped" or "Changed" } => error.Message,
+            _ => "failed"
+        };
+        Changed?.Invoke();
+    }
+    private void StepChanged(Step step)
+    {
+        History.Add(step.ToString());
+        if (step is Step.Stopped or Step.Low or Step.Busy or Step.Moving or Step.Failed) Warning = step.ToString();
+        if (step is Step.Busy or Step.Lost) retry = DateTime.UtcNow.AddSeconds(5);
+    }
+
+    [RelayCommand]
+    private async Task ConnectAsync(bool demo)
+    {
+        if (!Settings.Accepted || Working || Link != null) return;
+        if (DateTime.UtcNow < retry) { Warning = "Busy"; Changed?.Invoke(); return; }
+        Working = true;
+        Operation = "busy";
+        Demo = demo;
+        History.Clear();
+        Modules = []; Fields = []; Passport = null; Reveal = false;
+        Changed?.Invoke();
+        try
+        {
+            var adapter = demo ? SelectedAdapter.Find(IPAddress.Loopback) : Card?.Adapter ?? throw new InvalidOperationException();
+            IPAddress? ip = demo ? IPAddress.Loopback : string.IsNullOrWhiteSpace(Manual) ? null : IPAddress.Parse(Manual);
+            string profile = Profile ?? (demo ? Model : "sea");
+            if (demo)
+            {
+                simulator = new();
+                var server = new Server(new(IPAddress.Loopback,13400),new Vehicle(Data,Model),
+                    new(DelayMin:0,DelayMax:0));
+                running = server.RunAsync(simulator.Token);
+                if (running.IsCompleted) await running;
+            }
+            Session = Library.Create(profile,demo);
+            TracePath = Library.Trace(Session.Id);
+            var settings = Data.Get("vehicles",profile)["doip"]!;
+            trace = new(TracePath,adapter.Address,ip ?? IPAddress.Parse((string)settings["gateway_ips"]![0]!["ip"]!),
+                Connection.Hex((string)settings["tester_address"]!["value"]!),profile,demo);
+            Link = new(Data,profile,adapter,ip,trace,trace.Reject,Safety) { Notify = StepChanged };
+            await Link.Connect(CancellationToken.None);
+            Session.Identify(Link.Vin,profile);
+            Log.Write(Event.Connected,identifier:Link.Vin);
+        }
+        catch (Exception e) { await CloseConnection(); Error(e); }
+        finally { Finish(); }
+    }
+
+    private void Finish()
+    {
+        Working = false; Operation = "ready"; Progress = null;
+        Link?.Touch();
+        Changed?.Invoke();
+    }
+
+    public async Task Tick()
+    {
+        if (Working || Link == null) return;
+        if (Link.Idle) { StepChanged(Step.Idle); await DisconnectAsync(); return; }
+        Working = true;
+        try { await Link.Refresh(CancellationToken.None); }
+        catch (Exception e) { Error(e); await CloseConnection(); }
+        finally { Working = false; Changed?.Invoke(); }
+    }
+
+    [RelayCommand]
+    private async Task DisconnectAsync()
+    {
+        await CloseConnection();
+        Changed?.Invoke();
+    }
+
+    private async Task CloseConnection()
+    {
+        if (Link != null) await Link.DisposeAsync();
+        Link = null;
+        trace?.Dispose(); trace = null;
+        Session?.Finish(Passport?.Complete == true ? "complete" : "partial");
+        Session?.Dispose(); Session = null;
+        if (simulator != null)
+        {
+            simulator.Cancel();
+            if (running is { IsFaulted:false }) await running;
+            simulator.Dispose();
+            simulator = null;
+        }
+        Log.Write(Event.Closed);
+    }
+    public async ValueTask DisposeAsync()
+    {
+        await CloseConnection();
+        Log.Dispose();
+    }
+}

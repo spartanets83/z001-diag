@@ -60,13 +60,13 @@ void Publish()
     foreach (string rid in new[] { "win-x64", "win-arm64", "linux-x64" })
     {
         string destination = Path.GetFullPath(Path.Combine(artifacts, rid));
-        foreach (string project in new[] { "Cli", "Simulator" })
+        foreach (string project in new[] { "Cli", "Simulator", "App" })
         {
             Run("publish", $"src/Z001Diag.{project}", "-c", "Release", "-r", rid,
                 "--self-contained", "true", "-o", Path.Combine(destination, project));
         }
 
-        foreach (string document in new[] { "LICENSE", "THIRD_PARTY.md", "README.md", "RELEASE_NOTES.md", "data/LICENSES/polestar4-doip-MIT.txt" })
+        foreach (string document in new[] { "LICENSE", "THIRD_PARTY.md", "README.md", "RELEASE_NOTES.md", "data/LICENSES/polestar4-doip-MIT.txt", "data/LICENSES/Inter.txt", "data/LICENSES/ANGLE.txt" })
         {
             if (File.Exists(document))
                 File.Copy(document, Path.Combine(destination, Path.GetFileName(document)), overwrite: true);
@@ -98,7 +98,7 @@ static void CheckCoverage(string results)
     if (reports.Length != 1)
         throw new InvalidOperationException("Expected one Cobertura coverage report.");
     var report = XDocument.Load(reports[0]);
-    var expected = new HashSet<string> { "Z001Diag.Core", "Z001Diag.Protocols", "Z001Diag.Cli", "Z001Diag.Simulator", "Z001Diag.Storage" };
+    var expected = new HashSet<string> { "Z001Diag.App", "Z001Diag.Core", "Z001Diag.Protocols", "Z001Diag.Cli", "Z001Diag.Simulator", "Z001Diag.Storage" };
     foreach (var package in report.Descendants("package"))
     {
         string assembly = (string)package.Attribute("name")!;
@@ -165,7 +165,14 @@ static void CheckLicenses()
         var metadata = XDocument.Load(nuspec).Descendants().Single(element => element.Name.LocalName == "metadata");
         var licenseElement = metadata.Elements().SingleOrDefault(element => element.Name.LocalName == "license");
         string? license = licenseElement?.Value;
-        if ((string?)licenseElement?.Attribute("type") != "expression" || license is null || !allowed.Contains(license))
+        // Reviewed file licenses are pinned by package, version, path and complete file hash.
+        if ((string?)licenseElement?.Attribute("type") == "file" && license == "LICENSE" &&
+            identifier == "Avalonia.Angle.Windows.Natives/2.1.27548.20260419" &&
+            Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(
+                Path.Combine(packagesFolder, lower, version, license)))) ==
+            "54AFF7276217DF9F6B5181613999D208C9E40D2B1D51BF55217837E6871A4A63")
+            license = "BSD-3-Clause";
+        else if ((string?)licenseElement?.Attribute("type") != "expression" || license is null || !allowed.Contains(license))
             throw new InvalidOperationException($"Review package license for {identifier} ({license ?? "missing"}).");
         if (!notice.Contains($"| {name} | {version} | {license} |", StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException($"Document {identifier} ({license}) in THIRD_PARTY.md.");
