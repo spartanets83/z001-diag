@@ -2,7 +2,8 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Json.Schema;
-using YamlDotNet.Serialization;
+using YamlDotNet.Core;
+using YamlDotNet.Core.Events;
 using Z001Diag.Protocols;
 
 namespace Z001Diag.Core;
@@ -40,6 +41,37 @@ public sealed class Catalog
         return reader.ReadToEnd();
     }
 
+    // Preserve decimal spelling instead of round-tripping YAML numbers through float.
+    private static JsonNode? ReadYaml(IParser parser, int depth = 0)
+    {
+        if (depth > 48) throw new InvalidDataException("YAML nesting limit.");
+        if (parser.TryConsume<SequenceStart>(out _))
+        {
+            JsonArray list = [];
+            while (!parser.TryConsume<SequenceEnd>(out _)) list.Add(ReadYaml(parser, depth + 1));
+            return list;
+        }
+        if (parser.TryConsume<MappingStart>(out _))
+        {
+            JsonObject fields = [];
+            while (!parser.TryConsume<MappingEnd>(out _))
+            {
+                string key = parser.Consume<Scalar>().Value;
+                fields.Add(key, ReadYaml(parser, depth + 1));
+            }
+            return fields;
+        }
+        var scalar = parser.Consume<Scalar>();
+        string text = scalar.Value;
+        if (scalar.Style == ScalarStyle.Plain)
+        {
+            if (text is "null" or "~" or "") return null;
+            if (text is "true" or "false" || decimal.TryParse(text, System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out _)) return JsonNode.Parse(text);
+        }
+        return JsonValue.Create(text);
+    }
+
     private void Load(string path, string content, bool addition)
     {
         string[] parts = path.Split('/');
@@ -54,9 +86,12 @@ public sealed class Catalog
         try { document = JsonNode.Parse(content); }
         catch (JsonException)
         {
-            var yaml = new DeserializerBuilder().WithDuplicateKeyChecking().WithAttemptingUnquotedStringTypeDeserialization().Build();
-            var value = yaml.Deserialize<object>(content);
-            document = JsonNode.Parse(new SerializerBuilder().JsonCompatible().Build().Serialize(value));
+            var parser = new Parser(new StringReader(content));
+            parser.Consume<StreamStart>();
+            parser.Consume<DocumentStart>();
+            document = ReadYaml(parser);
+            parser.Consume<DocumentEnd>();
+            parser.Consume<StreamEnd>();
         }
         if (!schema.Evaluate(document).IsValid) throw new InvalidDataException($"Invalid {kind} document.");
         var updates = document!.AsArray().Select(n => n!.AsObject()).ToDictionary(n => (string)n["id"]!);

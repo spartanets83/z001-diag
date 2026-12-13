@@ -1,95 +1,71 @@
-[
-  {
-    "id": "zeekr001-2024",
-    "model": "Zeekr 001",
-    "years": [
-      2024
-    ],
-    "battery": "zeekr001-2024-qilin-100",
-    "doip": {
-      "gateway_ips": [
-        {
-          "ip": "169.254.19.1",
-          "status": "verified-elsewhere",
-          "source": "hanterill",
-          "note": "Подключение проверено на Zeekr 001 2024"
-        },
-        {
-          "ip": "169.254.1.1",
-          "status": "experimental",
-          "source": "hanterill",
-          "note": "Запасной адрес для других платформ"
-        }
-      ],
-      "addressing": {
-        "scheme": "link-local",
-        "network": "169.254.0.0/16",
-        "dhcp": false,
-        "status": "verified-elsewhere",
-        "source": "hanterill"
-      },
-      "udp_vehicle_announcement": {
-        "expected": false,
-        "wait_ms": 2000,
-        "note": "SEA часто не отвечает на широковещательный запрос — переходить к прямому подключению",
-        "source": "hanterill"
-      },
-      "protocol_version": {
-        "value": 2,
-        "status": "experimental",
-        "source": "polestar4-doip"
-      },
-      "port": 13400,
-      "tls": false,
-      "tester_address": {
-        "value": "0x0E80",
-        "range": [
-          "0x0E00",
-          "0x0FFF"
-        ],
-        "status": "experimental",
-        "source": "polestar4-doip"
-      },
-      "routing_activation_type": {
-        "value": "0x00",
-        "status": "experimental",
-        "source": "polestar4-doip"
-      },
-      "gateway_logical_address": {
-        "value": "0x1001",
-        "status": "experimental",
-        "source": "polestar4-doip"
-      },
-      "functional_address": {
-        "value": "0x1FFF",
-        "rejected": [
-          "0xE400"
-        ],
-        "status": "experimental",
-        "source": "polestar4-doip"
-      },
-      "testers_at_once": {
-        "value": 1,
-        "status": "experimental",
-        "source": "polestar4-doip"
-      },
-      "read_session": {
-        "value": "default",
-        "security_access": false,
-        "status": "experimental",
-        "source": "polestar4-doip"
-      },
-      "activation_line": {
-        "note": "Некоторым машинам SEA нужна разводка контакта 8 в ENET-кабеле (у кабелей BMW обычно резистор 8–16)",
-        "status": "experimental",
-        "source": "hanterill"
-      }
-    },
-    "source": "hanterill",
-    "status": "experimental",
-    "identification_dids": [
-      "F189",
-      "F197"
-    ]
-  }
-]
+- id: "zeekr001-2024"
+  model: "Zeekr 001"
+  years:
+  - 2024
+  battery: "zeekr001-2024-qilin-100"
+  doip:
+    gateway_ips:
+    - ip: "169.254.19.1"
+      status: "verified-elsewhere"
+      source: "hanterill"
+      note: "Подключение проверено на Zeekr 001 2024"
+    - ip: "169.254.1.1"
+      status: "experimental"
+      source: "hanterill"
+      note: "Запасной адрес для других платформ"
+    addressing:
+      scheme: "link-local"
+      network: "169.254.0.0/16"
+      dhcp: false
+      status: "verified-elsewhere"
+      source: "hanterill"
+    udp_vehicle_announcement:
+      expected: false
+      wait_ms: 2000
+      note: "SEA часто не отвечает на широковещательный запрос — переходить к прямому подключению"
+      source: "hanterill"
+    protocol_version:
+      value: 2
+      status: "experimental"
+      source: "polestar4-doip"
+    port: 13400
+    tls: false
+    tester_address:
+      value: "0x0E80"
+      range:
+      - "0x0E00"
+      - "0x0FFF"
+      status: "experimental"
+      source: "polestar4-doip"
+    routing_activation_type:
+      value: "0x00"
+      status: "experimental"
+      source: "polestar4-doip"
+    gateway_logical_address:
+      value: "0x1001"
+      status: "experimental"
+      source: "polestar4-doip"
+    functional_address:
+      value: "0x1FFF"
+      rejected:
+      - "0xE400"
+      status: "experimental"
+      source: "polestar4-doip"
+    testers_at_once:
+      value: 1
+      status: "experimental"
+      source: "polestar4-doip"
+    read_session:
+      value: "default"
+      security_access: false
+      status: "experimental"
+      source: "polestar4-doip"
+    activation_line:
+      note: "Некоторым машинам SEA нужна разводка контакта 8 в ENET-кабеле (у кабелей BMW обычно резистор 8–16)"
+      status: "experimental"
+      source: "hanterill"
+  source: "hanterill"
+  status: "experimental"
+  identification_dids:
+  - "F189"
+  - "F197"

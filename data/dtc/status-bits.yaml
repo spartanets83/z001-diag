@@ -1,138 +1,106 @@
-[
-  {
-    "id": "bit-0",
-    "bit": 0,
-    "mask": "0x01",
-    "iso": "testFailed",
-    "ru": "Неисправность есть сейчас",
-    "en": "Failing now",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "id": "bit-1",
-    "bit": 1,
-    "mask": "0x02",
-    "iso": "testFailedThisOperationCycle",
-    "ru": "Была в этой поездке",
-    "en": "Failed this drive cycle",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "id": "bit-2",
-    "bit": 2,
-    "mask": "0x04",
-    "iso": "pendingDTC",
-    "ru": "Ожидает подтверждения",
-    "en": "Pending",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "id": "bit-3",
-    "bit": 3,
-    "mask": "0x08",
-    "iso": "confirmedDTC",
-    "ru": "Подтверждена (сохранена)",
-    "en": "Confirmed (stored)",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "id": "bit-4",
-    "bit": 4,
-    "mask": "0x10",
-    "iso": "testNotCompletedSinceLastClear",
-    "ru": "Проверка не завершалась после стирания",
-    "en": "Not tested since last clear",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "id": "bit-5",
-    "bit": 5,
-    "mask": "0x20",
-    "iso": "testFailedSinceLastClear",
-    "ru": "Была после последнего стирания",
-    "en": "Failed since last clear",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "id": "bit-6",
-    "bit": 6,
-    "mask": "0x40",
-    "iso": "testNotCompletedThisOperationCycle",
-    "ru": "Проверка не завершена в этой поездке",
-    "en": "Not tested this drive cycle",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "id": "bit-7",
-    "bit": 7,
-    "mask": "0x80",
-    "iso": "warningIndicatorRequested",
-    "ru": "Запрошена лампа неисправности",
-    "en": "Warning lamp requested",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "id": "active",
-    "rule": "bit0",
-    "ru": "Активна",
-    "en": "Active",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "id": "confirmed",
-    "rule": "bit3",
-    "ru": "Подтверждена",
-    "en": "Confirmed",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "id": "pending",
-    "rule": "bit2 and not bit3",
-    "ru": "Ожидает",
-    "en": "Pending",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "id": "history",
-    "rule": "bit5 and not bit0",
-    "ru": "В истории",
-    "en": "History",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "id": "lamp",
-    "rule": "bit7",
-    "ru": "Лампа",
-    "en": "Lamp",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "id": "incomplete",
-    "rule": "bit4 or bit6",
-    "ru": "Проверка не завершена",
-    "en": "Test incomplete",
-    "source": "project",
-    "status": "experimental"
-  },
-  {
-    "id": "permanent",
-    "rule": "получен через 0x19 0x15",
-    "ru": "Постоянная",
-    "en": "Permanent",
-    "source": "project",
-    "status": "experimental"
-  }
-]
+- id: "bit-0"
+  bit: 0
+  mask: "0x01"
+  iso: "testFailed"
+  ru: "Неисправность есть сейчас"
+  en: "Failing now"
+  source: "project"
+  status: "experimental"
+- id: "bit-1"
+  bit: 1
+  mask: "0x02"
+  iso: "testFailedThisOperationCycle"
+  ru: "Была в этой поездке"
+  en: "Failed this drive cycle"
+  source: "project"
+  status: "experimental"
+- id: "bit-2"
+  bit: 2
+  mask: "0x04"
+  iso: "pendingDTC"
+  ru: "Ожидает подтверждения"
+  en: "Pending"
+  source: "project"
+  status: "experimental"
+- id: "bit-3"
+  bit: 3
+  mask: "0x08"
+  iso: "confirmedDTC"
+  ru: "Подтверждена (сохранена)"
+  en: "Confirmed (stored)"
+  source: "project"
+  status: "experimental"
+- id: "bit-4"
+  bit: 4
+  mask: "0x10"
+  iso: "testNotCompletedSinceLastClear"
+  ru: "Проверка не завершалась после стирания"
+  en: "Not tested since last clear"
+  source: "project"
+  status: "experimental"
+- id: "bit-5"
+  bit: 5
+  mask: "0x20"
+  iso: "testFailedSinceLastClear"
+  ru: "Была после последнего стирания"
+  en: "Failed since last clear"
+  source: "project"
+  status: "experimental"
+- id: "bit-6"
+  bit: 6
+  mask: "0x40"
+  iso: "testNotCompletedThisOperationCycle"
+  ru: "Проверка не завершена в этой поездке"
+  en: "Not tested this drive cycle"
+  source: "project"
+  status: "experimental"
+- id: "bit-7"
+  bit: 7
+  mask: "0x80"
+  iso: "warningIndicatorRequested"
+  ru: "Запрошена лампа неисправности"
+  en: "Warning lamp requested"
+  source: "project"
+  status: "experimental"
+- id: "active"
+  rule: "bit0"
+  ru: "Активна"
+  en: "Active"
+  source: "project"
+  status: "experimental"
+- id: "confirmed"
+  rule: "bit3"
+  ru: "Подтверждена"
+  en: "Confirmed"
+  source: "project"
+  status: "experimental"
+- id: "pending"
+  rule: "bit2 and not bit3"
+  ru: "Ожидает"
+  en: "Pending"
+  source: "project"
+  status: "experimental"
+- id: "history"
+  rule: "bit5 and not bit0"
+  ru: "В истории"
+  en: "History"
+  source: "project"
+  status: "experimental"
+- id: "lamp"
+  rule: "bit7"
+  ru: "Лампа"
+  en: "Lamp"
+  source: "project"
+  status: "experimental"
+- id: "incomplete"
+  rule: "bit4 or bit6"
+  ru: "Проверка не завершена"
+  en: "Test incomplete"
+  source: "project"
+  status: "experimental"
+- id: "permanent"
+  rule: "получен через 0x19 0x15"
+  ru: "Постоянная"
+  en: "Permanent"
+  source: "project"
+  status: "experimental"

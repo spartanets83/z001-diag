@@ -27,7 +27,6 @@
 | xunit.v3.mtp-v1 | 3.2.2 | Apache-2.0 | [NuGet](https://www.nuget.org/packages/xunit.v3.mtp-v1/3.2.2) |
 | xunit.v3.runner.common | 3.2.2 | Apache-2.0 | [NuGet](https://www.nuget.org/packages/xunit.v3.runner.common/3.2.2) |
 | xunit.v3.runner.inproc.console | 3.2.2 | Apache-2.0 | [NuGet](https://www.nuget.org/packages/xunit.v3.runner.inproc.console/3.2.2) |
-
 | JsonSchema.Net | 7.4.0 | MIT | [NuGet](https://www.nuget.org/packages/JsonSchema.Net/7.4.0) |
 | YamlDotNet | 16.3.0 | MIT | [NuGet](https://www.nuget.org/packages/YamlDotNet/16.3.0) |
 | Humanizer.Core | 2.14.1 | MIT | [NuGet](https://www.nuget.org/packages/Humanizer.Core/2.14.1) |

@@ -34,7 +34,89 @@
         "minItems": 1
       },
       "doip": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "tester_address": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "range": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "rejected": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "functional_address": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "range": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "rejected": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "gateway_logical_address": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "range": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "rejected": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "routing_activation_type": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "range": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "rejected": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
       },
       "battery": {
         "type": "string",

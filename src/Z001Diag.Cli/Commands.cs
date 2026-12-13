@@ -50,7 +50,7 @@ public static class Commands
                         var frame = DoipFrame.Decode(Convert.FromHexString((string)row["wire"]!));
                         var request = ReadRequest.FromTrace(frame.Uds);
                         var replies = await replay.ReadAsync(frame.Target, request, token);
-                        operations.Add(new { target = frame.Target, replies = replies.Select(r => Convert.ToHexString(r.Bytes)) });
+                        operations.Add(new { target = $"0x{frame.Target:X4}", replies = replies.Select(r => Convert.ToHexString(r.Bytes)) });
                     }
                     result = operations;
                 }
@@ -85,7 +85,7 @@ public static class Commands
                         result = new
                         {
                             ip = channel.Address.ToString(),
-                            gateway = channel.Gateway,
+                            gateway = $"0x{channel.Gateway:X4}",
                             vin = bytes is { Length: 20 } ? Encoding.ASCII.GetString(bytes, 3, 17) : announcement?.Vin,
                             eid = announcement?.Eid,
                             gid = announcement?.Gid,
@@ -117,9 +117,9 @@ public static class Commands
                                         identity[(string)field!] = Encoding.ASCII.GetString(raw, 3, raw.Length - 3);
                                 }
                             }
-                            rows.Add(new { name, ecu, identity, status = physical || found.Contains(ecu) ? "responded" : "no-response", physical, functional = found.Contains(ecu) });
+                            rows.Add(new { name, ecu = $"0x{ecu:X4}", identity, status = physical || found.Contains(ecu) ? "responded" : "no-response", physical, functional = found.Contains(ecu) });
                         }
-                        foreach (var ecu in found.Except(known)) rows.Add(new { ecu, status = "unknown" });
+                        foreach (var ecu in found.Except(known)) rows.Add(new { ecu = $"0x{ecu:X4}", status = "unknown" });
                         var id = await channel.ReadAsync(channel.Gateway, ReadRequest.Identifiers(vinDid), token);
                         result = new { modules = rows, vin = id.FirstOrDefault()?.Bytes is { Length: 20 } vin ? Encoding.ASCII.GetString(vin, 3, 17) : null, trace = path };
                     }
@@ -132,14 +132,14 @@ public static class Commands
                         var replies = await channel.ReadAsync(ecu, command == "read" ? ReadRequest.Identifiers(did) : ReadRequest.DtcList(), token);
                         var reply = replies.FirstOrDefault();
                         var bytes = reply?.Bytes;
-                        if (reply?.Nack is byte nack) throw new IOException($"DoIP NACK 0x{nack:X2}");
+                        if (reply?.Nack is byte nack) throw new IOException($"DoIP NACK 0x{nack:X2} {catalog.Rows("nacks").FirstOrDefault(n => (string?)n["id"] == nack.ToString("X2"))?[System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? "ru" : "en"]}");
                         if (command == "dtc")
                         {
                             if (bytes is not [0x59, 2, _, ..] || (bytes.Length - 3) % 4 != 0)
                                 throw new IOException(bytes is [0x7f, _, var n] ? Decoder.DescribeNrc(n) : "No valid DTC list.");
                             result = new
                             {
-                                ecu,
+                                ecu = $"0x{ecu:X4}",
                                 statusMask = bytes[2],
                                 codes = Enumerable.Range(0, (bytes.Length - 3) / 4)
                                 .Select(i => new { code = Convert.ToHexString(bytes, 3 + i * 4, 3), status = bytes[6 + i * 4] }),

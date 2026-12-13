@@ -7,6 +7,21 @@ namespace Z001Diag.Tests;
 public sealed class CatalogTests
 {
     [Fact]
+    public void MigrationPreservesStageZero()
+    {
+        using var file = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "stage0.json.gz"));
+        using var zip = new System.IO.Compression.GZipStream(file, System.IO.Compression.CompressionMode.Decompress);
+        var catalog = new Catalog();
+        foreach (var (kind, rows) in JsonNode.Parse(zip)!.AsObject())
+            foreach (var row in rows!.AsArray())
+            {
+                var current = catalog.Get(kind, (string)row!["id"]!);
+                foreach (var (key, value) in row.AsObject())
+                    Assert.True(JsonNode.DeepEquals(value, current[key]), $"{kind}/{row["id"]}/{key}");
+            }
+    }
+
+    [Fact]
     public void EveryResearchExampleMatches()
     {
         Catalog catalog = new();
