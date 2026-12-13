@@ -6,7 +6,7 @@ using Z001Diag.Protocols;
 namespace Z001Diag.Simulator;
 
 public sealed record Scenario(bool Announce = false, byte Activation = 0x10, bool AnswerFirst = false, int Pending = 0,
-    int DelayMin = 20, int DelayMax = 80, byte? Nrc = null, bool Drop = false, int LateAt = 0, int LateEvery = 0, int DisconnectAt = 0, bool LowVoltage = false, string? Software = null);
+    int DelayMin = 20, int DelayMax = 80, byte? Nrc = null, bool Drop = false, int LateAt = 0, int LateEvery = 0, int DisconnectAt = 0, bool LowVoltage = false, string? Software = null, bool Changed = false, bool Stress = false);
 
 public sealed class Server
 {
@@ -125,6 +125,7 @@ public sealed class Server
                     var vehicle = Volatile.Read(ref model);
                     vehicle.LowVoltage = settings.LowVoltage;
                     vehicle.Software = settings.Software;
+                    vehicle.Changed = settings.Changed; vehicle.Stress = settings.Stress;
                     var replies = Recording?.Next(frame.Target, frame.Uds) ?? vehicle.Respond(frame.Target, frame.Uds.ToArray());
                     var ack = DoipFrame.Addressed(0x8002, frame.Target, tester, [0]);
                     if (!settings.AnswerFirst && !replies.Any(r => r.Nack != null)) await Reply(ack);
@@ -132,7 +133,7 @@ public sealed class Server
                     {
                         if (reply.Nack is byte nack)
                         { await Reply(DoipFrame.Addressed(0x8003, reply.Source, tester, [nack])); continue; }
-                        for (int i = 0; i < settings.Pending; i++)
+                        for (int i = 0; i < Math.Max(settings.Pending,vehicle.Pending(frame.Target,frame.Uds)?1:0); i++)
                             await Reply(DoipFrame.Addressed(0x8001, reply.Source, tester, [0x7f, frame.Uds[0], 0x78]));
                         byte[] bytes = settings.Nrc is byte nrc ? [0x7f, frame.Uds[0], nrc] : reply.Bytes;
                         var send = Reply(DoipFrame.Addressed(0x8001, reply.Source, tester, bytes), late);

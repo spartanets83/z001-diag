@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "source",
+      "status",
+      "codes",
+      "stress",
+      "supported_only"
+    ],
+    "properties": {
+      "source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "status": {
+        "enum": [
+          "verified",
+          "provisional",
+          "experimental",
+          "unknown"
+        ]
+      },
+      "id": {
+        "type": "string"
+      },
+      "mask": {
+        "type": "string",
+        "pattern": "^[0-9A-F]{2}$"
+      },
+      "counter": {
+        "type": "string",
+        "pattern": "^[0-9A-F]{2}$"
+      },
+      "supported_only": {
+        "type": "string",
+        "pattern": "^[0-9A-F]{8}$"
+      },
+      "extended": {
+        "type": "string",
+        "pattern": "^[0-9A-F]{2,}$"
+      },
+      "records": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-F]{4,}$"
+        }
+      },
+      "codes": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-F]{8}$"
+        },
+        "uniqueItems": true
+      },
+      "stress": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-F]{8}$"
+        },
+        "uniqueItems": true
+      },
+      "changed": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-F]{8}$"
+        },
+        "uniqueItems": true
+      },
+      "permanent": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-F]{8}$"
+        },
+        "uniqueItems": true
+      }
+    }
+  }
+}

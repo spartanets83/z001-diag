@@ -20,6 +20,64 @@ public class Headless
 }
 public class WindowTests
 {
+    [AvaloniaFact]
+    public async Task TransportAdvice()
+    {
+        var token = TestContext.Current.CancellationToken;
+        using var listener = new System.Net.Sockets.TcpListener(IPAddress.Loopback,13400);
+        listener.Start();
+        var root = Directory.CreateTempSubdirectory();
+        async Task Fail(string bytes, bool activated)
+        {
+            using var socket = await listener.AcceptSocketAsync(token);
+            using var stream = new System.Net.Sockets.NetworkStream(socket);
+            var activation = await GuardedSocket.ReceiveAsync(socket,token);
+            if (activated)
+            {
+                await stream.WriteAsync(new DoipFrame(6,[activation.Payload[0],activation.Payload[1],0x10,1,16,0,0,0,0]).Encode(),token);
+                await GuardedSocket.ReceiveAsync(socket,token);
+            }
+            await stream.WriteAsync(Convert.FromHexString(bytes),token);
+        }
+        try
+        {
+            Assert.Equal(1<<20,DoipFrame.PayloadLength(Convert.FromHexString("02FD800100100000")));
+            foreach (var (bytes,fault) in new[] {
+                ("1234567890123456",FrameFault.BadHeader),("02FD800100100001",FrameFault.Oversize),
+                ("02FD800100000006FF",FrameFault.Truncated),("02FD",FrameFault.Truncated) })
+            {
+                var vm = new Workspace(new(root.FullName,Path.Combine(root.FullName,"sessions"),true));
+                var window = new Shell(vm,new Cards(),automatic:false);
+                window.Show();
+                vm.AcceptCommand.Execute(null);
+                await Task.WhenAll(Fail(bytes,false), vm.ConnectCommand.ExecuteAsync(false));
+                Assert.Equal(fault.ToString(),vm.Warning);
+                Assert.Contains(vm.Warning,vm.History);
+                foreach (bool russian in new[]{true,false})
+                {
+                    vm.Settings.Russian = russian;
+                    window.Navigate(0);
+                    window.UpdateLayout();
+                    string message = TransportMessage.Text(vm.Warning,russian)!;
+                    Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(),b=>b.Text==message);
+                    using var error = new StringWriter();
+                    var culture = System.Globalization.CultureInfo.CurrentUICulture;
+                    try
+                    {
+                        System.Globalization.CultureInfo.CurrentUICulture = new(russian?"ru-RU":"en-US");
+                        var cli = Cli.Commands.Run(["discover","--trace",Path.Combine(root.FullName,Guid.NewGuid()+".jsonl")],TextWriter.Null,error,token);
+                        await Task.WhenAll(Fail(bytes,true),cli);
+                        Assert.Equal(1,await cli);
+                        Assert.Equal(message,error.ToString().Trim());
+                    }
+                    finally { System.Globalization.CultureInfo.CurrentUICulture = culture; }
+                }
+                window.Close();
+            }
+        }
+        finally { root.Delete(true); }
+    }
+
     private sealed class Cards : ICards
     {
         public IEnumerable<Card> Enumerate() => [new("sim","ENET",true,true,SelectedAdapter.Find(IPAddress.Loopback))];
@@ -79,7 +137,7 @@ public class WindowTests
     {
         var root=Directory.CreateTempSubdirectory();
         var vm=new Workspace(new(root.FullName,Path.Combine(root.FullName,"sessions"),true));
-        var window=new Shell(vm,automatic:false);
+        var window=new Shell(vm,new Cards(),automatic:false);
         try
         {
             window.Show();
@@ -147,6 +205,9 @@ public class WindowTests
             vm.Open(id,false);
             Assert.NotEmpty(vm.Modules);
             window.Navigate(0);
+            Assert.Empty(vm.Warning);
+            Assert.Equal("partial",vm.SavedState);
+            Assert.DoesNotContain(window.GetVisualDescendants().OfType<TextBlock>(),b=>b.Text=="zeekr001-2024");
             Shot("adapters");
         }
         finally {window.Close(); root.Delete(true);}

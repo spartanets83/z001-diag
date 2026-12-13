@@ -66,6 +66,7 @@ public sealed partial class Shell : Window
     public Shell(Workspace model, ICards? adapters=null, bool automatic=true)
     {
         vm=model;
+        FontFeatures = [FontFeature.Parse("-calt")];
         cards=adapters ?? (OperatingSystem.IsWindows() ? new WindowsCards() : new LinuxCards());
         DataContext=vm;
         Title=T("brand");
@@ -143,6 +144,7 @@ public sealed partial class Shell : Window
                 Label($"{progress.Done} / {progress.Total}"),Label(string.Format(T("remaining"),progress.Seconds)),
                 Command("cancel",vm.ScanCancelCommand)));
         }
+        if (vm.Operation=="details") body.Children.Add(Command("cancel",vm.DetailCancelCommand));
         body.Children.Add(Section());
         Content=new DockPanel { Children={menu,status,new ScrollViewer {Content=body}} };
     }
@@ -151,10 +153,10 @@ public sealed partial class Shell : Window
     {
         var state=vm.Link?.Status;
         string mode=state?.Speed switch { >0=>"moving",0=>"parked",_=>"" };
-        var line = Row(Label(vm.Demo?T("demo"):T("tag"),12,Accent,true),
+        var line = Row(Label(vm.Online && vm.Demo?T("demo"):T("tag"),12,Accent,true),
             Label(vm.Online?T("connected"):T("disconnected"),14,Ink,true),
-            Label(vm.Passport?.Model??(vm.Demo?vm.Model:""),13,Sub),
-            ActionButton(vm.DisplayVin,()=> {vm.Reveal=!vm.Reveal; RenderPage();}),
+            Label(vm.Online ? vm.Passport?.Model??(vm.Demo?ProfileName(vm.Model):"") : "",13,Sub),
+            ActionButton(vm.Online?vm.DisplayVin:"—",()=> {vm.Reveal=!vm.Reveal; RenderPage();}),
             Label((state?.Volts?.ToString("0.00")??"—")+" "+T("volts"),14,Ink,true),
             Label(mode==""?"—":T(mode)),Label((state?.Speed?.ToString("0.#")??"—")+" "+T("speed")),
             Label(state?.Park switch {true=>"P",false=>"≠ P",_=>"P —"}),
@@ -168,6 +170,7 @@ public sealed partial class Shell : Window
         if (Page==0) return ConnectView();
         if (Page==1) return Overview();
         if (Page==2) return ModuleView();
+        if (Page==3) return FaultView();
         if (Page==9) return Sessions();
         if (Page==10) return Frames();
         if (Page==11)
@@ -181,9 +184,21 @@ public sealed partial class Shell : Window
                 Row(Column(Label(T("idle")),idle),Column(Label(T("tester")),tester)),Label(T("sessions")),folder,
                 ActionButton(T("save"),()=> { vm.Settings.Tester=tester.Text;vm.Settings.Idle=(int?)idle.Value;vm.Settings.Folder=folder.Text;vm.Save(); },true)));
         }
-        if (Page==12) return Box(Column(Label(T("brand")+"  0.2.0-rc.1",20,Accent,true),Label(T("warning"),16,Sub),Label(vm.Log.Folder)));
+        if (Page==12) return Box(Column(Label(T("brand")+"  0.3.0-rc.1",20,Accent,true),Label(T("warning"),16,Sub),Label(T("readOnly")),Label(vm.Log.Folder)));
         int stage=Page switch {3=>2,4 or 8=>3,5 or 6=>4,7=>5,_=>1};
         return Box(Label(string.Format(T("future"),stage),18,Sub));
+    }
+
+    private string ProfileName(string id)
+    {
+        var row = vm.Data.Rows("vehicles").FirstOrDefault(r => (string?)r["id"] == id);
+        if (row == null) return id;
+        var pack = vm.Data.Rows("packs").FirstOrDefault(p => (string?)p["id"] == (string?)row["battery"]);
+        var years = row["years"]!.AsArray();
+        string name = (string)row["model"]!;
+        if (id != "sea" && years.Count > 0) name += " · " + (years.Count == 1 ? years[0] : $"{years[0]}–{years[^1]}");
+        if ((int?)pack?["voltage_class"] is int volts) name += $" · {volts} {T("volts")}";
+        return name;
     }
 
     private Control ConnectView()
@@ -205,16 +220,16 @@ public sealed partial class Shell : Window
                 Array.IndexOf(list,vm.Card),i=>{vm.Card=list[i]; RenderPage();},650));
             selection.Children.Add(Row(manual,connect));
             string[] profiles=[T("choose"),..vm.Data.Rows("vehicles").Select(m=>(string)m["id"]!)];
-            selection.Children.Add(Row(Label(T("profile")),Select(profiles,Math.Max(0,Array.IndexOf(profiles,vm.Profile)),i=>vm.Profile=i==0?null:profiles[i])));
+            selection.Children.Add(Row(Label(T("profile")),Select(profiles.Select(ProfileName).ToArray(),Math.Max(0,Array.IndexOf(profiles,vm.Profile)),i=>vm.Profile=i==0?null:profiles[i])));
             main.Children.Add(Box(selection));
             string[] names=vm.Data.Rows("models").Select(m=>(string)m["id"]!).ToArray();
             main.Children.Add(Box(Column(Label(T("demo"),16,Accent,true),Label(T("demoHelp"),15,Sub),
-                Row(Select(names,Array.IndexOf(names,vm.Model),i=>vm.Model=names[i]),Command("connectDemo",vm.ConnectCommand,true,true)))));
+                Row(Select(names.Select(ProfileName).ToArray(),Array.IndexOf(names,vm.Model),i=>vm.Model=names[i]),Command("connectDemo",vm.ConnectCommand,true,true)))));
         }
         else if (vm.Link is {Connected:true} link)
         {
             var a=link.Announcement;
-            main.Children.Add(Box(Column(Label(vm.Demo?vm.Model:vm.DisplayVin,19,Accent,true),
+            main.Children.Add(Box(Column(Label(vm.Demo?ProfileName(vm.Model):vm.DisplayVin,19,Accent,true),
                 Label($"{T("gateway")}   {link.Address}    ·    0x{link.Gateway:X4}    ·    EID {a?.Eid??"—"}    ·    GID {a?.Gid??"—"}",14,Sub),Operations())));
         }
         if (vm.Refusal is byte code)

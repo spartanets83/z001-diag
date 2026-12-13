@@ -1,0 +1,185 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Templates;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Z001Diag.Core;
+using Z001Diag.Protocols;
+
+namespace Z001Diag.App;
+
+public sealed partial class Shell
+{
+    private bool onlySilent,networkMode,hexCodes;
+    private string? filterModule,filterKind,chosen;
+    private string LanguageKey=>vm.Settings.Russian?"ru":"en";
+    private string Category(string key)=>(string)vm.Data.Get("status-bits",key)[LanguageKey]!;
+    private string DateText(DateTime time)=>time.ToLocalTime().ToString(vm.Settings.Russian?"dd.MM.yyyy HH:mm":"yyyy-MM-dd HH:mm");
+    private string Number(Fault f)=>hexCodes?f.Code:f.Sae;
+    private string Caption(Fault c)=>c.Module+" · "+Number(c);
+
+    private Control Tiles(FaultCheck check)
+    {
+        Button Tile(string label,int count,string? kind)
+        {
+            var button=ActionButton("",()=>
+            {
+                if (kind==null) {onlySilent=true;Navigate(2);return;}
+                networkMode=false;filterKind=kind;filterModule=null;chosen=null;Navigate(3);
+            });
+            button.Content=Row(Label(count.ToString(),22,Accent,true),Label(T(label),14,Ink,true));
+            button.Background=Surface;
+            return button;
+        }
+        var body=Column(Row(Tile("activeTile",check.Count("active"),"active"),
+            Tile("confirmedTile",check.Count("confirmed"),"confirmed"),
+            Tile("silentTile",check.Modules.Count(x=>x.State=="no-response"),null),
+            Command("compareLast",vm.PreviousCommand)));
+        if (vm.Difference is {} diff)
+        {
+            var lines=Column();
+            void Group(string key,List<Fault> faults)
+            {
+                lines.Children.Add(Label($"{T(key)}   {faults.Count}    "+string.Join("    ",faults.Select(Caption)),14,Sub));
+            }
+            Group("appeared",diff.Appeared);
+            Group("disappeared",diff.Disappeared);
+            Group("remainingCodes",diff.Remaining);
+            Group("uncertain",diff.Uncertain);
+            body.Children.Add(Box(lines));
+        }
+        return body;
+    }
+
+    private Control FaultView()
+    {
+        var header=Row(ActionButton(T("codes"),()=>{networkMode=false;RenderPage();},!networkMode),
+            ActionButton(T("network"),()=>{networkMode=true;RenderPage();},networkMode));
+        if (vm.Online && !vm.Working) header.Children.Add(Command(vm.HasFaults?"repeat":"full",vm.ScanCommand,true));
+        var page=Column(header,Label(T("readOnly"),13,Sub));
+        if (vm.Check is not {} check)
+        {
+            page.Children.Add(Box(Label(T("notChecked"),16,Sub)));
+            return page;
+        }
+        var book=new DtcBook(vm.Data);
+        if (check.State!="complete") page.Children.Add(Label(T("problemRead")+" · "+
+            string.Join("   ",check.Modules.Where(m=>!m.Complete && m.Available!=null).Select(m=>m.Module+" "+m.State)),14,Sub));
+        if (networkMode)
+        {
+            page.Children.Add(Network(book,check));
+            return page;
+        }
+        string[] modules=check.Codes.Select(c=>c.Module).Distinct().Order().ToArray();
+        string[] kinds=vm.Data.Rows("status-bits").Where(x=>x["rule"]!=null).Select(x=>(string)x["id"]!).ToArray();
+        if (Array.IndexOf(modules,filterModule)<0) filterModule=null;
+        var raw=new CheckBox { Name="RawFaults",Content=T("rawCodes"),IsChecked=hexCodes };
+        raw.IsCheckedChanged+=(_,_)=>{hexCodes=raw.IsChecked==true;RenderPage();};
+        var visible=check.Codes.Where(c=>(filterModule==null||c.Module==filterModule) &&
+            (filterKind==null||c.Categories.Contains(filterKind))).OrderByDescending(c=>c.Permanent)
+            .ThenByDescending(c=>c.Categories.Contains("active")).ThenBy(c=>c.Module).ThenBy(c=>c.Code).ToList();
+        page.Children.Add(Row(Select([T("allModules"),..modules],Array.IndexOf(modules,filterModule)+1,
+            i=>{filterModule=i==0?null:modules[i-1];RenderPage();},200),
+            Select([T("allKinds"),..kinds.Select(Category)],Array.IndexOf(kinds,filterKind)+1,
+            i=>{filterKind=i==0?null:kinds[i-1];RenderPage();},240),raw,
+            Label($"{visible.Count} / {check.Codes.Count}",14,Sub,true)));
+        if (visible.Count==0)
+        {
+            page.Children.Add(Box(Label(T("noMatches"))));
+            return page;
+        }
+        double height=Math.Max(300,Bounds.Height-315);
+        double width=Math.Max(800,Bounds.Width-315);
+        var selectedFault=visible.Find(f=>f.Key==chosen)??visible[0];
+        var list=new ListBox { Name="FaultList", Width=width*.38, Height=height,ItemsSource=visible,
+            ItemTemplate=new FuncDataTemplate<Fault>((f,_)=>
+            {
+                var cell=Column(Row(Label(Number(f),16,Accent,true),Label(f.Module,14,Ink,true),Label(f.Address,12,Sub)),
+                    Label(string.Join(" · ",f.Categories.Select(Category)),12,Sub));
+                cell.Spacing=3;
+                cell.Width=width*.38-50;
+                return cell;
+            }),SelectedItem=selectedFault };
+        var detail=new ScrollViewer {Width=width*.62-24,Height=height,Content=FaultCard(book,selectedFault,check)};
+        list.SelectionChanged+=(_,_)=>
+        {
+            if (list.SelectedItem is not Fault fault) return;
+            chosen=fault.Key;
+            detail.Content=FaultCard(book,fault,check);
+            detail.Offset=default;
+        };
+        page.Children.Add(Row(list,detail));
+        return page;
+    }
+
+    private Control FaultCard(DtcBook book,Fault fault,FaultCheck check)
+    {
+        var desc=book.Describe(fault.Code,vm.Settings.Russian);
+        string source=desc.Source=="project"?T("categorySource"):desc.Source;
+        var card=Column(Row(Label(Number(fault),22,Accent,true),Label(fault.Module+" · "+fault.Address,15,Sub)),
+            Label(desc.Text??T("noDescription"),17,Ink,true),
+            Label(source+" · "+T(desc.Confidence)+(desc.Machine?" · "+T("machine"):""),12,Sub),
+            Label("FTB "+fault.Code[4..]+" · "+(desc.Failure??T("noDescription")),14,Ink));
+        card.Spacing=8;
+        var record=check.Details.Find(d=>d.Address==fault.Address && d.Code==fault.Code);
+        if (vm.Online && !vm.Working) card.Children.Add(Command("details",vm.DetailCommand,fault,true));
+        if (record!=null)
+        {
+            void Parts(string title,List<DtcPart> parts)
+            {
+                card.Children.Add(Label(T(title),15,Accent,true));
+                if (parts.Count==0) card.Children.Add(Label(T("notSupported"),13,Sub));
+                foreach (var part in parts)
+                {
+                    string label=part.Name==null?"":T(part.Name)+" ";
+                    string? unit=part.Unit switch {"km"=>T("km"),"V"=>T("volts"),"s"=>"",_=>part.Unit};
+                    string text=$"{part.Record:X2}   {part.Did}   {label}{part.Value} {unit}   ·   {part.Raw}";
+                    card.Children.Add(Label(text,14,Ink));
+                    if (part.Provisional) card.Children.Add(Label("P4 · "+T("provisional"),13,Sub));
+                    if (part.Problem!=null) card.Children.Add(Label(T(part.Problem),13,Sub));
+                }
+            }
+            Parts("snapshot",record.Snapshots);
+            Parts("extended",record.Extended);
+            if (record.Detection!=null) card.Children.Add(Label(T("counter")+"   "+record.Detection));
+            foreach (string issue in record.Issues) card.Children.Add(Label(issue,13,Sub));
+        }
+        else if (!vm.Online) card.Children.Add(Label(T("notLoaded"),13,Sub));
+        card.Children.Add(Label($"{T("statusBits")}    {fault.Status:X2} / {fault.Available:X2}",14,Accent,true));
+        if (fault.Permanent) card.Children.Add(Label($"{Category("permanent")}    {fault.PermanentStatus:X2} / {fault.PermanentMask:X2}",14,Ink));
+        var bits=fault.Bits;
+        for (int i=0;i<8;i++)
+            card.Children.Add(Label($"{i}    {bits[i] switch {true=>"1",false=>"0",_=>"—"}}    {Category("bit-"+i)}"+
+                (bits[i]==null?" · "+T("unavailable"):""),13,bits[i]==true?Ink:Sub,bits[i]==true));
+        var history=FaultCheck.History(vm.Checks,check.Vin,fault);
+        if (history.First is DateTime first)
+            card.Children.Add(Label($"{T("firstSeen")}   {DateText(first)}   ·   {T("checks")}   {history.Count}",14,Accent,true));
+        var note=new TextBox {Name="UserNote",Text=vm.Notes.Get(fault.Code,()=>vm.Warning="invalid"),MaxLength=4096,
+            AcceptsReturn=true,TextWrapping=TextWrapping.Wrap,MinHeight=68};
+        card.Children.Add(Label(T("note"),14,Ink,true));
+        card.Children.Add(note);
+        card.Children.Add(ActionButton(T("save"),()=>
+        {
+            try { vm.Notes.Save(fault.Code,note.Text??""); RenderPage(); }
+            catch(Exception e) { vm.Error(e); }
+        }));
+        return Box(card);
+    }
+
+    private Control Network(DtcBook book,FaultCheck check)
+    {
+        var domains=book.Domains(vm.Modules,check.Codes.Select(c=>(c.Address,c.Code)));
+        var panel=Column();
+        foreach(var domain in domains.OrderByDescending(x=>x.Silent.Length+x.Lost.Length))
+        {
+            var content=Column(Row(Label(T(domain.Domain+"Domain"),17,Accent,true),
+                Label($"{T("onlineModules")}   {domain.Responded.Length}",14,Sub),
+                Label($"{T("silentTile")}   {domain.Silent.Length}",14,Ink,true)),
+                Label(string.Join("   ·   ",domain.Responded),13,Sub));
+            if (domain.Silent.Length>0) content.Children.Add(Label(T("no-response")+"    "+string.Join(", ",domain.Silent),14,Ink,true));
+            if (domain.Lost.Length>0) content.Children.Add(Label(T("lostCodes")+"    "+string.Join("   ·   ",domain.Lost),14,Ink,true));
+            panel.Children.Add(Box(content));
+        }
+        return panel;
+    }
+}

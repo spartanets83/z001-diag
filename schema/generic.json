@@ -7,7 +7,11 @@
       "id",
       "source",
       "status",
-      "code"
+      "code",
+      "ru",
+      "en",
+      "machine_translated",
+      "manual_review"
     ],
     "properties": {
       "id": {
@@ -28,7 +32,21 @@
       },
       "code": {
         "type": "string",
-        "minLength": 1
+        "pattern": "^[PCBU][0-3][0-9A-F]{3}$"
+      },
+      "ru": {
+        "type": "string",
+        "pattern": "^.+$"
+      },
+      "en": {
+        "type": "string",
+        "pattern": "^.+$"
+      },
+      "machine_translated": {
+        "type": "boolean"
+      },
+      "manual_review": {
+        "type": "boolean"
       }
     }
   }

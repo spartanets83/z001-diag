@@ -20,7 +20,7 @@ public class InspectionTests
         Assert.Equal(profile,first.Profile);
         Assert.Equal(voltage,first.Voltage);
         Assert.Equal(car.Groups,first.Groups);
-        Assert.Equal(2,first.Errors);
+        Assert.Equal(124,first.Errors);
         Assert.Equal("16980",first.Odometer);
         Assert.Contains(a.Modules,m=>m.Name=="HUD" && m.Physical && !m.Functional);
         Assert.Contains(a.Modules,m=>m.Name=="WAM" && !m.Responded);

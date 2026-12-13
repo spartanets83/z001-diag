@@ -2,6 +2,8 @@ using System.Buffers.Binary;
 
 namespace Z001Diag.Protocols;
 
+public enum FrameFault { BadHeader, Truncated, Oversize }
+
 public sealed class DoipFrame(ushort type, ReadOnlySpan<byte> payload)
 {
     public const int HeaderSize = 8;
@@ -27,10 +29,10 @@ public sealed class DoipFrame(ushort type, ReadOnlySpan<byte> payload)
     internal static int PayloadLength(ReadOnlySpan<byte> header)
     {
         if (header.Length < HeaderSize || header[0] != 2 || header[1] != 0xfd)
-            throw new InvalidDataException("Invalid DoIP header.");
+            throw new InvalidDataException("Invalid DoIP header.") { Data = { [typeof(FrameFault)] = FrameFault.BadHeader } };
         uint length = BinaryPrimitives.ReadUInt32BigEndian(header[4..]);
         if (length > MaximumPayload)
-            throw new InvalidDataException("DoIP payload too large.");
+            throw new InvalidDataException("DoIP payload too large.") { Data = { [typeof(FrameFault)] = FrameFault.Oversize } };
         return (int)length;
     }
 

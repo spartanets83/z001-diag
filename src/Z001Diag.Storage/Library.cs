@@ -112,7 +112,7 @@ public sealed class Library(string root)
     }
 }
 
-public sealed class Session : IDisposable
+public sealed partial class Session : IDisposable
 {
     public Guid Id { get; }
     private readonly SqliteConnection db;
@@ -127,14 +127,14 @@ public sealed class Session : IDisposable
             if (profile == null)
             {
                 using var version = Command("PRAGMA user_version");
-                if ((long)version.ExecuteScalar()! != 1) throw new InvalidDataException();
+                legacy = (long)version.ExecuteScalar()! switch { 1=>true, 2=>false, _=>throw new InvalidDataException() };
                 return;
             }
             Execute("""
                 PRAGMA journal_mode=WAL;
                 PRAGMA synchronous=FULL;
                 PRAGMA foreign_keys=ON;
-                PRAGMA user_version=1;
+                PRAGMA user_version=2;
                 CREATE TABLE sessions(id TEXT PRIMARY KEY, vin TEXT, profile TEXT, demo INTEGER, start TEXT,
                     finish TEXT, state TEXT, version TEXT, data_version TEXT);
                 CREATE TABLE operations(op INTEGER PRIMARY KEY, position INTEGER, state TEXT);
@@ -144,6 +144,7 @@ public sealed class Session : IDisposable
                 CREATE TABLE passports(id INTEGER PRIMARY KEY, body TEXT);
                 INSERT INTO sessions VALUES($p0,'',$p1,$p2,$p3,NULL,'active',$p4,'1');
                 """, id.ToString("N"), profile, demo, DateTime.UtcNow.ToString("O"), typeof(Session).Assembly.GetName().Version!.ToString());
+            Execute(CheckSchema);
         }
         catch { db.Dispose(); throw; }
     }
@@ -192,9 +193,9 @@ public sealed class Session : IDisposable
     public List<T> Modules<T>() => Fetch<T>("SELECT body FROM modules ORDER BY address");
     public List<T> Readings<T>() => Fetch<T>("SELECT body FROM readings ORDER BY rowid");
     public T? Passport<T>() => Fetch<T>("SELECT body FROM passports").SingleOrDefault();
-    private List<T> Fetch<T>(string sql)
+    private List<T> Fetch<T>(string sql,params object[] args)
     {
-        using var cmd = Command(sql);
+        using var cmd = Command(sql,args);
         using var reader = cmd.ExecuteReader();
         List<T> rows = [];
         while (reader.Read()) rows.Add(JsonSerializer.Deserialize<T>(reader.GetString(0)) ?? throw new InvalidDataException());
