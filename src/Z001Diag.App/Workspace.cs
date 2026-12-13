@@ -45,6 +45,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
     public string DisplayVin => Vin.Length == 0 ? "—" : Reveal ? Vin : AppLog.Mask(Vin);
     public Safety Safety { get; private set; }
     public string? TracePath { get; private set; }
+    public string? SavedState { get; private set; }
     public Passport? Passport { get; private set; }
     public List<Module> Modules { get; private set; } = [];
     public List<Field> Fields { get; private set; } = [];
@@ -134,7 +135,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         if (Warning is not ("invalid" or "unsafe")) Warning = "";
         Refusal = null;
         History.Clear();
-        Modules = []; Fields = []; Passport = null; Reveal = false;
+        SavedState = null; Modules = []; Fields = []; Passport = null; Reveal = false;
         Changed?.Invoke();
         try
         {
@@ -242,7 +243,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
             if (Link != null) return;
             var header = db.Header();
             if (header.State is not ("complete" or "interrupted" or "partial")) throw new InvalidDataException();
-            Warning = header.State == "complete" ? "" : header.State;
+            SavedState = header.State; Warning = "";
             Passport = passport; Modules = modules; Fields = fields; Demo = header.Demo;
             Reveal = false; Changes = null;
             TracePath = Library.Trace(id);
@@ -275,7 +276,12 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         if (Link != null) await Link.DisposeAsync();
         Link = null;
         trace?.Dispose(); trace = null;
-        Session?.Finish(Passport?.Complete == true ? "complete" : "partial");
+        Demo = false; Reveal = false;
+        if (Session != null)
+        {
+            SavedState = Passport?.Complete == true ? "complete" : "partial";
+            Session.Finish(SavedState);
+        }
         Session?.Dispose(); Session = null;
         if (simulator != null)
         {

@@ -137,7 +137,7 @@ public class WindowTests
     {
         var root=Directory.CreateTempSubdirectory();
         var vm=new Workspace(new(root.FullName,Path.Combine(root.FullName,"sessions"),true));
-        var window=new Shell(vm,automatic:false);
+        var window=new Shell(vm,new Cards(),automatic:false);
         try
         {
             window.Show();
@@ -205,6 +205,9 @@ public class WindowTests
             vm.Open(id,false);
             Assert.NotEmpty(vm.Modules);
             window.Navigate(0);
+            Assert.Empty(vm.Warning);
+            Assert.Equal("partial",vm.SavedState);
+            Assert.DoesNotContain(window.GetVisualDescendants().OfType<TextBlock>(),b=>b.Text=="zeekr001-2024");
             Shot("adapters");
         }
         finally {window.Close(); root.Delete(true);}

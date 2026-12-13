@@ -90,8 +90,8 @@
   "physical": "Physical address only",
   "empty": "Connect to a vehicle or open a saved session.",
   "noSession": "No saved sessions.",
-  "partial": "Partial session",
-  "interrupted": "Recovered after interruption",
+  "partial": "Partial",
+  "interrupted": "Interrupted",
   "complete": "Complete",
   "cancelled": "Scan cancelled. Collected data saved.",
   "remaining": "About {0} s left",
@@ -129,5 +129,9 @@
   "tester": "Tester address (0x0E00–0x0FFF)",
   "badTester": "Use a tester address between 0x0E00 and 0x0FFF.",
   "gateway": "Gateway",
-  "routing": "Unknown tester;Gateway busy;Wrong source;Tester already connected;Authentication required;Confirmation denied;Unsupported activation type;Secure connection required;Activation refused"
+  "routing": "Unknown tester;Gateway busy;Wrong source;Tester already connected;Authentication required;Confirmation denied;Unsupported activation type;Secure connection required;Activation refused",
+  "checking": "Check in progress",
+  "previous": "Last session",
+  "partialReason": "Full check did not finish. Showing saved results.",
+  "interruptedReason": "The application closed before the check finished. Showing recovered results."
 }

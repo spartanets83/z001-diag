@@ -37,6 +37,8 @@ public sealed partial class Shell
     private Control Overview()
     {
         var panel=Column(Operations());
+        if (!vm.Online && vm.TracePath != null) panel.Children.Add(Label(T("previous"),15,Sub));
+        if (vm.SavedState is "partial" or "interrupted") panel.Children.Add(Label(T(vm.SavedState+"Reason"),14,Sub));
         if (vm.Passport is not { } p)
         {
             panel.Children.Add(Box(Label(T(vm.Online?"full":"empty"),16,Sub)));
@@ -53,14 +55,14 @@ public sealed partial class Shell
             var displayed=Label(value??"—",15,Ink,true); displayed.Width=290;
             var time=Label((reading?.At??p.Date).ToLocalTime().ToString("HH:mm:ss"),13,Sub);
             var line=Row(title,displayed,time,Label("◇",17,Accent,true));
-            ToolTip.SetTip(line,reading==null ? T("experimental")+" · "+p.Profile :
+            ToolTip.SetTip(line,reading==null ? T("experimental")+" · "+ProfileName(p.Profile) :
                 $"{reading.Address} · {reading.Did} · {T(reading.Confidence)}");
             if (vm.Raw && reading!=null && (key!="VIN" || vm.Reveal))
                 line.Children.Add(Label(Short(reading.Raw),12,Sub));
             rows.Children.Add(line);
         }
         Item("VIN",vm.DisplayVin,"vin");
-        Item("profile",p.Profile,"vin");
+        Item("profile",ProfileName(p.Profile),"vin");
         Item("year",p.Year?.ToString(),"vin");
         Item("battery",p.Capacity==null?null:$"{p.Chemistry}   {p.Capacity} {T("kwh")}   ·   {p.Voltage} {T("volts")}","groups");
         Item("groups",p.Groups?.ToString(),"groups");
@@ -140,7 +142,7 @@ public sealed partial class Shell
         foreach (var entry in entries)
         {
             var actions=Row(Label((entry.Demo?T("demo")+"   ":"")+AppLog.Mask(entry.Vin),15,Accent,true),
-                Label(entry.Profile),Label(entry.Started.ToLocalTime().ToString("g")));
+                Label(ProfileName(entry.Profile)),Label(entry.Started.ToLocalTime().ToString(vm.Settings.Russian?"dd.MM.yyyy HH:mm":"yyyy-MM-dd HH:mm")));
             if (vm.Link==null) actions.Children.Add(ActionButton(T("open"),()=>{vm.Open(entry.Id,false);Navigate(1);}));
             if (vm.Passport!=null) actions.Children.Add(ActionButton(T("compare"),()=>vm.Open(entry.Id,true)));
             if (entry.Id!=vm.Session?.Id) actions.Children.Add(ActionButton(T(deleting==entry.Id?"confirm":"delete"),()=>
@@ -149,7 +151,7 @@ public sealed partial class Shell
                 else deleting=entry.Id;
                 RenderPage();
             }));
-            panel.Children.Add(Box(Column(actions,Label(T(entry.Id==vm.Session?.Id?"connected":entry.State),13,Sub))));
+            panel.Children.Add(Box(Column(actions,Label(T(entry.Id==vm.Session?.Id?"checking":entry.State),13,Sub))));
         }
         return panel;
     }
