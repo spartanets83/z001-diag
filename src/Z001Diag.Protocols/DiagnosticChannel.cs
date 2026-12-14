@@ -97,6 +97,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
     private sealed record Expired(ushort Target, ReadRequest Request, long Until, TaskCompletionSource Received);
     private readonly List<Expired> expired = [];
     private ushort? readingDid;
+    private bool finalNrcQueued;
     public Action<ushort, ushort[], byte>? Ambiguous { get; set; }
 
     private void Remember(ushort target, ReadRequest request)
@@ -128,23 +129,42 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
         lock (expired)
         {
             while (inbox.Reader.TryRead(out _)) { }
+            finalNrcQueued = false;
             if (SingleDid(request)) readingDid = target;
         }
     }
 
-    private bool Late(DoipFrame frame)
+    private bool Late(DoipFrame frame, out bool queuedLate)
     {
+        queuedLate = false;
         if (frame.Type != 0x8001 || frame.Payload.Length < 6 || frame.Target != tester) return false;
         bool negative = frame.Uds[0] == 0x7f;
         lock (expired)
         {
-            // An NRC has no DID. During overlap only the operation may classify it.
-            if (negative && frame.Uds[1] == 0x22 && readingDid == frame.Source) return false;
+            // Before an NRC, an expired DID echo is unambiguously late.
+            // After it, preserve receive order until the operation resolves both replies.
+            if (readingDid == frame.Source)
+            {
+                if (frame.Uds is [0x7f, 0x22, var code])
+                {
+                    if (code != 0x78)
+                    {
+                        queuedLate = finalNrcQueued;
+                        finalNrcQueued = true;
+                    }
+                    return false;
+                }
+                if (finalNrcQueued && frame.Uds[0] == 0x62)
+                {
+                    queuedLate = true;
+                    return false;
+                }
+            }
             var item = expired.FirstOrDefault(x => x.Target == frame.Source && x.Until > clock.ElapsedMilliseconds &&
                 (negative ? x.Request.Uds[0] == frame.Uds[1] : Matches(x.Request.Uds, frame.Uds)));
             if (item == null) return false;
             log.Late(frame, peer);
-            if (!negative || frame.Uds is not [0x7f, 0x22, _] and not [0x7f, _, 0x78])
+            if (!negative || frame.Uds is [0x7f, _, not 0x78])
             {
                 expired.Remove(item);
                 item.Received.TrySetResult();
@@ -153,7 +173,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
         }
     }
 
-    private bool Overlap(ushort target, ReadRequest request, byte nrc)
+    private async Task<bool> Overlap(ushort target, ReadRequest request, byte nrc, CancellationToken token)
     {
         if (!SingleDid(request)) return false;
         ushort[] dids;
@@ -163,11 +183,32 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
                 .Select(x => BinaryPrimitives.ReadUInt16BigEndian(x.Request.Uds[1..])).ToArray();
             if (dids.Length == 0) return false;
             Remember(target,request);
-            readingDid = null;
         }
         ushort[] affected = [..dids,BinaryPrimitives.ReadUInt16BigEndian(request.Uds[1..])];
         log.Ambiguous(target, affected, nrc);
         Ambiguous?.Invoke(target,affected,nrc);
+        // The first NRC already accounts for one request. Keep all possible
+        // echoes until the remaining replies arrive, including queued frames.
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
+        limit.CancelAfter(TimeSpan.FromSeconds(5));
+        var candidates = affected.ToHashSet();
+        try
+        {
+            for (int remaining = dids.Length; remaining > 0;)
+            {
+                var frame = await Next(limit.Token);
+                if (frame.Type != 0x8001 || frame.Source != target || frame.Target != tester) continue;
+                if (frame.Uds is [0x7f, 0x22, not 0x78] ||
+                    frame.Uds is [0x62, _, _, ..] && candidates.Remove(BinaryPrimitives.ReadUInt16BigEndian(frame.Uds[1..])))
+                    remaining--;
+            }
+        }
+        catch (OperationCanceledException) when (!token.IsCancellationRequested && !lifetime.IsCancellationRequested) { }
+        lock (expired)
+        {
+            expired.RemoveAll(x => x.Target == target && SingleDid(x.Request));
+            readingDid = null;
+        }
         return true;
     }
 
@@ -191,8 +232,9 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
                 if ((frame.Type is 0x8001 or 0x8002 or 0x8003 && frame.Payload.Length < 5) ||
                     (frame.Type == 7 && !frame.Payload.IsEmpty))
                     throw new InvalidDataException("Malformed DoIP response.");
-                if (Late(frame)) continue;
-                log.Frame(false, frame, peer, false);
+                if (Late(frame, out bool queuedLate)) continue;
+                if (queuedLate) log.Late(frame, peer);
+                else log.Frame(false, frame, peer, false);
                 if (frame.Type == 7 && frame.Payload.IsEmpty)
                 {
                     byte[] address = new byte[2];
@@ -278,7 +320,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
                             }
                             continue;
                         }
-                        if (!retry && Overlap(target,request,frame.Uds[2]))
+                        if (!retry && await Overlap(target,request,frame.Uds[2],token))
                         {
                             log.Operation(false);
                             retry = true;

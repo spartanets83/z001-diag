@@ -8,9 +8,11 @@ namespace Z001Diag.Tests;
 public sealed class ExchangeTests : IExchangeLog
 {
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task DifferentDidAfterTimeout(bool negative)
+    [InlineData(false, "62010202")]
+    [InlineData(true, "62010202")]
+    [InlineData(true, "62010101")]
+    [InlineData(true, "7F2231")]
+    public async Task DifferentDidAfterTimeout(bool negative, string remaining)
     {
         var token = TestContext.Current.CancellationToken;
         await Run(async s =>
@@ -23,10 +25,17 @@ public sealed class ExchangeTests : IExchangeLog
             Assert.InRange(timer.ElapsedMilliseconds,900,1450);
             await Task.Delay(1500-(int)timer.ElapsedMilliseconds,token);
             await Send(s,DoipFrame.Addressed(0x8001,0x1001,0xe80,negative ? [0x7f,0x22,0x31] : [0x62,1,1,1]));
-            await Send(s,DoipFrame.Addressed(0x8001,0x1001,0xe80,[0x62,1,2,2]));
             if (negative)
             {
+                await Send(s,DoipFrame.Addressed(0x8001,0x1001,0xe80,[0x7f,0x22,0x78]));
+                await Send(s,DoipFrame.Addressed(0x8001,0x1001,0xe80,[0x62,1,3,7]));
+            }
+            await Send(s,DoipFrame.Addressed(0x8001,0x1001,0xe80,Convert.FromHexString(remaining)));
+            if (negative)
+            {
+                timer.Restart();
                 await Read(s,0x8001);
+                Assert.True(timer.Elapsed < TimeSpan.FromSeconds(4));
                 await Send(s,DoipFrame.Addressed(0x8001,0x1001,0xe80,[0x62,1,2,3]));
             }
         },async opening =>
