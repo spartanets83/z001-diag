@@ -13,11 +13,17 @@ try
         case ["check"]:
             Check();
             break;
+        case ["e13"]:
+            Directory.CreateDirectory(artifacts);
+            Environment.SetEnvironmentVariable("Z001_E13",Path.GetFullPath(Path.Combine(artifacts,"E-13-full.md")));
+            Run("restore", solution, "--locked-mode");
+            Run("test", solution, "--no-restore", "--filter", "FullyQualifiedName~E13Recording");
+            break;
         case ["publish"]:
             Publish();
             break;
         default:
-            Console.Error.WriteLine("Usage: build check | publish");
+            Console.Error.WriteLine("Usage: build check | e13 | publish");
             return 2;
     }
     return 0;

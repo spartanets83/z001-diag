@@ -1,8 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>WinExe</OutputType></PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Z001Diag.Tests"/>
     <Compile Include="../CheckStorage.cs" Link="CheckStorage.cs"/>
     <PackageReference Include="Avalonia.Desktop" Version="12.2.1"/>
+    <PackageReference Include="ScottPlot.Avalonia" Version="[5.1.59]"/>
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1"/>
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1"/>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0"/>

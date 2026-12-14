@@ -13,6 +13,7 @@ namespace Z001Diag.App;
 
 public sealed class Preferences
 {
+    public string[] Custom { get; set; } = [];
     public bool Accepted { get; set; }
     public bool Russian { get; set; } = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru";
     public int Theme { get; set; }
@@ -276,6 +277,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
             if (Link != null) return;
             var header = db.Header();
             if (header.State is not ("complete" or "interrupted" or "partial")) throw new InvalidDataException();
+            Opened=id; PageOffset=0;
             SavedState = header.State; Warning = "";
             Check=CheckStorage.Load(db).FirstOrDefault();
             Difference=null;
@@ -363,6 +365,8 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
     }
     private async Task StopWork()
     {
+        ObserveCommand.Cancel();
+        if (ObserveCommand.ExecutionTask is { } observe) await observe;
         DetailCommand.Cancel();
         if (DetailCommand.ExecutionTask is { } detail) await detail;
         ScanCommand.Cancel();

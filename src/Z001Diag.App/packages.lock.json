@@ -40,6 +40,17 @@
         "resolved": "8.4.0",
         "contentHash": "tqVU8yc/ADO9oiTRyTnwhFN68hCwvkliMierptWOudIAvWY1mWCh5VFh+guwHJmpMwfg0J0rY+yyd5Oy7ty9Uw=="
       },
+      "ScottPlot.Avalonia": {
+        "type": "Direct",
+        "requested": "[5.1.59, 5.1.59]",
+        "resolved": "5.1.59",
+        "contentHash": "VbWAjgrkyniSQaelgE5tO1KvDLccoOquO5ZXojQRAQJ2LiLPW4fmNc2PiSrOxajgpMZTRLgH0OBJ1q3gq7TgPw==",
+        "dependencies": {
+          "Avalonia": "12.0.0",
+          "Avalonia.Skia": "12.0.0",
+          "ScottPlot": "5.1.59"
+        }
+      },
       "Avalonia": {
         "type": "Transitive",
         "resolved": "12.2.1",
@@ -256,6 +267,17 @@
         "resolved": "10.0.0",
         "contentHash": "inRnbpCS0nwO/RuoZIAqxQUuyjaknOOnCEZB55KSMMjRhl0RQDttSmLSGsUJN3RQ3ocf5NDLFd2mOQViHqMK5w=="
       },
+      "ScottPlot": {
+        "type": "Transitive",
+        "resolved": "5.1.59",
+        "contentHash": "a2xnmMNfhspakKobDfAX5s1GPLFgmEXtRewR9p6bWM91QuCxF5SjHnDbixAcZoU50LPicrCe04sWzIVzdSrmNw==",
+        "dependencies": {
+          "HarfBuzzSharp.NativeAssets.Linux": "8.3.1.1",
+          "SkiaSharp": "3.119.0",
+          "SkiaSharp.HarfBuzz": "3.119.0",
+          "SkiaSharp.NativeAssets.Linux.NoDependencies": "3.119.0"
+        }
+      },
       "Serilog": {
         "type": "Transitive",
         "resolved": "4.2.0",
@@ -287,10 +309,24 @@
           "SkiaSharp.NativeAssets.macOS": "3.119.4"
         }
       },
+      "SkiaSharp.HarfBuzz": {
+        "type": "Transitive",
+        "resolved": "3.119.0",
+        "contentHash": "5ocGzl+RYEZFnUPUbModshnEFvKTku4hTtOBsLvy5MCK2KAHjq5Nw2+uAVUx79Rjh0z8fTojT6ZVav8MJgW0ug==",
+        "dependencies": {
+          "HarfBuzzSharp": "8.3.1.1",
+          "SkiaSharp": "3.119.0"
+        }
+      },
       "SkiaSharp.NativeAssets.Linux": {
         "type": "Transitive",
         "resolved": "3.119.4",
         "contentHash": "UAyVzbqNfZsZbKbzj68zXLyUyF/SbTKmzTfOO6qDu++dtIUMMTzPBe8oOuzU/DiewpfKoUUlOSsJmqWc6blxBw=="
+      },
+      "SkiaSharp.NativeAssets.Linux.NoDependencies": {
+        "type": "Transitive",
+        "resolved": "3.119.0",
+        "contentHash": "e92vdqf1VOETPjy1T67Fs1zPxfGMM1nbrpt69GM5foXSI/iIbq6L9avPz/bl/DbWtb81D0yF/NKjRmXuOZoLcg=="
       },
       "SkiaSharp.NativeAssets.macOS": {
         "type": "Transitive",
@@ -349,7 +385,7 @@
         "dependencies": {
           "JsonSchema.Net": "[7.4.0, )",
           "YamlDotNet": "[16.3.0, )",
-          "Z001Diag.Protocols": "[0.2.0-rc.1, )"
+          "Z001Diag.Protocols": "[0.3.0-rc.1, )"
         }
       },
       "z001diag.protocols": {
@@ -358,9 +394,9 @@
       "z001diag.simulator": {
         "type": "Project",
         "dependencies": {
-          "Z001Diag.Core": "[0.2.0-rc.1, )",
-          "Z001Diag.Protocols": "[0.2.0-rc.1, )",
-          "Z001Diag.Storage": "[0.2.0-rc.1, )"
+          "Z001Diag.Core": "[0.3.0-rc.1, )",
+          "Z001Diag.Protocols": "[0.3.0-rc.1, )",
+          "Z001Diag.Storage": "[0.3.0-rc.1, )"
         }
       },
       "z001diag.storage": {
@@ -369,7 +405,7 @@
           "Microsoft.Data.Sqlite": "[10.0.16, )",
           "Serilog.Extensions.Logging": "[10.0.0, )",
           "Serilog.Sinks.File": "[7.0.0, )",
-          "Z001Diag.Protocols": "[0.2.0-rc.1, )"
+          "Z001Diag.Protocols": "[0.3.0-rc.1, )"
         }
       }
     }

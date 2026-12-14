@@ -51,7 +51,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
     private readonly RequestQueue operation = new();
     private readonly SemaphoreSlim writer = new(1);
     private readonly Stopwatch clock = Stopwatch.StartNew();
-    private readonly RequestLoad load = new();
+    private readonly RequestLoad load = new(minimumGapUs: 36_000);
     private readonly Task receiver;
     private int disposed;
     private readonly OperationContext context;

@@ -21,6 +21,10 @@
 | Avalonia.Win32 | 12.2.1 | MIT | [NuGet](https://www.nuget.org/packages/Avalonia.Win32/12.2.1) |
 | Avalonia.X11 | 12.2.1 | MIT | [NuGet](https://www.nuget.org/packages/Avalonia.X11/12.2.1) |
 | CommunityToolkit.Mvvm | 8.4.0 | MIT | [NuGet](https://www.nuget.org/packages/CommunityToolkit.Mvvm/8.4.0) |
+| SkiaSharp.HarfBuzz | 3.119.0 | MIT | [NuGet](https://www.nuget.org/packages/SkiaSharp.HarfBuzz/3.119.0) |
+| SkiaSharp.NativeAssets.Linux.NoDependencies | 3.119.0 | MIT | [NuGet](https://www.nuget.org/packages/SkiaSharp.NativeAssets.Linux.NoDependencies/3.119.0) |
+| ScottPlot | 5.1.59 | MIT | [NuGet](https://www.nuget.org/packages/ScottPlot/5.1.59) |
+| ScottPlot.Avalonia | 5.1.59 | MIT | [NuGet](https://www.nuget.org/packages/ScottPlot.Avalonia/5.1.59) |
 | HarfBuzzSharp | 8.3.1.3 | MIT | [NuGet](https://www.nuget.org/packages/HarfBuzzSharp/8.3.1.3) |
 | HarfBuzzSharp.NativeAssets.Linux | 8.3.1.3 | MIT | [NuGet](https://www.nuget.org/packages/HarfBuzzSharp.NativeAssets.Linux/8.3.1.3) |
 | HarfBuzzSharp.NativeAssets.WebAssembly | 8.3.1.3 | MIT | [NuGet](https://www.nuget.org/packages/HarfBuzzSharp.NativeAssets.WebAssembly/8.3.1.3) |
