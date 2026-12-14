@@ -32,6 +32,16 @@ public class DictionaryTests
         bool Priority(string id)=>id.StartsWith("U0",StringComparison.Ordinal) ||
             id.StartsWith("P0",StringComparison.Ordinal) && id[2] is >= 'A' and <= 'D';
         foreach (var row in all.Where(r=>Priority((string)r["id"]!))) Assert.True((bool)row["manual_review"]!);
+        foreach(var row in all)
+        {
+            string id=(string)row["id"]!, en=(string)row["en"]!, ru=(string)row["ru"]!;
+            if (Regex.IsMatch(id,"^(B|C|U3|P0E|P2[C-E])") ||
+                Regex.IsMatch(en,"Hybrid/EV|Charger|Drive Motor|Inverter|Contactor|High Voltage|Interlock|DC/DC",RegexOptions.IgnoreCase))
+                Assert.True((bool)row["manual_review"]!,id);
+            Assert.False(ru.Count(c=>c==',')>=4 || Regex.IsMatch(ru,"^[A-Z],|Драйвер,|мощность, окно|дифференциал, давление"),id);
+            if (en.Contains("A/C Clutch",StringComparison.OrdinalIgnoreCase))
+                Assert.Contains("муфт",ru,StringComparison.OrdinalIgnoreCase);
+        }
         var book = new DtcBook(data);
         var pending = all.First(r => !(bool)r["manual_review"]!);
         var code = DtcBook.Hex((string)pending["id"]! + "-00");
