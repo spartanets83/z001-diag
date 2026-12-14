@@ -2,7 +2,11 @@ using System.Text.Json.Nodes;
 
 namespace Z001Diag.Core;
 
-public record Description(string? Text,string? Failure,string Source,string Confidence,bool Machine);
+public record Description(string? Text,string? Failure,string Source,string Confidence,bool Machine)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Original { get; init; }
+}
 public record DomainSummary(string Domain,string[] Responded,string[] Silent,string[] Lost);
 
 public sealed class DtcBook(Catalog data)
@@ -33,7 +37,10 @@ public sealed class DtcBook(Catalog data)
             ??data.Find("categories",sae[..1]);
         var failure=data.Find("ftb","code-"+sae[6..]);
         return new((string?)row?[lang],(string?)failure?[lang],(string?)row?["source"]??"",
-            (string?)row?["status"]??"unknown",(bool?)row?["machine_translated"]==true);
+            (string?)row?["status"]??"unknown",(bool?)row?["machine_translated"]==true)
+        {
+            Original = russian && (bool?)row?["manual_review"] == false ? (string?)row["en"] : null
+        };
     }
 
     public DomainSummary[] Domains(IEnumerable<Module> modules,IEnumerable<(string Address,string Code)> codes)

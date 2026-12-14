@@ -25,35 +25,18 @@ public class DictionaryTests
         Assert.Equal(1,(int)data.Get("p4-lengths","1001-6049")["length"]!);
     }
     [Fact]
-    public void E11TranslationSample()
+    public void TranslationReviewAndOriginal()
     {
         var data=new Catalog();
-        var random=new Random(623657);
-        var all=data.Rows("generic").OrderBy(r=>(string)r["id"]!,StringComparer.Ordinal)
-            .OrderBy(_=>random.Next()).ToList();
+        var all=data.Rows("generic");
         bool Priority(string id)=>id.StartsWith("U0",StringComparison.Ordinal) ||
             id.StartsWith("P0",StringComparison.Ordinal) && id[2] is >= 'A' and <= 'D';
         foreach (var row in all.Where(r=>Priority((string)r["id"]!))) Assert.True((bool)row["manual_review"]!);
-        var lines=new List<string>{"# OBDex · 9ba1ffa · выборка 623657","",
-            "Все строки имеют machine_translated: true. Поле manual_review отмечает дополнительную проверку Codex."};
-        var seen=new HashSet<string>();
-        void Sample(string title,bool priority,int count)
-        {
-            lines.AddRange(["","## "+title,"","| Код | English | Русский | Проверка |","|---|---|---|---|"]);
-            int before=seen.Count;
-            foreach (var r in all)
-            {
-                string id=(string)r["id"]!;
-                if (priority && !Priority(id) || !seen.Add(id)) continue;
-                string Cell(string field)=>((string)r[field]!).Replace("|","&#124;").Replace("\n"," ");
-                lines.Add($"| {id} | {Cell("en")} | {Cell("ru")} | manual_review: {r["manual_review"]!.ToJsonString()} |");
-                if (seen.Count-before==count) break;
-            }
-            Assert.Equal(count,seen.Count-before);
-        }
-        Sample("100 из всей базы",false,100);
-        Sample("30 из P0A00–P0DFF и U0xxx",true,30);
-        if (Environment.GetEnvironmentVariable("Z001_TRANSLATION_SAMPLE") is string file)
-            File.WriteAllLines(file,lines);
+        var book = new DtcBook(data);
+        var pending = all.First(r => !(bool)r["manual_review"]!);
+        var code = DtcBook.Hex((string)pending["id"]! + "-00");
+        Assert.Equal((string)pending["en"]!, book.Describe(code,true).Original);
+        Assert.Null(book.Describe(code,false).Original);
+        Assert.Null(book.Describe("0AA600",true).Original);
     }
 }

@@ -1,243 +1,243 @@
 - id: "B0001"
   code: "B0001"
   en: "Driver Frontal Stage 1 Deployment Control"
-  ru: "Фронтальная подушка водителя, ступень 1, управление срабатыванием"
+  ru: "Управление срабатыванием фронтальной подушки водителя, ступень 1"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0002"
   code: "B0002"
   en: "Driver Frontal Stage 2 Deployment Control"
-  ru: "Фронтальная подушка водителя, ступень 2, управление срабатыванием"
+  ru: "Управление срабатыванием фронтальной подушки водителя, ступень 2"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0003"
   code: "B0003"
   en: "Driver Frontal Stage 3 Deployment Control"
-  ru: "Фронтальная подушка водителя, ступень 3, управление срабатыванием"
+  ru: "Управление срабатыванием фронтальной подушки водителя, ступень 3"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0004"
   code: "B0004"
   en: "Driver Knee Bolster Deployment Control"
-  ru: "Коленный упор водителя, управление срабатыванием"
+  ru: "Управление срабатыванием коленного упора водителя"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0005"
   code: "B0005"
   en: "Collapsible Steering Column Deployment Control"
-  ru: "Складная, рулевое управление, колонка, управление срабатыванием"
+  ru: "Управление складыванием рулевой колонки"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0006"
   code: "B0006"
   en: "Driver Frontal Deployment Loop Short to Ground"
-  ru: "Драйвер, фронтальный, срабатывание, контур — замыкание на массу"
+  ru: "Замыкание на массу контура срабатывания фронтальной подушки водителя"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0007"
   code: "B0007"
   en: "Driver Frontal Deployment Loop Short to Battery"
-  ru: "Драйвер, фронтальный, срабатывание, контур — замыкание на плюс"
+  ru: "Замыкание на плюс контура срабатывания фронтальной подушки водителя"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0010"
   code: "B0010"
   en: "Passenger Frontal Stage 1 Deployment Control"
-  ru: "Фронтальная подушка пассажира, ступень 1, управление срабатыванием"
+  ru: "Управление срабатыванием фронтальной подушки пассажира, ступень 1"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0011"
   code: "B0011"
   en: "Passenger Frontal Stage 2 Deployment Control"
-  ru: "Фронтальная подушка пассажира, ступень 2, управление срабатыванием"
+  ru: "Управление срабатыванием фронтальной подушки пассажира, ступень 2"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0012"
   code: "B0012"
   en: "Passenger Frontal Stage 3 Deployment Control"
-  ru: "Фронтальная подушка пассажира, ступень 3, управление срабатыванием"
+  ru: "Управление срабатыванием фронтальной подушки пассажира, ступень 3"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0013"
   code: "B0013"
   en: "Passenger Knee Bolster Deployment Control"
-  ru: "Пассажир, коленный упор, управление срабатыванием"
+  ru: "Управление срабатыванием коленного упора пассажира"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0014"
   code: "B0014"
   en: "Driver Knee Airbag Deployment Control"
-  ru: "Коленная подушка водителя, подушка безопасности, управление срабатыванием"
+  ru: "Управление срабатыванием коленной подушки водителя"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0015"
   code: "B0015"
   en: "Passenger Knee Airbag Deployment Control"
-  ru: "Пассажир, колено, подушка безопасности, управление срабатыванием"
+  ru: "Управление срабатыванием коленной подушки пассажира"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0016"
   code: "B0016"
   en: "Right Front/Passenger Frontal Deployment Loop Short to Ground"
-  ru: "Справа, передний или пассажирский, фронтальный, срабатывание, контур — замыкание на массу"
+  ru: "Замыкание на массу контура срабатывания фронтальной подушки правого переднего пассажира"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0017"
   code: "B0017"
   en: "Right Front/Passenger Frontal Deployment Loop Short to Battery"
-  ru: "Справа, передний или пассажирский, фронтальный, срабатывание, контур — замыкание на плюс"
+  ru: "Замыкание на плюс контура срабатывания фронтальной подушки правого переднего пассажира"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0018"
   code: "B0018"
   en: "Center Frontal Stage 1 Deployment Control"
-  ru: "Центр, фронтальная ступень 1, управление срабатыванием"
+  ru: "Управление срабатыванием фронтальной подушки центрального места, ступень 1"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0019"
   code: "B0019"
   en: "Center Frontal Stage 2 Deployment Control"
-  ru: "Центр, фронтальная ступень 2, управление срабатыванием"
+  ru: "Управление срабатыванием фронтальной подушки центрального места, ступень 2"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B001A"
   code: "B001A"
   en: "Center Frontal Stage 3 Deployment Control"
-  ru: "Центр, фронтальная ступень 3, управление срабатыванием"
+  ru: "Управление срабатыванием фронтальной подушки центрального места, ступень 3"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0020"
   code: "B0020"
   en: "Left Side Airbag Deployment Control"
-  ru: "Слева, боковой, подушка безопасности, управление срабатыванием"
+  ru: "Управление срабатыванием левой боковой подушки безопасности"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0021"
   code: "B0021"
   en: "Left Curtain Deployment Control 1"
-  ru: "Слева, шторка безопасности, управление срабатыванием 1"
+  ru: "Управление срабатыванием левой шторки безопасности 1"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0022"
   code: "B0022"
   en: "Left Curtain Deployment Control 2"
-  ru: "Слева, шторка безопасности, управление срабатыванием 2"
+  ru: "Управление срабатыванием левой шторки безопасности 2"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0023"
   code: "B0023"
   en: "Left Side Deployment Stage 1 Loop Short to Ground"
-  ru: "Срабатывание левой боковой системы защиты, ступень 1, контур — замыкание на массу"
+  ru: "Замыкание на массу контура срабатывания ступени 1 левой боковой системы защиты"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0024"
   code: "B0024"
   en: "Right Side Deployment Control"
-  ru: "Срабатывание правой боковой системы защиты, управление"
+  ru: "Управление срабатыванием правой боковой системы защиты"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0025"
   code: "B0025"
   en: "Left Side Deployment Stage 2 Control"
-  ru: "Срабатывание левой боковой системы защиты, ступень 2, управление"
+  ru: "Управление срабатыванием ступени 2 левой боковой системы защиты"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0026"
   code: "B0026"
   en: "Left Side Deployment Stage 2 Loop Open"
-  ru: "Срабатывание левой боковой системы защиты, ступень 2, контур — обрыв"
+  ru: "Обрыв контура срабатывания ступени 2 левой боковой системы защиты"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0028"
   code: "B0028"
   en: "Right Side Airbag Deployment Control"
-  ru: "Справа, боковой, подушка безопасности, управление срабатыванием"
+  ru: "Управление срабатыванием правой боковой подушки безопасности"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0029"
   code: "B0029"
   en: "Right Curtain Deployment Control 1"
-  ru: "Справа, шторка безопасности, управление срабатыванием 1"
+  ru: "Управление срабатыванием правой шторки безопасности 1"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B002A"
   code: "B002A"
   en: "Right Curtain Deployment Control 2"
-  ru: "Справа, шторка безопасности, управление срабатыванием 2"
+  ru: "Управление срабатыванием правой шторки безопасности 2"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0030"
   code: "B0030"
   en: "Second Row Left Side Airbag Deployment Control"
-  ru: "Второй ряд, слева, боковой, подушка безопасности, управление срабатыванием"
+  ru: "Управление срабатыванием левой боковой подушки второго ряда"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0031"
   code: "B0031"
   en: "Second Row Left Frontal Stage 1 Deployment Control"
-  ru: "Второй ряд, слева, фронтальная ступень 1, управление срабатыванием"
+  ru: "Управление срабатыванием левой фронтальной подушки второго ряда, ступень 1"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0032"
   code: "B0032"
   en: "Second Row Left Frontal Stage 2 Deployment Control"
@@ -1753,11 +1753,11 @@
 - id: "B0175"
   code: "B0175"
   en: "HVAC Recirculation Door Performance"
-  ru: "HVAC, рециркуляция, дверь — нарушение работы"
+  ru: "Нарушение работы заслонки рециркуляции воздуха"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0181"
   code: "B0181"
   en: "Front Blower Motor Circuit Low"
@@ -2249,11 +2249,11 @@
 - id: "B0500"
   code: "B0500"
   en: "Driver Power Window Circuit Malfunction"
-  ru: "Драйвер, мощность, окно, цепь, неисправность"
+  ru: "Неисправность цепи электростеклоподъёмника водителя"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0501"
   code: "B0501"
   en: "Passenger Power Window Circuit Malfunction"
@@ -2281,11 +2281,11 @@
 - id: "B0510"
   code: "B0510"
   en: "Driver Door Open Switch"
-  ru: "Драйвер, дверь, обрыв, выключатель"
+  ru: "Выключатель индикации открытой двери водителя"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "B0520"
   code: "B0520"
   en: "Passenger Door Open Switch"
@@ -3609,11 +3609,11 @@
 - id: "C0156"
   code: "C0156"
   en: "Right Front ABS Outlet Solenoid Circuit"
-  ru: "Справа, спереди, ABS, выход, электромагнитный клапан — цепь"
+  ru: "Цепь электромагнита выпускного клапана ABS правого переднего колеса"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "C0158"
   code: "C0158"
   en: "Left Rear ABS Inlet Solenoid Circuit Malfunction"
@@ -7161,11 +7161,11 @@
 - id: "C066C"
   code: "C066C"
   en: "Right Rear Wheel Speed Sensor B Incorrect Component Installed"
-  ru: "Справа, датчик частоты вращения заднего колеса B, неверное значение, компонент установлен"
+  ru: "Установлен неподходящий датчик B скорости правого заднего колеса"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "C066D"
   code: "C066D"
   en: "Service/Park Brake Chamber Pressure Sensor"
@@ -7433,11 +7433,11 @@
 - id: "C0852"
   code: "C0852"
   en: "Active Damping Control Rear Left"
-  ru: "Активный, демпфирование, управление, сзади, слева"
+  ru: "Управление активным демпфированием левого заднего амортизатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "C0853"
   code: "C0853"
   en: "Active Damping Control Rear Right"
@@ -7673,11 +7673,11 @@
 - id: "P000B"
   code: "P000B"
   en: "B Camshaft Position Slow Response Bank 1"
-  ru: "B, положение распредвала, медленный отклик, ряд 1"
+  ru: "Замедленная реакция на изменение положения распредвала B ряда 1"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P000C"
   code: "P000C"
   en: "A Camshaft Position Slow Response Bank 2"
@@ -17145,11 +17145,11 @@
 - id: "P04AE"
   code: "P04AE"
   en: "EVAP System Purge Control Valve B Performance/Stuck Open"
-  ru: "Система EVAP, клапан управления продувкой B, нарушение работы или заклинивание — обрыв"
+  ru: "Нарушение работы клапана B управления продувкой адсорбера или заклинивание в открытом положении"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P04AF"
   code: "P04AF"
   en: "EVAP System Purge Control Valve B Stuck Closed"
@@ -46025,11 +46025,11 @@
 - id: "P244B"
   code: "P244B"
   en: "Diesel Particulate Filter Differential Pressure Too High (Bank 1)"
-  ru: "Дизель, сажевый фильтр, дифференциал, давление, слишком высокий уровень (ряд 1)"
+  ru: "Слишком большой перепад давления на сажевом фильтре дизельного двигателя (ряд 1)"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P244C"
   code: "P244C"
   en: "Exhaust Temperature Too Low For Particulate Filter Regeneration (Bank 1)"
@@ -61593,11 +61593,11 @@
 - id: "P2CFC"
   code: "P2CFC"
   en: "A/C Clutch Control Circuit"
-  ru: "Кондиционер, сцепление, управление — цепь"
+  ru: "Цепь управления муфтой компрессора кондиционера"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2CFD"
   code: "P2CFD"
   en: "A/C Clutch Control Circuit Low"

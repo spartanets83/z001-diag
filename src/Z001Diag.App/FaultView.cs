@@ -120,6 +120,7 @@ public sealed partial class Shell
             Label(desc.Text??T("noDescription"),17,Ink,true),
             Label(source+" · "+T(desc.Confidence)+(desc.Machine?" · "+T("machine"):""),12,Sub),
             Label("FTB "+fault.Code[4..]+" · "+(desc.Failure??T("noDescription")),14,Ink));
+        if (desc.Original is string original) card.Children.Insert(2, Label(original, 14, Sub));
         card.Spacing=8;
         var record=check.Details.Find(d=>d.Address==fault.Address && d.Code==fault.Code);
         if (vm.Online && !vm.Working) card.Children.Add(Command("details",vm.DetailCommand,fault,true));
