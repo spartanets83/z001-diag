@@ -128,12 +128,12 @@ public sealed class Vehicle : IDiagChannel
                     var lab = model["lab"]!;
                     if (name == (string)lab["module"]! && did == (string?)lab["drop"])
                     {
-                        offline[address]=clock.GetUtcNow().AddSeconds((int)model["drop_seconds"]!);
+                        offline[address]=clock.GetUtcNow().AddSeconds((int)lab["recovery"]!);
                         return null;
                     }
                     if (name == (string)lab["module"]! && did == (string)lab["extended"]! &&
                         extended.GetValueOrDefault(address) <= clock.GetUtcNow()) return [0x7f,sid,0x7e];
-                    string? value = Timeline?.Get(address,did)
+                    string? value = (name == "BECM" && (string?)model["signals"]![did] == "groups" ? "groups" : Timeline?.Get(address,did))
                         ?? (name == (string)lab["module"]! ? (string?)lab["values"]![did] : null)
                         ?? (LowVoltage ? (string?)model["low"]![did] : null)
                         ?? (string?)model["by_module"]![name]?[did] ?? (string?)model["extra"]![did] ?? (string?)model["common"]![did] ?? (name == "BECM" ? (string?)model["signals"]![did] : null);

@@ -35,7 +35,7 @@ public sealed class SimulatorTests
         var token = lifetime.Token;
         var data = new Catalog();
         var car = new Vehicle(data, "zeekr001-2024");
-        var endpoint = new IPEndPoint(IPAddress.Loopback, 39185);
+        var endpoint = new IPEndPoint(IPAddress.Loopback, TestPorts.Get(39185));
         var server = new Server(endpoint, car, new(Announce: true, AnswerFirst: true, Pending: 2, DelayMin: 0, DelayMax: 0));
         var running = server.RunAsync(token);
         string root = Environment.GetEnvironmentVariable("Z001_TRACE_DIR") ?? Path.GetTempPath();

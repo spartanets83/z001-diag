@@ -14,6 +14,32 @@ public sealed partial class Workspace
     internal bool ResearchExtended;
     internal List<Survey> Surveys=[];
     internal string? FindingsFile;
+    internal string? CorrelationResult;
+    public async Task Correlate(string first,string second)
+    {
+        if (Working || (Session==null && Opened==null) || first==second) return;
+        var id=Session?.Id??Opened!.Value;
+        try
+        {
+            var coefficient=await Task.Run(() =>
+            {
+                using var db=Library.Open(id);
+                Dictionary<long,double> a=[],b=[];
+                foreach(var row in db.Samples())
+                {
+                    if (row.Status!="Value" || (row.Parameter!=first && row.Parameter!=second) ||
+                        !double.TryParse(row.Value,NumberStyles.Float,CultureInfo.InvariantCulture,out double value)) continue;
+                    // Align simultaneous channels by UTC second, retaining the latest reading in each bin.
+                    var dest=row.Parameter==first?a:b;
+                    dest[row.At.Ticks/TimeSpan.TicksPerSecond]=value;
+                }
+                return Formula.Correlation(a,b);
+            });
+            CorrelationResult=coefficient.HasValue?$"{first} · {second}    r = {coefficient:F4}":Text("noMatches");
+            Changed?.Invoke();
+        }
+        catch(Exception ex){Error(ex);}
+    }
     private string ResearchFile => Path.Combine(Paths.Config,"survey.json");
     internal void ResumePlan()
     {
@@ -78,9 +104,13 @@ public sealed partial class Shell
     private string address="",ranges="",neighbor="",expected="",description="",unit="";
     private bool cautious=true;
     private Probe? candidate;
+    private int resultOffset;
+    private int firstSeries,secondSeries=1;
+    private string offsetInput="";
     private Control ResearchView()
     {
         var plan=vm.Plan;
+        if (plan!=null && resultOffset>=plan.Results.Count) resultOffset=0;
         var pane=Column(Label(T("researchAdvice"),15,Sub,true));
         if (vm.Link?.Moving==true) return Box(Label(T("driveWarning")));
         if (!vm.Working)
@@ -120,12 +150,22 @@ public sealed partial class Shell
             if (candidate is { Did:ushort did } found && found.State=="responded")
             {
                 var bytes=Convert.FromHexString(found.Raw[6..]);
+                var history=vm.Surveys.Select(s=>s.Results.FirstOrDefault(r=>r.Address==found.Address && r.Did==found.Did))
+                    .Where(r=>r is {State:"responded"}).Select(r=>Convert.FromHexString(r!.Raw[6..])).ToList();
+                if (history.Count>=2)
+                {
+                    var changed=Formula.Changes(history[^2],history[^1]);
+                    pane.Children.Add(Label(T("changedBytes")+" "+string.Join(", ",changed)));
+                    if (history.Count==3)
+                        pane.Children.Add(Label(T("blinking")+" "+string.Join(", ",Formula.Changes(history[0],history[1],history[2]))));
+                }
                 var possible=Column();
                 void Find()
                 {
                     possible.Children.Clear();
                     if (!decimal.TryParse(expected.Replace(',','.'),NumberStyles.Float,CultureInfo.InvariantCulture,out var number)) return;
-                    foreach(var f in Formula.Find(bytes,number).Take(20))
+                    decimal.TryParse(offsetInput.Replace(',','.'),NumberStyles.Float,CultureInfo.InvariantCulture,out var offset);
+                    foreach(var f in Formula.Find(bytes,number,offset).Take(20))
                     {
                         void Save(bool share)
                         {
@@ -148,7 +188,7 @@ public sealed partial class Shell
                     }
                 }
                 pane.Children.Add(Row(Label($"{did:X4} · {found.Raw}"),Input("expected",expected,v=>expected=v,150),
-                    Input("description",description,v=>description=v,220),Input("unit",unit,v=>unit=v,100),ActionButton(T("findValue"),Find)));
+                    Input("offset",offsetInput,v=>offsetInput=v,115),Input("description",description,v=>description=v,180),Input("unit",unit,v=>unit=v,100),ActionButton(T("findValue"),Find)));
                 pane.Children.Add(possible);
                 if (vm.FindingsFile!=null) pane.Children.Add(Label(vm.FindingsFile));
             }
@@ -158,14 +198,35 @@ public sealed partial class Shell
         {
             pane.Children.Add(Label($"{plan.Results.Count} / {plan.Items.Length}",18,Accent,true));
             var rows=Column();
-            foreach(var item in plan.Results.TakeLast(100).Reverse())
+            if (plan.Results.Count>100)
+                pane.Children.Add(Row(ActionButton("‹",()=>{resultOffset=Math.Max(0,resultOffset-100);RenderPage();}),
+                    Label($"{resultOffset+1}–{Math.Min(resultOffset+100,plan.Results.Count)}"),
+                    ActionButton("›",()=>{if(resultOffset+100<plan.Results.Count) resultOffset+=100;RenderPage();})));
+            if (plan.Addresses)
+            {
+                var known=vm.Modules.Where(m=>m.Responded).Select(m=>Connection.Hex(m.Address)).ToHashSet();
+                var changes=plan.Results.Where(r=>known.Contains(r.Address)!=(r.State=="responded"));
+                pane.Children.Add(Label(string.Join("  ",changes.Select(r=>(r.State=="responded"?"+":"−")+r.Address.ToString("X4"))),14,Accent,true));
+            }
+            foreach(var item in plan.Results.AsEnumerable().Reverse().Skip(resultOffset).Take(100))
             {
                 string state=item.State.StartsWith("NRC",StringComparison.Ordinal)?item.State:T(item.State);
-                rows.Children.Add(ActionButton($"{item.Address:X4}  {item.Did:X4}   {state}   {item.Raw}   {item.Scaling}",()=>{
+                string recovery=item.Recovery is double seconds ? $" · {T("recovered")} {seconds:F1} s" : "";
+                int length=Math.Max(0,item.Raw.Length/2-3);
+                rows.Children.Add(ActionButton($"{item.Address:X4}  {item.Did:X4}   {state}   {length} B   {item.Raw}   {item.Scaling}{recovery}",()=>{
                     candidate=item; RenderPage();
                 }));
             }
             pane.Children.Add(new ScrollViewer {Content=rows,Height=245});
+        }
+        if (!vm.Working && (vm.Session!=null || vm.Opened!=null))
+        {
+            var series=Parameter.List(vm.Data,vm.Demo);
+            var names=series.Select(p=>p.Name(vm.Settings.Russian)).ToArray();
+            pane.Children.Add(Row(Select(names,firstSeries,i=>firstSeries=i,265),
+                Select(names,secondSeries,i=>secondSeries=i,265),
+                ActionButton(T("correlate"),async ()=>await vm.Correlate(series[firstSeries].Id,series[secondSeries].Id))));
+            if(vm.CorrelationResult!=null) pane.Children.Add(Label(vm.CorrelationResult));
         }
         if(vm.Difference is {} diff)
             foreach(var code in diff.Appeared) pane.Children.Add(Label($"+ {code.Module} {code.Sae}",15,Accent,true));

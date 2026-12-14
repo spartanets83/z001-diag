@@ -26,9 +26,10 @@ public sealed class LiveTests
         var token=lifetime.Token;
         var root=Directory.CreateTempSubdirectory();
         var paths=new Locations(root.FullName,Path.Combine(root.FullName,"sessions"),true);
-        var vm=new Workspace(paths,39195);
+        int port=Environment.GetEnvironmentVariable("Z001_E13")==null?TestPorts.Get(39195):TestPorts.Get(39192);
+        var vm=new Workspace(paths,port);
         var car=new Vehicle(vm.Data,"zeekr001-2024") { Timeline=new Timeline(vm.Data,"parked") };
-        var server=new Server(new(IPAddress.Loopback,39195),car,new(Announce:true,DelayMin:0,DelayMax:0));
+        var server=new Server(new(IPAddress.Loopback,port),car,new(Announce:true,DelayMin:0,DelayMax:0));
         ConcurrentQueue<(double Seconds,string Uds)> requests=[];
         var timer=Stopwatch.StartNew();
         var truth=new ConcurrentDictionary<string,ConcurrentBag<string>>();
@@ -81,7 +82,20 @@ public sealed class LiveTests
                 Assert.Equal(Convert.ToString(decoded.Value,CultureInfo.InvariantCulture),s.Value);
             }
             await vm.Export();
-            Assert.Equal(samples.Length+1,File.ReadLines(vm.Exported!).Count());
+            var csv=File.ReadAllLines(vm.Exported!);
+            Assert.Equal(samples.Length+1,csv.Length);
+            for(int i=0;i<samples.Length;i++)
+            {
+                var s=samples[i];
+                Assert.Equal($"{s.At:O},{s.Milliseconds},\"{s.Parameter}\",\"{s.Value}\",\"{s.Unit}\",\"{s.Raw}\",\"{s.Status}\"",csv[i+1]);
+            }
+            var newest=samples.Max(x=>x.At);
+            foreach(var group in samples.GroupBy(x=>x.Parameter))
+            {
+                Assert.True(group.Count()>10);
+                var period=(group.Last().At-group.First().At)/(group.Count()-1);
+                Assert.True(newest-group.Last().At < 3*period);
+            }
             var times=requests.Select(x=>x.Seconds).ToArray();
             for(int i=30;i<times.Length;i++) Assert.True(times[i]-times[i-30]>=1,$"31 requests in {times[i]-times[i-30]}s at {i}");
             Assert.True(fps>=10,$"{fps} fps");
@@ -107,6 +121,10 @@ public sealed class LiveTests
                         Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
                 }
             }
+            var trace=new TraceFile(vm.TracePath!);
+            Assert.Empty(trace.Audit(vm.Data.Hazards,vm.Data.DriveSafe));
+            if (Environment.GetEnvironmentVariable("Z001_TRACE_DIR") is string traces)
+                File.Copy(vm.TracePath!,Path.Combine(traces,"live.jsonl"));
             if (report!=null) File.WriteAllText(report,$"{duration}s · {samples.Length} samples · {fps:F2} fps · {worst:F1} ms");
         }
         finally

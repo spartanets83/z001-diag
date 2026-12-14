@@ -3,8 +3,56 @@
   status: "experimental"
   drive_safe: ["hv_soc", "vddm_speed", "low_volt_rail", "pack_voltage", "pack_current"]
   battery: ["hv_soc", "cell_soc_avg", "cell_max_v", "cell_min_v", "pack_current", "pack_voltage"]
-  charge: ["charging_flag", "charge_state", "charge_power_limit_kw", "charge_counter"]
+  charge: ["charging_flag", "charge_state", "charge_power_limit_kw", "charge_counter", "ac_charge_power", "charger_dc_voltage", "pilot_duty"]
   supply: ["low_volt_rail", "low_volt_rail_bms", "supply_v_dd02"]
   drive: ["front_drive_engaged", "motor_speed_front", "motor_speed_rear", "pack_current"]
   chassis: ["vddm_speed", "wheel_speed_1", "wheel_speed_2", "wheel_speed_3", "wheel_speed_4"]
-  climate: ["outside_temp_becm"]
+  climate: ["outside_temp_becm", "cdd_level_ee06", "cdd_level_fd40"]
+  sections:
+    battery: ["hv_soc", "cell_soc_avg", "cell_soc_max", "cell_soc_min", "charge_counter", "discharge_counter", "pack_current", "pack_voltage", "cell_v_mean", "cell_max_index", "cell_max_v", "cell_min_index", "cell_min_v", "charge_power_limit_kw", "discharge_power_limit_kw", "cell_group_voltages", "pack_temperatures"]
+    charge: ["charging_flag", "charging_flag_copy", "ac_charging_nonzero_49dd", "last_charge_avg_power", "last_charge_energy", "charge_energy_counter", "charge_cable_lock", "inlet_leds", "charge_state", "ac_charge_power", "charger_dc_voltage", "ac_supply_voltage", "pilot_duty", "pilot_duty_1656", "pilot_level", "pilot_frequency", "charge_current_ee17", "charge_current_ee19"]
+    supply: ["low_volt_rail_bms", "low_volt_rail", "bscm_supply_v", "srs_supply_v", "supply_v_1212", "supply_v_dd02", "supply_v_dd02_tenths"]
+    drive: ["motor_speed_front", "motor_speed_rear", "front_drive_engaged", "drive_mode", "front_motor_speed_1631", "rear_motor_speed_1637", "rear_speed_scaled_1631", "rear_speed_scaled_1637"]
+    chassis: ["vddm_speed", "vehicle_speed", "obd_speed_bscm", "wheel_speed_1", "wheel_speed_2", "wheel_speed_3", "wheel_speed_4", "long_accel_vddm", "long_accel_bscm", "obd_speed_1675", "speed_ms_sum", "vehicle_speed_1675", "wheel_speed_1675_2", "wheel_speed_1675_3", "wheel_speed_1675_4"]
+    climate: ["cdd_level_ee06", "cdd_level_fd40", "cdd_level_ee09", "outside_temp_becm"]
+    body: ["power_mode", "odometer"]
+  labels:
+    "charging_flag_copy": "Признак зарядки, вторая копия с задержкой"
+    "ac_charging_nonzero_49dd": "Ненулевое значение при зарядке AC, смысл неизвестен"
+    "last_charge_avg_power": "Средняя мощность последней зарядки"
+    "last_charge_energy": "Энергия последней зарядки"
+    "cdd_level_ee06": "Меняется при включении климата, смысл неизвестен"
+    "cdd_level_fd40": "Повторяет 1650 EE06, смысл неизвестен"
+    "cdd_level_ee09": "Меняется вместе с 1650 EE06, смысл неизвестен"
+    "inlet_leds": "Индикаторы зарядного разъёма"
+    "obd_speed_bscm": "Скорость автомобиля (OBD PID 0D)"
+    "bscm_supply_v": "Напряжение питания блока (OBD PID 42)"
+    "wheel_speed_1": "Скорость левого переднего колеса"
+    "wheel_speed_2": "Скорость правого переднего колеса"
+    "wheel_speed_3": "Скорость левого заднего колеса"
+    "wheel_speed_4": "Скорость правого заднего колеса"
+    "motor_speed_front": "Обороты переднего двигателя, единица предварительная"
+    "motor_speed_rear": "Обороты заднего двигателя, единица предварительная"
+    "long_accel_vddm": "Продольное ускорение с учётом уклона"
+    "long_accel_bscm": "Продольное ускорение с учётом уклона и смещения"
+    "srs_supply_v": "Напряжение питания блока"
+    "front_drive_engaged": "Признак работы переднего привода"
+    "obd_speed_1675": "Скорость автомобиля (OBD PID 0D)"
+    "charger_dc_voltage": "Напряжение DC зарядного устройства"
+    "speed_ms_sum": "Скорость в целых м/с"
+    "vehicle_speed_1675": "Скорость левого переднего колеса"
+    "wheel_speed_1675_2": "Скорость правого переднего колеса"
+    "wheel_speed_1675_3": "Скорость левого заднего колеса"
+    "wheel_speed_1675_4": "Скорость правого заднего колеса"
+    "supply_v_1212": "Питание 12 В с шагом 0,25 В"
+    "ac_supply_voltage": "Напряжение питания AC при зарядке"
+    "pilot_duty_1656": "Коэффициент заполнения пилотного сигнала"
+    "pilot_frequency": "Предполагаемая частота пилотного сигнала"
+    "charge_current_ee17": "Ток, меняющийся с ограничением зарядной станции"
+    "charge_current_ee19": "Ток, близкий к току зарядки батареи"
+    "front_motor_speed_1631": "Частота вращения переднего двигателя"
+    "rear_motor_speed_1637": "Частота вращения заднего двигателя"
+    "rear_speed_scaled_1631": "Величина, пропорциональная оборотам заднего двигателя"
+    "rear_speed_scaled_1637": "Величина, пропорциональная оборотам заднего двигателя"
+    "supply_v_dd02": "Питание 12 В с шагом 0,25 В"
+    "supply_v_dd02_tenths": "Питание 12 В с шагом 0,1 В"

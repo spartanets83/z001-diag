@@ -17,3 +17,4 @@ captures/
 *.pcap
 *.pcapng
 local/
+/.stage-3-clean/

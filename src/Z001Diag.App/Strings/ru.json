@@ -222,5 +222,19 @@
   "description": "Описание",
   "unit": "Единица",
   "findValue": "Найти",
-  "skipped": "Пропущен"
+  "skipped": "Пропущен",
+  "section_battery": "Батарея",
+  "section_charge": "Зарядка AC/DC",
+  "section_supply": "12 В и DC-DC",
+  "section_drive": "Привод",
+  "section_chassis": "Шасси",
+  "section_climate": "Климат",
+  "section_body": "Кузов",
+  "section_other": "Прочее",
+  "confirmLive": "Стою в P, разрешаю сеанс 03",
+  "changedBytes": "Изменившиеся байты",
+  "blinking": "Мигающие байты",
+  "recovered": "Восстановление",
+  "correlate": "Корреляция по записи",
+  "offset": "Смещение"
 }

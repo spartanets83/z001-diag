@@ -142,6 +142,8 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         Working = true;
         Operation = "busy";
         Demo = demo;
+        Opened=null; Plan=null; Surveys.Clear(); CorrelationResult=null;
+        Drive=false; Exported=null; PageOffset=0; Updates.Clear();
         if (Warning is not ("invalid" or "unsafe")) Warning = "";
         Refusal = null;
         History.Clear();
@@ -156,7 +158,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
             if (demo)
             {
                 simulator = new();
-                var server = new Server(new(IPAddress.Loopback,13400),new Vehicle(Data,Model),
+                var server = new Server(new(IPAddress.Loopback,13400),new Vehicle(Data,Model){Timeline=new Timeline(Data,"parked")},
                     new(DelayMin:0,DelayMax:0));
                 running = server.RunAsync(simulator.Token);
                 if (running.IsCompleted) await running;
@@ -278,6 +280,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
             var header = db.Header();
             if (header.State is not ("complete" or "interrupted" or "partial")) throw new InvalidDataException();
             Opened=id; PageOffset=0;
+            Plan=null; Surveys.Clear(); CorrelationResult=null; Exported=null; Updates.Clear();
             SavedState = header.State; Warning = "";
             Check=CheckStorage.Load(db).FirstOrDefault();
             Difference=null;

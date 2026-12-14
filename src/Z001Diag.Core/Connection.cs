@@ -32,7 +32,7 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
     public GatewayAnnouncement? Announcement { get; private set; }
     public bool Connected => channel != null;
     public State Status { get; private set; } = new(null, null, null, null, false);
-    public bool Stop => Status.Volts < Safety.Stop || Status.Speed > 0;
+    public bool Stop => Status.Volts < Safety.Stop || Moving;
     public bool Idle => time.GetElapsedTime(touched).TotalSeconds >= Safety.Idle;
     public void Touch() => touched = time.GetTimestamp();
     public static ushort Hex(string s) => Convert.ToUInt16(s, 16);
@@ -92,8 +92,37 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
     public async Task<Reading> Signal(string name, CancellationToken token)
     {
         var row = data.Get("signals", name);
-        var result = await ReadAsync(Hex((string)row["modules"]![0]!), ReadRequest.Identifiers(Hex((string)row["did"]!)), token);
-        return Decoder.Decode(row, result.FirstOrDefault()?.Bytes is [0x62, _, _, ..] b ? b[3..] : null);
+        ushort target=Hex((string)row["modules"]![0]!);
+        ushort did=Hex((string)row["did"]!);
+        var result = await ReadAsync(target, ReadRequest.Identifiers(did), token);
+        var decoded=Decoder.Decode(row, result.FirstOrDefault()?.Bytes is [0x62, _, _, ..] b ? b[3..] : null);
+        await ObserveSafety(target,did,decoded);
+        return decoded;
+    }
+
+    internal async Task ObserveSafety(ushort target,ushort did,Reading reading)
+    {
+        if (reading is not {Status: ReadingStatus.Value,Value:decimal value}) return;
+        bool Match(string name)
+        {
+            var row=data.Get("signals",name);
+            return Hex((string)row["modules"]![0]!)==target && Hex((string)row["did"]!)==did;
+        }
+        if (Match("vddm_speed"))
+        {
+            bool wasMoving=Moving;
+            Status=Status with {Speed=value};
+            if (value>0 && !wasMoving)
+            {
+                Notify(Step.Moving);
+                if (extended.Count>0) await EndExtended();
+            }
+        }
+        if (Match("supply_v_dd02") || Match("low_volt_rail"))
+        {
+            Status=Status with {Volts=value};
+            if (value<Safety.Stop && extended.Count>0) await EndExtended();
+        }
     }
 
     public async Task Refresh(CancellationToken token)
@@ -111,14 +140,9 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
             (await Signal("low_volt_rail", token)).Value as decimal?;
         bool charging = volts < Safety.Warn && (await Signal("charge_state", token)).Value as string == "charging";
         var speed = (await Signal("vddm_speed", token)).Value as decimal?;
-        bool? park = data.Rows("signals").Any(x => (string?)x["id"] == "park")
+        bool? park = !Moving && data.Rows("signals").Any(x => (string?)x["id"] == "park")
             ? (await Signal("park", token)).Value?.ToString() == "P" : null;
         Status = new(power, volts, speed, park, charging);
-        if (speed > 0)
-        {
-            Notify(Step.Moving);
-            if (extended.Count > 0) await EndExtended();
-        }
         if (volts < Safety.Stop) Notify(Step.Stopped);
         else if (volts < Safety.Warn && !charging) Notify(Step.Low);
     }

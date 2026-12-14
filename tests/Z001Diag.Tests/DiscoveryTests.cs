@@ -13,8 +13,8 @@ public sealed class DiscoveryTests
     public async Task SilenceFallsBackToDirectBoundSocket()
     {
         var adapter = SelectedAdapter.Find(Local);
-        var discovery = new Discovery(adapter, Guard, 0xe80, 39183);
-        using var listener = new TcpListener(Local, 39183);
+        var discovery = new Discovery(adapter, Guard, 0xe80, TestPorts.Get(39183));
+        using var listener = new TcpListener(Local, TestPorts.Get(39183));
         listener.Start();
         int requests = 0;
         var started = System.Diagnostics.Stopwatch.StartNew();

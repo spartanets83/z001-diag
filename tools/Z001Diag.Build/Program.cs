@@ -17,7 +17,7 @@ try
             Directory.CreateDirectory(artifacts);
             Environment.SetEnvironmentVariable("Z001_E13",Path.GetFullPath(Path.Combine(artifacts,"E-13-full.md")));
             Run("restore", solution, "--locked-mode");
-            Run("test", solution, "--no-restore", "--filter", "FullyQualifiedName~E13Recording");
+            Run("test", solution, "--no-restore", "-c", "Release", "--filter", "FullyQualifiedName~E13Recording");
             break;
         case ["publish"]:
             Publish();

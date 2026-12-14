@@ -60,13 +60,13 @@ public sealed class ExchangeTests : IExchangeLog
 
     private async Task Run(Func<Socket, Task> gateway, Func<Task<DiagnosticChannel>, Task> test)
     {
-        using var listener = new TcpListener(Local, 39184);
+        using var listener = new TcpListener(Local, TestPorts.Get(39184));
         listener.Start();
         var token = TestContext.Current.CancellationToken;
         var path = Path.Combine(Environment.GetEnvironmentVariable("Z001_TRACE_DIR") ?? Path.GetTempPath(), Guid.NewGuid() + ".jsonl");
         using var recording = new TraceWriter(path, Local, Local, 0xe80, "exchange-test");
         trace = recording;
-        var opening = DiagnosticChannel.OpenAsync(new(SelectedAdapter.Find(Local), Guard, 0xe80, 39184),
+        var opening = DiagnosticChannel.OpenAsync(new(SelectedAdapter.Find(Local), Guard, 0xe80, TestPorts.Get(39184)),
             [Local], 0xe80, Guard, this, new(true), token);
         using var peer = await listener.AcceptSocketAsync(token);
         await Task.WhenAll(gateway(peer), test(opening)).WaitAsync(TimeSpan.FromSeconds(8), token);

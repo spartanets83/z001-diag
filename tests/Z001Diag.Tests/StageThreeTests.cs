@@ -40,7 +40,7 @@ public class StageThreeTests
         var token = lifetime.Token;
         var data = new Catalog();
         var car = new Vehicle(data,"zeekr001-2024");
-        var endpoint = new IPEndPoint(IPAddress.Loopback,39197);
+        var endpoint = new IPEndPoint(IPAddress.Loopback,TestPorts.Get(39197));
         var server = new Server(endpoint,car,new(Announce:true,DelayMin:0,DelayMax:0));
         ConcurrentQueue<(double Time, string Uds)> requests = [];
         var clock = Stopwatch.StartNew();
@@ -74,12 +74,23 @@ public class StageThreeTests
             Assert.Equal(15,requests.Count);
             foreach (var item in requests)
             {
-                var window = requests.Where(x=>x.Time>=item.Time && x.Time<item.Time+0.99).ToList();
+                var window = requests.Where(x=>x.Time>=item.Time && x.Time<item.Time+1.0).ToList();
                 Assert.True(window.Count<=10);
                 Assert.True(window.Count(x=>x.Uds==item.Uds)<=2);
             }
             await link.Driving(false);
             Assert.Equal("7F227E",Convert.ToHexString(Assert.Single(await link.ReadAsync(car.Gateway,hidden,token)).Bytes));
+            await link.BeginExtended(car.Gateway,true,true,token);
+            var tripClock=new TestClock();
+            car.Timeline=new Timeline(data,"trip",tripClock);
+            tripClock.Seconds=7;
+            await link.Refresh(token);
+            Assert.True(link.Moving);
+            Assert.Equal("1001",requests.Last().Uds);
+            await Assert.ThrowsAsync<GuardViolation>(()=>link.ReadAsync(0x1251,ReadRequest.Identifiers(0xd110),token));
+            tripClock.Seconds=25;
+            await link.Refresh(token);
+            Assert.False(link.Moving);
             await link.BeginExtended(car.Gateway,true,true,token);
             await link.DisposeAsync();
             Assert.Equal("1001",requests.Last().Uds);

@@ -29,7 +29,7 @@ public sealed class WireTests
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(4));
         var token = deadline.Token;
         ReadOnlyGuard guard = new([], _ => { });
-        var endpoint = new IPEndPoint(IPAddress.Loopback, 39181);
+        var endpoint = new IPEndPoint(IPAddress.Loopback, TestPorts.Get(39181));
         using var listener = new Socket(SocketType.Stream, ProtocolType.Tcp);
         listener.Bind(endpoint);
         listener.Listen(1);

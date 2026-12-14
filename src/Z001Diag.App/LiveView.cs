@@ -19,6 +19,8 @@ public sealed partial class Shell
     private Control LiveView()
     {
         var parameters=Parameter.List(vm.Data,vm.Demo);
+        if (vm.Selection.Count==0 && !vm.Working && vm.Opened==null)
+            vm.Selection.UnionWith(vm.Data.Get("live","demo")["battery"]!.AsArray().Select(id=>id!.ToString()));
         var selected=parameters.Where(p=>vm.Selection.Contains(p.Id)).ToList();
         var count=Label($"{selected.Count} / 40",14,Accent,true);
         var catalog=Column();
@@ -26,11 +28,17 @@ public sealed partial class Shell
         void Filter()
         {
             catalog.Children.Clear();
-            foreach (var p in parameters)
+            string? section=null;
+            foreach (var p in parameters.OrderBy(x=>x.Section).ThenBy(x=>x.Target))
             {
                 string description=$"{p.Name(vm.Settings.Russian)} · {p.Unit}\n{p.Target:X4} / {p.Did:X4} · {T(p.Row["status"]!.ToString())} · "+
                     (p.Extended?T("extended"):T("defaultSession"))+(p.DriveSafe?" · "+T("driveSafe"):"");
                 if (!description.Contains(search,StringComparison.OrdinalIgnoreCase)) continue;
+                if (section!=p.Section)
+                {
+                    catalog.Children.Add(Label(T("section_"+p.Section),14,Accent,true));
+                    section=p.Section;
+                }
                 var box = new CheckBox { Content=Label(description,12),IsChecked=vm.Selection.Contains(p.Id),
                     IsEnabled=vm.Monitor==null, MaxWidth=300 };
                 box.IsCheckedChanged+=(_,_)=>{
@@ -48,7 +56,9 @@ public sealed partial class Shell
             vm.Choose(i==6?"custom":vm.Presets[i]);
         },215);
         presets.IsEnabled=vm.Monitor==null;
-        var left=Column(Row(presets,count),filter,new ScrollViewer {Height=302,Content=catalog},
+        var confirm=new CheckBox { Content=T("confirmLive"),IsChecked=vm.ExtendedConsent,IsEnabled=!vm.Working };
+        confirm.IsCheckedChanged+=(_,_)=>vm.ExtendedConsent=vm.ConfirmPark=confirm.IsChecked==true;
+        var left=Column(Row(presets,count),filter,new ScrollViewer {Height=282,Content=catalog},confirm,
             ActionButton(T("saveSet"),()=>{vm.Settings.Custom=vm.Selection.ToArray();vm.Save();}));
         left.Width=310;
         var plot=new AvaPlot {Height=244,Name="LiveChart"};
@@ -71,14 +81,18 @@ public sealed partial class Shell
         axisA.SelectionChanged+=(_,_)=>Axes();
         axisB.SelectionChanged+=(_,_)=>Axes();
         var pending=new List<Sample>();
+        DateTime? origin=null;
         var status=Label("",13,Sub);
         if (vm.Monitor==null && !vm.Working) pending.AddRange(vm.Playback(vm.PageOffset));
         void Draw()
         {
-            while (vm.Updates.TryDequeue(out var item)) pending.Add(item);
+            if (vm.Monitor!=null)
+                while (vm.Updates.TryDequeue(out var item)) pending.Add(item);
             foreach (var s in pending)
             {
-                if (s.Status=="event") {plot.Plot.Add.VerticalLine(s.Milliseconds/1000d);continue;}
+                origin??=s.At;
+                double x=vm.Monitor==null?(s.At-origin.Value).TotalSeconds:s.Milliseconds/1000d;
+                if (s.Status=="event") {plot.Plot.Add.VerticalLine(x);continue;}
                 var parameter=parameters.FirstOrDefault(x=>x.Id==s.Parameter);
                 if (parameter==null) continue;
                 if (!rows.ContainsKey(s.Parameter))
@@ -106,12 +120,14 @@ public sealed partial class Shell
                         if (names.Count==2) axisB.SelectedIndex=1;
                     }
                     line=plot.Plot.Add.DataLogger();
+                    line.LegendText=parameter.Name(vm.Settings.Russian);
                     line.Axes.YAxis=axis;
                     line.ManageAxisLimits=false;
                     lines[s.Parameter]=line;
                     Axes();
                 }
-                line.Add(s.Milliseconds/1000d,(double)number);
+                if (line.Data.Coordinates.Count>=4096) line.Data.Coordinates.RemoveRange(0,512);
+                line.Add(x,(double)number);
             }
             if (pending.Count>0 && !manualZoom) plot.Plot.Axes.AutoScale();
             pending.Clear();
@@ -146,6 +162,8 @@ public sealed partial class Shell
             :Row(Command("stopLive",vm.ObserveCancelCommand),ActionButton(T("pauseLive"),()=>{
                 if(vm.Monitor!=null) vm.Monitor.Paused=!vm.Monitor.Paused;
             }),ActionButton(T("mark"),()=>Interlocked.Increment(ref vm.Marks)),drive);
+        if (vm.Difference is {} delta && delta.Appeared.Count>0)
+            actions.Children.Add(Label("+ "+string.Join(" ",delta.Appeared.Take(2).Select(c=>c.Sae)),13,Accent,true));
         var right=Column(actions,status,plot,Row(axisA,axisB,cursor,ActionButton(T("fit"),()=>{manualZoom=false;plot.Plot.Axes.AutoScale();plot.Refresh();})),
             Label(T("metrics"),12,Accent,true),new ScrollViewer{Height=150,Content=table});
         var grid=new Grid {ColumnDefinitions=new("320,16,*")};
@@ -153,7 +171,11 @@ public sealed partial class Shell
         grid.Children.Add(left);
         grid.Children.Add(right);
         void Update(object? sender,EventArgs args)=>Draw();
-        grid.AttachedToVisualTree+=(_,_)=>{plotTimer.Tick+=Update;plotTimer.Start();};
+        grid.AttachedToVisualTree+=(_,_)=>{
+            plotTimer.Tick+=Update;
+            if(vm.Monitor!=null) plotTimer.Start();
+            else Draw();
+        };
         grid.DetachedFromVisualTree+=(_,_)=>{plotTimer.Stop();plotTimer.Tick-=Update;};
         return grid;
     }

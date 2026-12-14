@@ -48,7 +48,8 @@ public sealed class LivePoll(Connection link)
                     refresh.Restart();
                 }
                 if (link.Status.Volts < link.Safety.Stop) throw new InvalidOperationException(nameof(Step.Stopped));
-                if (Paused || link.Moving && !group.All(p=>p.DriveSafe)) continue;
+                if (Paused || link.Moving && !group.All(p=>p.DriveSafe && !p.Extended)) continue;
+                if (group.Any(p=>p.Extended) && !link.HasExtended(group.Key.Target)) continue;
                 var replies = await link.ReadAsync(group.Key.Target,ReadRequest.Identifiers(group.Key.Did),token).ConfigureAwait(false);
                 var bytes = replies.FirstOrDefault()?.Bytes;
                 var at = DateTime.UtcNow;
@@ -57,6 +58,7 @@ public sealed class LivePoll(Connection link)
                 {
                     var reading = Decoder.Decode(p.Row,bytes is [0x62,_,_,..] ? bytes[3..] : null,
                         bytes is [0x7f,0x22,var code] ? code : null);
+                    await link.ObserveSafety(p.Target,p.Did,reading).ConfigureAwait(false);
                     receive(new(at,ms,p,reading));
                 }
             }

@@ -109,3 +109,37 @@
 | UI-02 | App/Workspace, Views, FaultView | StageTwoWindow | Е-11, Е-12 |
 | SIM-02 | Simulator/Vehicle, Server | ScenarioTests | Три модели |
 | PERF-02 | Core/Inspection | StageTwoWindow с Z001_PERF | Предварительный замер, цель этапа 6 не достигнута |
+
+## Этап 3 · проверка на локальных моделях
+
+| Требование | Реализация | Проверка | Статус этапа |
+|---|---|---|---|
+| REL-01 · З2-1 | Storage, upsert readings | StageOneTests | Сохранение порядка |
+| DATA-04 · З2-2 | data/dtc, App/FaultView, Cli | DictionaryTests | Оригинал для непроверенных строк. Доля смысловых ошибок требует выборочной приёмки |
+| CONN-04 · З2-3 | Protocols/DiagnosticChannel | PeriodicTests, StageOneTests | Замер в RELEASE_NOTES |
+| DTC-01 · З2-4 | Core, опрос 19 | DtcTests | 31 для необязательных списков |
+| DTC-06 · З2-4 | Core/Faults | CheckTests | Полнота по блокам |
+| UI-02 · З2-5 | App/FaultView | StageTwoWindow | Снимки |
+| DTC-08 · З2-6 | Storage/DtcNotes | BookTests | Блок и код |
+| LIVE-01 | Core/Parameter, App/LiveView | LiveTests | Каталог |
+| LIVE-02 | Core/Live, App/Monitor | LiveTests | Е-13 |
+| LIVE-03 | App/LiveView, Storage/Recording | LiveTests | Е-13 |
+| LIVE-04 | data/live.yaml, App/Monitor | LiveTests | Наборы |
+| LIVE-05 | Core/Connection, App/LiveView | StageThreeTests | Е-14, разрешённые пары только на стенде |
+| LIVE-06 | Core/Live, App/LiveView | LiveTests | Е-13 |
+| SAFE-03 | Core/Extended, Protocols | StageThreeTests, GuardTests | Е-16 |
+| SAFE-05 | Protocols, Core/Connection | LiveTests, StageThreeTests | Е-13, Е-14 |
+| RES-01 | Core/Research, App/ResearchView | ResearchTests | Е-15, loopback |
+| RES-02 | Core/Research | ResearchTests | Е-15 |
+| RES-03 | Core/Research, App/ResearchView | ResearchTests | Список и возобновление на стенде |
+| RES-04 | Core/Findings, App/ResearchView | ResearchTests | Формулы, изменения и корреляция |
+| RES-05 | Core/Findings | ResearchTests | Е-15 |
+| RES-06 | Protocols, Simulator/Vehicle | GuardTests, ResearchTests | Эхо DID |
+| RES-07 | Core/Research | ResearchTests, StageThreeTests | Е-14, Е-15 |
+| DTC-09 | App/Monitor, App/ResearchView | LiveTests, ResearchTests | Сравнение при безопасных условиях |
+| DATA-06 | Core/Findings, Catalog | ResearchTests | experimental |
+| GEN-07 | Core/Findings | ResearchTests | Фильтрация экспортируемого примера |
+| SIM-03 | Simulator/Timeline, Server | StageThreeTests | Базовые сценарии |
+| PERF-03 | App/LiveView | LiveTests | Avalonia.Headless |
+| TEST-03 | tests, TestPorts | build check | Снимки двух языков, тем и разрешений |
+| TEST-04 | Storage/Trace, ReleaseEvidence | build check | Аудит трасс Е-01…Е-16 |

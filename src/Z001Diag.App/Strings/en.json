@@ -222,5 +222,19 @@
   "description": "Description",
   "unit": "Unit",
   "findValue": "Find",
-  "skipped": "Skipped"
+  "skipped": "Skipped",
+  "section_battery": "Battery",
+  "section_charge": "AC/DC charging",
+  "section_supply": "12 V and DC-DC",
+  "section_drive": "Drive",
+  "section_chassis": "Chassis",
+  "section_climate": "Climate",
+  "section_body": "Body",
+  "section_other": "Other",
+  "confirmLive": "Parked in P, allow session 03",
+  "changedBytes": "Changed bytes",
+  "blinking": "Blinking bytes",
+  "recovered": "Recovery",
+  "correlate": "Recording correlation",
+  "offset": "Offset"
 }

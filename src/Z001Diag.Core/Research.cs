@@ -6,7 +6,7 @@ using Z001Diag.Protocols;
 
 namespace Z001Diag.Core;
 
-public record Probe(ushort Address,ushort? Did,string State,string Raw,DateTime At,string? Scaling=null);
+public record Probe(ushort Address,ushort? Did,string State,string Raw,DateTime At,string? Scaling=null,double? Recovery=null);
 public sealed class Survey
 {
     public ushort Target { get; init; }
@@ -105,6 +105,16 @@ public sealed partial class Connection
                         id=$"local-{target:X4}-{id:X4}",source="project",status="experimental",
                         module=target.ToString("X4"),did=id.ToString("X4"),action="block",evidence }}));
                     File.Move(file+".tmp",file,true);
+                    var outage=Stopwatch.StartNew();
+                    while (outage.Elapsed.TotalSeconds<120 && !Moving && !token.IsCancellationRequested)
+                    {
+                        await Task.Delay(1000,token);
+                        if (!await Alive(Gateway)) continue;
+                        await Check();
+                        if (!await Alive(target)) continue;
+                        result=result with {Recovery=(DateTime.UtcNow-result.At).TotalSeconds};
+                        break;
+                    }
                     Add(result with {State="unsafe"});
                     return;
                 }
@@ -113,6 +123,7 @@ public sealed partial class Connection
             {
                 var scale=await Send(target,ReadRequest.Scaling(id));
                 if (scale?.Bytes is [0x64,_,_,..] b) result=result with {Scaling=Convert.ToHexString(b[3..])};
+                if (scale?.Bytes is [0x7f,0x24,0x11 or 0x12]) scaleSupport=false;
             }
             Add(result);
         }

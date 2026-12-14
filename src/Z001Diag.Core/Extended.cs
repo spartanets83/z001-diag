@@ -4,6 +4,7 @@ namespace Z001Diag.Core;
 
 public sealed partial class Connection
 {
+    internal bool HasExtended(ushort target) => present is { IsCompleted:false } && extended.Contains(target);
     private volatile bool driving;
     public bool Moving => driving || Status.Speed > 0;
     private readonly SemaphoreSlim transition = new(1,1);
@@ -30,8 +31,18 @@ public sealed partial class Connection
             var link = channel ?? throw new InvalidOperationException();
             var state = new OperationContext(true, Consent:true, ExtendedPurpose:true,
                 StationaryInPark:parked ? true : null, ParkingConfirmed:confirmedPark);
-            var result = await link.ExecuteAsync(target,ReadRequest.Session(true),RequestPriority.User,state,token);
-            if (result.FirstOrDefault()?.Bytes is not [0x50,3,..]) throw new InvalidOperationException("SAFE-03");
+            IReadOnlyList<DiagReply> result;
+            try { result = await link.ExecuteAsync(target,ReadRequest.Session(true),RequestPriority.User,state,token); }
+            catch (OperationCanceledException)
+            {
+                await link.ReadAsync(target,ReadRequest.Session(false),CancellationToken.None);
+                throw;
+            }
+            if (result.FirstOrDefault()?.Bytes is not [0x50,3,..])
+            {
+                await link.ReadAsync(target,ReadRequest.Session(false),CancellationToken.None);
+                throw new InvalidOperationException("SAFE-03");
+            }
             extended.Add(target);
             keepAlive = new();
             present = Maintain(link,target,keepAlive.Token);

@@ -58,10 +58,10 @@ public class ResearchTests
         var root=Directory.CreateTempSubdirectory();
         var paths=new Locations(root.FullName,Path.Combine(root.FullName,"sessions"),true);
         using var lifetime=CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
-        var vm=new Workspace(paths,39194);
+        var vm=new Workspace(paths,TestPorts.Get(39194));
         var data=vm.Data;
         var car=new Vehicle(data,"zeekr001-2024");
-        var server=new Server(new(IPAddress.Loopback,39194),car,new(Announce:true,DelayMin:0,DelayMax:0));
+        var server=new Server(new(IPAddress.Loopback,TestPorts.Get(39194)),car,new(Announce:true,DelayMin:0,DelayMax:0));
         var running=server.RunAsync(lifetime.Token);
         var window=new Shell(vm,new Cards(),automatic:false);
         try
@@ -112,10 +112,14 @@ public class ResearchTests
             Assert.Equal("responded",addresses.Results[0].State);
             var crash=new Survey {Target=car.Gateway,Items=[0xab03,0xab01]};
             await link.Investigate(crash,true,additions,_=>{},token);
-            Assert.Equal("unsafe",Assert.Single(crash.Results).State);
+            var stopped=Assert.Single(crash.Results);
+            Assert.Equal("unsafe",stopped.State);
+            Assert.NotNull(stopped.Recovery);
             Assert.Contains(new Catalog(additions).Hazards,h=>h.Target==car.Gateway && h.Did==0xab03);
             await Assert.ThrowsAsync<GuardViolation>(()=>link.ReadAsync(car.Gateway,ReadRequest.Identifiers(0xab03),token));
             Assert.Empty(new TraceFile(vm.TracePath!).Audit(data.Hazards,data.DriveSafe));
+            if (Environment.GetEnvironmentVariable("Z001_TRACE_DIR") is string traces)
+                File.Copy(vm.TracePath!,Path.Combine(traces,"research.jsonl"));
         }
         finally {window.Close(); lifetime.Cancel();await running;root.Delete(true);}
     }

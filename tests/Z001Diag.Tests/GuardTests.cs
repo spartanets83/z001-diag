@@ -15,7 +15,7 @@ public sealed class GuardTests
     {
         using var socket = new System.Net.Sockets.Socket(System.Net.Sockets.SocketType.Stream,
             System.Net.Sockets.ProtocolType.Tcp);
-        var endpoint = new System.Net.IPEndPoint(System.Net.IPAddress.Loopback, 39196);
+        var endpoint = new System.Net.IPEndPoint(System.Net.IPAddress.Loopback, TestPorts.Get(39196));
         socket.Bind(endpoint);
         for (byte sid = 0x40; sid <= 0x7e; ++sid)
         {

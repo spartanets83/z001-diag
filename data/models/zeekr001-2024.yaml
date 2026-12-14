@@ -97,6 +97,7 @@
     module: "VGM"
     extended: "AB02"
     drop: "AB03"
+    recovery: 6
     values: {"AB01": "000A", "AB02": "0014"}
   scales:
     "VGM":

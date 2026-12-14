@@ -19,14 +19,14 @@ public class StageTwoTests
         var local=IPAddress.Loopback;
         using var lifetime=CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var config=new Scenario(Announce:true,DelayMin:0,DelayMax:0,DisconnectAt:7);
-        var server=new Server(new(local,39158),car,config);
+        var server=new Server(new(local,TestPorts.Get(39158)),car,config);
         var running=server.RunAsync(lifetime.Token);
         string file=TraceName();
         try
         {
             using var trace=new TraceWriter(file,local,local,0xe80,"zeekr001-2024");
             await using var connection=new Connection(data,"zeekr001-2024",Z001Diag.Protocols.SelectedAdapter.Find(local),
-                local,trace,trace.Reject,new(12,11.8m,60),39158,delay:(_,ct)=>Task.Delay(100,ct));
+                local,trace,trace.Reject,new(12,11.8m,60),TestPorts.Get(39158),delay:(_,ct)=>Task.Delay(100,ct));
             var token=lifetime.Token;
             await connection.Connect(token);
             var reader=new FaultReader(data,connection,true);
@@ -64,7 +64,7 @@ public class StageTwoTests
         var config=new Scenario(Announce:true,DelayMin:0,DelayMax:0);
         var data=new Catalog();
         var car=new Vehicle(data,"zeekr001-2024");
-        var server=new Server(new(IPAddress.Loopback,39155),car,config);
+        var server=new Server(new(IPAddress.Loopback,TestPorts.Get(39155)),car,config);
         var running=server.RunAsync(lifetime.Token);
         async Task<JsonNode> Invoke(params string[] args)
         {
@@ -76,20 +76,20 @@ public class StageTwoTests
         }
         try
         {
-            var a=await Invoke("--port","39155","--all","--trace",TraceName());
+            var a=await Invoke("--port",TestPorts.Get(39155).ToString(System.Globalization.CultureInfo.InvariantCulture),"--all","--trace",TraceName());
             Assert.Equal(124,a["codes"]!.AsArray().Count);
             Assert.Contains(a["codes"]!.AsArray(),c=>c!["Sae"]!.ToString()=="P0AA6-1C" && (bool)c["Permanent"]!);
             var requests=new TraceFile((string)a["trace"]!).Records.Where(r=>(string?)r["dir"]=="tx")
                 .Select(r=>(string?)r["uds"]??"").Where(s=>s?.StartsWith("19")==true).ToArray();
             Assert.All(requests,s=>Assert.Contains(s,new[]{"1902FF","190A","1915"}));
             Assert.Equal(["1902FF","190A","1915"],requests[..3]);
-            var d=await Invoke("--port","39155","--ecu","BECM","--details","P0AA6-1C","--trace",TraceName());
+            var d=await Invoke("--port",TestPorts.Get(39155).ToString(System.Globalization.CultureInfo.InvariantCulture),"--ecu","BECM","--details","P0AA6-1C","--trace",TraceName());
             var detail=d["details"]![0]!;
             Assert.Equal("16980",(string?)detail["Snapshots"]![0]!["Value"]);
             Assert.Equal("FFFFABCD",(string?)detail["Snapshots"]![4]!["Raw"]);
             Assert.Equal("7",(string?)detail["Extended"]![0]!["Value"]);
             server.Configure(config with { Changed=true });
-            var b=await Invoke("--port","39155","--all","--trace",TraceName());
+            var b=await Invoke("--port",TestPorts.Get(39155).ToString(System.Globalization.CultureInfo.InvariantCulture),"--all","--trace",TraceName());
             var diff=await Invoke("--compare",a["session"]!.ToString(),b["session"]!.ToString());
             Assert.Equal("C10187",(string?)diff["Disappeared"]![0]!["Code"]);
             Assert.Equal("0A001C",(string?)diff["Appeared"]![0]!["Code"]);

@@ -56,14 +56,14 @@ public class ConnectionTests
         var data = new Catalog();
         var car = new Vehicle(data,"zeekr001-2024");
         var local = IPAddress.Loopback;
-        var server = new Server(new(local,39171),car,new(Announce:true,DelayMin:0,DelayMax:0,LowVoltage:true));
+        var server = new Server(new(local,TestPorts.Get(39171)),car,new(Announce:true,DelayMin:0,DelayMax:0,LowVoltage:true));
         var running = server.RunAsync(token);
         using var trace = new TraceWriter(Path.Combine(Environment.GetEnvironmentVariable("Z001_TRACE_DIR") ?? Path.GetTempPath(),Guid.NewGuid()+".jsonl"),local,local,0xe80,"sea");
         var clock = new Clock();
         List<double> pauses = [];
         List<Step> steps = [];
         Connection Make() => new(data,"zeekr001-2024",SelectedAdapter.Find(local),local,trace,trace.Reject,
-            Safety.From(data,null,()=>Assert.Fail()),39171,time:clock,delay:async (t,ct)=>{pauses.Add(t.TotalSeconds);await Task.Delay(50,ct);}) {Notify=steps.Add};
+            Safety.From(data,null,()=>Assert.Fail()),TestPorts.Get(39171),time:clock,delay:async (t,ct)=>{pauses.Add(t.TotalSeconds);await Task.Delay(50,ct);}) {Notify=steps.Add};
         try
         {
             await using var connection = Make();

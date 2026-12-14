@@ -290,7 +290,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
                 long wait;
                 await WaitForLate(target, request, retry, token);
                 while ((wait = load.RequiredDelayUs(now(), current.Moving, dids)) > 0)
-                    await Task.Delay(TimeSpan.FromMilliseconds(Math.Max(1, Math.Ceiling(wait / 1000d))), token);
+                    await Task.Delay(TimeSpan.FromMilliseconds(Math.Max(1, Math.Ceiling(wait / 1000d)) + (current.Moving ? 20 : 0)), token);
                 if (!current.Moving && Moving?.Invoke() == true) throw new GuardViolation("Moving");
                 if (inbox.Reader.Completion.IsCompleted) await inbox.Reader.Completion;
                 sent = true;

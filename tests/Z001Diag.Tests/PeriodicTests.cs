@@ -15,7 +15,7 @@ public sealed class PeriodicTests
         var token=lifetime.Token;
         var data=new Catalog();
         var car=new Vehicle(data,"zeekr001-2024");
-        var endpoint=new IPEndPoint(IPAddress.Loopback,39160);
+        var endpoint=new IPEndPoint(IPAddress.Loopback,TestPorts.Get(39160));
         var config=new Scenario(Announce:true,DelayMin:0,DelayMax:0);
         var server=new Server(endpoint,car,config);
         var running=server.RunAsync(token);
