@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Text.Json.Nodes;
 using Z001Diag.Cli;
+using Z001Diag.Protocols;
 using Z001Diag.Core;
 using Z001Diag.Simulator;
 using Z001Diag.Storage;
@@ -97,6 +98,33 @@ public class StageTwoTests
             Assert.Equal(1,await Commands.Run(["dtc","--ecu","BECM","--details","bad"],TextWriter.Null,TextWriter.Null,lifetime.Token));
         }
         finally { lifetime.Cancel();await running;root.Delete(true); }
+    }
+
+    private sealed class UnsupportedLists(bool failCurrent) : IDiagChannel
+    {
+        public List<byte> Requests { get; } = [];
+        public Task<IReadOnlyList<DiagReply>> ReadAsync(ushort target, ReadRequest request, CancellationToken token)
+        {
+            Requests.Add(request.Uds[1]);
+            byte[] raw = request.Uds[1] == 2 && !failCurrent ? [0x59, 2, 0xff] : [0x7f, 0x19, 0x31];
+            return Task.FromResult<IReadOnlyList<DiagReply>>([new(target, raw)]);
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task OnlyParameterlessListsCacheOutOfRange(bool failCurrent)
+    {
+        var channel = new UnsupportedLists(failCurrent);
+        var reader = new FaultReader(new Catalog(), channel);
+        for (int id = 1; id <= 2; id++)
+        {
+            var check = new FaultCheck(id, "XXX001AW0RS000001", "zeekr001-2024", DateTime.UtcNow);
+            await reader.Scan(check, [new("VGM","0x1001","responded",true,false)], TestContext.Current.CancellationToken);
+            Assert.Equal(!failCurrent, Assert.Single(check.Modules).Complete);
+        }
+        Assert.Equal(new byte[] { 2, 10, 21, 2 }, channel.Requests);
     }
 
     [Fact]

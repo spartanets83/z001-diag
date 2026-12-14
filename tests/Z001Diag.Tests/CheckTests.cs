@@ -50,6 +50,14 @@ public class CheckTests
             Assert.Equal(2,b.Count("active"));
             Assert.Equal((a.At,2),FaultCheck.History(checks,vin,same));
             b.State="partial";
+            b.Modules.Add(module with { Address="0x1B61", State="invalid" });
+            var partial=FaultCheck.Compare(a,b);
+            Assert.Empty(partial.Uncertain);
+            Assert.Equal("C10287",Assert.Single(partial.Appeared).Code);
+            Assert.Equal("C10187",Assert.Single(partial.Disappeared).Code);
+            b.Modules[0]=module with { SupportedMask=1 };
+            Assert.Equal(2,FaultCheck.Compare(a,b).Uncertain.Count);
+            b.Modules[0]=module with { State="invalid" };
             Assert.Equal(2,FaultCheck.Compare(a,b).Uncertain.Count);
             Assert.Throws<ArgumentException>(()=>FaultCheck.Compare(a,b with { Vin="" }));
             db.Dispose();

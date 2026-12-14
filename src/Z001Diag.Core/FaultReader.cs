@@ -36,7 +36,7 @@ public sealed class FaultReader(Catalog data,IDiagChannel channel,bool demo=fals
         var reply=result.FirstOrDefault();
         var raw=reply?.Bytes??[];
         byte? nrc=raw is [0x7f,0x19,var value] ? value:null;
-        if (nrc is 0x11 or 0x12) denied[(address,sub)]=nrc.Value;
+        if (nrc is 0x11 or 0x12 || (nrc == 0x31 && sub is 0x0a or 0x15)) denied[(address,sub)]=nrc.Value;
         string? issue=reply==null?"no-response":reply.Nack!=null?$"NACK {reply.Nack:X2}":
             nrc!=null?$"NRC {nrc:X2}":raw.Length<2 || raw[0]!=0x59 || raw[1]!=sub?"invalid":null;
         Response?.Invoke(new(address,Convert.ToHexString(request.Uds),DateTime.UtcNow,raw,reply?.Nack,nrc,issue));

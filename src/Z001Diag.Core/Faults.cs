@@ -46,7 +46,7 @@ public sealed record FaultCheck(int Id,string Vin,string Profile,DateTime At)
             if (a.ContainsKey(key) && b.ContainsKey(key)) result.Remaining.Add(code);
             else if (left?.Complete!=true || right?.Complete!=true || left.Mask!=right.Mask ||
                 left.Available!=right.Available || left.PermanentMask!=right.PermanentMask ||
-                before.State!="complete" || after.State!="complete") result.Uncertain.Add(code);
+                left.SupportedMask!=right.SupportedMask) result.Uncertain.Add(code);
             else if (a.ContainsKey(key)) result.Disappeared.Add(code);
             else result.Appeared.Add(code);
         }
