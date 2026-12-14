@@ -128,6 +128,13 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
 
     public async Task<IReadOnlyList<DiagReply>> ReadAsync(ushort target, ReadRequest request, CancellationToken token)
     {
+        if (request.Uds[0] == 0x22)
+            for(int i=1;i<request.Uds.Length;i+=2)
+            {
+                ushort did=System.Buffers.Binary.BinaryPrimitives.ReadUInt16BigEndian(request.Uds[i..]);
+                if (localBlocks.Contains((target,did)) || target==ReadOnlyGuard.Functional && localBlocks.Any(p=>p.Item2==did))
+                    throw new GuardViolation("RES-02");
+            }
         if (Moving && request.Uds[0] != 0x22) throw new GuardViolation(nameof(Step.Moving));
         Exception? failure = null;
         Exception? original = null;

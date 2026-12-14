@@ -85,10 +85,12 @@
   lab:
     module: "VGM"
     extended: "AB02"
+    drop: "AB03"
     values: {"AB01": "000A", "AB02": "0014"}
   scales:
     "VGM":
       "DD01": "03"
+      "AB01": "02"
   by_module:
     "VGM":
       "DD02": "33"

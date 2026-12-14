@@ -56,8 +56,20 @@ public sealed partial class Shell
         var table=Column();
         var cursor=Label("—",12,Sub);
         var rows=new Dictionary<string,TextBlock>();
-        var units=new Dictionary<string,ScottPlot.IYAxis>();
         var lines=new Dictionary<string,ScottPlot.Plottables.DataLogger>();
+        var units=new Dictionary<string,ScottPlot.IYAxis>();
+        var names=new List<string>();
+        var axisA=new ComboBox { Width=92 };
+        var axisB=new ComboBox { Width=92 };
+        void Axes()
+        {
+            foreach (var (unit,axis) in units)
+                axis.IsVisible = unit == axisA.SelectedItem as string || unit == axisB.SelectedItem as string;
+            foreach (var line in lines.Values) line.IsVisible=line.Axes.YAxis.IsVisible;
+        }
+
+        axisA.SelectionChanged+=(_,_)=>Axes();
+        axisB.SelectionChanged+=(_,_)=>Axes();
         var pending=new List<Sample>();
         var status=Label("",13,Sub);
         if (vm.Monitor==null && !vm.Working) pending.AddRange(vm.Playback(vm.PageOffset));
@@ -87,11 +99,17 @@ public sealed partial class Shell
                         axis=units.Count==0?plot.Plot.Axes.Left:plot.Plot.Axes.AddRightAxis();
                         axis.Label.Text=s.Unit;
                         units[s.Unit]=axis;
+                        names.Add(s.Unit);
+                        axisA.Items.Add(s.Unit);
+                        axisB.Items.Add(s.Unit);
+                        if (names.Count==1) axisA.SelectedIndex=0;
+                        if (names.Count==2) axisB.SelectedIndex=1;
                     }
                     line=plot.Plot.Add.DataLogger();
                     line.Axes.YAxis=axis;
                     line.ManageAxisLimits=false;
                     lines[s.Parameter]=line;
+                    Axes();
                 }
                 line.Add(s.Milliseconds/1000d,(double)number);
             }
@@ -107,7 +125,7 @@ public sealed partial class Shell
                 row.Text=last==null?id+" —":$"{last.Signal.Name(vm.Settings.Russian)}   {last.Reading.Value} {last.Signal.Unit}   "+
                     $"{stats.Minimum:0.##} / {stats.Maximum:0.##} / {stats.Mean:0.##}   {last.At.ToLocalTime():HH:mm:ss}   {age:0.0} s";
             }
-            status.Text=vm.Link?.Moving==true?T("driveWarning"):vm.Exported??"";
+            status.Text=vm.Link?.Moving==true?T("driveWarning"):vm.Exported==null?"":System.IO.Path.GetFileName(vm.Exported);
             plot.Refresh();
         }
         plot.PointerWheelChanged+=(_,_)=>manualZoom=true;
@@ -128,7 +146,7 @@ public sealed partial class Shell
             :Row(Command("stopLive",vm.ObserveCancelCommand),ActionButton(T("pauseLive"),()=>{
                 if(vm.Monitor!=null) vm.Monitor.Paused=!vm.Monitor.Paused;
             }),ActionButton(T("mark"),()=>Interlocked.Increment(ref vm.Marks)),drive);
-        var right=Column(actions,status,plot,Row(cursor,ActionButton(T("fit"),()=>{manualZoom=false;plot.Plot.Axes.AutoScale();plot.Refresh();})),
+        var right=Column(actions,status,plot,Row(axisA,axisB,cursor,ActionButton(T("fit"),()=>{manualZoom=false;plot.Plot.Axes.AutoScale();plot.Refresh();})),
             Label(T("metrics"),12,Accent,true),new ScrollViewer{Height=150,Content=table});
         var grid=new Grid {ColumnDefinitions=new("320,16,*")};
         Grid.SetColumn(right,2);

@@ -206,5 +206,21 @@
   "driveWarning": "Moving. Keep your eyes on the road. Only drive-safe readings are available.",
   "metrics": "Current · min / max / mean · time · age",
   "fit": "Fit",
-  "deferred": "Fault check deferred until parked with sufficient voltage."
+  "deferred": "Fault check deferred until parked with sufficient voltage.",
+  "research": "Research",
+  "researchAdvice": "Parked only. Even a read can cause faults or take a module offline. Faults are checked before and after the operation. Limit 60 minutes.",
+  "parkAgree": "Parked in P, I accept the risk",
+  "ecuAddress": "ECU address",
+  "ranges": "DIDs, e.g. AB01-AB02, AB04",
+  "neighbor": "Copy from ECU…",
+  "cautious": "Cautious mode",
+  "readDids": "Check DIDs",
+  "addresses": "Check addresses",
+  "continueScan": "Resume",
+  "timeEstimate": "0x1000–0x1FFE · 4,095 addresses · at least 2.5 min at 30 requests/s. Timeouts take longer.",
+  "expected": "Value",
+  "description": "Description",
+  "unit": "Unit",
+  "findValue": "Find",
+  "skipped": "Skipped"
 }

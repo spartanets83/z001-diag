@@ -272,7 +272,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
         ExecuteAsync(target, request, priority, context, token);
 
     public async Task<IReadOnlyList<DiagReply>> ExecuteAsync(ushort target, ReadRequest request, RequestPriority priority,
-        OperationContext state, CancellationToken token)
+        OperationContext state, CancellationToken token, int timeoutMs=1000)
     {
         await operation.EnterAsync(priority, token);
         bool sent = false;
@@ -298,7 +298,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
                 load.Record(now(), current.Moving, dids);
                 List<DiagReply> replies = [];
                 using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
-                timeout.CancelAfter(TimeSpan.FromSeconds(1));
+                timeout.CancelAfter(TimeSpan.FromMilliseconds(state.Research ? Math.Clamp(timeoutMs,250,1000):1000));
                 int pending = 0;
                 bool pendingBudgetStarted = false;
                 while (true)

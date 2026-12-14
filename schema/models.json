@@ -81,6 +81,7 @@
         "type":"object","required":["module","extended","values"],
         "properties":{
           "module":{"type":"string"},
+          "drop":{"type":"string","pattern":"^[A-F0-9]{4}$"},
           "extended":{"type":"string","pattern":"^[A-F0-9]{4}$"},
           "values":{"type":"object","propertyNames":{"pattern":"^[A-F0-9]{4}$"},
             "additionalProperties":{"type":"string","pattern":"^([A-F0-9]{2})+$"}}

@@ -184,6 +184,7 @@ public sealed partial class Shell : Window
         if (Page==2) return ModuleView();
         if (Page==3) return FaultView();
         if (Page==4) return LiveView();
+        if (Page==8) return ResearchView();
         if (Page==9) return Sessions();
         if (Page==10) return Frames();
         if (Page==11)

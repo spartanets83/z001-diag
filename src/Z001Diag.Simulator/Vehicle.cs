@@ -126,6 +126,11 @@ public sealed class Vehicle : IDiagChannel
                     if (name == (string?)model["danger_module"] && did == (string?)model["danger_did"])
                     { offline[address] = clock.GetUtcNow().AddSeconds((int?)model["drop_seconds"]??60); return null; }
                     var lab = model["lab"]!;
+                    if (name == (string)lab["module"]! && did == (string?)lab["drop"])
+                    {
+                        offline[address]=clock.GetUtcNow().AddSeconds((int)model["drop_seconds"]!);
+                        return null;
+                    }
                     if (name == (string)lab["module"]! && did == (string)lab["extended"]! &&
                         extended.GetValueOrDefault(address) <= clock.GetUtcNow()) return [0x7f,sid,0x7e];
                     string? value = Timeline?.Get(address,did)
