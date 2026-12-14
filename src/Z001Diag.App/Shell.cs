@@ -145,8 +145,20 @@ public sealed partial class Shell : Window
                 Command("cancel",vm.ScanCancelCommand)));
         }
         if (vm.Operation=="details") body.Children.Add(Command("cancel",vm.DetailCancelCommand));
-        body.Children.Add(Section());
-        Content=new DockPanel { Children={menu,status,new ScrollViewer {Content=body}} };
+        var section = Section();
+        Control content;
+        if (Page == 3 && section is DockPanel)
+        {
+            DockPanel.SetDock(body, Dock.Top);
+            body.Margin = new Thickness(0,0,0,12);
+            content = new DockPanel { Margin = new Thickness(30,22), Children = { body, section } };
+        }
+        else
+        {
+            body.Children.Add(section);
+            content = new ScrollViewer { Content = body };
+        }
+        Content=new DockPanel { Children={menu,status,content} };
     }
 
     private Control StatusBar()

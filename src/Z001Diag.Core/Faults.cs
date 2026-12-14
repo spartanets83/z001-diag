@@ -6,6 +6,13 @@ public record Fault(string Address,string Module,string Code, byte Status,byte A
     byte? PermanentMask, string[] Categories)
 {
     public string Sae => DtcBook.Sae(Code);
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? NoteAddress => Sae switch
+    {
+        ['P', '1', ..] or ['P', '3', < '4' or > '9', ..] => Address,
+        ['B' or 'C' or 'U', '1' or '2', ..] => Address,
+        _ => null
+    };
     public bool Permanent => PermanentStatus.HasValue;
     public bool?[] Bits => Enumerable.Range(0,8).Select(i=>(Available & 1<<i)==0 ? (bool?)null : (Status & 1<<i)!=0).ToArray();
     public string Key => Address+"/"+Code;

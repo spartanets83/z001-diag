@@ -157,6 +157,7 @@
   "noDescription": "No description",
   "machine": "Machine translation",
   "categorySource": "By category",
+  "copyLegacy": "Copy previous note without a module address",
   "note": "User description",
   "snapshot": "Snapshots",
   "extended": "Extended data",

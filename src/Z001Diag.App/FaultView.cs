@@ -88,19 +88,16 @@ public sealed partial class Shell
             page.Children.Add(Box(Label(T("noMatches"))));
             return page;
         }
-        double height=Math.Max(300,Bounds.Height-315);
-        double width=Math.Max(800,Bounds.Width-315);
         var selectedFault=visible.Find(f=>f.Key==chosen)??visible[0];
-        var list=new ListBox { Name="FaultList", Width=width*.38, Height=height,ItemsSource=visible,
+        var list=new ListBox { Name="FaultList", ItemsSource=visible,
             ItemTemplate=new FuncDataTemplate<Fault>((f,_)=>
             {
                 var cell=Column(Row(Label(Number(f),16,Accent,true),Label(f.Module,14,Ink,true),Label(f.Address,12,Sub)),
                     Label(string.Join(" · ",f.Categories.Select(Category)),12,Sub));
                 cell.Spacing=3;
-                cell.Width=width*.38-50;
                 return cell;
             }),SelectedItem=selectedFault };
-        var detail=new ScrollViewer {Width=width*.62-24,Height=height,Content=FaultCard(book,selectedFault,check)};
+        var detail=new ScrollViewer {Name="FaultDetail",HorizontalScrollBarVisibility=Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,Content=FaultCard(book,selectedFault,check)};
         list.SelectionChanged+=(_,_)=>
         {
             if (list.SelectedItem is not Fault fault) return;
@@ -108,8 +105,13 @@ public sealed partial class Shell
             detail.Content=FaultCard(book,fault,check);
             detail.Offset=default;
         };
-        page.Children.Add(Row(list,detail));
-        return page;
+        var panels = new Grid { ColumnDefinitions = new("38*,16,62*") };
+        Grid.SetColumn(detail, 2);
+        panels.Children.Add(list);
+        panels.Children.Add(detail);
+        DockPanel.SetDock(page, Dock.Top);
+        page.Margin = new Thickness(0,0,0,12);
+        return new DockPanel { Children = { page, panels } };
     }
 
     private Control FaultCard(DtcBook book,Fault fault,FaultCheck check)
@@ -155,13 +157,15 @@ public sealed partial class Shell
         var history=FaultCheck.History(vm.Checks,check.Vin,fault);
         if (history.First is DateTime first)
             card.Children.Add(Label($"{T("firstSeen")}   {DateText(first)}   ·   {T("checks")}   {history.Count}",14,Accent,true));
-        var note=new TextBox {Name="UserNote",Text=vm.Notes.Get(fault.Code,()=>vm.Warning="invalid"),MaxLength=4096,
+        var note=new TextBox {Name="UserNote",Text=vm.Notes.Get(fault.Code,()=>vm.Warning="invalid",fault.NoteAddress),MaxLength=4096,
             AcceptsReturn=true,TextWrapping=TextWrapping.Wrap,MinHeight=68};
         card.Children.Add(Label(T("note"),14,Ink,true));
+        if (fault.NoteAddress != null && note.Text == null && vm.Notes.Get(fault.Code) is string legacy)
+            card.Children.Add(ActionButton(T("copyLegacy"), () => note.Text = legacy));
         card.Children.Add(note);
         card.Children.Add(ActionButton(T("save"),()=>
         {
-            try { vm.Notes.Save(fault.Code,note.Text??""); RenderPage(); }
+            try { vm.Notes.Save(fault.Code,note.Text??"",fault.NoteAddress); RenderPage(); }
             catch(Exception e) { vm.Error(e); }
         }));
         return Box(card);

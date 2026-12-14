@@ -71,6 +71,15 @@ public class StageTwoWindow
                 window.Width=width;
                 window.Height=width==1280?720:1080;
                 vm.Save();
+                window.Navigate(1);
+                window.UpdateLayout();
+                Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), t=>t.Text==vm.Text("activeTile"));
+                using (var overview = window.CaptureRenderedFrame())
+                {
+                    var name=$"dtc-overview-{(russian?"ru":"en")}-{(theme==1?"light":"dark")}-{width}.png";
+                    overview!.Save(Path.Combine(folder.FullName,name),Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+                }
+                window.Navigate(3);
                 foreach (string view in new[]{"codes","network"})
                 {
                     window.UpdateLayout();
@@ -80,6 +89,12 @@ public class StageTwoWindow
                     var labels=window.GetVisualDescendants().OfType<TextBlock>().Select(t=>t.Text).ToList();
                     Assert.Contains(labels,t=>t!=null && t.Contains(view=="codes"?"P0AA6-1C":"WAM"));
                     Assert.Contains(vm.Text("readOnly"),labels);
+                    if (view == "codes")
+                    {
+                        var details = window.GetVisualDescendants().OfType<ScrollViewer>().Single(c=>c.Name=="FaultDetail");
+                        Assert.True(details.Bounds.Height > window.Height * 0.45);
+                        Assert.True(details.Extent.Width <= details.Viewport.Width + 1);
+                    }
                     using var frame=window.CaptureRenderedFrame();
                     Assert.Equal(width,frame!.PixelSize.Width);
                     Assert.Equal((int)window.Height,frame.PixelSize.Height);
@@ -156,7 +171,7 @@ public class StageTwoWindow
             Assert.Equal(expected,vm.Difference!.Remaining.Count);
             var fault=Assert.Single(vm.Check!.Codes,x=>x.Permanent);
             Assert.Equal(2,FaultCheck.History(vm.Checks,vm.Check.Vin,fault).Count);
-            vm.Notes.Save(fault.Code,"E12");
+            vm.Notes.Save(fault.Code,"E12",fault.NoteAddress);
             window.Navigate(3);
             window.UpdateLayout();
             Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(),
