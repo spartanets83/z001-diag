@@ -1,0 +1,10 @@
+- id: "demo"
+  source: "project"
+  status: "experimental"
+  drive_safe: ["hv_soc", "vddm_speed", "low_volt_rail", "pack_voltage", "pack_current"]
+  battery: ["hv_soc", "cell_soc_avg", "cell_max_v", "cell_min_v", "pack_current", "pack_voltage"]
+  charge: ["charging_flag", "charge_state", "charge_power_limit_kw", "charge_counter"]
+  supply: ["low_volt_rail", "low_volt_rail_bms", "supply_v_dd02"]
+  drive: ["front_drive_engaged", "motor_speed_front", "motor_speed_rear", "pack_current"]
+  chassis: ["vddm_speed", "wheel_speed_1", "wheel_speed_2", "wheel_speed_3", "wheel_speed_4"]
+  climate: ["outside_temp_becm"]

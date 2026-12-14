@@ -9,7 +9,7 @@ namespace Z001Diag.Core;
 public enum Step { Udp, Announced, Silent, Tcp, Activated, Busy, Lost, Retrying, Failed, Changed, Idle, Low, Stopped, Moving, Closed }
 public sealed record State(string? Power, decimal? Volts, decimal? Speed, bool? Park, bool Charging);
 
-public sealed class Connection : IDiagChannel, IAsyncDisposable
+public sealed partial class Connection : IDiagChannel, IAsyncDisposable
 {
     private readonly Catalog data;
     private readonly Discovery discovery;
@@ -51,7 +51,7 @@ public sealed class Connection : IDiagChannel, IAsyncDisposable
         candidates = IPAddress.IsLoopback(card.Address) ? [manual ?? card.Address] :
             settings["gateway_ips"]!.AsArray().Select(n => IPAddress.Parse((string)n!["ip"]!)).ToList();
         if (manual != null && !candidates.Contains(manual)) candidates.Add(manual);
-        guard = new(data.Hazards, reject);
+        guard = new(data.Hazards, reject, IPAddress.IsLoopback(card.Address) ? data.DriveSafe : []);
         discovery = new(card, guard, this.tester, port ?? (int)settings["port"]!);
     }
 
@@ -59,6 +59,7 @@ public sealed class Connection : IDiagChannel, IAsyncDisposable
     private async Task<DiagnosticChannel> Open(CancellationToken token)
     {
         var opened = await DiagnosticChannel.OpenAsync(discovery,candidates,tester,guard,trace,new(true),token);
+        opened.Moving = () => Moving;
         opened.Ambiguous = (address,dids,nrc) => Ambiguous?.Invoke(address,dids,nrc);
         return opened;
     }
@@ -97,7 +98,14 @@ public sealed class Connection : IDiagChannel, IAsyncDisposable
 
     public async Task Refresh(CancellationToken token)
     {
-        if (Status.Speed > 0) return;
+        if (Moving)
+        {
+            var nextSpeed = (await Signal("vddm_speed", token)).Value as decimal?;
+            var rail = (await Signal("low_volt_rail", token)).Value as decimal?;
+            Status = Status with { Speed = nextSpeed ?? Status.Speed, Volts = rail, Park = null };
+            if (rail < Safety.Stop) Notify(Step.Stopped);
+            return;
+        }
         var power = (await Signal("power_mode", token)).Value as string;
         var volts = (await Signal("supply_v_dd02", token)).Value as decimal? ??
             (await Signal("low_volt_rail", token)).Value as decimal?;
@@ -106,7 +114,11 @@ public sealed class Connection : IDiagChannel, IAsyncDisposable
         bool? park = data.Rows("signals").Any(x => (string?)x["id"] == "park")
             ? (await Signal("park", token)).Value?.ToString() == "P" : null;
         Status = new(power, volts, speed, park, charging);
-        if (speed > 0) Notify(Step.Moving);
+        if (speed > 0)
+        {
+            Notify(Step.Moving);
+            if (extended.Count > 0) await EndExtended();
+        }
         if (volts < Safety.Stop) Notify(Step.Stopped);
         else if (volts < Safety.Warn && !charging) Notify(Step.Low);
     }
@@ -116,7 +128,7 @@ public sealed class Connection : IDiagChannel, IAsyncDisposable
 
     public async Task<IReadOnlyList<DiagReply>> ReadAsync(ushort target, ReadRequest request, CancellationToken token)
     {
-        if (Status.Speed > 0) throw new GuardViolation(nameof(Step.Moving));
+        if (Moving && request.Uds[0] != 0x22) throw new GuardViolation(nameof(Step.Moving));
         Exception? failure = null;
         Exception? original = null;
         for (int attempt = 0; attempt <= 5; attempt++)
@@ -131,6 +143,7 @@ public sealed class Connection : IDiagChannel, IAsyncDisposable
             {
                 if (channel == null)
                 {
+                    if (Moving || extended.Count > 0) throw new InvalidOperationException(nameof(Step.Lost));
                     channel = await Open(token);
                     if (Vin.Length != 17 || await GetVin(channel, token) != Vin)
                     {
@@ -163,11 +176,10 @@ public sealed class Connection : IDiagChannel, IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        if (channel == null) return;
+        if (channel == null) { await EndExtended(); return; }
         try
         {
-            foreach (ushort address in extended)
-                await channel.ReadAsync(address, ReadRequest.Session(false), CancellationToken.None);
+            if (extended.Count > 0) await EndExtended();
         }
         catch (Exception e) when (Transport(e, default)) { Notify(Step.Lost); }
         finally

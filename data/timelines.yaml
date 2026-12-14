@@ -1,0 +1,28 @@
+- id: "parked"
+  source: "project"
+  status: "experimental"
+  frames:
+  - second: 0
+    values: {"1601-E36E": "0000", "1601-E450": "01", "1635-4802": "4000", "1001-DD02": "33", "1635-4947": "31CE"}
+  - second: 10
+    values: {"1635-4802": "400A"}
+- id: "trip"
+  source: "project"
+  status: "experimental"
+  frames:
+  - second: 0
+    values: {"1601-E36E": "0000", "1601-E450": "01", "1635-4802": "4000", "1001-DD02": "33", "1635-4947": "31CE"}
+  - second: 5
+    values: {"1601-E36E": "2000", "1601-E450": "04", "1635-4802": "41F4"}
+  - second: 20
+    values: {"1601-E36E": "0000", "1601-E450": "01", "1635-4802": "4000"}
+- id: "discharge"
+  source: "project"
+  status: "experimental"
+  frames:
+  - second: 0
+    values: {"1601-E36E": "0000", "1001-DD02": "33", "1635-4947": "31CE"}
+  - second: 5
+    values: {"1001-DD02": "2F", "1635-4947": "2DE6"}
+  - second: 10
+    values: {"1001-DD02": "2E", "1635-4947": "2CEC"}

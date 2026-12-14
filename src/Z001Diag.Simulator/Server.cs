@@ -16,6 +16,8 @@ public sealed class Server
     private Socket? active;
     private int requests, activations;
     public RecordedReplies? Recording { get; init; }
+    public Action<ushort,byte[],byte[]>? Truth { get; set; }
+    public Action<ushort,byte[]>? Received { get; set; }
     public int Activations => Volatile.Read(ref activations);
     public Server(IPEndPoint endpoint, Vehicle model, Scenario scenario)
     {
@@ -117,6 +119,7 @@ public sealed class Server
                     if (frame.Type == 8) continue;
                     if (frame.Type != 0x8001 || frame.Payload.Length < 6 || frame.Source != tester) return;
                     var settings = Volatile.Read(ref scenario);
+                    Received?.Invoke(frame.Target, frame.Uds.ToArray());
                     int index = Interlocked.Increment(ref requests);
                     if (index == settings.DisconnectAt) return;
                     bool late = index == settings.LateAt || settings.LateEvery > 0 && index % settings.LateEvery == 0;
@@ -131,6 +134,7 @@ public sealed class Server
                     if (!settings.AnswerFirst && !replies.Any(r => r.Nack != null)) await Reply(ack);
                     foreach (var reply in replies)
                     {
+                        Truth?.Invoke(reply.Source,frame.Uds.ToArray(),reply.Bytes);
                         if (reply.Nack is byte nack)
                         { await Reply(DoipFrame.Addressed(0x8003, reply.Source, tester, [nack])); continue; }
                         for (int i = 0; i < Math.Max(settings.Pending,vehicle.Pending(frame.Target,frame.Uds)?1:0); i++)

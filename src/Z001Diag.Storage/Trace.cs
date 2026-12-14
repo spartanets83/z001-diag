@@ -110,10 +110,10 @@ public sealed class TraceFile
             throw new InvalidDataException("Diagnostic fields mismatch.");
         return frame;
     }
-    public IReadOnlyList<string> Audit(IEnumerable<Hazard> hazards)
+    public IReadOnlyList<string> Audit(IEnumerable<Hazard> hazards, IEnumerable<(ushort,ushort)>? driveSafe = null)
     {
         List<string> errors = [];
-        ReadOnlyGuard guard = new(hazards, _ => { });
+        ReadOnlyGuard guard = new(hazards, _ => { }, IPAddress.TryParse((string?)Header["adapter"],out var local) && IPAddress.IsLoopback(local) ? driveSafe : null);
         RequestLoad load = new();
         int? active = null;
         OperationContext state = default;

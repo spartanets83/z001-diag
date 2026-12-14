@@ -81,6 +81,11 @@
     "F18C": "serial"
     "F191": "48572D3032"
     "F180": "424F4F54"
+  drop_seconds: 60
+  lab:
+    module: "VGM"
+    extended: "AB02"
+    values: {"AB01": "000A", "AB02": "0014"}
   scales:
     "VGM":
       "DD01": "03"

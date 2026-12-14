@@ -55,6 +55,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
     private readonly Task receiver;
     private int disposed;
     private readonly OperationContext context;
+    public Func<bool>? Moving { private get; set; }
     public IPAddress Address => peer.Address;
     public ushort Gateway { get; private set; }
 
@@ -257,6 +258,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
         await writer.WaitAsync(token);
         try
         {
+            if (frame.Type == 0x8001 && !state.Moving && Moving?.Invoke() == true) throw new GuardViolation("Moving");
             await GuardedSocket.SendAsync(socket, frame, null, guard, tester, state, token);
             log.Frame(true, frame, peer, false);
         }
@@ -266,7 +268,11 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
     public Task<IReadOnlyList<DiagReply>> ReadAsync(ushort target, ReadRequest request, CancellationToken token) =>
         ReadAsync(target, request, RequestPriority.User, token);
 
-    public async Task<IReadOnlyList<DiagReply>> ReadAsync(ushort target, ReadRequest request, RequestPriority priority, CancellationToken token)
+    public Task<IReadOnlyList<DiagReply>> ReadAsync(ushort target, ReadRequest request, RequestPriority priority, CancellationToken token) =>
+        ExecuteAsync(target, request, priority, context, token);
+
+    public async Task<IReadOnlyList<DiagReply>> ExecuteAsync(ushort target, ReadRequest request, RequestPriority priority,
+        OperationContext state, CancellationToken token)
     {
         await operation.EnterAsync(priority, token);
         bool sent = false;
@@ -276,18 +282,20 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
             bool retry = false;
             while (true)
             {
-                log.Operation(true, context);
+                var current = state with { Moving = state.Moving || Moving?.Invoke() == true };
+                log.Operation(true, current);
                 var dids = request.Uds[0] == 0x22 ? Enumerable.Range(0, request.Uds.Length / 2)
                     .Select(i => BinaryPrimitives.ReadUInt16BigEndian(request.Uds[(1 + 2 * i)..])).ToArray() : [];
                 long now() => clock.Elapsed.Ticks / 10;
                 long wait;
-                while ((wait = load.RequiredDelayUs(now(), context.Moving, dids)) > 0)
-                    await Task.Delay(TimeSpan.FromMilliseconds(Math.Max(1, Math.Ceiling(wait / 1000d))), token);
                 await WaitForLate(target, request, retry, token);
+                while ((wait = load.RequiredDelayUs(now(), current.Moving, dids)) > 0)
+                    await Task.Delay(TimeSpan.FromMilliseconds(Math.Max(1, Math.Ceiling(wait / 1000d))), token);
+                if (!current.Moving && Moving?.Invoke() == true) throw new GuardViolation("Moving");
                 if (inbox.Reader.Completion.IsCompleted) await inbox.Reader.Completion;
                 sent = true;
-                await SendAsync(request.ToFrame(tester, target), context with { Active = true }, token);
-                load.Record(now(), context.Moving, dids);
+                await SendAsync(request.ToFrame(tester, target), current with { Active = true }, token);
+                load.Record(now(), current.Moving, dids);
                 List<DiagReply> replies = [];
                 using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
                 timeout.CancelAfter(TimeSpan.FromSeconds(1));

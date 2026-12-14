@@ -1,0 +1,16 @@
+{
+  "type":"array","items":{
+    "type":"object","required":["id","source","status","frames"],
+    "properties":{
+      "id":{"type":"string"},"source":{"type":"string"},"status":{"const":"experimental"},
+      "frames":{"type":"array","minItems":1,"items":{
+        "type":"object","required":["second","values"],
+        "properties":{
+          "second":{"type":"integer","minimum":0},
+          "values":{"type":"object","propertyNames":{"pattern":"^[A-F0-9]{4}-[A-F0-9]{4}$"},
+            "additionalProperties":{"type":"string","pattern":"^([0-9A-F]{2})+$"}}
+        }
+      }}
+    }
+  }
+}

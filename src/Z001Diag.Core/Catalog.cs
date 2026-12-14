@@ -25,6 +25,8 @@ public sealed class Catalog
     public JsonObject? Find(string kind, string id) => Table(kind).GetValueOrDefault(id);
     public JsonObject Get(string kind, string id) => Table(kind)[id];
 
+    public IReadOnlySet<(ushort Target, ushort Did)> DriveSafe { get; }
+
     public Catalog(string? additions = null, Action<string>? warning = null)
     {
         var resources = Assembly.GetManifestResourceNames().Where(n => n.StartsWith("data/", StringComparison.Ordinal))
@@ -36,6 +38,10 @@ public sealed class Catalog
                 deferred.Add(Path.GetFileNameWithoutExtension(path),resource);
             else Load(path[5..],Resource(resource),false);
         }
+        // Capture only shipped allowlisted pairs before loading any overrides.
+        DriveSafe = Get("live","demo")["drive_safe"]!.AsArray().Select(id => Get("signals",(string)id!))
+            .SelectMany(r => r["modules"]!.AsArray().Select(m => (Connection.Hex((string)m!), Connection.Hex((string)r["did"]!))))
+            .ToHashSet();
         if (additions is null || !Directory.Exists(additions)) return;
         foreach (string file in Directory.GetFiles(additions, "*.yaml", SearchOption.AllDirectories)
                      .OrderBy(p => Path.GetFileName(p) != "sources.yaml").ThenBy(p => p, StringComparer.Ordinal))

@@ -39,7 +39,7 @@ public static partial class Commands
                 }
                 else if (command == "audit")
                 {
-                    var issues = trace.Audit(catalog.Hazards);
+                    var issues = trace.Audit(catalog.Hazards, catalog.DriveSafe);
                     Print(output, new { violations = issues.Count, issues }, json);
                     return issues.Count == 0 ? 0 : 1;
                 }
