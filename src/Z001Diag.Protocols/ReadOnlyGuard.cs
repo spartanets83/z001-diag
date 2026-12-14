@@ -56,7 +56,7 @@ public sealed class ReadOnlyGuard
             7 => !udp && response.Payload.IsEmpty,
             0x8002 or 0x8003 => !udp && response.Payload.Length >= 5 && response.Target is >= 0xe00 and <= 0xfff,
             0x8001 => !udp && response.Payload.Length >= 6 && response.Target is >= 0xe00 and <= 0xfff &&
-                response.Source is >= 0x1000 and < Functional && response.Uds[0] is 0x50 or 0x59 or 0x62 or 0x7e or 0x7f,
+                response.Source is >= 0x1000 and < Functional && response.Uds[0] is 0x50 or 0x59 or 0x62 or 0x64 or 0x7e or 0x7f,
             _ => false
         };
         if (!valid) Reject("Invalid simulator response.");

@@ -71,6 +71,8 @@ public sealed class ReadRequest
         return new(uds);
     }
 
+    public static ReadRequest Scaling(ushort did) => new([0x24, (byte)(did >> 8), (byte)did]);
+
     public static ReadRequest FromTrace(ReadOnlySpan<byte> uds)
     {
         if (uds.Length >= 3 && uds.Length <= 17 && uds.Length % 2 == 1 && uds[0] == 0x22)
@@ -89,6 +91,7 @@ public sealed class ReadRequest
                 DtcRecord((uint)(a << 16 | b << 8 | c), record, uds[1] == 6),
             [0x19, 0x18 or 0x19, var a, var b, var c, var record, var memory] =>
                 DtcRecord((uint)(a << 16 | b << 8 | c), record, uds[1] == 0x19, memory),
+            [0x24, var hi, var lo] => Scaling((ushort)((hi << 8) | lo)),
             [0x3e, 0] => TesterPresent(),
             [0x3e, 0x80] => TesterPresent(true),
             [0x10, 1] => Session(false),

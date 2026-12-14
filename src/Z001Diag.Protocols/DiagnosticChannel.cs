@@ -312,9 +312,10 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
         }
     }
 
-    private static bool Matches(ReadOnlySpan<byte> request, ReadOnlySpan<byte> response)
+    internal static bool Matches(ReadOnlySpan<byte> request, ReadOnlySpan<byte> response)
     {
-        int echo = request[0] == 0x22 ? 2 : 1;
+        int echo = request[0] is 0x22 or 0x24 ? 2 : 1;
+        if (request[0] == 0x24 && (request.Length != 3 || response.Length < 4)) return false;
         return response.Length > echo && response[0] == request[0] + 0x40 &&
             response.Slice(1, echo).SequenceEqual(request.Slice(1, echo));
     }

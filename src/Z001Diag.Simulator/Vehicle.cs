@@ -114,6 +114,9 @@ public sealed class Vehicle : IDiagChannel
                 return uds[1] == 0x80 ? null : [0x7e, 0];
             case 0x19:
                 return Dtc(name,uds);
+            case 0x24 when uds.Length == 3:
+                var scale = (string?)model["scales"]?[name]?[Convert.ToHexString(uds, 1, 2)];
+                return scale == null ? [0x7f, sid, 0x31] : [0x64, uds[1], uds[2], .. Convert.FromHexString(scale)];
             case 0x22 when uds.Length >= 3 && uds.Length % 2 == 1:
                 List<byte> result = [0x62];
                 for (int i = 1; i < uds.Length; i += 2)

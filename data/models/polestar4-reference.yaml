@@ -83,6 +83,9 @@
     "F18C": "serial"
     "F191": "48572D3032"
     "F180": "424F4F54"
+  scales:
+    "VGM":
+      "DD01": "03"
   by_module:
     "VGM":
       "DD02": "33"

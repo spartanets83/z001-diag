@@ -10,6 +10,39 @@ public sealed class GuardTests
     private readonly List<string> failures = [];
     private ReadOnlyGuard Guard => new([new(0x1601, 0xd928, HazardAction.Caution)], failures.Add, [(0x1601, 1)]);
 
+    [Fact]
+    public void SimulatorPositiveResponseAllowlist()
+    {
+        using var socket = new System.Net.Sockets.Socket(System.Net.Sockets.SocketType.Stream,
+            System.Net.Sockets.ProtocolType.Tcp);
+        var endpoint = new System.Net.IPEndPoint(System.Net.IPAddress.Loopback, 39196);
+        socket.Bind(endpoint);
+        for (byte sid = 0x40; sid <= 0x7e; ++sid)
+        {
+            var frame = Frame(0x8001, [0x10, 1, 0x0e, 0x80, sid, 0xdd, 1, 3]);
+            void Validate() => ReadOnlyGuard.SimulatorResponses.Validate(frame, socket, endpoint, 0xe80, Research);
+            if (sid is 0x50 or 0x59 or 0x62 or 0x64 or 0x7e) Validate();
+            else Assert.Throws<GuardViolation>(Validate);
+        }
+    }
+
+    [Theory]
+    [InlineData("zeekr001-2024")]
+    [InlineData("zeekr001-2021")]
+    [InlineData("polestar4-reference")]
+    public void ScalingRequiresModelAndExactEcho(string model)
+    {
+        var car = new Simulator.Vehicle(new Core.Catalog(), model);
+        var request = ReadRequest.Scaling(0xdd01);
+        byte[] response = Assert.Single(car.Respond(0x1001, request.Uds.ToArray())).Bytes;
+        Assert.Equal(new byte[] { 0x64, 0xdd, 1, 3 }, response);
+        Assert.True(DiagnosticChannel.Matches(request.Uds, response));
+        Assert.False(DiagnosticChannel.Matches(ReadRequest.Scaling(0xdd02).Uds, response));
+        Assert.False(DiagnosticChannel.Matches(ReadRequest.Identifiers(0xdd01).Uds, response));
+        Assert.False(DiagnosticChannel.Matches(request.Uds, response[..3]));
+        Assert.Equal(new byte[] { 0x7f, 0x24, 0x31 }, Assert.Single(car.Respond(0x1001, [0x24, 0xdd, 2])).Bytes);
+    }
+
     private static byte[] Frame(int type, byte[] payload)
     {
         byte[] frame = new byte[8 + payload.Length];
