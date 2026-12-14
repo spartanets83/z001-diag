@@ -179,7 +179,8 @@ public sealed partial class Session : IDisposable
         using var tx = db.BeginTransaction();
         using var cmd = Command("""
             INSERT INTO operations VALUES($p0,$p1,'active') ON CONFLICT(op) DO UPDATE SET position=excluded.position;
-            INSERT OR REPLACE INTO readings VALUES($p0,$p2,$p3,$p4,$p5,$p6);
+            INSERT INTO readings VALUES($p0,$p2,$p3,$p4,$p5,$p6)
+            ON CONFLICT(op,address,did) DO UPDATE SET utc=excluded.utc, raw=excluded.raw, body=excluded.body;
             """, op, position, address, did, DateTime.UtcNow.ToString("O"), raw, JsonSerializer.Serialize(value));
         cmd.Transaction = tx;
         cmd.ExecuteNonQuery();

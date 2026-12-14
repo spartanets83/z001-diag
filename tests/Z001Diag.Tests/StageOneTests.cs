@@ -16,6 +16,30 @@ public sealed class StageOneTests
         ?? Path.GetTempPath(),Guid.NewGuid()+".jsonl");
 
     [Fact]
+    public void LateNrcPreservesReadingOrderAfterReopen()
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var library = new Library(dir.FullName);
+            var first = new Field("0x1E2B", "F18B", "", "", DateTime.UtcNow, "experimental", Missing: true);
+            var second = first with { Did = "F18C", Missing = false, Raw = "41", Value = "A" };
+            var marked = first with { AmbiguousNrc = 0x31 };
+            Guid id;
+            using (var session = library.Create("zeekr001-2024", true))
+            {
+                id = session.Id;
+                session.Reading(1, 1, first.Address, first.Did, [], first);
+                session.Reading(1, 2, second.Address, second.Did, [0x41], second);
+                session.Reading(1, 2, marked.Address, marked.Did, [], marked);
+            }
+            using var reopened = library.Open(id);
+            Assert.Equal(new[] { marked, second }, reopened.Readings<Field>());
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
     public async Task PeriodicLateRepliesDuringFullIdentification()
     {
         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
