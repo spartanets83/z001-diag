@@ -26,7 +26,7 @@ public sealed partial class Connection
                 throw new GuardViolation("SAFE-03");
             await Refresh(token);
             bool parked = Status is { Speed: 0, Park: true };
-            if (Moving || Status.Park == false || !parked && !confirmedPark || Status.Volts < Safety.Stop)
+            if (Stop || Status.Park == false || !parked && !confirmedPark || Status.Volts < Safety.Stop)
                 throw new GuardViolation("SAFE-03");
             var link = channel ?? throw new InvalidOperationException();
             var state = new OperationContext(true, Consent:true, ExtendedPurpose:true,

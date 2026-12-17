@@ -344,7 +344,12 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         if (Link.Idle) { StepChanged(Step.Idle); await DisconnectAsync(); return; }
         Working = true;
         var previous = Link.Status;
-        try { await Link.Refresh(CancellationToken.None); }
+        try
+        {
+            var priorVin=Link.Vin;
+            await Link.Refresh(CancellationToken.None);
+            if(priorVin!=Link.Vin && Profile is {} profile) Session?.Identify(Link.Vin,profile);
+        }
         catch (Exception e) { Error(e); await CloseConnection(); }
         finally { Working = false; if (Link == null || Link.Status != previous) Changed?.Invoke(); }
     }

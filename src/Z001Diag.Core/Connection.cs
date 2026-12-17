@@ -32,7 +32,8 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
     public GatewayAnnouncement? Announcement { get; private set; }
     public bool Connected => channel != null;
     public State Status { get; private set; } = new(null, null, null, null, false);
-    public bool Stop => Status.Volts < Safety.Stop || Moving;
+    public bool Stop => Status.Volts < Safety.Stop || Moving || speedLost || pendingIdentity;
+    private bool pendingIdentity,reconnecting;
     public bool Idle => time.GetElapsedTime(touched).TotalSeconds >= Safety.Idle;
     public void Touch() => touched = time.GetTimestamp();
     public static ushort Hex(string s) => Convert.ToUInt16(s, 16);
@@ -90,9 +91,10 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
         noScaling.Clear();
         Status=new(null,null,null,null,false);
         speedLost=false;
+        pendingIdentity=true;
         var opened = await DiagnosticChannel.OpenAsync(discovery,candidates,tester,guard,trace,new(true),token);
         opened.StationaryRead = CanDrive;
-        opened.Moving = () => Moving;
+        opened.Moving = () => Moving || speedLost;
         opened.Ambiguous = (address,dids,nrc) => Ambiguous?.Invoke(address,dids,nrc);
         return opened;
     }
@@ -110,9 +112,25 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
         catch (RoutingRefused e) when (e.Code is 1 or 3) { Notify(Step.Busy); throw; }
         Notify(Step.Activated);
         Touch();
-        Vin = await GetVin(channel, token) ?? announcement?.Vin ?? "";
+        Vin=announcement?.Vin??"";
+        reconnecting=false;
         await Refresh(token);
-        await PrepareDrive(token);
+    }
+
+    private async Task IdentifyStopped(DiagnosticChannel current,CancellationToken token)
+    {
+        if(!pendingIdentity || Moving || speedLost || Status.Speed!=0)return;
+        var observed=await GetVin(current,token);
+        if((reconnecting && (Vin.Length!=17 || observed!=Vin)) ||
+            (Vin.Length==17 && observed!=null && observed!=Vin))
+        {
+            Notify(Step.Changed);
+            await DisposeAsync();
+            throw new InvalidOperationException(nameof(Step.Changed));
+        }
+        Vin=observed??Vin;
+        pendingIdentity=false;
+        await PrepareDrive(token,current);
     }
 
     private async Task<string?> GetVin(DiagnosticChannel current, CancellationToken token)
@@ -183,10 +201,12 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
 
     public async Task Refresh(CancellationToken token)
     {
-        if (Moving || speedLost)
+        var wasMoving=Moving;
+        var nextSpeed=(await Signal("vddm_speed",token)).Value as decimal?;
+        if(speedLost || nextSpeed==null)return;
+        if(Moving)
         {
-            var nextSpeed = (await Signal("vddm_speed", token)).Value as decimal?;
-            if (speedLost) return;
+            if(!wasMoving)return;
             var low=data.Get("signals","low_volt_rail");
             if (!CanDrive(Hex(low["modules"]![0]!.ToString()),Hex(low["did"]!.ToString()))) return;
             var rail = (await Signal("low_volt_rail", token)).Value as decimal?;
@@ -194,11 +214,12 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
             if (rail < Safety.Stop) Notify(Step.Stopped);
             return;
         }
+        await IdentifyStopped(channel!,token);
         var power = (await Signal("power_mode", token)).Value as string;
         var volts = (await Signal("supply_v_dd02", token)).Value as decimal? ??
             (await Signal("low_volt_rail", token)).Value as decimal?;
         bool charging = volts < Safety.Warn && (await Signal("charge_state", token)).Value as string == "charging";
-        var speed = (await Signal("vddm_speed", token)).Value as decimal?;
+        var speed=nextSpeed;
         bool? park = !Moving && data.Rows("signals").Any(x => (string?)x["id"] == "park")
             ? (await Signal("park", token)).Value?.ToString() == "P" : null;
         Status = new(power, volts, speed, park, charging);
@@ -235,17 +256,14 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
                 {
                     if (Moving || extended.Count > 0) throw new InvalidOperationException(nameof(Step.Lost));
                     channel = await Open(token);
-                    if (Vin.Length != 17 || await GetVin(channel, token) != Vin)
-                    {
-                        Notify(Step.Changed);
-                        await DisposeAsync();
-                        throw new InvalidOperationException(nameof(Step.Changed));
-                    }
-                    // Stay within the current retry budget if the new transport fails too.
+                    reconnecting=true;
                     await ReadSignal("vddm_speed",token,channel);
-                    await PrepareDrive(token,channel);
+                    await IdentifyStopped(channel,token);
+                    if(pendingIdentity)throw new GuardViolation(nameof(Step.Moving));
                     Notify(Step.Activated);
                 }
+                if(pendingIdentity && (target!=speedKey.Item1 || !request.Uds.SequenceEqual(ReadRequest.Identifiers(speedKey.Item2).Uds)))
+                    throw new GuardViolation(nameof(Step.Moving));
                 var replies = await channel.ReadAsync(target, request, token);
                 if (replies.FirstOrDefault()?.Bytes is [0x50, 3, ..]) extended.Add(target);
                 return replies;

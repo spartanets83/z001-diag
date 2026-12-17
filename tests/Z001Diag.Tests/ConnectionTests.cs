@@ -49,6 +49,52 @@ public class ConnectionTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
+    public async Task SpeedFirst(bool announce)
+    {
+        using var stop=CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var token=stop.Token;
+        var data=new Catalog();
+        var model=data.Get("models","zeekr001-2024");
+        var speed=model["by_module"]!["VDDM"]!.AsObject();
+        speed["E36E"]="2000";
+        var car=new Vehicle(data,"zeekr001-2024");
+        var ip=IPAddress.Loopback;
+        int port=TestPorts.Get(39172);
+        var server=new Server(new(ip,port),car,new(Announce:announce,DelayMin:0,DelayMax:0));
+        System.Collections.Concurrent.ConcurrentQueue<string> requests=[];
+        server.Received=(_,bytes)=>requests.Enqueue(Convert.ToHexString(bytes));
+        var task=server.RunAsync(token);
+        try
+        {
+            using var trace=new TraceWriter(Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".jsonl"),ip,ip,0xe80,"sea");
+            await using var link=new Connection(data,"sea",SelectedAdapter.Find(ip),ip,trace,trace.Reject,
+                new(12,11.8m,60),port,delay:(_,ct)=>Task.Delay(50,ct));
+            await link.Connect(token);
+            Assert.Equal(["22E36E"],requests.ToArray());
+            Assert.Equal(announce?car.Vin:"",link.Vin);
+            speed.Remove("E36E");
+            await link.Refresh(token);
+            Assert.True(link.SpeedLost);
+            speed["E36E"]="0000";
+            await link.Refresh(token);
+            Assert.All(requests,r=>Assert.Equal("22E36E",r));
+            Assert.True(link.ConfirmStopped());
+            await link.Refresh(token);
+            Assert.Equal(car.Vin,link.Vin);
+            Assert.Contains("22F190",requests);
+            requests.Clear();
+            model["vin"]="XXX001AW0RS000009";
+            server.Disconnect();
+            await Assert.ThrowsAsync<InvalidOperationException>(()=>link.Refresh(token));
+            Assert.Equal(["22E36E","22F190"],requests.ToArray());
+            Assert.False(link.Connected);
+        }
+        finally {stop.Cancel();await task;}
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
     public async Task E08AndE09(bool recover)
     {
         using var cancel = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
