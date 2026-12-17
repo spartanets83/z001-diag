@@ -1,0 +1,155 @@
+- id: "sea"
+  source: "project"
+  status: "experimental"
+  groups: [110, 192, 200, 216]
+  cell_min_v: 2
+  cell_max_v: 4.5
+  sum_tolerance: 0.025
+  temp_min: -50
+  temp_max: 100
+  fields: ["hv_soc", "pack_current", "pack_voltage", "cell_group_voltages", "pack_temperatures", "cell_soc_min", "cell_soc_max", "cell_soc_avg", "charge_power_limit_kw", "discharge_power_limit_kw", "charge_counter", "discharge_counter", "charge_energy_counter", "charging_flag", "charge_state", "pilot_duty", "last_charge_avg_power", "last_charge_energy", "supply_v_dd02", "low_volt_rail", "bscm_supply_v", "low_volt_rail_bms"]
+  extra:
+  - id: "soh_obd"
+    source: "unece-eve-sae"
+    modules: ["1635"]
+    did: "F4B2"
+    demo_only: false
+    unit: "%"
+    type: "u"
+    len: 1
+    offset: 0
+    scale: 0.39215686274509803
+    raw: "E8"
+    expected: 90.98039215686275
+  - id: "soce"
+    source: "unece-eve-sae"
+    modules: ["1635"]
+    did: "F4D2"
+    demo_only: false
+    unit: "%"
+    type: "u"
+    len: 1
+    offset: 1
+    scale: 0.39215686274509803
+    raw: "03E8E8"
+    expected: 90.98039215686275
+  - id: "socr"
+    source: "unece-eve-sae"
+    modules: ["1635"]
+    did: "F4D2"
+    demo_only: false
+    unit: "%"
+    type: "u"
+    len: 1
+    offset: 2
+    scale: 0.39215686274509803
+    raw: "03E8E8"
+    expected: 90.98039215686275
+  - id: "lv_sensor"
+    source: "project"
+    modules: ["1B61"]
+    did: "DD02"
+    demo_only: false
+    unit: "V"
+    type: "u"
+    len: 1
+    offset: 0
+    scale: 0.25
+    raw: "33"
+    expected: 12.75
+  - id: "cem_voltage"
+    source: "project"
+    modules: ["1A01"]
+    did: "DD02"
+    demo_only: false
+    unit: "V"
+    type: "u"
+    len: 1
+    offset: 0
+    scale: 0.25
+    raw: "33"
+    expected: 12.75
+  - id: "display_soc"
+    source: "project"
+    modules: ["1635"]
+    did: "AB71"
+    demo_only: true
+    unit: "%"
+    type: "u"
+    len: 2
+    offset: 0
+    scale: 0.01
+    raw: "1388"
+    expected: 50.0
+  - id: "soh_bms"
+    source: "project"
+    modules: ["1635"]
+    did: "AB72"
+    demo_only: true
+    unit: "%"
+    type: "u"
+    len: 2
+    offset: 0
+    scale: 0.01
+    raw: "238C"
+    expected: 91.0
+  - id: "isolation"
+    source: "project"
+    modules: ["1635"]
+    did: "AB73"
+    demo_only: true
+    unit: "kΩ"
+    type: "u"
+    len: 2
+    offset: 0
+    scale: 1
+    raw: "03E8"
+    expected: 1000
+  - id: "contactors"
+    source: "project"
+    modules: ["1635"]
+    did: "AB74"
+    demo_only: true
+    unit: ""
+    type: "u"
+    len: 1
+    offset: 0
+    scale: 1
+    raw: "01"
+    expected: 1
+  - id: "hvil"
+    source: "project"
+    modules: ["1635"]
+    did: "AB75"
+    demo_only: true
+    unit: ""
+    type: "u"
+    len: 1
+    offset: 0
+    scale: 1
+    raw: "01"
+    expected: 1
+  - id: "dcdc"
+    source: "project"
+    modules: ["1650"]
+    did: "AB76"
+    demo_only: true
+    unit: ""
+    type: "u"
+    len: 1
+    offset: 0
+    scale: 1
+    raw: "01"
+    expected: 1
+  - id: "cem_state"
+    source: "project"
+    modules: ["1A01"]
+    did: "AB77"
+    demo_only: true
+    unit: ""
+    type: "u"
+    len: 1
+    offset: 0
+    scale: 1
+    raw: "01"
+    expected: 1

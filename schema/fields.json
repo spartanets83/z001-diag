@@ -1,0 +1,137 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "status": {
+        "const": "experimental"
+      },
+      "groups": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      },
+      "cell_min_v": {
+        "type": "number"
+      },
+      "cell_max_v": {
+        "type": "number"
+      },
+      "sum_tolerance": {
+        "type": "number"
+      },
+      "temp_min": {
+        "type": "number"
+      },
+      "temp_max": {
+        "type": "number"
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      },
+      "extra": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            },
+            "modules": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9A-F]{4}$"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "did": {
+              "type": "string",
+              "pattern": "^[0-9A-F]{4}$"
+            },
+            "demo_only": {
+              "type": "boolean"
+            },
+            "unit": {
+              "type": "string"
+            },
+            "type": {
+              "const": "u"
+            },
+            "len": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "scale": {
+              "type": "number"
+            },
+            "raw": {
+              "type": "string",
+              "pattern": "^([0-9A-F]{2})+$"
+            },
+            "expected": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "id",
+            "source",
+            "modules",
+            "did",
+            "demo_only",
+            "unit",
+            "type",
+            "len",
+            "offset",
+            "scale",
+            "raw",
+            "expected"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      }
+    },
+    "required": [
+      "id",
+      "source",
+      "status",
+      "groups",
+      "cell_min_v",
+      "cell_max_v",
+      "sum_tolerance",
+      "temp_min",
+      "temp_max",
+      "fields",
+      "extra"
+    ],
+    "additionalProperties": false
+  },
+  "minItems": 1,
+  "uniqueItems": true
+}

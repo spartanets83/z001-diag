@@ -143,3 +143,10 @@
 | PERF-03 | App/LiveView | LiveTests | Avalonia.Headless |
 | TEST-03 | tests, TestPorts | build check | Снимки двух языков, тем и разрешений |
 | TEST-04 | Storage/Trace, ReleaseEvidence | build check | Аудит трасс Е-01…Е-16 |
+
+## Этап 4
+
+| Код | Реализация | Проверка | Статус |
+|---|---|---|---|
+| BAT-01 | Core/Battery, battery/fields | BatteryTests.E17LengthAndMissingFormula | Снимок, экспериментально |
+| BAT-07 | Core/Battery | BatteryTests | Источники 12 В |
