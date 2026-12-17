@@ -174,3 +174,4 @@
 | SAFE-07 | AdbPolicy, AdbClient | ClosedTemplates, ExternalExecutable, IlSafetyTests | Шаблоны Г.3, лимиты и проверка сборок |
 | SIM-05, ADB-01 | FakeAdb, Multimedia | E21Select | Явный выбор, отказы, отмена |
 | ADB-02, ADB-03, SAFE-07 | Inspection, Privacy, Trace | E21Privacy | Два потока, маска serial, аудит |
+| ADB-04, ADB-05 | VehicleValues, Multimedia, vhal.yaml | WheelComparison, E21SaveAndReopen, E11FullCheck | Экспериментальная сверка и автономное открытие |

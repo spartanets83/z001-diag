@@ -101,7 +101,7 @@ public sealed class Catalog
             "battery" or "dtc" => Path.GetFileNameWithoutExtension(parts[^1]),
             _ => Path.GetFileNameWithoutExtension(parts[0])
         };
-        if (addition && kind is "live" or "fields") throw new InvalidDataException("Built-in policy");
+        if (addition && kind is "live" or "fields" or "vhal") throw new InvalidDataException("Built-in policy");
         if (addition && deferred.ContainsKey(kind)) Table(kind);
         var schema = JsonSchema.FromText(Resource($"schema/{kind}.json"));
         JsonNode? document;

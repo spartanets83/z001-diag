@@ -147,6 +147,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         if (DateTime.UtcNow < retry) { Warning = "Busy"; Changed?.Invoke(); return; }
         Working = true;
         Operation = "busy";
+        Media=null;
         Demo = demo;
         Opened=null; Plan=null; Surveys.Clear(); CorrelationResult=null;
         Record=null; Trend=[]; ChargeId=Guid.Empty;
@@ -248,6 +249,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         Changed?.Invoke();
         try
         {
+            if(full && SelectedDevice>=0 && AdbWork==null) _=ReadMedia();
             Passport = await inspection.Run(full, token);
             db.Identify(Passport.Vin,Passport.Profile);
             db.Passport(Passport);
@@ -301,6 +303,8 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
             Difference=null;
             ReloadChecks();
             Passport = passport; Modules = modules; Fields = fields; Demo = header.Demo;
+            StopAdb();
+            Media=db.LatestMultimedia<MediaSnapshot>();
             RestoreEnergy(db,header);
             Reveal = false; Changes = null;
             TracePath = Library.Trace(id);

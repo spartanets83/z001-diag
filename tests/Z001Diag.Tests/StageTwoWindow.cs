@@ -40,10 +40,16 @@ public class StageTwoWindow
             vm.AcceptCommand.Execute(null);
             await vm.ConnectCommand.ExecuteAsync(false);
             Assert.True(vm.Online,vm.Warning);
+            using var fake=new FakeDevice();
+            vm.ConfigureAdb(true,fake.Exe);
+            await vm.FindDevices();
+            vm.ChooseDevice(1);
             window.Navigate(1);
             var timer=Stopwatch.StartNew();
             await vm.ScanCommand.ExecuteAsync(true);
             timer.Stop();
+            Assert.NotNull(vm.Media);
+            Assert.Contains(vm.Media.Values,v=>v.Key=="SOC_DHU");
             Assert.NotNull(vm.Battery);
             Assert.NotNull(vm.Check);
             Assert.Equal("complete",vm.Check.State);

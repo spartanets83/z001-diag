@@ -4,9 +4,38 @@ using Z001Diag.Adb;
 
 namespace Z001Diag.App;
 
+public record MediaSnapshot(MultimediaReport Report,List<Measurement> Values);
 public sealed partial class Workspace
 {
+    internal MediaSnapshot? Media;
+    internal string MediaFilter="";
+    internal int MediaHours=24;
     internal AdbClient? Dh;
+    [RelayCommand]
+    internal async Task ReadMedia()
+    {
+        if(!Settings.AdbEnabled || SelectedDevice<0 || Dh is not {} client || AdbWork!=null)return;
+        var db=Session;
+        using var stop=AdbWork=new();
+        stop.CancelAfter(TimeSpan.FromSeconds(90));
+        AdbStatus="adbBusy";
+        Changed?.Invoke();
+        try
+        {
+            var report=await client.InspectAsync(TimeSpan.FromHours(MediaHours),MediaFilter,stop.Token);
+            var properties=Data.Rows("vhal").SelectMany(r=>r["areas"]!.AsArray().Select(area=>
+                new Property(r["id"]!.ToString(),r["property"]!.ToString(),(int)area!,r["unit"]!.ToString()))).ToArray();
+            var values=await client.VehicleAsync(properties,stop.Token);
+            if(client!=Dh || db!=Session)return;
+            Media=new(report,values);
+            db?.SaveMultimedia(Media);
+            AdbStatus=values.Any(v=>v.Reason=="adbCut") || report.Fields.Any(f=>f.Reason=="adbCut")?
+                "adbCut":report.Partial || values.Any(v=>v.Reason!=null)?"adbPartial":"adbDone";
+        }
+        catch(OperationCanceledException){AdbStatus="adbCancelled";}
+        catch(Exception){AdbStatus="adbFailed";}
+        finally {AdbWork=null;Changed?.Invoke();}
+    }
     internal Device[] Devices=[];
     internal int SelectedDevice=-1;
     internal string AdbStatus="adbOff";
@@ -88,6 +117,37 @@ public sealed partial class Shell
                 root.Children.Add(ActionButton($"#{i+1} {(vm.Devices[i].IsDhu?"DHU":"USB")} · {T("adb_"+vm.Devices[i].State)}",
                     ()=>vm.ChooseDevice(index),i==vm.SelectedDevice));
             }
+        }
+        if(vm.SelectedDevice>=0 && vm.AdbWork==null && vm.Opened==null)
+        {
+            var search=new TextBox{Width=280,MaxLength=256,Text=vm.MediaFilter,PlaceholderText=T("adbFilter")};
+            search.TextChanged+=(_,_)=>vm.MediaFilter=search.Text??"";
+            int[] hours=[1,24,168];
+            root.Children.Add(Row(search,Select(T("adbPeriods").Split(';'),Array.IndexOf(hours,vm.MediaHours),
+                i=>vm.MediaHours=hours[i],150),Command("adbRead",vm.ReadMediaCommand,primary:true)));
+        }
+        if(vm.Media is {} media)
+        {
+            root.Children.Add(Label(T("adbSnapshot")+" · "+media.Report.At.ToLocalTime().ToString("g",Locale),19,Ink,true));
+            foreach(var item in media.Values)
+            {
+                var title=item.Key=="SOC_DHU"?T("adbSoc"):item.Key=="TIRE_PRESSURE"?T("adbWheels").Split(';')[item.Area switch{1=>0,2=>1,4=>2,_=>3}]:item.Key;
+                var text=item.Reason==null?F(item.Value)+" "+Unit(item.Unit):T(item.Reason);
+                root.Children.Add(Label($"{title}   {text}   ·   {item.Source}   {item.At.ToLocalTime():HH:mm:ss}",14,Ink));
+                if(item.Key=="SOC_DHU")
+                    root.Children.Add(Label($"SOC BMS · DoIP 4801   {F(vm.Battery?.Number("hv_soc"))} %   ·   {T("adbBuffers")}",14,Sub));
+                if(item.Key=="PERF_ODOMETER")
+                {
+                    var field=vm.Fields.FirstOrDefault(f=>f.Did==vm.Data.Get("identity","sea")["odometer"]!.ToString() &&
+                        f.Unit?.Trim()=="km" && !f.Missing && f.Nrc==null);
+                    var peer=field!=null && decimal.TryParse(field.Value,out var km)?new Measurement(item.Key,0,"km",km,field.At,"DoIP "+field.Did,null):null;
+                    var delta=item.Difference(peer,TimeSpan.FromMinutes(3));
+                    root.Children.Add(Label(delta==null?T("adbNoPeer"):$"{peer!.Source}   {F(peer.Value)} {Unit("km")}   Δ {F(delta)} {Unit("km")}",14,Sub));
+                }
+            }
+            root.Children.Add(Label(T("adbTires"),14,Sub));
+            foreach(var item in media.Report.Fields.Concat(media.Report.Events))
+                root.Children.Add(Label($"{item.At.ToLocalTime():g} · {item.Source}   {item.Value??T(item.Reason??"adbNoData")}",14,Ink));
         }
         return Box(root);
     }

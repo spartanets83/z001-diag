@@ -9,7 +9,7 @@ public sealed class PrivacyTests
 {
     internal static readonly string[] Secrets=["+7 900 111-22-33","8 (900) 111 22 33","+86 138 0000 0000",
         "55.75123,37.61845","55.751230,37.618450","02:00:00:11:22:33","02-00-00-11-22-33",
-        "Test Guest WiFi","123456789012345","XXX001AW0RS000001","Guest Phone","owner@example.invalid","FAKEUSER","TEST2"];
+        "Test Guest WiFi","123456789012345","XXX001AW0RS000827","Guest Phone","owner@example.invalid","FAKEUSER","TEST2"];
     internal static string Input=>string.Join("\n",Secrets.Take(4))+"\nLocation[fused "+Secrets[4]+" t=0]\n"+
         Secrets[5]+"\nBSSID="+Secrets[6]+"\nSSID=\""+Secrets[7]+"\"\n"+Secrets[8]+"\n"+Secrets[9]+
         "\nname="+Secrets[10]+"\n"+Secrets[11]+"\naccount="+Secrets[12]+"\n"+Secrets[13];

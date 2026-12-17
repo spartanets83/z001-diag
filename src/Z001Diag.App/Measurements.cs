@@ -16,7 +16,7 @@ public sealed partial class Shell
         var key=symbol?.Trim()??"";
         return key switch
         {
-            "C" or "°C"=>"°C",
+            "kPa"=>T("unitKpa"),"C" or "°C"=>"°C",
             "km/h"=>T("speed"),"km"=>T("km"),"V"=>T("volts"),"s"=>T("secondUnit"),
             "Ω/V"=>T("unitOhmVolt"),"mΩ"=>T("unitMilliOhm"),"kΩ"=>T("unitKiloOhm"),
             "m/s"=>T("unitMs"),"m/s2"=>T("unitMsTwo"),

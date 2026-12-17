@@ -25,6 +25,64 @@ internal sealed class FakeDevice : IDisposable
 
 public sealed partial class BatteryTests
 {
+    [Fact]
+    public void WheelComparison()
+    {
+        var tyre=new Measurement("TIRE_PRESSURE",1,"kPa",240,DateTime.UtcNow,"VHAL",null);
+        decimal? Delta(Measurement peer)=>tyre.Difference(peer,TimeSpan.FromSeconds(10));
+        Assert.Equal(2,Delta(tyre with {Source="DoIP synthetic",Value=238}));
+        Assert.Null(Delta(tyre with {Area=2}));
+        Assert.Null(Delta(tyre with {Unit="bar"}));
+        Assert.Null(Delta(tyre with {At=tyre.At.AddHours(1)}));
+        Assert.Null(Delta(tyre with {Key="SOC_BMS"}));
+    }
+
+    [AvaloniaFact]
+    public async Task E21SaveAndReopen()
+    {
+        using var fake=new FakeDevice();
+        var vm=new Workspace(new(fake.Root.FullName,fake.PathTo("sessions"),true),39193);
+        var window=new Shell(vm,new Cards(),false);
+        try
+        {
+            window.Show();
+            vm.AcceptCommand.Execute(null);
+            await vm.ConnectCommand.ExecuteAsync(true);
+            Assert.True(vm.Online);
+            var id=vm.Session!.Id;
+            window.Navigate(7);
+            vm.ConfigureAdb(true,fake.Exe);
+            await vm.FindDevices();
+            vm.ChooseDevice(1);
+            File.WriteAllText(fake.PathTo("responses.json"),System.Text.Json.JsonSerializer.Serialize(new Dictionary<string,string>{
+                ["shell getprop ro.product.model"]="DHU 001\n"+PrivacyTests.Input,
+                ["shell cmd car_service get-property-value 392168201 1"]="value=240"
+            }));
+            await vm.ReadMedia();
+            Assert.NotNull(vm.Media);
+            var soc=Assert.Single(vm.Media.Values,v=>v.Key=="SOC_DHU");
+            Assert.Equal(60m,soc.Value);
+            Assert.Contains("EV_BATTERY_LEVEL / INFO_EV_BATTERY_CAPACITY",soc.Source);
+            Assert.Equal(240,vm.Media.Values.Single(v=>v.Key=="TIRE_PRESSURE" && v.Area==1).Value);
+            Assert.Empty(new TraceFile(vm.TracePath!).Audit(vm.Data.Hazards,vm.Data.DriveSafe));
+            foreach(string path in Directory.EnumerateFiles(vm.Library.Folder(id)))
+                PrivacyTests.Clean(System.Text.Encoding.UTF8.GetString(File.ReadAllBytes(path)));
+            await Capture(window,vm,"dhu");
+            fake.Scenario("error");
+            await vm.FindDevices();
+            Assert.Equal("adbFailed",vm.AdbStatus);
+            Assert.True(vm.Online);
+            await Capture(window,vm,"dhu-failure");
+            await vm.DisconnectCommand.ExecuteAsync(null);
+            vm.Media=null;
+            vm.Open(id,false);
+            Assert.NotNull(vm.Media);
+            Assert.Equal(soc,vm.Media.Values.Single(v=>v.Key=="SOC_DHU"));
+            PrivacyTests.Clean(System.Text.Json.JsonSerializer.Serialize(vm.Media));
+        }
+        finally {window.Close();}
+    }
+
     [AvaloniaFact]
     public async Task E21Select()
     {

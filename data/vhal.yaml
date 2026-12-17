@@ -1,0 +1,24 @@
+- id: "EV_BATTERY_LEVEL"
+  property: "291504905"
+  areas: [0]
+  unit: "Wh"
+  source: "android-vhal"
+  status: "experimental"
+- id: "INFO_EV_BATTERY_CAPACITY"
+  property: "291504390"
+  areas: [0]
+  unit: "Wh"
+  source: "android-vhal"
+  status: "experimental"
+- id: "PERF_ODOMETER"
+  property: "291504644"
+  areas: [0]
+  unit: "km"
+  source: "android-vhal"
+  status: "experimental"
+- id: "TIRE_PRESSURE"
+  property: "392168201"
+  areas: [1, 2, 4, 8]
+  unit: "kPa"
+  source: "android-vhal"
+  status: "experimental"

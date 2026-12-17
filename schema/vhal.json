@@ -1,0 +1,17 @@
+{
+  "type":"array","minItems":4,"maxItems":4,
+  "items":{
+    "type":"object","additionalProperties":false,
+    "required":["id","property","areas","unit","status","source"],
+    "properties":{
+      "id":{"type":"string"},"property":{"type":"string"},"unit":{"type":"string"},
+      "areas":{"type":"array"},"source":{"const":"android-vhal"},"status":{"const":"experimental"}
+    },
+    "oneOf":[
+      {"properties":{"id":{"const":"EV_BATTERY_LEVEL"},"property":{"const":"291504905"},"areas":{"const":[0]},"unit":{"const":"Wh"}}},
+      {"properties":{"id":{"const":"INFO_EV_BATTERY_CAPACITY"},"property":{"const":"291504390"},"areas":{"const":[0]},"unit":{"const":"Wh"}}},
+      {"properties":{"id":{"const":"PERF_ODOMETER"},"property":{"const":"291504644"},"areas":{"const":[0]},"unit":{"const":"km"}}},
+      {"properties":{"id":{"const":"TIRE_PRESSURE"},"property":{"const":"392168201"},"areas":{"const":[1,2,4,8]},"unit":{"const":"kPa"}}}
+    ]
+  }
+}
