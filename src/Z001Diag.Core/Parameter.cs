@@ -15,7 +15,7 @@ public sealed record Parameter(string Id, ushort Target, ushort Did, string Unit
         ushort target = Connection.Hex((string)row["modules"]![0]!);
         ushort did = Connection.Hex((string)row["did"]!);
         return new Parameter((string)row["id"]!, target,did, ((string?)row["unit"]??"").Trim(),
-            demo && catalog.DriveSafe.Contains((target,did)), row)
+            catalog.DriveSafe.Contains((target,did)), row)
         {
             Section=catalog.Get("live","demo")["sections"]!.AsObject()
                 .FirstOrDefault(section=>section.Value!.AsArray().Any(id=>id!.ToString()==row["id"]!.ToString())).Key??"other",

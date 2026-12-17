@@ -55,6 +55,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
     private readonly Task receiver;
     private int disposed;
     private readonly OperationContext context;
+    public Func<ushort,ushort,bool>? StationaryRead { private get; set; }
     public Func<bool>? Moving { private get; set; }
     public IPAddress Address => peer.Address;
     public ushort Gateway { get; private set; }
@@ -259,6 +260,10 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
         try
         {
             if (frame.Type == 0x8001 && !state.Moving && Moving?.Invoke() == true) throw new GuardViolation("Moving");
+            if (frame.Type==0x8001 && state.Moving && frame.Uds[0]==0x22 && StationaryRead is {} eligible)
+                for (int offset=1;offset<frame.Uds.Length;offset+=2)
+                    if (!eligible(frame.Target,BinaryPrimitives.ReadUInt16BigEndian(frame.Uds[offset..])))
+                        throw new GuardViolation("Moving");
             await GuardedSocket.SendAsync(socket, frame, null, guard, tester, state, token);
             log.Frame(true, frame, peer, false);
         }

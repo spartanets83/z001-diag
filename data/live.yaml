@@ -1,7 +1,6 @@
 - id: "demo"
   source: "project"
   status: "experimental"
-  drive_safe: ["hv_soc", "vddm_speed", "low_volt_rail", "pack_voltage", "pack_current"]
   battery: ["hv_soc", "cell_soc_avg", "cell_max_v", "cell_min_v", "pack_current", "pack_voltage"]
   charge: ["charging_flag", "charge_state", "charge_power_limit_kw", "charge_counter", "ac_charge_power", "charger_dc_voltage", "pilot_duty"]
   supply: ["low_volt_rail", "low_volt_rail_bms", "supply_v_dd02"]

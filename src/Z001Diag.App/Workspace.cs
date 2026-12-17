@@ -118,6 +118,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         if (cause != null && History.LastOrDefault() != cause) History.Add(cause);
         Warning = cause ?? error switch
         {
+            GuardViolation { Message: "Moving" } => "driveWarning",
             RoutingRefused { Code: 1 or 3 } => "Busy",
             InvalidOperationException { Message: "Stopped" or "Changed" } => error.Message,
             IOException { Message: "Failed" } => "Failed",
@@ -130,6 +131,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         History.Add(step.ToString());
         if (step is Step.Udp or Step.Tcp or Step.Retrying or Step.Lost or Step.Activated)
             Changed?.Invoke();
+        if (step==Step.Moving && Monitor!=null) { Warning="driveWarning"; return; }
         if (step is Step.Stopped or Step.Low or Step.Busy or Step.Moving or Step.Failed) Warning = step.ToString();
         if (step is Step.Busy or Step.Lost) retry = DateTime.UtcNow.AddSeconds(5);
     }

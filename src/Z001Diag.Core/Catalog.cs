@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -39,9 +40,9 @@ public sealed class Catalog
             else Load(path[5..],Resource(resource),false);
         }
         // Capture only shipped allowlisted pairs before loading any overrides.
-        DriveSafe = Get("live","demo")["drive_safe"]!.AsArray().Select(id => Get("signals",(string)id!))
-            .SelectMany(r => r["modules"]!.AsArray().Select(m => (Connection.Hex((string)m!), Connection.Hex((string)r["did"]!))))
-            .ToHashSet();
+        DriveSafe = Rows("signals").Where(r => (bool?)r["drive_safe"] == true)
+            .Select(r => (Connection.Hex((string)r["modules"]![0]!), Connection.Hex((string)r["did"]!)))
+            .ToFrozenSet();
         if (additions is null || !Directory.Exists(additions)) return;
         foreach (string file in Directory.GetFiles(additions, "*.yaml", SearchOption.AllDirectories)
                      .OrderBy(p => Path.GetFileName(p) != "sources.yaml").ThenBy(p => p, StringComparer.Ordinal))
@@ -121,6 +122,9 @@ public sealed class Catalog
         List<Hazard> nextHazards = [];
         foreach (var (id, row) in updates)
         {
+            if (addition && kind=="signals" && ((bool?)row["drive_safe"]==true ||
+                (bool?)table.GetValueOrDefault(id)?["drive_safe"]==true))
+                throw new InvalidDataException("SAFE-05");
             if (!addition && table.ContainsKey(id)) throw new InvalidDataException($"Duplicate {kind}/{id}");
             if (kind != "sources" && !tables["sources"].ContainsKey((string)row["source"]!))
                 throw new InvalidDataException($"Unknown source for {id}");

@@ -17,7 +17,7 @@
     zeekr001_2024: "experimental"
   revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
   session: "default"
-  drive_safe: false
+  drive_safe: true
   len: 2
   status: "experimental"
 - id: "cell_soc_avg"
@@ -393,7 +393,7 @@
     zeekr001_2024: "experimental"
   revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
   session: "default"
-  drive_safe: false
+  drive_safe: true
   len: 2
   status: "experimental"
 - id: "vehicle_speed"
@@ -561,7 +561,7 @@
     zeekr001_2024: "experimental"
   revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
   session: "default"
-  drive_safe: false
+  drive_safe: true
   len: 2
   status: "experimental"
 - id: "pack_voltage"
@@ -583,7 +583,7 @@
     zeekr001_2024: "experimental"
   revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
   session: "default"
-  drive_safe: false
+  drive_safe: true
   len: 2
   status: "experimental"
 - id: "cell_v_mean"
@@ -782,7 +782,7 @@
     zeekr001_2024: "experimental"
   revision_source: "polestar4-doip@cef65c2:catalogue/signals.yaml"
   session: "default"
-  drive_safe: false
+  drive_safe: true
   len: 2
   status: "experimental"
 - id: "obd_speed_bscm"

@@ -84,6 +84,8 @@ public sealed partial class Shell
         DateTime? origin=null;
         var status=Label("",13,Sub);
         if (vm.Monitor==null && !vm.Working) pending.AddRange(vm.Playback(vm.PageOffset));
+        var recoverSpeed=ActionButton(T("confirmStopped"),()=>vm.Link?.ConfirmStopped());
+        recoverSpeed.IsVisible=false;
         void Draw()
         {
             if (vm.Monitor!=null)
@@ -131,6 +133,14 @@ public sealed partial class Shell
             }
             if (pending.Count>0 && !manualZoom) plot.Plot.Axes.AutoScale();
             pending.Clear();
+            recoverSpeed.IsVisible=vm.Link?.SpeedLost==true;
+            if (vm.Monitor!=null)
+                foreach(var p in selected.Where(p=>!rows.ContainsKey(p.Id)))
+                {
+                    rows[p.Id]=Label("",13);
+                    totals[p.Id]=new();
+                    table.Children.Add(rows[p.Id]);
+                }
             foreach(var (id,row) in rows)
             {
                 var stats=totals[id];
@@ -138,10 +148,15 @@ public sealed partial class Shell
                 var age=last==null?0:(DateTime.UtcNow-last.At).TotalSeconds;
                 row.Foreground=vm.Monitor!=null && stats.Stale(DateTime.UtcNow,vm.Monitor.Period)?Sub:Ink;
                 row.FontSize=vm.Link?.Moving==true?22:13;
+                if (vm.Link is {Moving:true} link && parameters.First(x=>x.Id==id) is {} p && !link.CanDrive(p.Target,p.Did))
+                {
+                    row.Text=p.Name(vm.Settings.Russian)+" — "+T(p.DriveSafe?"notPrimed":"driveWarning");
+                    continue;
+                }
                 row.Text=last==null?id+" —":$"{last.Signal.Name(vm.Settings.Russian)}   {last.Reading.Value} {last.Signal.Unit}   "+
                     $"{stats.Minimum:0.##} / {stats.Maximum:0.##} / {stats.Mean:0.##}   {last.At.ToLocalTime():HH:mm:ss}   {age:0.0} s";
             }
-            status.Text=vm.Link?.Moving==true?T("driveWarning"):vm.Exported==null?"":System.IO.Path.GetFileName(vm.Exported);
+            status.Text=recoverSpeed.IsVisible?T("speedLost"):vm.Link?.Moving==true?T("driveWarning"):vm.Exported==null?"":System.IO.Path.GetFileName(vm.Exported);
             plot.Refresh();
         }
         plot.PointerWheelChanged+=(_,_)=>manualZoom=true;
@@ -164,7 +179,7 @@ public sealed partial class Shell
             }),ActionButton(T("mark"),()=>Interlocked.Increment(ref vm.Marks)),drive);
         if (vm.Difference is {} delta && delta.Appeared.Count>0)
             actions.Children.Add(Label("+ "+string.Join(" ",delta.Appeared.Take(2).Select(c=>c.Sae)),13,Accent,true));
-        var right=Column(actions,status,plot,Row(axisA,axisB,cursor,ActionButton(T("fit"),()=>{manualZoom=false;plot.Plot.Axes.AutoScale();plot.Refresh();})),
+        var right=Column(actions,status,recoverSpeed,plot,Row(axisA,axisB,cursor,ActionButton(T("fit"),()=>{manualZoom=false;plot.Plot.Axes.AutoScale();plot.Refresh();})),
             Label(T("metrics"),12,Accent,true),new ScrollViewer{Height=150,Content=table});
         var grid=new Grid {ColumnDefinitions=new("320,16,*")};
         Grid.SetColumn(right,2);

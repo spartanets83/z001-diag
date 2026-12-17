@@ -80,7 +80,7 @@ public sealed partial class Workspace
             if (!link.Moving) before=await Snapshot(token);
             else Warning="deferred";
             var extended=chosen.Where(p=>p.Extended).Select(p=>p.Target).Distinct().ToList();
-            if (extended.Count>0) await link.BeginExtended(extended.Single(),ExtendedConsent,ConfirmPark,token);
+            if (!link.Moving && extended.Count>0) await link.BeginExtended(extended.Single(),ExtendedConsent,ConfirmPark,token);
             var poll=Monitor;
             await Task.Run(async () =>
             {

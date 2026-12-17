@@ -51,14 +51,46 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
         candidates = IPAddress.IsLoopback(card.Address) ? [manual ?? card.Address] :
             settings["gateway_ips"]!.AsArray().Select(n => IPAddress.Parse((string)n!["ip"]!)).ToList();
         if (manual != null && !candidates.Contains(manual)) candidates.Add(manual);
-        guard = new(data.Hazards, reject, IPAddress.IsLoopback(card.Address) ? data.DriveSafe : []);
+        var speed = data.Get("signals","vddm_speed");
+        speedKey = (Hex(speed["modules"]![0]!.ToString()), Hex(speed["did"]!.ToString()));
+        guard = new(data.Hazards, reject, data.DriveSafe);
         discovery = new(card, guard, this.tester, port ?? (int)settings["port"]!);
+    }
+
+    private readonly (ushort,ushort) speedKey;
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<(ushort,ushort),bool> stationary = new();
+    private volatile bool speedLost;
+    public bool SpeedLost => speedLost;
+    public bool CanDrive(ushort target, ushort did) =>
+        (target,did)==speedKey || !speedLost && stationary.ContainsKey((target,did));
+
+    public bool ConfirmStopped()
+    {
+        if (Moving || Status.Park==false || Status.Speed!=0) return false;
+        speedLost=false;
+        return true;
+    }
+
+    private async Task PrepareDrive(CancellationToken token, DiagnosticChannel? recovering=null)
+    {
+        if (Moving || Status is not { Speed:0, Park:not false }) return;
+        foreach (var signal in data.Rows("signals").Where(r => (bool?)r["drive_safe"]==true))
+        {
+            var key=(Hex(signal["modules"]![0]!.ToString()),Hex(signal["did"]!.ToString()));
+            if (key==speedKey || stationary.ContainsKey(key) || data.Hazards.Any(h=>(h.Target,h.Did)==key)) continue;
+            if (Moving || speedLost) break;
+            await ReadSignal(signal["id"]!.ToString(),token,recovering);
+        }
     }
 
     public event Action<ushort,ushort[],byte>? Ambiguous;
     private async Task<DiagnosticChannel> Open(CancellationToken token)
     {
+        stationary.Clear();
+        Status=new(null,null,null,null,false);
+        speedLost=false;
         var opened = await DiagnosticChannel.OpenAsync(discovery,candidates,tester,guard,trace,new(true),token);
+        opened.StationaryRead = CanDrive;
         opened.Moving = () => Moving;
         opened.Ambiguous = (address,dids,nrc) => Ambiguous?.Invoke(address,dids,nrc);
         return opened;
@@ -79,6 +111,7 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
         Touch();
         Vin = await GetVin(channel, token) ?? announcement?.Vin ?? "";
         await Refresh(token);
+        await PrepareDrive(token);
     }
 
     private async Task<string?> GetVin(DiagnosticChannel current, CancellationToken token)
@@ -89,12 +122,15 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
             ? Encoding.ASCII.GetString(bytes, 3, 17) : null;
     }
 
-    public async Task<Reading> Signal(string name, CancellationToken token)
+    public Task<Reading> Signal(string name, CancellationToken token) => ReadSignal(name,token,null);
+
+    private async Task<Reading> ReadSignal(string name,CancellationToken token,DiagnosticChannel? recovering)
     {
         var row = data.Get("signals", name);
         ushort target=Hex((string)row["modules"]![0]!);
         ushort did=Hex((string)row["did"]!);
-        var result = await ReadAsync(target, ReadRequest.Identifiers(did), token);
+        var request=ReadRequest.Identifiers(did);
+        var result = recovering==null ? await ReadAsync(target,request,token) : await recovering.ReadAsync(target,request,token);
         var decoded=Decoder.Decode(row, result.FirstOrDefault()?.Bytes is [0x62, _, _, ..] b ? b[3..] : null);
         await ObserveSafety(target,did,decoded);
         return decoded;
@@ -102,7 +138,14 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
 
     internal async Task ObserveSafety(ushort target,ushort did,Reading reading)
     {
+        if ((target,did)==speedKey && reading.Status!=ReadingStatus.Value)
+        {
+            speedLost=true;
+            return;
+        }
         if (reading is not {Status: ReadingStatus.Value,Value:decimal value}) return;
+        if (!Moving && !speedLost && Status is {Speed:0,Park:not false} && data.DriveSafe.Contains((target,did)))
+            stationary[(target,did)]=true;
         bool Match(string name)
         {
             var row=data.Get("signals",name);
@@ -127,9 +170,12 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
 
     public async Task Refresh(CancellationToken token)
     {
-        if (Moving)
+        if (Moving || speedLost)
         {
             var nextSpeed = (await Signal("vddm_speed", token)).Value as decimal?;
+            if (speedLost) return;
+            var low=data.Get("signals","low_volt_rail");
+            if (!CanDrive(Hex(low["modules"]![0]!.ToString()),Hex(low["did"]!.ToString()))) return;
             var rail = (await Signal("low_volt_rail", token)).Value as decimal?;
             Status = Status with { Speed = nextSpeed ?? Status.Speed, Volts = rail, Park = null };
             if (rail < Safety.Stop) Notify(Step.Stopped);
@@ -182,6 +228,9 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
                         await DisposeAsync();
                         throw new InvalidOperationException(nameof(Step.Changed));
                     }
+                    // Stay within the current retry budget if the new transport fails too.
+                    await ReadSignal("vddm_speed",token,channel);
+                    await PrepareDrive(token,channel);
                     Notify(Step.Activated);
                 }
                 var replies = await channel.ReadAsync(target, request, token);

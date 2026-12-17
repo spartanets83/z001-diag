@@ -16,6 +16,11 @@ public sealed class CatalogTests
             foreach (var row in rows!.AsArray())
             {
                 var current = catalog.Get(kind, (string)row!["id"]!);
+                if (kind=="signals" && (string?)row["id"] is "hv_soc" or "pack_current" or "pack_voltage" or "vddm_speed" or "low_volt_rail")
+                {
+                    Assert.False((bool)row["drive_safe"]!);
+                    row["drive_safe"]=true; // LIVE-05, approved change since stage zero.
+                }
                 foreach (var (key, value) in row.AsObject())
                     Assert.True(JsonNode.DeepEquals(value, current[key]), $"{kind}/{row["id"]}/{key}");
             }

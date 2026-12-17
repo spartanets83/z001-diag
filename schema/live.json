@@ -3,14 +3,6 @@
   "items": {
     "type": "object",
     "properties": {
-      "drive_safe": {
-        "type": "array",
-        "items": {
-          "type": "string"
-        },
-        "uniqueItems": true,
-        "minItems": 1
-      },
       "battery": {
         "type": "array",
         "items": {
@@ -85,7 +77,6 @@
       }
     },
     "required": [
-      "drive_safe",
       "battery",
       "charge",
       "supply",

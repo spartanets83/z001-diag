@@ -52,6 +52,25 @@ public sealed class IlSafetyTests
             using var pe = new PEReader(stream);
             var metadata = pe.GetMetadataReader();
             Assert.Empty(Violations(metadata));
+            Assert.DoesNotContain(metadata.AssemblyReferences,h=>
+                metadata.GetString(metadata.GetAssemblyReference(h).Name)=="Z001Diag.Tests");
+            foreach(var definition in metadata.TypeDefinitions)
+            {
+                var candidate=metadata.GetTypeDefinition(definition);
+                foreach(var implementation in candidate.GetInterfaceImplementations())
+                {
+                    var contract=metadata.GetInterfaceImplementation(implementation).Interface;
+                    var contractName=contract.Kind switch
+                    {
+                        HandleKind.TypeDefinition=>metadata.GetString(metadata.GetTypeDefinition((TypeDefinitionHandle)contract).Name),
+                        HandleKind.TypeReference=>metadata.GetString(metadata.GetTypeReference((TypeReferenceHandle)contract).Name),
+                        _=>""
+                    };
+                    if (contractName!="ISelectedAdapter") continue;
+                    Assert.Equal("Z001Diag.Protocols",Path.GetFileName(project));
+                    Assert.Equal("SelectedAdapter",metadata.GetString(candidate.Name));
+                }
+            }
             foreach (var handle in metadata.MethodDefinitions)
             {
                 var method = metadata.GetMethodDefinition(handle);
@@ -61,6 +80,9 @@ public sealed class IlSafetyTests
                 bool guarded = false;
                 foreach (var (owner, member) in Calls(pe.GetMethodBody(method.RelativeVirtualAddress), metadata))
                 {
+                    Assert.False(owner is "FieldInfo" or "FieldInfoExtensions" && member.StartsWith("SetValue", StringComparison.Ordinal));
+                    Assert.NotEqual("TestTransport",member);
+                    if (owner=="Discovery" && member==".ctor" && !project.EndsWith(".Cli",StringComparison.Ordinal)) Assert.Equal("Connection",name);
                     if (owner == "ReadOnlyGuard" && member == "Validate") guarded = true;
                     if (!(owner switch
                     {

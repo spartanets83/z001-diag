@@ -52,6 +52,7 @@ public sealed class LiveTests
             Assert.Equal(40,parameters.Count);
             vm.Selection.UnionWith(parameters.Keys);
             window.Navigate(4);
+            truth.Clear(); // Ignore drive-safe reads made at connection time.
             var work=vm.ObserveCommand.ExecuteAsync(null);
             var report=Environment.GetEnvironmentVariable("Z001_E13");
             var duration=report==null?60:600;

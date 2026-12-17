@@ -125,7 +125,7 @@
 | LIVE-02 | Core/Live, App/Monitor | LiveTests | Е-13 |
 | LIVE-03 | App/LiveView, Storage/Recording | LiveTests | Е-13 |
 | LIVE-04 | data/live.yaml, App/Monitor | LiveTests | Наборы |
-| LIVE-05 | Core/Connection, App/LiveView | StageThreeTests | Е-14, разрешённые пары только на стенде |
+| LIVE-05 | Core/Connection, App/LiveView, Protocols/ReadOnlyGuard | StageThreeTests, StageFourTests.E14PhysicalPolicy, IlSafetyTests | Е-14, одинаковые правила на всех картах |
 | LIVE-06 | Core/Live, App/LiveView | LiveTests | Е-13 |
 | SAFE-03 | Core/Extended, Protocols | StageThreeTests, GuardTests | Е-16 |
 | SAFE-05 | Protocols, Core/Connection | LiveTests, StageThreeTests | Е-13, Е-14 |
