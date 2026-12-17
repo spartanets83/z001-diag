@@ -12,7 +12,7 @@ public sealed partial class BatteryTests
     {
         var token=TestContext.Current.CancellationToken;
         var root=Directory.CreateTempSubdirectory();
-        var vm=new Workspace(new(root.FullName,Path.Combine(root.FullName,"sessions"),true),TestPorts.Get(39185)){Simulation="dc"};
+        var vm=new Workspace(new(root.FullName,Path.Combine(root.FullName,"sessions"),true),39185){Simulation="dc"};
         var window=new Shell(vm,new Cards(),false);
         try
         {

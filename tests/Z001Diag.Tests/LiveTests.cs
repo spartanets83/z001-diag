@@ -26,7 +26,7 @@ public sealed class LiveTests
         var token=lifetime.Token;
         var root=Directory.CreateTempSubdirectory();
         var paths=new Locations(root.FullName,Path.Combine(root.FullName,"sessions"),true);
-        int port=Environment.GetEnvironmentVariable("Z001_E13")==null?TestPorts.Get(39195):TestPorts.Get(39192);
+        int port=Environment.GetEnvironmentVariable("Z001_E13")==null?39195:39192;
         var vm=new Workspace(paths,port);
         var car=new Vehicle(vm.Data,"zeekr001-2024") { Timeline=new Timeline(vm.Data,"parked") };
         var server=new Server(new(IPAddress.Loopback,port),car,new(Announce:true,DelayMin:0,DelayMax:0));
@@ -39,6 +39,7 @@ public sealed class LiveTests
                 truth.GetOrAdd($"{target:X4}-{Convert.ToHexString(req[1..])}",_=>[]).Add(Convert.ToHexString(reply[3..]));
         };
         var running=server.RunAsync(token);
+        vm.SimulatorPort=server.Port;
         var window=new Shell(vm,new Cards(),automatic:false);
         try
         {

@@ -13,9 +13,9 @@ public sealed class DiscoveryTests
     public async Task SilenceFallsBackToDirectBoundSocket()
     {
         var adapter = SelectedAdapter.Find(Local);
-        var discovery = new Discovery(adapter, Guard, 0xe80, TestPorts.Get(39183));
-        using var listener = new TcpListener(Local, TestPorts.Get(39183));
-        listener.Start();
+        using var listener=Z001Diag.Simulator.LoopbackListeners.Bind(new(Local,39183));
+        var discovery = new Discovery(adapter, Guard, 0xe80, listener.Endpoint.Port);
+
         int requests = 0;
         var started = System.Diagnostics.Stopwatch.StartNew();
         var announcement = await discovery.IdentifyUdpAsync(Local, (tx, frame, endpoint) =>
@@ -30,7 +30,7 @@ public sealed class DiscoveryTests
         Assert.True(started.Elapsed >= TimeSpan.FromMilliseconds(1950));
         using var socket = await discovery.ConnectTcpAsync([IPAddress.Parse("127.0.0.2"), Local], TestContext.Current.CancellationToken);
         Assert.Equal(Local, ((IPEndPoint)socket.LocalEndPoint!).Address);
-        using var peer = await listener.AcceptSocketAsync(TestContext.Current.CancellationToken);
+        using var peer = await listener.Tcp.AcceptAsync(TestContext.Current.CancellationToken);
         Assert.Equal(Local, ((IPEndPoint)peer.RemoteEndPoint!).Address);
     }
 

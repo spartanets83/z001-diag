@@ -5,4 +5,5 @@
     <ProjectReference Include="../Z001Diag.Core/Z001Diag.Core.csproj" />
     <ProjectReference Include="../Z001Diag.Storage/Z001Diag.Storage.csproj" />
   </ItemGroup>
+  <ItemGroup><InternalsVisibleTo Include="Z001Diag.Tests" /></ItemGroup>
 </Project>

@@ -13,10 +13,9 @@ public sealed class GuardTests
     [Fact]
     public void SimulatorPositiveResponseAllowlist()
     {
-        using var socket = new System.Net.Sockets.Socket(System.Net.Sockets.SocketType.Stream,
-            System.Net.Sockets.ProtocolType.Tcp);
-        var endpoint = new System.Net.IPEndPoint(System.Net.IPAddress.Loopback, TestPorts.Get(39196));
-        socket.Bind(endpoint);
+        using var pair=Z001Diag.Simulator.LoopbackListeners.Bind(new(System.Net.IPAddress.Loopback,39196));
+        var socket=pair.Tcp;
+        var endpoint=pair.Endpoint;
         for (byte sid = 0x40; sid <= 0x7e; ++sid)
         {
             var frame = Frame(0x8001, [0x10, 1, 0x0e, 0x80, sid, 0xdd, 1, 3]);

@@ -36,11 +36,19 @@ public sealed class Server
     }
     public void Disconnect() => Volatile.Read(ref active)?.Dispose();
 
-    public async Task RunAsync(CancellationToken token)
+    public int Port=>endpoint.Port;
+    public Task RunAsync(CancellationToken token)
     {
-        using Socket udp = new(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
-        using Socket tcp = new(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
-        tcp.Bind(endpoint); tcp.Listen(8); udp.Bind(endpoint);
+        var bound=LoopbackListeners.Bind(endpoint);
+        endpoint.Port=bound.Endpoint.Port;
+        return RunBound(bound,token);
+    }
+
+    private async Task RunBound(LoopbackListeners bound,CancellationToken token)
+    {
+        using var sockets=bound;
+        var tcp=bound.Tcp;
+        var udp=bound.Udp;
         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(token);
         var announcements = Announce(udp, lifetime.Token);
         List<Task> clients = [];

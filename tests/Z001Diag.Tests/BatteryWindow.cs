@@ -35,7 +35,7 @@ public sealed partial class BatteryTests
     public async Task E17Window()
     {
         var root=Directory.CreateTempSubdirectory();
-        var vm=new Workspace(new(root.FullName,Path.Combine(root.FullName,"sessions"),true),TestPorts.Get(39188));
+        var vm=new Workspace(new(root.FullName,Path.Combine(root.FullName,"sessions"),true),39188);
         var window=new Shell(vm,new Cards(),false);
         try
         {

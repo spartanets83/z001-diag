@@ -45,7 +45,7 @@ public sealed class StageOneTests
         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var data = new Catalog();
         var car = new Vehicle(data,"zeekr001-2024");
-        var server = new Server(new(IPAddress.Loopback,TestPorts.Get(39173)),car,new(Announce:true,DelayMin:0,DelayMax:0,LateEvery:311));
+        var server = new Server(new(IPAddress.Loopback,39173),car,new(Announce:true,DelayMin:0,DelayMax:0,LateEvery:311));
         var running = server.RunAsync(lifetime.Token);
         var dir = Directory.CreateTempSubdirectory();
         try
@@ -53,7 +53,7 @@ public sealed class StageOneTests
             string path=TraceName();
             using var output=new StringWriter();
             using var error=new StringWriter();
-            int exit=await Commands.Run(["identify","--port",TestPorts.Get(39173).ToString(System.Globalization.CultureInfo.InvariantCulture),"--trace",path,"--sessions",dir.FullName,"--json"],
+            int exit=await Commands.Run(["identify","--port",server.Port.ToString(System.Globalization.CultureInfo.InvariantCulture),"--trace",path,"--sessions",dir.FullName,"--json"],
                 output,error,lifetime.Token);
             Assert.True(exit==0,error.ToString());
             var result=JsonNode.Parse(output.ToString())!;
@@ -83,7 +83,7 @@ public sealed class StageOneTests
     {
         using var lifetime=CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var data=new Catalog();
-        var server=new Server(new(IPAddress.Loopback,TestPorts.Get(39174)),new(data,"zeekr001-2024"),
+        var server=new Server(new(IPAddress.Loopback,39174),new(data,"zeekr001-2024"),
             new(Announce:true,DelayMin:0,DelayMax:0,DisconnectAt:22));
         var running=server.RunAsync(lifetime.Token);
         try
@@ -91,7 +91,7 @@ public sealed class StageOneTests
             var path=TraceName();
             using var log=new TraceWriter(path,IPAddress.Loopback,IPAddress.Loopback,0xe80,"sea");
             await using var connection=new Connection(data,"sea",SelectedAdapter.Find(IPAddress.Loopback),
-                IPAddress.Loopback,log,log.Reject,new(12,11.8m,60),TestPorts.Get(39174));
+                IPAddress.Loopback,log,log.Reject,new(12,11.8m,60),server.Port);
             await connection.Connect(lifetime.Token);
             List<string> saved=[];
             var scan=new Inspection(data,connection,connection.Vin,connection.Gateway){ SaveModule=m=>saved.Add(m.Address) };
@@ -113,12 +113,12 @@ public sealed class StageOneTests
         var token=lifetime.Token;
         var folder=Directory.CreateTempSubdirectory();
         var data=new Catalog();
-        var server=new Server(new(IPAddress.Loopback,TestPorts.Get(39175)),new(data,"zeekr001-2024"),new(Announce:true,DelayMin:0,DelayMax:0));
+        var server=new Server(new(IPAddress.Loopback,39175),new(data,"zeekr001-2024"),new(Announce:true,DelayMin:0,DelayMax:0));
         var running=server.RunAsync(token);
         var root=new DirectoryInfo(AppContext.BaseDirectory);
         while (!File.Exists(Path.Combine(root.FullName,"Z001Diag.slnx"))) root=root.Parent!;
         string exe=Path.Combine(root.FullName,"src/Z001Diag.Cli/bin/Debug/net10.0/Z001Diag.Cli")+(OperatingSystem.IsWindows()?".exe":"");
-        var start=new ProcessStartInfo(exe) {UseShellExecute=false,ArgumentList={"identify","--sessions",folder.FullName,"--port",TestPorts.Get(39175).ToString(System.Globalization.CultureInfo.InvariantCulture)}};
+        var start=new ProcessStartInfo(exe) {UseShellExecute=false,ArgumentList={"identify","--sessions",folder.FullName,"--port",server.Port.ToString(System.Globalization.CultureInfo.InvariantCulture)}};
         using var process=Process.Start(start)!;
         try
         {

@@ -29,10 +29,9 @@ public sealed class WireTests
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(4));
         var token = deadline.Token;
         ReadOnlyGuard guard = new([], _ => { });
-        var endpoint = new IPEndPoint(IPAddress.Loopback, TestPorts.Get(39181));
-        using var listener = new Socket(SocketType.Stream, ProtocolType.Tcp);
-        listener.Bind(endpoint);
-        listener.Listen(1);
+        using var pair=Z001Diag.Simulator.LoopbackListeners.Bind(new(IPAddress.Loopback,39181));
+        var endpoint=pair.Endpoint;
+        var listener=pair.Tcp;
         using var client = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
         await client.ConnectAsync(endpoint, token);
         using var receiver = await listener.AcceptAsync(token);
@@ -43,8 +42,7 @@ public sealed class WireTests
         await GuardedSocket.SendAsync(client, request, null, guard, 0xe80, active, token);
         Assert.Equal(request.Encode(), (await GuardedSocket.ReceiveAsync(receiver, token)).Encode());
         using var udp = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
-        using var inbound = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
-        inbound.Bind(endpoint);
+        var inbound=pair.Udp;
         await GuardedSocket.SendAsync(udp, new(1, []), endpoint, guard, 0xe80, default, token);
         byte[] buffer = new byte[64];
         int size = await inbound.ReceiveAsync(buffer, SocketFlags.None, token);

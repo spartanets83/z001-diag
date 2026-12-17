@@ -56,7 +56,7 @@ public sealed class StageFourTests
         var model=data.Get("models","zeekr001-2024");
         var speed=model["by_module"]!["VDDM"]!.AsObject();
         model["signals"]!.AsObject().Remove("4802");
-        var endpoint=new IPEndPoint(IPAddress.Loopback,TestPorts.Get(39190));
+        var endpoint=new IPEndPoint(IPAddress.Loopback,39190);
         var server=new Server(endpoint,new Vehicle(data,"zeekr001-2024"),new(Announce:true,DelayMin:0,DelayMax:0));
         var timer=Stopwatch.StartNew();
         ConcurrentQueue<(double Time,string Uds)> seen=[];
@@ -138,7 +138,7 @@ public sealed class StageFourTests
         model["extra"]!["AB06"]="0030";
         data.Get("models","zeekr001-2024").Remove("scales");
         var car=new Vehicle(simulation,"zeekr001-2024");
-        var endpoint=new IPEndPoint(IPAddress.Loopback,TestPorts.Get(39191));
+        var endpoint=new IPEndPoint(IPAddress.Loopback,39191);
         var normal=new Scenario(Announce:true,DelayMin:0,DelayMax:0);
         var server=new Server(endpoint,car,normal);
         ConcurrentQueue<(ushort Target,string Request)> scales=[];
@@ -197,7 +197,7 @@ public sealed class StageFourTests
         var model=data.Get("models","zeekr001-2024")["by_module"]!;
         model["VGM"]!.AsObject().Remove("DD02");
         var local=IPAddress.Loopback;
-        var port=TestPorts.Get(39189);
+        var port=39189;
         using var stop=CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var token=stop.Token;
         var server=new Server(new(local,port),new Vehicle(data,"zeekr001-2024"),new(Announce:true,DelayMin:0,DelayMax:0));
@@ -205,7 +205,7 @@ public sealed class StageFourTests
         using var trace=new TraceWriter(Path.Combine(Environment.GetEnvironmentVariable("Z001_TRACE_DIR")??Path.GetTempPath(),Guid.NewGuid()+".jsonl"),local,local,0xe80,"sea");
         try
         {
-            await using var link=TestTransport(data,trace,port);
+            await using var link=TestTransport(data,trace,server.Port);
             await link.Connect(token);
             List<Step> steps=[];
             link.Notify=steps.Add;

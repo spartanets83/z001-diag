@@ -61,11 +61,12 @@ public class ResearchTests
         var root=Directory.CreateTempSubdirectory();
         var paths=new Locations(root.FullName,Path.Combine(root.FullName,"sessions"),true);
         using var lifetime=CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
-        var vm=new Workspace(paths,TestPorts.Get(39194));
+        var vm=new Workspace(paths,39194);
         var data=vm.Data;
         var car=new Vehicle(data,"zeekr001-2024");
-        var server=new Server(new(IPAddress.Loopback,TestPorts.Get(39194)),car,new(Announce:true,DelayMin:0,DelayMax:0));
+        var server=new Server(new(IPAddress.Loopback,39194),car,new(Announce:true,DelayMin:0,DelayMax:0));
         var running=server.RunAsync(lifetime.Token);
+        vm.SimulatorPort=server.Port;
         var window=new Shell(vm,new Cards(),automatic:false);
         try
         {

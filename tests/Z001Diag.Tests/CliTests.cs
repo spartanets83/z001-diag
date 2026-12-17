@@ -15,7 +15,7 @@ public sealed class CliTests
         Directory.CreateDirectory(root);
         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var car = new Vehicle(new Catalog(), "zeekr001-2024");
-        var server = new Server(new IPEndPoint(IPAddress.Loopback, TestPorts.Get(39186)), car, new());
+        var server = new Server(new IPEndPoint(IPAddress.Loopback, 39186), car, new());
         var running = server.RunAsync(lifetime.Token);
         async Task<string> Invoke(bool success, params string[] args)
         {
@@ -30,17 +30,17 @@ public sealed class CliTests
             string PathFor() => Path.Combine(root, Guid.NewGuid() + ".jsonl");
             var path = PathFor();
             var timer = System.Diagnostics.Stopwatch.StartNew();
-            var discover = await Invoke(true, "discover", "--ip", "127.0.0.1", "--port", TestPorts.Get(39186).ToString(System.Globalization.CultureInfo.InvariantCulture), "--json", "--trace", path);
+            var discover = await Invoke(true, "discover", "--ip", "127.0.0.1", "--port", server.Port.ToString(System.Globalization.CultureInfo.InvariantCulture), "--json", "--trace", path);
             Assert.True(timer.Elapsed.TotalSeconds <= 5);
             Assert.Equal(car.Vin, (string?)JsonNode.Parse(discover)!["vin"]);
             Assert.Contains("62F190", await Invoke(true, "replay", "--file", path), StringComparison.OrdinalIgnoreCase);
             Assert.Contains("violations", await Invoke(true, "audit", "--file", path));
             await Invoke(true, "export", "--file", path, "--output", path + ".pcapng");
             server.Configure(new(Announce: true, Pending: 2, DelayMin: 20, DelayMax: 20));
-            Assert.Contains("61.262", await Invoke(true, "read", "--port", TestPorts.Get(39186).ToString(System.Globalization.CultureInfo.InvariantCulture), "--ecu", "BECM", "--did", "4801", "--trace", PathFor()));
-            Assert.Contains("0AA61C", await Invoke(true, "dtc", "--sessions", root, "--port", TestPorts.Get(39186).ToString(System.Globalization.CultureInfo.InvariantCulture), "--ecu", "BECM", "--trace", PathFor()));
-            Assert.Contains("read-only", await Invoke(false, "read", "--port", TestPorts.Get(39186).ToString(System.Globalization.CultureInfo.InvariantCulture), "--ecu", "ADCU", "--did", "EE13", "--trace", PathFor()));
-            string modules = await Invoke(true, "identify", "--sessions", root, "--scope", "search", "--port", TestPorts.Get(39186).ToString(System.Globalization.CultureInfo.InvariantCulture), "--trace", PathFor());
+            Assert.Contains("61.262", await Invoke(true, "read", "--port", server.Port.ToString(System.Globalization.CultureInfo.InvariantCulture), "--ecu", "BECM", "--did", "4801", "--trace", PathFor()));
+            Assert.Contains("0AA61C", await Invoke(true, "dtc", "--sessions", root, "--port", server.Port.ToString(System.Globalization.CultureInfo.InvariantCulture), "--ecu", "BECM", "--trace", PathFor()));
+            Assert.Contains("read-only", await Invoke(false, "read", "--port", server.Port.ToString(System.Globalization.CultureInfo.InvariantCulture), "--ecu", "ADCU", "--did", "EE13", "--trace", PathFor()));
+            string modules = await Invoke(true, "identify", "--sessions", root, "--scope", "search", "--port", server.Port.ToString(System.Globalization.CultureInfo.InvariantCulture), "--trace", PathFor());
             Assert.Contains("HUD", modules);
             Assert.Contains("no-response", modules);
             Assert.Contains(car.Vin, modules);

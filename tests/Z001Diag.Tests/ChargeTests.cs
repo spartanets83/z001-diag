@@ -177,7 +177,7 @@ public sealed partial class BatteryTests
         var token=limit.Token;
         var data=new Catalog();
         var car=new Vehicle(data,"zeekr001-2024",192);
-        var endpoint=new IPEndPoint(IPAddress.Loopback,TestPorts.Get(port));
+        var endpoint=new IPEndPoint(IPAddress.Loopback,port);
         var server=new Server(endpoint,car,new(Announce:true,DelayMin:0,DelayMax:0));
         var running=server.RunAsync(token);
         string file=Path.Combine(folder,name+".jsonl");

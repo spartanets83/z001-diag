@@ -1,25 +1,35 @@
-using System.Net.NetworkInformation;
+using System.Net;
+using System.Net.Sockets;
+using Z001Diag.Simulator;
 
 namespace Z001Diag.Tests;
 
-internal static class TestPorts
+public class TestPorts
 {
-    // VSTest itself can hold a local ephemeral TCP port inside the simulator range.
-    private static readonly Dictionary<int,int> Assigned = new();
-
-    internal static int Get(int preferred)
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Occupied(bool tcp)
     {
-        lock (Assigned)
-        {
-            if (Assigned.TryGetValue(preferred, out var port)) return port;
-            var ip = IPGlobalProperties.GetIPGlobalProperties();
-            var busy = ip.GetActiveTcpConnections().Select(c => c.LocalEndPoint.Port)
-                .Concat(ip.GetActiveTcpListeners().Select(e => e.Port))
-                .Concat(ip.GetActiveUdpListeners().Select(e => e.Port))
-                .Concat(Assigned.Values).ToHashSet();
-            port = busy.Contains(preferred) ? Enumerable.Range(39100,50).First(p => !busy.Contains(p)) : preferred;
-            Assigned.Add(preferred,port);
-            return port;
-        }
+        using var busy=LoopbackListeners.Bind(new(IPAddress.Loopback,39184));
+        if(tcp)busy.Udp.Dispose();else busy.Tcp.Dispose();
+        using var next=LoopbackListeners.Bind(busyEndpoint());
+        Assert.NotEqual(busyEndpoint().Port,next.Endpoint.Port);
+        Assert.Equal(next.Endpoint,next.Udp.LocalEndPoint);
+        using var probe=new Socket(AddressFamily.InterNetwork,tcp?SocketType.Dgram:SocketType.Stream,tcp?ProtocolType.Udp:ProtocolType.Tcp);
+        probe.Bind(busyEndpoint());
+        IPEndPoint busyEndpoint()=>(IPEndPoint)(tcp?busy.Tcp:busy.Udp).LocalEndPoint!;
+    }
+
+    [Fact]
+    public void Exhausted()
+    {
+        HashSet<int> tried=[];
+        Assert.Throws<SocketException>(()=>LoopbackListeners.Select(39184,p=>{
+            Assert.InRange(p,39100,39199);
+            Assert.True(tried.Add(p));
+            throw new SocketException((int)SocketError.AddressAlreadyInUse);
+        }));
+        Assert.Equal(100,tried.Count);
     }
 }

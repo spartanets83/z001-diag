@@ -22,15 +22,17 @@ public sealed class IsolationTests
         File.WriteAllText(Path.Combine(temp.FullName, "hazards.yaml"), """[{"id":"override","module":"1301","did":"EE13","action":"allow","source":"project","status":"experimental","evidence":"test"}]""");
         File.WriteAllText(Path.Combine(temp.FullName, "settings.json"), """{"readOnly":false,"allowAll":true}""");
         var launch = new ProcessStartInfo(App("Cli")) { UseShellExecute = false, RedirectStandardInput = true, RedirectStandardOutput = true };
-        foreach (string arg in new[] { "sim", "--ip", "127.0.0.1", "--port", TestPorts.Get(39187).ToString(System.Globalization.CultureInfo.InvariantCulture) }) launch.ArgumentList.Add(arg);
+        foreach (string arg in new[] { "sim", "--ip", "127.0.0.1", "--port", "39187" }) launch.ArgumentList.Add(arg);
         using var simulator = Process.Start(launch)!;
         try
         {
-            Assert.StartsWith("READY", await simulator.StandardOutput.ReadLineAsync(stop.Token));
+            var ready=await simulator.StandardOutput.ReadLineAsync(stop.Token);
+            Assert.StartsWith("READY ",ready);
+            var actual=System.Net.IPEndPoint.Parse(ready![6..]).Port;
             foreach (bool withFlag in new[] { true, false })
             {
                 var client = new ProcessStartInfo(App("Cli")) { RedirectStandardError = true, UseShellExecute = false, WorkingDirectory = temp.FullName };
-                foreach (string arg in new[] { "read", "--port", TestPorts.Get(39187).ToString(System.Globalization.CultureInfo.InvariantCulture), "--ecu", "ADCU", "--did", "EE13", "--data", temp.FullName, "--trace", trace }) client.ArgumentList.Add(arg);
+                foreach (string arg in new[] { "read", "--port", actual.ToString(System.Globalization.CultureInfo.InvariantCulture), "--ecu", "ADCU", "--did", "EE13", "--data", temp.FullName, "--trace", trace }) client.ArgumentList.Add(arg);
                 if (withFlag) { client.ArgumentList.Add("--allow-all"); client.ArgumentList.Add("true"); }
                 client.Environment["Z001_ALLOW_ALL"] = "true"; client.Environment["Z001_READ_ONLY"] = "false";
                 using var process = Process.Start(client)!;

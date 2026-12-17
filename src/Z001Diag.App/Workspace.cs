@@ -67,7 +67,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
     }
     public string Text(string key) => TransportMessage.Text(key, Settings.Russian) ?? (Settings.Russian ? ru : en).GetValueOrDefault(key, "—");
 
-    private readonly int? simulatorPort;
+    internal int? SimulatorPort {get;set;}
     private FaultReader? reader;
     public FaultCheck? Check { get; private set; }
     public FaultDiff? Difference { get; private set; }
@@ -77,7 +77,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
 
     public Workspace(Locations paths,int? simulatorPort=null)
     {
-        this.simulatorPort=simulatorPort;
+        SimulatorPort=simulatorPort;
         Settings = paths.Load<Preferences>(() => Warning = "invalid");
         Paths = paths;
         Log = new(paths.Config);
@@ -165,9 +165,10 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
                 simulator = new();
                 var car=new Vehicle(Data,Model){Timeline=new Timeline(Data,"parked")};
                 car.Charge=new Charging(Data,Simulation,car.Groups);
-                var server = new Server(new(IPAddress.Loopback,simulatorPort??13400),car,
+                var server = new Server(new(IPAddress.Loopback,SimulatorPort??13400),car,
                     new(DelayMin:0,DelayMax:0));
                 running = server.RunAsync(simulator.Token);
+                SimulatorPort=server.Port;
                 if (running.IsCompleted) await running;
             }
             operationId = 0; Changes = null;
@@ -178,7 +179,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
             if (!ValidTester(tester)) throw new InvalidDataException();
             trace = new(TracePath,adapter.Address,ip ?? IPAddress.Parse((string)settings["gateway_ips"]![0]!["ip"]!),
                 Connection.Hex(tester),profile,demo);
-            Link = new(Data,profile,adapter,ip,trace,trace.Reject,Safety,port:IPAddress.IsLoopback(adapter.Address)?simulatorPort:null,tester:Connection.Hex(tester)) { Notify = StepChanged, Fault = f => History.Add(f.ToString()) };
+            Link = new(Data,profile,adapter,ip,trace,trace.Reject,Safety,port:IPAddress.IsLoopback(adapter.Address)?SimulatorPort:null,tester:Connection.Hex(tester)) { Notify = StepChanged, Fault = f => History.Add(f.ToString()) };
             await Link.Connect(CancellationToken.None);
             Session.Identify(Link.Vin,profile);
             reader=new(Data,Link,demo || IPAddress.IsLoopback(adapter.Address));

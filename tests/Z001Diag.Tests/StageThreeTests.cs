@@ -40,7 +40,7 @@ public class StageThreeTests
         var token = lifetime.Token;
         var data = new Catalog();
         var car = new Vehicle(data,"zeekr001-2024");
-        var endpoint = new IPEndPoint(IPAddress.Loopback,TestPorts.Get(39197));
+        var endpoint = new IPEndPoint(IPAddress.Loopback,39197);
         var server = new Server(endpoint,car,new(Announce:true,DelayMin:0,DelayMax:0));
         ConcurrentQueue<(double Time, string Uds)> requests = [];
         var clock = Stopwatch.StartNew();

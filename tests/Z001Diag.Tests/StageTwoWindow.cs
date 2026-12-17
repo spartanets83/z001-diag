@@ -25,13 +25,14 @@ public class StageTwoWindow
         var root=Directory.CreateTempSubdirectory();
         var paths=new Locations(root.FullName,Path.Combine(root.FullName,"sessions"),true);
         using var lifetime=CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
-        var vm=new Workspace(paths,TestPorts.Get(39157));
+        var vm=new Workspace(paths,39157);
         var data=vm.Data;
         bool perf=Environment.GetEnvironmentVariable("Z001_PERF")!=null;
         int delay=perf?50:0;
-        var server=new Server(new(IPAddress.Loopback,TestPorts.Get(39157)),new(data,"zeekr001-2024"),
+        var server=new Server(new(IPAddress.Loopback,39157),new(data,"zeekr001-2024"),
             new(Announce:true,DelayMin:delay,DelayMax:delay,Stress:perf));
         var running=server.RunAsync(lifetime.Token);
+        vm.SimulatorPort=server.Port;
         var window=new Shell(vm,new Cards(),automatic:false);
         try
         {
@@ -136,10 +137,11 @@ public class StageTwoWindow
         var root=Directory.CreateTempSubdirectory();
         var paths=new Locations(root.FullName,Path.Combine(root.FullName,"sessions"),true);
         using var lifetime=CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
-        var vm=new Workspace(paths,TestPorts.Get(39159));
+        var vm=new Workspace(paths,39159);
         var config=new Scenario(Announce:true,DelayMin:0,DelayMax:0);
-        var server=new Server(new(IPAddress.Loopback,TestPorts.Get(39159)),new(vm.Data,"zeekr001-2024"),config);
+        var server=new Server(new(IPAddress.Loopback,39159),new(vm.Data,"zeekr001-2024"),config);
         var running=server.RunAsync(lifetime.Token);
+        vm.SimulatorPort=server.Port;
         var window=new Shell(vm,new Cards(),automatic:false);
         async Task<Guid> Read()
         {
@@ -147,7 +149,7 @@ public class StageTwoWindow
             using var error=new StringWriter();
             var trace=Path.Combine(Environment.GetEnvironmentVariable("Z001_TRACE_DIR")??root.FullName,Guid.NewGuid()+".jsonl");
             var exit=await Cli.Commands.Run(["dtc","--all","--json","--sessions",paths.Sessions,
-                "--port",TestPorts.Get(39159).ToString(System.Globalization.CultureInfo.InvariantCulture),"--trace",trace],output,error,lifetime.Token);
+                "--port",server.Port.ToString(System.Globalization.CultureInfo.InvariantCulture),"--trace",trace],output,error,lifetime.Token);
             Assert.True(exit==0,error.ToString());
             return System.Text.Json.Nodes.JsonNode.Parse(output.ToString())!["session"]!.GetValue<Guid>();
         }
