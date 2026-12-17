@@ -568,6 +568,16 @@
   modules:
   - "1635"
   did: "497C"
+  response_len: 2
+  variants:
+  - len: 3
+    type: "u"
+    scale: 0.01
+    min: 100
+    max: 1000
+    status: "experimental"
+    source: "project"
+    example: {raw: "011ABC", value: 723.8}
   name_en: "HV pack voltage"
   name_ru: "Напряжение батареи"
   type: "u"

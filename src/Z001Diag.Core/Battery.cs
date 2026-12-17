@@ -64,7 +64,7 @@ public sealed class BatteryReader(Catalog data,IDiagChannel channel,TimeProvider
                 var bytes=response?.Bytes;
                 value=value with {At=Now,Raw=Convert.ToHexString(bytes??[])};
                 if (bytes is [0x62,var hi,var lo,..] && (hi<<8|lo)==key.Item2 && response!.Source==key.Item1)
-                    value=Decode(row,bytes[3..],value,simulated);
+                    value=Decode(row,bytes[3..],value);
                 else value=value with {Status=bytes is [0x7f,0x22,var nrc]?$"NRC {nrc:X2}":response?.Nack is byte nack?$"NACK {nack:X2}":"no-response"};
             }
             shot.Fields[id]=value;
@@ -75,21 +75,18 @@ public sealed class BatteryReader(Catalog data,IDiagChannel channel,TimeProvider
         {
             var v=shot.Fields["cell_group_voltages"];
             shot.Fields[v.Id]=v with {Array=null,Status="sumMismatch"};
+            var voltage=shot.Fields["pack_voltage"];
+            shot.Fields[voltage.Id]=voltage with {Number=null,Status="sumMismatch"};
         }
         return shot;
     }
 
-    private PackValue Decode(JsonObject row,byte[] bytes,PackValue field,bool simulated)
+    private PackValue Decode(JsonObject row,byte[] bytes,PackValue field)
     {
         var id=field.Id;
         field=field with {Raw=Convert.ToHexString(bytes)};
-        if (id=="pack_voltage" && simulated && bytes.Length==3)
-        {
-            row=row.DeepClone().AsObject();
-            row["len"]=3;
-        }
         if (id is "soce" or "socr" && bytes.Length!=3) return field with {Status="LengthMismatch"};
-        if (row["len"] is {} len && bytes.Length!= (int)len+((int?)row["offset"]??0) &&
+        if (row["variants"]==null && row["len"] is {} len && bytes.Length!= (int)len+((int?)row["offset"]??0) &&
             id is not ("soce" or "pilot_duty"))
             return field with {Status="LengthMismatch"};
         var decoded=Decoder.Decode(row,bytes);

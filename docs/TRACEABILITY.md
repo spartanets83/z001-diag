@@ -168,3 +168,4 @@
 | BAT-03, BAT-04, SIM-03 · З4-3 | ChargeAnalysis, Charging, ChargeView | EstimatedNominal, IndependentNominal, E17Window, E18Realtime | Два отдельных сценария SOH |
 | SAFE-05 · З4-4 | Connection, Extended, Workspace | SpeedFirst, E08AndE09, E14Physical | Скорость перед VIN, повторная активация |
 | TEST-01 · З4-5 | LoopbackListeners, Server | TestPorts, ExchangeTests | Повтор bind, передача занятого порта |
+| GEN-06, SIM-02 · З4-6 | Decoder, BatteryReader, sea.yaml | VoltageFormats, E17LengthAndMissingFormula | Гипотеза трёх байтов |

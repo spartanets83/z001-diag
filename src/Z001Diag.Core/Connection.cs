@@ -143,13 +143,6 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
 
     internal Reading DecodeSignal(System.Text.Json.Nodes.JsonObject row,byte[]? bytes,byte? nrc=null)
     {
-        if ((string?)row["id"]=="pack_voltage" && bytes is {Length:not 2})
-        {
-            if (bytes.Length!=3 || Address==null || !IPAddress.IsLoopback(Address))
-                return new(ReadingStatus.LengthMismatch,Convert.ToHexString(bytes),null);
-            row=row.DeepClone().AsObject();
-            row["len"]=3;
-        }
         return Decoder.Decode(row,bytes,nrc);
     }
 

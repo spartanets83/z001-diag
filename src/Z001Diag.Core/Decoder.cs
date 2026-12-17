@@ -15,6 +15,11 @@ public static class Decoder
         if (nrc.HasValue) return Result(ReadingStatus.Refused, DescribeNrc(nrc.Value));
         if (response is null) return Result(ReadingStatus.NoResponse);
         if (signal is null) return Result(ReadingStatus.Raw);
+        if(signal["variants"] is JsonArray variants && response.Length!=(int?)signal["len"])
+        {
+            var format=variants.SingleOrDefault(v=>(int?)v!["len"]==response.Length);
+            return format==null?Result(ReadingStatus.LengthMismatch):Decode(format.AsObject(),response);
+        }
         if (signal["response_len"] is JsonNode exact && response.Length != (int)exact) return Result(ReadingStatus.LengthMismatch);
         int start = (int?)signal["offset"] ?? 0;
         if (start < 0 || start > response.Length) return Result(ReadingStatus.LengthMismatch);

@@ -6,6 +6,32 @@ namespace Z001Diag.Tests;
 public sealed partial class BatteryTests
 {
     [Fact]
+    public async Task VoltageFormats()
+    {
+        var data=new Catalog();
+        var model=data.Get("models","zeekr001-2024")["signals"]!;
+        var reader=new BatteryReader(data,new Vehicle(data,"zeekr001-2024",192));
+        var row=data.Get("signals","pack_voltage");
+        var example=row["variants"]![0]!["example"]!;
+        var raw=example["raw"]!.ToString();
+        model["497C"]=raw;
+        model["DA31"]=string.Concat(Enumerable.Repeat("0EBA",192));
+        foreach(bool demo in new[]{true,false})
+        {
+            model["497C"]=raw;
+            var shot=await reader.Capture(TestContext.Current.CancellationToken,demo);
+            Assert.Equal((decimal)example["value"]!,shot.Number("pack_voltage"));
+            Assert.Equal(shot.Number("pack_voltage"),Decoder.Decode(row,Convert.FromHexString(raw)).Value);
+            model["497C"]="00010000";
+            var missing=ChargePoint.From(await reader.Capture(TestContext.Current.CancellationToken,demo));
+            Assert.Null(missing.Volts);
+            Assert.NotNull(missing.Current);
+            Assert.Contains("LengthMismatch",missing.Missing);
+        }
+        Assert.Equal(ReadingStatus.OutsideRange,Decoder.Decode(row,[255,255,255]).Status);
+    }
+
+    [Fact]
     public async Task E17LengthAndMissingFormula()
     {
         var token=TestContext.Current.CancellationToken;
