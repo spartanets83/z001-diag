@@ -67,6 +67,7 @@ public sealed class StageFourTests
             using var trace=new TraceWriter(Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".jsonl"),endpoint.Address,endpoint.Address,0xe80,"sea");
             await using var link=TestTransport(data,trace,endpoint.Port);
             await link.Connect(token);
+            SetPeerMetadata(link,endpoint.Port);
             Assert.True(link.CanDrive(0x1635,0x4801));
             Assert.False(link.CanDrive(0x1635,0x4802));
             speed["E36E"]="2000";
@@ -110,5 +111,82 @@ public sealed class StageFourTests
             Assert.True(link.CanDrive(0x1635,0x497c));
         }
         finally { stop.Cancel(); await running; }
+    }
+
+    // Only metadata used by Address and trace logging. The connected TCP socket
+    // is still bound to loopback and has no destination argument on writes.
+    private static void SetPeerMetadata(Connection link,int port)
+    {
+        const BindingFlags flags=BindingFlags.NonPublic|BindingFlags.Instance;
+        var channel=typeof(Connection).GetField("channel",flags)!.GetValue(link);
+        typeof(DiagnosticChannel).GetField("peer",flags)!.SetValue(channel,
+            new IPEndPoint(IPAddress.Parse("192.0.2.1"),port));
+        Assert.False(IPAddress.IsLoopback(link.Address!));
+    }
+
+    [Theory]
+    [InlineData(0x11)]
+    [InlineData(0x7f)]
+    public async Task E15PhysicalPolicy(byte unsupported)
+    {
+        using var stop=CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var token=stop.Token;
+        var data=new Catalog();
+        var simulation=new Catalog();
+        var model=simulation.Get("models","zeekr001-2024");
+        model["extra"]!["AB05"]="0020";
+        model["extra"]!["AB06"]="0030";
+        data.Get("models","zeekr001-2024").Remove("scales");
+        var car=new Vehicle(simulation,"zeekr001-2024");
+        var endpoint=new IPEndPoint(IPAddress.Loopback,TestPorts.Get(39191));
+        var normal=new Scenario(Announce:true,DelayMin:0,DelayMax:0);
+        var server=new Server(endpoint,car,normal);
+        ConcurrentQueue<(ushort Target,string Request)> scales=[];
+        server.Truth=(ecu,req,answer)=>
+        {
+            if(req[0]!=0x24) return;
+            scales.Enqueue((ecu,Convert.ToHexString(req)));
+            if(req[2]==6 && answer is [0x7f,0x24,0x31]) answer[2]=unsupported;
+        };
+        var running=server.RunAsync(token);
+        var dir=Directory.CreateTempSubdirectory();
+        try
+        {
+            using var trace=new TraceWriter(Path.Combine(dir.FullName,"test.jsonl"),endpoint.Address,endpoint.Address,0xe80,"sea");
+            await using var link=TestTransport(data,trace,endpoint.Port);
+            Task Run(Survey plan,bool consent=true)=>link.Investigate(plan,consent,dir.FullName,_=>{},token);
+            var addresses=new Survey{Addresses=true,Items=[car.Gateway]};
+            async Task Denied(string reason,bool consent=true) =>
+                Assert.Equal(reason,(await Assert.ThrowsAsync<GuardViolation>(()=>Run(addresses,consent))).Message);
+            await Denied("researchLink");
+            await link.Connect(token);
+            SetPeerMetadata(link,endpoint.Port);
+            await Denied("researchConsent",false);
+            await Run(addresses);
+            Assert.Equal("responded",Assert.Single(addresses.Results).State);
+            var first=new Survey{Target=car.Gateway,Items=[0xab05,0xab01,0xab06,0xab01],Cautious=false};
+            await Run(first);
+            Assert.Null(first.Results[0].Scaling);
+            Assert.Equal("02",first.Results[1].Scaling);
+            Assert.Null(first.Results[3].Scaling);
+            await Run(new(){Target=car.Gateway,Items=[0xab01],Cautious=false});
+            await Run(new(){Target=0x1635,Items=[0xab05],Cautious=false});
+            Assert.Equal([(car.Gateway,"24AB05"),(car.Gateway,"24AB01"),(car.Gateway,"24AB06"),((ushort)0x1635,"24AB05")],scales.ToArray());
+            server.Configure(normal with {LowVoltage=true});
+            await Denied("researchVoltage");
+            server.Configure(normal);
+            model["by_module"]!["VDDM"]!["E36E"]="2000";
+            await Denied("researchMoving");
+            await Assert.ThrowsAsync<GuardViolation>(()=>Run(first));
+            model["by_module"]!["VDDM"]!["E36E"]="0000";
+            await link.Refresh(token);
+            await link.DisposeAsync();
+            await link.Connect(token);
+            SetPeerMetadata(link,endpoint.Port);
+            var again=new Survey{Target=car.Gateway,Items=[0xab01]};
+            await Run(again);
+            Assert.Equal("02",Assert.Single(again.Results).Scaling);
+        }
+        finally {stop.Cancel();await running;dir.Delete(true);}
     }
 }

@@ -54,7 +54,13 @@ public sealed partial class Workspace
     [RelayCommand(IncludeCancelCommand=true)]
     private async Task ResearchAsync(CancellationToken token)
     {
-        if (!Online || Working || !Consent || Plan==null || Link!.Moving) return;
+        if (Working || Plan==null) return;
+        if (!Online || !Consent || Link!.Moving)
+        {
+            Warning=!Online?"researchLink":!Consent?"researchConsent":"researchMoving";
+            Changed?.Invoke();
+            return;
+        }
         var link=Link;
         var plan=Plan;
         Working=true;
@@ -70,8 +76,7 @@ public sealed partial class Workspace
         }
         try
         {
-            await link.Refresh(token);
-            if (link.Status.Speed is not 0 || link.Status.Park==false || link.Stop) throw new InvalidOperationException();
+            await link.CheckResearch(Consent,token);
             before=await Snapshot(token);
             if (!plan.Addresses && ResearchExtended) await link.BeginExtended(plan.Target,true,true,token);
             var timer=System.Diagnostics.Stopwatch.StartNew();
@@ -87,12 +92,24 @@ public sealed partial class Workspace
             Surveys.Add(plan);
             if (Surveys.Count>3) Surveys.RemoveAt(0);
         }
-        catch(OperationCanceledException) { Warning="cancelled"; }
-        catch(Exception ex) { Error(ex); }
+        catch(OperationCanceledException) { Warning=token.IsCancellationRequested?"cancelled":"researchTimeout"; }
+        catch(Exception ex)
+        {
+            Error(ex);
+            Warning=ex.Message switch
+            {
+                "researchLink" or "researchVoltage" or "researchConsent" or "researchPark" or "researchTarget" or "researchMoving" => ex.Message,
+                "Moving" => "researchMoving",
+                "Stopped" => "researchVoltage",
+                _ => Warning=="failed"?"researchLink":Warning
+            };
+        }
         finally
         {
+            var reason=Warning;
             try { await link.EndExtended(); SavePlan(); await After(before); }
             catch(Exception ex) { Error(ex); }
+            if (reason.StartsWith("research",StringComparison.Ordinal)) Warning=reason;
             Consent=ResearchExtended=false;
             Finish();
         }
@@ -112,7 +129,7 @@ public sealed partial class Shell
         var plan=vm.Plan;
         if (plan!=null && resultOffset>=plan.Results.Count) resultOffset=0;
         var pane=Column(Label(T("researchAdvice"),15,Sub,true));
-        if (vm.Link?.Moving==true) return Box(Label(T("driveWarning")));
+        if (vm.Link?.Moving==true) return Box(Label(T("researchMoving")));
         if (!vm.Working)
         {
             TextBox Input(string label,string current,Action<string> update,double width)
@@ -132,7 +149,7 @@ public sealed partial class Shell
             {
                 try
                 {
-                    if (!vm.Online || agree.IsChecked!=true) {vm.Warning="parkAgree";RenderPage();return;}
+                    if (!vm.Online || agree.IsChecked!=true) {vm.Warning=vm.Online?"researchConsent":"researchLink";RenderPage();return;}
                     if (mode==2) vm.ResumePlan();
                     else vm.Plan=mode==1?Survey.AddressList():new Survey {
                         Target=Connection.Hex(address),Cautious=cautious,

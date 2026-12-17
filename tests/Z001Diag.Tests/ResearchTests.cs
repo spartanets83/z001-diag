@@ -75,6 +75,7 @@ public class ResearchTests
             vm.Plan=plan;
             await vm.ResearchCommand.ExecuteAsync(null);
             Assert.Empty(plan.Results);
+            Assert.Equal("researchConsent",vm.Warning);
             vm.Consent=true;
             vm.ResearchExtended=true;
             await vm.ResearchCommand.ExecuteAsync(null);

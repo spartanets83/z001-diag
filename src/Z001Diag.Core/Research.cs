@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Z001Diag.Protocols;
@@ -38,36 +37,50 @@ public sealed class Survey
 public sealed partial class Connection
 {
     private readonly HashSet<(ushort,ushort)> localBlocks=[];
+    private readonly HashSet<ushort> noScaling=[];
+
+    public async Task CheckResearch(bool confirmed,CancellationToken token)
+    {
+        if (!confirmed) throw new GuardViolation("researchConsent");
+        if (Moving) throw new GuardViolation("researchMoving");
+        var initial=channel ?? throw new GuardViolation("researchLink");
+        await Refresh(token);
+        if (channel!=initial) throw new GuardViolation("researchLink");
+        if (Moving) throw new GuardViolation("researchMoving");
+        if (SpeedLost || Status.Speed is not 0 || Status.Park==false)
+            throw new GuardViolation("researchPark");
+        if (Status.Volts==null || Status.Volts<Safety.Stop)
+            throw new GuardViolation("researchVoltage");
+    }
+
     public async Task Investigate(Survey plan,bool confirmed,string additions,Action<Probe> save,CancellationToken cancel)
     {
-        if (!confirmed || Moving || channel==null || !IPAddress.IsLoopback(channel.Address) ||
-            !plan.Addresses && plan.Target is <0x1000 or >=0x1fff) throw new GuardViolation("RES-07");
+        if (!plan.Addresses && plan.Target is <0x1000 or >=0x1fff)
+            throw new GuardViolation("researchTarget");
         using var limit=CancellationTokenSource.CreateLinkedTokenSource(cancel);
         limit.CancelAfter(TimeSpan.FromMinutes(60));
         var token=limit.Token;
-        var link=channel;
+        var link=channel ?? throw new GuardViolation("researchLink");
         var safety=Stopwatch.StartNew();
         async Task Check()
         {
-            await Refresh(token);
-            if (Moving || Status.Speed is not 0 || Status.Park==false || Status.Volts==null || Status.Volts<Safety.Stop || channel!=link)
-                throw new GuardViolation("RES-07");
+            await CheckResearch(confirmed,token);
+            if (channel!=link) throw new GuardViolation("researchLink");
             safety.Restart();
         }
         await Check();
         var context=new OperationContext(true,Research:true,Consent:true,ParkingConfirmed:confirmed);
         async Task<DiagReply?> Send(ushort ecu,ReadRequest request,int timeout=1000)
         {
-            if (Moving || channel!=link) throw new GuardViolation("RES-07");
+            if (Moving) throw new GuardViolation("researchMoving");
+            if (channel!=link) throw new GuardViolation("researchLink");
             return (await link.ExecuteAsync(ecu,request,RequestPriority.Research,context,token,timeout)).FirstOrDefault();
         }
         async Task<bool> Alive(ushort ecu) => (await Send(ecu,ReadRequest.TesterPresent()))?.Bytes is [0x7e,0,..];
         var known=Survey.From(data,plan.Target).Concat(data.Rows("dids").Select(d=>Hex(d["did"]!.ToString()))).ToHashSet();
         int empty=0;
-        var scaleSupport=data.Rows("models").Any(m=>m["scales"]?[data.Rows("modules").FirstOrDefault(r=>
-            (string?)r["address"] is string addr && Hex(addr)==plan.Target)?["id"]?.ToString()??""]!=null);
         if (!plan.Addresses && plan.Cautious && (!await Alive(Gateway) || !await Alive(plan.Target)))
-            throw new InvalidOperationException(nameof(Step.Lost));
+            throw new GuardViolation("researchLink");
         void Add(Probe item) { plan.Results.Add(item); save(item); }
         foreach(var id in plan.Items.Skip(plan.Results.Count))
         {
@@ -119,11 +132,11 @@ public sealed partial class Connection
                     return;
                 }
             }
-            if (state=="responded" && scaleSupport)
+            if (state=="responded" && !noScaling.Contains(target))
             {
                 var scale=await Send(target,ReadRequest.Scaling(id));
                 if (scale?.Bytes is [0x64,_,_,..] b) result=result with {Scaling=Convert.ToHexString(b[3..])};
-                if (scale?.Bytes is [0x7f,0x24,0x11 or 0x12]) scaleSupport=false;
+                if (scale?.Bytes is [0x7f,0x24,0x11 or 0x7f]) noScaling.Add(target);
             }
             Add(result);
         }

@@ -87,6 +87,7 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
     private async Task<DiagnosticChannel> Open(CancellationToken token)
     {
         stationary.Clear();
+        noScaling.Clear();
         Status=new(null,null,null,null,false);
         speedLost=false;
         var opened = await DiagnosticChannel.OpenAsync(discovery,candidates,tester,guard,trace,new(true),token);

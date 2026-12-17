@@ -129,13 +129,13 @@
 | LIVE-06 | Core/Live, App/LiveView | LiveTests | Е-13 |
 | SAFE-03 | Core/Extended, Protocols | StageThreeTests, GuardTests | Е-16 |
 | SAFE-05 | Protocols, Core/Connection | LiveTests, StageThreeTests | Е-13, Е-14 |
-| RES-01 | Core/Research, App/ResearchView | ResearchTests | Е-15, loopback |
+| RES-01 | Core/Research, App/ResearchView | ResearchTests, StageFourTests | Е-15 |
 | RES-02 | Core/Research | ResearchTests | Е-15 |
-| RES-03 | Core/Research, App/ResearchView | ResearchTests | Список и возобновление на стенде |
+| RES-03 | Core/Research, App/ResearchView | ResearchTests, StageFourTests | Список и возобновление |
 | RES-04 | Core/Findings, App/ResearchView | ResearchTests | Формулы, изменения и корреляция |
 | RES-05 | Core/Findings | ResearchTests | Е-15 |
-| RES-06 | Protocols, Simulator/Vehicle | GuardTests, ResearchTests | Эхо DID |
-| RES-07 | Core/Research | ResearchTests, StageThreeTests | Е-14, Е-15 |
+| RES-06 | Protocols, Simulator/Vehicle | GuardTests, ResearchTests, StageFourTests | Эхо DID, NRC по блокам |
+| RES-07 | Core/Research | ResearchTests, StageThreeTests, StageFourTests | Е-14, Е-15 |
 | DTC-09 | App/Monitor, App/ResearchView | LiveTests, ResearchTests | Сравнение при безопасных условиях |
 | DATA-06 | Core/Findings, Catalog | ResearchTests | experimental |
 | GEN-07 | Core/Findings | ResearchTests | Фильтрация экспортируемого примера |
