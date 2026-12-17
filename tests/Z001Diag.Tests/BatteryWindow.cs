@@ -19,6 +19,8 @@ public sealed partial class BatteryTests
         foreach(int width in new[]{1280,1920})
         {
             vm.Settings.Russian=ru;
+            Assert.Equal(ru?"км/ч В А кВт мВ Ом/В °C А·ч кВт·ч":"km/h V A kW mV Ω/V °C Ah kWh",
+                string.Join(" ",new[]{"km/h","V","A","kW","mV","Ω/V","C","Ah","kWh"}.Select(window.Unit)));
             vm.Settings.Theme=theme;
             window.Width=width;
             window.Height=width==1280?720:1080;

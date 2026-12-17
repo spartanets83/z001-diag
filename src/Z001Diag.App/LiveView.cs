@@ -18,14 +18,13 @@ public sealed partial class Shell
     private int preset;
     private Control LiveView()
     {
-        var culture=CultureInfo.GetCultureInfo(vm.Settings.Russian?"ru-RU":"en-US");
+        var culture=Locale;
         var seconds=T("secondUnit");
         string Format(object? value,Parameter signal)
         {
             if (value is not decimal n) return value?.ToString()??"—";
             var scale=(decimal?)signal.Row["scale"]??1;
-            var places=Math.Min(3,(decimal.GetBits(scale)[3]>>16)&255);
-            return n.ToString("F"+places,culture);
+            return Scaled(n,scale,culture);
         }
         var parameters=Parameter.List(vm.Data,vm.Demo);
         if (vm.Selection.Count==0 && !vm.Working && vm.Opened==null)
@@ -40,7 +39,7 @@ public sealed partial class Shell
             string? section=null;
             foreach (var p in parameters.OrderBy(x=>x.Section).ThenBy(x=>x.Target))
             {
-                string description=$"{p.Name(vm.Settings.Russian)} · {p.Unit}\n{p.Target:X4} / {p.Did:X4} · {T(p.Row["status"]!.ToString())} · "+
+                string description=$"{p.Name(vm.Settings.Russian)} · {Unit(p.Unit)}\n{p.Target:X4} / {p.Did:X4} · {T(p.Row["status"]!.ToString())} · "+
                     (p.Extended?T("extended"):T("defaultSession"))+(p.DriveSafe?" · "+T("driveSafe"):"");
                 if (!description.Contains(search,StringComparison.OrdinalIgnoreCase)) continue;
                 if (section!=p.Section)
@@ -93,7 +92,7 @@ public sealed partial class Shell
         void Axes()
         {
             foreach (var (unit,axis) in units)
-                axis.IsVisible = unit == axisA.SelectedItem as string || unit == axisB.SelectedItem as string;
+                axis.IsVisible = names.IndexOf(unit)==axisA.SelectedIndex || names.IndexOf(unit)==axisB.SelectedIndex;
             foreach (var line in lines.Values) line.IsVisible=line.Axes.YAxis.IsVisible;
         }
 
@@ -132,12 +131,12 @@ public sealed partial class Shell
                     if (!units.TryGetValue(s.Unit,out var axis))
                     {
                         axis=units.Count==0?plot.Plot.Axes.Left:plot.Plot.Axes.AddRightAxis();
-                        axis.Label.Text=s.Unit;
+                        axis.Label.Text=Unit(s.Unit);
                         axis.TickGenerator=new ScottPlot.TickGenerators.NumericAutomatic{LabelFormatter=Tick};
                         units[s.Unit]=axis;
                         names.Add(s.Unit);
-                        axisA.Items.Add(s.Unit);
-                        axisB.Items.Add(s.Unit);
+                        axisA.Items.Add(Unit(s.Unit));
+                        axisB.Items.Add(Unit(s.Unit));
                         if (names.Count==1) axisA.SelectedIndex=0;
                         if (names.Count==2) axisB.SelectedIndex=1;
                     }
@@ -174,7 +173,7 @@ public sealed partial class Shell
                     row.Text=p.Name(vm.Settings.Russian)+" — "+T(p.DriveSafe?"notPrimed":"driveWarning");
                     continue;
                 }
-                row.Text=last==null?parameters.First(x=>x.Id==id).Name(vm.Settings.Russian)+" —":$"{last.Signal.Name(vm.Settings.Russian)}   {Format(last.Reading.Value,last.Signal)} {last.Signal.Unit}   "+
+                row.Text=last==null?parameters.First(x=>x.Id==id).Name(vm.Settings.Russian)+" —":$"{last.Signal.Name(vm.Settings.Russian)}   {Format(last.Reading.Value,last.Signal)} {Unit(last.Signal.Unit)}   "+
                     $"{Format(stats.Minimum,last.Signal)} / {Format(stats.Maximum,last.Signal)} / {Format(stats.Mean,last.Signal)}   {last.At.ToLocalTime():HH:mm:ss}   {age.ToString("F1",culture)} {seconds}";
             }
             status.Text=recoverSpeed.IsVisible?T("speedLost"):vm.Link?.Moving==true?T("driveWarning"):vm.Exported==null?"":System.IO.Path.GetFileName(vm.Exported);
@@ -184,7 +183,7 @@ public sealed partial class Shell
         plot.PointerMoved+=(_,e)=>{
             var point=e.GetPosition(plot);
             var position=plot.Plot.GetCoordinates(new ScottPlot.Pixel((float)point.X,(float)point.Y));
-            cursor.Text=$"{position.X.ToString("F2",culture)} {seconds} · {position.Y.ToString("F3",culture)}";
+            cursor.Text=$"{position.X.ToString("0.##",culture)} {seconds} · {position.Y.ToString("0.###",culture)}";
         };
         var drive=new CheckBox {Content=T("driving"),IsChecked=vm.Drive};
         drive.IsCheckedChanged+=async (_,_)=>{

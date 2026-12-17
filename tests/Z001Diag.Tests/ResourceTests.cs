@@ -6,6 +6,17 @@ namespace Z001Diag.Tests;
 
 public sealed class ResourceTests
 {
+    [Theory]
+    [InlineData("ru-RU","12,75","0,000001")]
+    [InlineData("en-US","12.75","0.000001")]
+    public void ScalePrecision(string language,string volts,string small)
+    {
+        var culture=System.Globalization.CultureInfo.GetCultureInfo(language);
+        Assert.Equal(volts,Shell.Scaled(12.7500m,0.001m,culture));
+        Assert.Equal(small,Shell.Scaled(0.000001m,0.000001m,culture));
+        Assert.Equal("10",Shell.Scaled(10m,0.001m,culture));
+    }
+
     [Fact]
     public void UiResourcesHaveTheSameKeysAndNoInlineCaptions()
     {

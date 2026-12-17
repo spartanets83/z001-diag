@@ -43,7 +43,7 @@ public sealed partial class Shell
         {
             var supply=result.Ratings.Single(r=>r.Key=="supply");
             panel.Children.Add(Row(ActionButton(T("battery")+" · "+T(result.Overall.ToString()),()=>Navigate(5)),
-                ActionButton(T("section_supply")+" · "+F(supply.Value)+" V · "+T(supply.Level.ToString()),()=>Navigate(6)),
+                ActionButton(T("section_supply")+" · "+F(supply.Value)+" "+Unit("V")+" · "+T(supply.Level.ToString()),()=>Navigate(6)),
                 Label(T("preliminary"),13,Sub)));
         }
         if (vm.SavedState is "partial" or "interrupted") panel.Children.Add(Label(T(vm.SavedState+"Reason"),14,Sub));
@@ -98,7 +98,7 @@ public sealed partial class Shell
             return $"NRC 0x{n:X2}  "+T("nrc").Split(';')[index];
         }
         if (!vm.Reveal && field.Did==(string?)vm.Data.Get("identity","sea")["vin"]) return AppLog.Mask(field.Value);
-        return field.Value+(field.Unit?.Trim()=="km"?" "+T("km"):field.Unit);
+        return field.Value+(string.IsNullOrWhiteSpace(field.Unit)?"":" "+Unit(field.Unit));
     }
     private Control ModuleView()
     {

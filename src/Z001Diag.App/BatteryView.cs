@@ -43,8 +43,6 @@ public sealed partial class Workspace
 
 public sealed partial class Shell
 {
-    private CultureInfo Locale=>CultureInfo.GetCultureInfo(vm.Settings.Russian?"ru-RU":"en-US");
-    private string F(decimal? number,string format="0.###")=>number?.ToString(format,Locale)??"—";
     private IBrush Tone(Grade grade)=>grade switch
     {
         Grade.Poor=>Brush(Dark?"#FF9990":"#B62A24"),
@@ -55,12 +53,12 @@ public sealed partial class Shell
     {
         var wrap=new WrapPanel();
         decimal center=Assessment.Median(values);
-        var unit=cells?" V":" °C";
+        var unit=" "+Unit(cells?"V":"°C");
         for(int i=0;i<values.Length;i++)
         {
             decimal delta=values[i]-center;
             bool alert=marked.Contains(i+1);
-            var tip=$"#{i+1} · {F(values[i])}{unit} · Δ {F(delta*(cells?1000:1))}{(cells?" mV":unit)}";
+            var tip=$"#{i+1} · {F(values[i])}{unit} · Δ {F(delta*(cells?1000:1))}{(cells?" "+Unit("mV"):unit)}";
             var tile=new Border{Width=cells?36:54,Height=26,Margin=new Thickness(1.5),CornerRadius=new CornerRadius(4),
                 Background=Brush(alert?"#B53425":delta<0?"#275B8A":delta>0?"#856127":"#14645B"),
                 Child=new TextBlock{Text=cells?(i+1).ToString():F(values[i],"0.#"),FontSize=12,Foreground=Brushes.White,
@@ -89,7 +87,7 @@ public sealed partial class Shell
     {
         var rows=Column(Label(T("wearHistory"),18,Ink,true),Label(T("wearColumns"),13,Sub));
         foreach(var item in (vm.BatteryReport?.History??vm.Trend).OrderByDescending(x=>x.At))
-            rows.Children.Add(Label($"{item.At.ToLocalTime().ToString("g",Locale)}    {item.Odometer??"—"}    {F(item.Health)} %    {F(item.Estimate)} %    {F(item.CapacityAh)} Ah    {F(item.EnergyKwh)} kWh    {F(item.Cycles,"0.#")}",15,Ink));
+            rows.Children.Add(Label($"{item.At.ToLocalTime().ToString("g",Locale)}    {item.Odometer??"—"}    {F(item.Health)} %    {F(item.Estimate)} %    {F(item.CapacityAh)} {Unit("Ah")}    {F(item.EnergyKwh)} {Unit("kWh")}    {F(item.Cycles,"0.#")}",15,Ink));
         return Box(rows);
     }
 
@@ -118,10 +116,10 @@ public sealed partial class Shell
         {
             if (shot.Fields.TryGetValue("cell_group_voltages",out var groups) && shot.Cells==null)
                 main.Children.Add(Label(T("groups")+" · "+(groups.Status.Contains(' ')?groups.Status:T(groups.Status)),15,Tone(Grade.Attention)));
-            main.Children.Add(Label($"SOC BMS   {F(shot.Number("hv_soc"))} %     {F(shot.Number("pack_voltage"))} V     {F(shot.Number("pack_current"))} A     {F(shot.Power)} kW",19,Ink,true));
+            main.Children.Add(Label($"SOC BMS   {F(shot.Number("hv_soc"))} %     {F(shot.Number("pack_voltage"))} {Unit("V")}     {F(shot.Number("pack_current"))} {Unit("A")}     {F(shot.Power)} {Unit("kW")}",19,Ink,true));
             if(shot.Cells is {} cells && shot.Range is {} limits)
             {
-                main.Children.Add(Box(Column(Label($"{T("groups")} · {cells.Length}     ↓ #{limits.Lowest}  {F(limits.Min)} V     ↑ #{limits.Highest}  {F(limits.Max)} V     μ {F(limits.Mean)} V     Δ {F(limits.Spread*1000)} mV",15,Ink,true),
+                main.Children.Add(Box(Column(Label($"{T("groups")} · {cells.Length}     ↓ #{limits.Lowest}  {F(limits.Min)} {Unit("V")}     ↑ #{limits.Highest}  {F(limits.Max)} {Unit("V")}     μ {F(limits.Mean)} {Unit("V")}     Δ {F(limits.Spread*1000)} {Unit("mV")}",15,Ink,true),
                     Heat(cells,report.Outliers,true),Label(T("mapHint"),13,Sub))));
                 main.Children.Add(Box(Column(Label(T("histogram"),15,Ink,true),Distribution(cells))));
             }
@@ -134,11 +132,11 @@ public sealed partial class Shell
                 var simulated=new Dictionary<string,PackValue>(shot.Fields);
                 simulated["dcdc"]=new("dcdc","","","",shot.At,"project","Value","",mode);
                 var conditional=Assessment.Evaluate(vm.Data,shot with { Fields=simulated },null).Ratings.Single(r=>r.Key=="supply");
-                main.Children.Add(Label($"{T("ifConverter")} {conditional.Context}   ·   {T(conditional.Level.ToString())}   {conditional.Rule} V",14,Tone(conditional.Level)));
+                main.Children.Add(Label($"{T("ifConverter")} {conditional.Context}   ·   {T(conditional.Level.ToString())}   {RuleText(conditional.Rule)} {Unit("V")}",14,Tone(conditional.Level)));
             }
         }
         foreach(var r in report.Ratings.Where(r=>!supply || r.Key=="supply"))
-            main.Children.Add(Label($"{T(r.Key)}   {F(r.Value)} {r.Unit}   ·   {T(r.Level.ToString())}   ·   {r.Rule}   {r.Context}",15,Tone(r.Level),true));
+            main.Children.Add(Label($"{T(r.Key)}   {F(r.Value)} {Unit(r.Unit)}   ·   {T(r.Level.ToString())}   ·   {RuleText(r.Rule)}   {RuleText(r.Context)}",15,Tone(r.Level),true));
         if(!supply && vm.Record?.ToWear().Cycles is {} cycles) main.Children.Add(Label(T("equivalentCycles")+"  "+F(cycles,"0.#")));
         main.Children.Add(Label(T("packReadings"),18,Ink,true));
         foreach(var field in shot.Fields.Values)
@@ -146,7 +144,7 @@ public sealed partial class Shell
             if(supply!=IsSupply(field.Id)) continue;
             var row=vm.Data.Find("signals",field.Id);
             var title=row?[vm.Settings.Russian?"name_ru":"name_en"]?.ToString()??row?["name_en"]?.ToString()??T(field.Id);
-            string value=field.Array!=null?string.Join(" · ",field.Array.Select(n=>F(n))):field.Text??F(field.Number);
+            string value=field.Array!=null?string.Join(" · ",field.Array.Select(n=>F(n))):field.Text??(field.Number is {} n && row?["scale"] is {} scale?Scaled(n,(decimal)scale,Locale):F(field.Number));
             if(field.Id=="charge_state" && field.Text!=null)
                 value=T(field.Text switch {"charging"=>"chargingNow","no cable"=>"noCable",
                     _ when field.Text.StartsWith("paused",StringComparison.Ordinal)=>"carPause",_=>"connectedCable"});
@@ -154,9 +152,9 @@ public sealed partial class Shell
             if(field.Id is "hvil" or "contactors" && field.Number!=null) value=T(field.Number==1?"closedCircuit":"openCircuit");
             if(field.Id=="dcdc" && field.Number!=null) value=T(field.Number==1?"on":"off");
             if(field.Id is "charge_counter" or "discharge_counter" && field.Number!=null)
-                value=F(field.Number/1000)+" Ah · "+value;
+                value=F(field.Number/1000)+" "+Unit("Ah")+" · "+value;
             if(field.Status!="Value") value=T("packMissing")+" · "+(field.Status.Contains(' ')?field.Status:T(field.Status));
-            var label=Label($"{title}   {value} {field.Unit}   ·   {field.Address} {field.Did}   {field.At.ToLocalTime():HH:mm:ss}",14,Ink);
+            var label=Label($"{title}   {value} {Unit(field.Unit)}   ·   {field.Address} {field.Did}   {field.At.ToLocalTime():HH:mm:ss}",14,Ink);
             ToolTip.SetTip(label,field.Source+" · "+T("experimental")+" · "+field.Raw);
             main.Children.Add(label);
         }

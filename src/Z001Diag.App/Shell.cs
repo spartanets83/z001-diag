@@ -169,8 +169,8 @@ public sealed partial class Shell : Window
             Label(vm.Online?T("connected"):T("disconnected"),14,Ink,true),
             Label(vm.Online ? vm.Passport?.Model??(vm.Demo?ProfileName(vm.Model):"") : "",13,Sub),
             ActionButton(vm.Online?vm.DisplayVin:"—",()=> {vm.Reveal=!vm.Reveal; RenderPage();}),
-            Label((state?.Volts?.ToString("0.00")??"—")+" "+T("volts"),14,Ink,true),
-            Label(mode==""?"—":T(mode)),Label((state?.Speed?.ToString("0.#")??"—")+" "+T("speed")),
+            Label(F(state?.Volts)+" "+T("volts"),14,Ink,true),
+            Label(mode==""?"—":T(mode)),Label(F(state?.Speed)+" "+T("speed")),
             Label(state?.Park switch {true=>"P",false=>"≠ P",_=>"P —"}),
             Label(T("power")+" · "+(state?.Power switch { "parked"=>T("parked"),"awake"=>T("awake"),null=>"—",_=>T("on")})),Label(T(vm.Operation),13,Accent,true));
         ToolTip.SetTip(line.Children[3],T(vm.Reveal?"hideVin":"showVin"));

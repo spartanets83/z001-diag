@@ -84,7 +84,7 @@ public sealed partial class Shell
         var value=new TextBox{Width=100,Text=reference?.Value.ToString(Locale),PlaceholderText=T("nominal")};
         int unit=reference?.Unit=="kWh"?1:0;
         int basis=reference?.Basis switch {"full"=>1,"usable"=>2,_=>0};
-        var controls=Row(value,Select(["Ah","kWh"],unit,i=>unit=i,90),
+        var controls=Row(value,Select([Unit("Ah"),Unit("kWh")],unit,i=>unit=i,90),
             Select(T("basis").Split(';'),basis,i=>basis=i,175),ActionButton(T("usePlate"),()=>{
                 if(decimal.TryParse(value.Text?.Replace(',','.'),NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out decimal n) &&
                     n is >0 and <=10000) vm.Plate=new(n,unit==0?"Ah":"kWh",new[]{"unknown","full","usable"}[basis],"user");
@@ -100,29 +100,29 @@ public sealed partial class Shell
             return Box(area);
         }
         var source=result.Reference;
-        area.Children.Add(Label($"ΔSOC {result.SocSource}   {F(result.Delta)} %    ·    {T("nominal")}   {F(source?.Value)} {source?.Unit}   "+
+        area.Children.Add(Label($"ΔSOC {result.SocSource}   {F(result.Delta)} %    ·    {T("nominal")}   {F(source?.Value)} {Unit(source?.Unit)}   "+
             (source==null?T("unknown"):T("basis").Split(';')[source.Basis switch {"full"=>1,"usable"=>2,_=>0}]+" · "+
             (source.Source is "user" or "sim"?T("origin"+source.Source):source.Source)),14,Sub));
         if(result.Reason is string reason) area.Children.Add(Label(T(reason),16,Tone(Grade.Attention),true));
         else
         {
-            area.Children.Add(Label($"{T("ampCounter")}   {F(result.CounterAh)} Ah   ·   ∫I   {F(result.IntegratedAh)} ± {F(result.ErrorAh)} Ah   ·   ∫UI   {F(result.EnergyKwh)} ± {F(result.ErrorKwh)} kWh",16,Ink,true));
+            area.Children.Add(Label($"{T("ampCounter")}   {F(result.CounterAh)} {Unit("Ah")}   ·   ∫I   {F(result.IntegratedAh)} ± {F(result.ErrorAh)} {Unit("Ah")}   ·   ∫UI   {F(result.EnergyKwh)} ± {F(result.ErrorKwh)} {Unit("kWh")}",16,Ink,true));
             if(result.Estimate is {} e)
             {
-                area.Children.Add(Label($"{T("ratedEstimate")} · {e.Chemistry} {F(e.MinV,"0.00")}–{F(e.MaxV,"0.00")} V · {e.Source}",13,Sub));
-                area.Children.Add(Label($"{F(e.Kwh)} × 1000 / ({e.Groups} × {F(e.MidV,"0.000")}) = {F(e.Ah,"0.00")} Ah",14,Ink));
+                area.Children.Add(Label($"{T("ratedEstimate")} · {e.Chemistry} {F(e.MinV,"0.##")}–{F(e.MaxV,"0.##")} {Unit("V")} · {e.Source}",13,Sub));
+                area.Children.Add(Label($"{F(e.Kwh)} × 1000 / ({e.Groups} × {F(e.MidV,"0.###")}) = {F(e.Ah,"0.##")} {Unit("Ah")}",14,Ink));
             }
             area.Children.Add(Label(result.Inconsistent?T("ratingConflict"):result.Health==null?T("needAh"):
-                $"SOH   {F(result.Health,"0.00")} %   [{F(result.Lower,"0.00")}–{F(result.Upper,"0.00")}] %   ·   {T("preliminary")}",16,Accent,true));
+                $"SOH   {F(result.Health,"0.##")} %   [{F(result.Lower,"0.##")}–{F(result.Upper,"0.##")}] %   ·   {T("preliminary")}",16,Accent,true));
             if(result.EnergyKwh!=null)
-                area.Children.Add(Label($"SOC BMS {F(result.StartSoc)}–{F(result.EndSoc)} % · Ī {F(result.MeanCurrent)} A · {T("energyHint")}",13,Sub));
+                area.Children.Add(Label($"SOC BMS {F(result.StartSoc)}–{F(result.EndSoc)} % · Ī {F(result.MeanCurrent)} {Unit("A")} · {T("energyHint")}",13,Sub));
         }
         if(vm.Points.Any(p=>p.Volts==null)) area.Children.Add(Label(T("chargeNoVoltage"),14,Sub));
         if(vm.Points.LastOrDefault(p=>p.Missing!=null) is {} missing)
             area.Children.Add(Label($"{missing.At.ToLocalTime():HH:mm:ss} · {missing.Missing}",13,Sub));
         var pilot=vm.Points.LastOrDefault(p=>p.Pilot>0)?.Pilot;
         area.Children.Add(Label($"{T("chargeMode")}  {(pilot==null?T("unknown"):pilot==(decimal)vm.Data.Get("thresholds","integration")["definition"]!["pilot_dc_percent"]!?"DC":"AC")}   ·   {T("pilotHint")}",13,Sub));
-        area.Children.Add(Label($"{T("internalR")}   {F(result.Resistance)} mΩ",13,Sub));
+        area.Children.Add(Label($"{T("internalR")}   {F(result.Resistance)} {Unit("mΩ")}",13,Sub));
         var titles=T("chargeAxes").Split(';');
         area.Children.Add(Select(titles,chargeAxis,i=>{chargeAxis=i;RenderPage();},295));
         var plot=new AvaPlot{Height=210};

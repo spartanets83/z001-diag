@@ -169,3 +169,4 @@
 | SAFE-05 · З4-4 | Connection, Extended, Workspace | SpeedFirst, E08AndE09, E14Physical | Скорость перед VIN, повторная активация |
 | TEST-01 · З4-5 | LoopbackListeners, Server | TestPorts, ExchangeTests | Повтор bind, передача занятого порта |
 | GEN-06, SIM-02 · З4-6 | Decoder, BatteryReader, sea.yaml | VoltageFormats, E17LengthAndMissingFormula | Гипотеза трёх байтов |
+| UI-04 · З4-7 | Measurements, LiveView, BatteryView | ScalePrecision, E17Window | Ресурсы ru/en, точность масштаба |
