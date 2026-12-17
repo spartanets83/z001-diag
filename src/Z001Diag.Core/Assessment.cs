@@ -6,7 +6,15 @@ public enum Grade { Unknown, Normal, Attention, Poor }
 public record Rating(string Key,Grade Level,decimal? Value,string Unit,string Rule,string Context);
 public record Assessment(decimal? Center,decimal? Sigma,int[] Outliers,int[] Hot,Rating[] Ratings)
 {
-    public Grade Overall=>Ratings.Max(r=>r.Level);
+    public Grade Overall
+    {
+        get
+        {
+            var worst=Ratings.Max(r=>r.Level);
+            return worst==Grade.Normal && Ratings.Any(r=>r.Key=="cellSpread" && r.Level==Grade.Unknown)
+                ?Grade.Unknown:worst;
+        }
+    }
     public static decimal Median(IEnumerable<decimal> values)
     {
         var a=values.Order().ToArray();
@@ -54,8 +62,9 @@ public record Assessment(decimal? Center,decimal? Sigma,int[] Outliers,int[] Hot
             "mV",deviation,$"|I| < {spread["rest_a"]} A · {deviation["sigma"]}σ · "+string.Join(", ",weak.Select(k=>"#"+k)));
         var temperatures=shot.Temperatures;
         var thermal=Rule("temperature_spread_c");
+        var middle=temperatures is {Length:>0}?Median(temperatures):0;
         int[] hot=temperatures==null?[]:Enumerable.Range(0,temperatures.Length)
-            .Where(k=>Math.Abs(temperatures[k]-Median(temperatures))>D(thermal,"normal_max")).Select(k=>k+1).ToArray();
+            .Where(k=>Math.Abs(temperatures[k]-middle)>D(thermal,"normal_max")).Select(k=>k+1).ToArray();
         Rate("thermalSpread",Extremes.From(temperatures)?.Spread,"°C",thermal,string.Join(", ",hot.Select(k=>"#"+k)));
         var u=shot.Number("pack_voltage");
         Rate("isolation",u>0?shot.Number("isolation")*1000/u:null,"Ω/V",Rule("isolation_ohm_per_volt"),"R / U",true);
@@ -73,7 +82,8 @@ public record Assessment(decimal? Center,decimal? Sigma,int[] Outliers,int[] Hot
                 lv>=(decimal)band[0]! && lv<=(decimal)band[1]!?Grade.Normal:Grade.Attention,
                 lv,"V",$"{band[0]}–{band[1]} · {low}–{high}","DC-DC ON"));
         }
-        else Rate("supply",dcdc==0?lv:null,"V",Rule("lv_rest_v"),dcdc==0?"DC-DC OFF":"DC-DC ?",true);
+        else if(dcdc==0) Rate("supply",lv,"V",Rule("lv_rest_v"),"DC-DC OFF",true);
+        else rows.Add(new("supply",Grade.Unknown,lv,"V","","DC-DC ?"));
         return new(center,sigma,weak,hot,rows.ToArray());
     }
 }

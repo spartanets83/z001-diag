@@ -100,3 +100,4 @@
     step_a: 10
     sync_s: 5
     skew_s: 0.25
+    pilot_dc_percent: 5

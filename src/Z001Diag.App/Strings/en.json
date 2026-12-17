@@ -317,5 +317,11 @@
   "ifConverter": "Assuming",
   "closedCircuit": "Closed",
   "openCircuit": "Open",
-  "off": "Off"
+  "off": "Off",
+  "chargingNow": "Charging",
+  "notCharging": "Not charging",
+  "noCable": "Cable disconnected",
+  "connectedCable": "Cable connected, no AC charging",
+  "chargeMode": "Mode",
+  "pilotHint": "Estimated from pilot signal"
 }

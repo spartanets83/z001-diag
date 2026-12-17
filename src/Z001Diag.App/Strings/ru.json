@@ -317,5 +317,11 @@
   "ifConverter": "При условии",
   "closedCircuit": "Замкнут",
   "openCircuit": "Разомкнут",
-  "off": "Выключен"
+  "off": "Выключен",
+  "chargingNow": "Идёт зарядка",
+  "notCharging": "Нет зарядки",
+  "noCable": "Кабель отключён",
+  "connectedCable": "Кабель подключён, зарядка AC не идёт",
+  "chargeMode": "Режим",
+  "pilotHint": "Ориентировочно по пилот-сигналу"
 }

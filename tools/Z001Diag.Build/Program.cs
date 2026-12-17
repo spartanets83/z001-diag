@@ -4,7 +4,7 @@ using System.Text.Json;
 using System.Xml.Linq;
 
 const string solution = "Z001Diag.slnx";
-const string artifacts = "artifacts/stage-3";
+const string artifacts = "artifacts/stage-4";
 
 try
 {
@@ -94,12 +94,11 @@ void Publish()
             foreach (string notice in new[] { "LICENSE.TXT", "THIRD-PARTY-NOTICES.TXT" })
                 File.Copy(Path.Combine(packagePath, notice), Path.Combine(destination, "dotnet-" + notice), true);
         }
-        if (rid.StartsWith("win-", StringComparison.Ordinal))
         {
             string path = Path.Combine(artifacts, $"z001-diag-{rid}.zip");
             using (FileStream archive = File.Create(path))
                 ZipFile.CreateFromDirectory(destination, archive, CompressionLevel.Optimal, includeBaseDirectory: false);
-            ReleaseEvidence.VerifyWindows(path,rid,artifacts);
+            if(rid.StartsWith("win-",StringComparison.Ordinal)) ReleaseEvidence.VerifyWindows(path,rid,artifacts);
         }
     }
 }

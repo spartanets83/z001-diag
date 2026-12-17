@@ -108,6 +108,8 @@ public sealed partial class Shell
             area.Children.Add(Label($"{T("ampCounter")}   {F(result.CounterAh)} Ah   ·   ∫I   {F(result.IntegratedAh)} ± {F(result.ErrorAh)} Ah   ·   ∫UI   {F(result.EnergyKwh)} ± {F(result.ErrorKwh)} kWh",16,Ink,true));
             area.Children.Add(Label($"SOH   {F(result.Health,"0.#")} %   ·   {T("preliminary")}",16,Accent,true));
         }
+        var pilot=vm.Points.LastOrDefault(p=>p.Pilot>0)?.Pilot;
+        area.Children.Add(Label($"{T("chargeMode")}  {(pilot==null?T("unknown"):pilot==(decimal)vm.Data.Get("thresholds","integration")["definition"]!["pilot_dc_percent"]!?"DC":"AC")}   ·   {T("pilotHint")}",13,Sub));
         area.Children.Add(Label($"{T("internalR")}   {F(result.Resistance)} mΩ",13,Sub));
         var titles=T("chargeAxes").Split(';');
         area.Children.Add(Select(titles,chargeAxis,i=>{chargeAxis=i;RenderPage();},295));

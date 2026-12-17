@@ -45,6 +45,9 @@ public sealed partial class Workspace
         if(record!=null && (record.Snapshot?.Fields==null || record.Assessment?.Ratings==null ||
             record.Assessment.Ratings.Count(r=>r.Key=="supply")!=1 || record.Snapshot.Fields.Any(p=>p.Value==null || p.Value.Id!=p.Key)))
             throw new InvalidDataException();
+        if(record!=null && (record.Assessment.Outliers==null || record.Assessment.Hot==null ||
+            record.Snapshot.Fields.Values.Any(v=>v.Status==null || v.Raw==null || v.Unit==null || v.Array is {Length:0 or >1024}) ||
+            record.Charge is {Pauses:null})) throw new InvalidDataException();
         Record=record;
         Battery=record?.Snapshot;
         Chemistry=record?.Chemistry;

@@ -68,7 +68,7 @@ public sealed class BatteryReader(Catalog data,IDiagChannel channel,TimeProvider
                 else value=value with {Status=bytes is [0x7f,0x22,var nrc]?$"NRC {nrc:X2}":response?.Nack is byte nack?$"NACK {nack:X2}":"no-response"};
             }
             shot.Fields[id]=value;
-            if (cache.Count%6==0) partial?.Invoke(shot);
+            partial?.Invoke(shot);
         }
         if (shot.Cells is {} cells && shot.Number("pack_voltage") is >0 and var volts &&
             Math.Abs(cells.Sum()-volts)>volts*(decimal)spec["sum_tolerance"]!)
@@ -88,13 +88,14 @@ public sealed class BatteryReader(Catalog data,IDiagChannel channel,TimeProvider
             row=row.DeepClone().AsObject();
             row["len"]=3;
         }
+        if (id is "soce" or "socr" && bytes.Length!=3) return field with {Status="LengthMismatch"};
         if (row["len"] is {} len && bytes.Length!= (int)len+((int?)row["offset"]??0) &&
             id is not ("soce" or "pilot_duty"))
             return field with {Status="LengthMismatch"};
         var decoded=Decoder.Decode(row,bytes);
         if (row["repeat"]!=null)
         {
-            if (decoded.Value is not List<object?> list || list.Count==0 || list.Any(n=>n is not decimal) ||
+            if (decoded.Value is not List<object?> list || list.Count==0 || id=="cell_group_voltages" && bytes.Length!=list.Count*2 || list.Any(n=>n is not decimal) ||
                 id=="cell_group_voltages" && !spec["groups"]!.AsArray().Any(n=>(int)n! == list.Count))
                 return field with {Status="ambiguousLength"};
             var items=list.Cast<decimal>().ToArray();

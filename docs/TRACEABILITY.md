@@ -125,7 +125,7 @@
 | LIVE-02 · З3-5 | Core/Live, App/Monitor | LiveTests | Е-13 |
 | LIVE-03 | App/LiveView, Storage/Recording | LiveTests | Е-13 |
 | LIVE-04 | data/live.yaml, App/Monitor | LiveTests | Наборы |
-| LIVE-05 | Core/Connection, App/LiveView, Protocols/ReadOnlyGuard | StageThreeTests, StageFourTests.E14PhysicalPolicy, IlSafetyTests | Е-14, одинаковые правила на всех картах |
+| LIVE-05 · З3-1 | Core/Connection, App/LiveView, Protocols/ReadOnlyGuard | StageThreeTests, StageFourTests.E14PhysicalPolicy, IlSafetyTests | Е-14, одинаковые правила на всех картах |
 | LIVE-06 | Core/Live, App/LiveView | LiveTests | Е-13 |
 | SAFE-03 | Core/Extended, Protocols | StageThreeTests, GuardTests | Е-16 |
 | SAFE-05 | Protocols, Core/Connection | LiveTests, StageThreeTests | Е-13, Е-14 |
@@ -135,7 +135,7 @@
 | RES-04 | Core/Findings, App/ResearchView | ResearchTests | Формулы, изменения и корреляция |
 | RES-05 | Core/Findings, Research | ResearchTests | Е-15, З3-4, доказательства и ZIP с масштабом |
 | RES-06 | Protocols, Simulator/Vehicle | GuardTests, ResearchTests, StageFourTests | Эхо DID, NRC по блокам |
-| RES-07 | Core/Research | ResearchTests, StageThreeTests, StageFourTests | Е-14, Е-15 |
+| RES-07 · З3-2 | Core/Research | ResearchTests, StageThreeTests, StageFourTests | Е-14, Е-15 |
 | DTC-09 · З3-6 | App/Monitor, App/ResearchView | LiveTests, ResearchTests | Сравнение при безопасных условиях |
 | DATA-06 | Core/Findings, Catalog | ResearchTests | experimental |
 | GEN-07 | Core/Findings | ResearchTests | Фильтрация экспортируемого примера |
@@ -149,7 +149,7 @@
 | Код | Реализация | Проверка | Статус |
 |---|---|---|---|
 | BAT-01 | Core/Battery, battery/fields | BatteryTests.E17LengthAndMissingFormula | Снимок, экспериментально |
-| BAT-07 | Core/Battery | BatteryTests | Источники 12 В |
+| BAT-07 | Core/Battery | E20SupplyProtection, E20ChargeThroughWindow | Источники 12 В |
 | SIM-03 | Simulator/Charging, battery/charging | BatteryTests.E20Physics | AC, DC и покой |
 | BAT-02 | Core/Assessment, App/BatteryView | BatteryTests.E17RobustGroups | Медиана и MAD, пороги из данных |
 | BAT-03 | Core/Assessment, App/BatteryView | BatteryTests.E17RobustGroups | Медиана и MAD, пороги из данных |

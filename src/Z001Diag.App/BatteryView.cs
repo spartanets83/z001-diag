@@ -116,6 +116,8 @@ public sealed partial class Shell
         main.Children.Add(Row(Label(T(level.ToString()),23,Tone(level),true),Label(T("preliminary")+" · "+shot.At.ToLocalTime().ToString("g",Locale),14,Sub)));
         if(!supply)
         {
+            if (shot.Fields.TryGetValue("cell_group_voltages",out var groups) && shot.Cells==null)
+                main.Children.Add(Label(T("groups")+" · "+(groups.Status.Contains(' ')?groups.Status:T(groups.Status)),15,Tone(Grade.Attention)));
             main.Children.Add(Label($"SOC BMS   {F(shot.Number("hv_soc"))} %     {F(shot.Number("pack_voltage"))} V     {F(shot.Number("pack_current"))} A     {F(shot.Power)} kW",19,Ink,true));
             if(shot.Cells is {} cells && shot.Range is {} limits)
             {
@@ -145,6 +147,10 @@ public sealed partial class Shell
             var row=vm.Data.Find("signals",field.Id);
             var title=row?[vm.Settings.Russian?"name_ru":"name_en"]?.ToString()??row?["name_en"]?.ToString()??T(field.Id);
             string value=field.Array!=null?string.Join(" · ",field.Array.Select(n=>F(n))):field.Text??F(field.Number);
+            if(field.Id=="charge_state" && field.Text!=null)
+                value=T(field.Text switch {"charging"=>"chargingNow","no cable"=>"noCable",
+                    _ when field.Text.StartsWith("paused",StringComparison.Ordinal)=>"carPause",_=>"connectedCable"});
+            if(field.Id=="charging_flag" && field.Text!=null)value=T(field.Text=="charging"?"chargingNow":"notCharging");
             if(field.Id is "hvil" or "contactors" && field.Number!=null) value=T(field.Number==1?"closedCircuit":"openCircuit");
             if(field.Id=="dcdc" && field.Number!=null) value=T(field.Number==1?"on":"off");
             if(field.Id is "charge_counter" or "discharge_counter" && field.Number!=null)

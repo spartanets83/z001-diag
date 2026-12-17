@@ -18,3 +18,4 @@ captures/
 *.pcapng
 local/
 /.stage-3-clean/
+/.stage-4-clean/

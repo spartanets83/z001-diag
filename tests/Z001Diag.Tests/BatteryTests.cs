@@ -21,11 +21,14 @@ public sealed partial class BatteryTests
             var actual=Decoder.Decode(r,Convert.FromHexString(r["raw"]!.ToString()));
             Assert.InRange(Math.Abs((decimal)r["expected"]!-(decimal)actual.Value!),0,0.0001m);
         }
-        foreach(var input in new[]{"groups","010203","00"})
+        foreach(var input in new[]{"groups","010203","00",string.Concat(Enumerable.Repeat("0F46",192))+"FFFFFFFF"})
         {
             model["DA31"]=input;
             var shot=await reader.Capture(token);
             Assert.Null(shot.Range);
+            var rating=Assessment.Evaluate(data,shot,"NCM");
+            Assert.Equal(Grade.Unknown,rating.Overall);
+            Assert.Equal(12.75m,rating.Ratings.Single(r=>r.Key=="supply").Value);
             Assert.Equal("ambiguousLength",shot.Fields["cell_group_voltages"].Status);
             Assert.Equal(input=="groups"?776:input.Length,shot.Fields["cell_group_voltages"].Raw.Length);
             Assert.Equal("noFormula",shot.Fields["hvil"].Status);
