@@ -6,7 +6,7 @@ namespace Z001Diag.Adb;
 public enum Outcome { Ok,Missing,Failed,Timeout,Limit,Cancelled,Denied }
 public sealed record Device(string Serial,string State,bool IsDhu=false);
 public sealed record DiscoveryResult(Outcome Status,IReadOnlyList<Device> Devices);
-internal sealed record Output(Outcome Status,string Text="",string Error="",int Exit=-1)
+public sealed record Output(Outcome Status,string Text="",string Error="",int Exit=-1)
 {
     public bool Truncated=>Status is Outcome.Timeout or Outcome.Limit;
 }
@@ -66,12 +66,14 @@ public sealed partial class AdbClient(string? executable=null)
         try
         {
             if(selected==null)return new(Outcome.Denied);
-            var args=query.Build(selected);
+            var serial=selected;
+            var args=query.Build(serial);
             var output=await Execute(args,query.Kind is Query.Log or Query.Dropbox or Query.CarDump or Query.Packages,token);
             if(output.Status==Outcome.Failed && (output.Error.Contains("offline",StringComparison.OrdinalIgnoreCase) ||
                 output.Error.Contains("not found",StringComparison.OrdinalIgnoreCase) || output.Error.Contains("unauthorized",StringComparison.OrdinalIgnoreCase)))
                 selected=null;
-            return output;
+            string Clean(string s)=>Privacy.Mask(s.Replace(serial,"***",StringComparison.OrdinalIgnoreCase));
+            return output with {Text=Clean(output.Text),Error=Clean(output.Error)};
         }
         finally {gate.Release();}
     }
@@ -105,10 +107,12 @@ public sealed partial class AdbClient(string? executable=null)
                 if(left<0){budget.Cancel();return;}
             }
         }
+        bool started=false;
         try
         {
             token.ThrowIfCancellationRequested();
             if(!client.Start())return new(Outcome.Failed);
+            started=true;
             client.StandardInput.Close();
             using var abort=budget.Token.Register(()=>{
                 try {if(!client.HasExited)client.Kill();}
@@ -123,5 +127,17 @@ public sealed partial class AdbClient(string? executable=null)
         catch(OperationCanceledException){return new(token.IsCancellationRequested?Outcome.Cancelled:remaining<0?Outcome.Limit:Outcome.Timeout);}
         catch(Exception ex) when(ex is IOException or System.ComponentModel.Win32Exception or InvalidOperationException)
         {return new(Outcome.Failed);}
+        finally
+        {
+            if(started && Audited!=null)
+            {
+                if(args[0]=="-s")args[1]="***";
+                using var hash=System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
+                hash.AppendData(stdout.GetBuffer(),0,(int)stdout.Length);
+                hash.AppendData(stderr.GetBuffer(),0,(int)stderr.Length);
+                Audited(new(string.Join(" ",args),client.HasExited?client.ExitCode:-1,(int)(stdout.Length+stderr.Length),
+                    Convert.ToHexString(hash.GetHashAndReset())));
+            }
+        }
     }
 }

@@ -36,6 +36,9 @@ public sealed partial class Workspace
         StopAdb();
         using var stop=AdbWork=new();
         var client=Dh=new(Settings.AdbPath);
+        client.Audited+=a=>{
+            if(client==Dh)trace?.Multimedia(a.Template,a.Exit,a.Size,a.Hash);
+        };
         AdbStatus="adbBusy";
         Changed?.Invoke();
         try

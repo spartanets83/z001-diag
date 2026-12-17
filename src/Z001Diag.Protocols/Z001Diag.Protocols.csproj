@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup><InternalsVisibleTo Include="Z001Diag.Tests" /></ItemGroup>
   <ItemGroup><InternalsVisibleTo Include="Z001Diag.Simulator" /></ItemGroup>
+  <ItemGroup><Compile Include="../AdbPolicy.cs" Link="AdbPolicy.cs"/></ItemGroup>
 </Project>

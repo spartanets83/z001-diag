@@ -47,6 +47,11 @@ public sealed class TraceWriter : IExchangeLog, IDisposable
         lock (sync) Write(new { v = 1, kind = "ambiguous", op = operation, t = DateTime.UtcNow,
             mono_us = clock.Elapsed.Ticks / 10, target, dids, nrc });
     }
+    public void Multimedia(string template,int exit,int size,string hash)
+    {
+        if(!TraceFile.Template(template))throw new InvalidDataException("ADB");
+        lock(sync)Write(new {v=1,kind="adb",ch="adb",dir="rx",op=0,t=DateTime.UtcNow,mono_us=clock.Elapsed.Ticks/10,template,exit,size,hash});
+    }
     public void Reject(string reason)
     {
         lock (sync) Write(new { v = 1, kind = "rejected", op = operation, t = DateTime.UtcNow, mono_us = clock.Elapsed.Ticks / 10, note = reason });
@@ -110,6 +115,14 @@ public sealed class TraceFile
             throw new InvalidDataException("Diagnostic fields mismatch.");
         return frame;
     }
+    internal static bool Template(string template)
+    {
+        if(template=="devices -l")return true;
+        var args=template.Split(' ');
+        if(args is not ["-s","***",..])return false;
+        args[1]="MASK";
+        return Adb.AdbPolicy.Allowed(args,"MASK");
+    }
     public IReadOnlyList<string> Audit(IEnumerable<Hazard> hazards, IEnumerable<(ushort,ushort)>? driveSafe = null)
     {
         List<string> errors = [];
@@ -133,6 +146,13 @@ public sealed class TraceFile
                     case "end" when active == op: active = null; break;
                     case "ambiguous" when active == op:
                     case "rejected": break;
+                    case "adb":
+                        if(row.Count!=11 || (int?)row["v"]!=1 || (string?)row["ch"]!="adb" || (string?)row["dir"]!="rx" ||
+                            op!=0 || !DateTime.TryParse((string?)row["t"],out _) || !Template((string)row["template"]!) ||
+                            (int?)row["exit"]==null || (int?)row["size"] is null or <0 or >2097152 ||
+                            (string?)row["hash"] is not {Length:64} hash || !hash.All(Uri.IsHexDigit))
+                            throw new InvalidDataException("Invalid ADB record");
+                        break;
                     case "frame":
                         var frame = Decode(row);
                         if ((string?)row["dir"] == "tx")

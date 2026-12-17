@@ -173,3 +173,4 @@
 | DATA-04 · З4-8 | DtcBook, FaultView, Commands | DictionaryTests | 4306 непроверенных P, признак ManualReview |
 | SAFE-07 | AdbPolicy, AdbClient | ClosedTemplates, ExternalExecutable, IlSafetyTests | Шаблоны Г.3, лимиты и проверка сборок |
 | SIM-05, ADB-01 | FakeAdb, Multimedia | E21Select | Явный выбор, отказы, отмена |
+| ADB-02, ADB-03, SAFE-07 | Inspection, Privacy, Trace | E21Privacy | Два потока, маска serial, аудит |

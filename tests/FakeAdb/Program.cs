@@ -17,6 +17,16 @@ if(args is ["devices","-l"])
 }
 if(args is not ["-s","TEST1" or "TEST2",..] || scenario=="lost"){Console.Error.WriteLine("device offline");return 1;}
 string key=string.Join(" ",args.Skip(2));
+if(scenario=="split")
+{
+    string value=File.ReadAllText(FileAt("secret"));
+    foreach(var stream in new[]{Console.Out,Console.Error})
+    {
+        stream.Write(new string(' ',4093)+value[..3]);stream.Flush();
+        await Task.Delay(5);stream.WriteLine(value[3..]);
+    }
+    return 0;
+}
 if(File.Exists(FileAt("responses.json")))
 {
     var custom=JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(FileAt("responses.json")))!;
