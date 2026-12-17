@@ -113,9 +113,9 @@ public sealed partial class Connection
                     var folder=Path.Combine(additions,"hazards");
                     Directory.CreateDirectory(folder);
                     string file=Path.Combine(folder,$"{target:X4}-{id:X4}.yaml");
-                    var evidence=$"{result.At:O} {result.Raw} ECU={module} gateway={gateway}";
+                    var evidence=$"{result.At:O} ECU={target:X4} TX=22{id:X4} RX={(result.Raw.Length==0?"no-response":result.Raw)} alive={module} gateway={gateway}";
                     File.WriteAllText(file+".tmp",JsonSerializer.Serialize(new[]{new {
-                        id=$"local-{target:X4}-{id:X4}",source="project",status="experimental",
+                        id=$"local-{target:X4}-{id:X4}",source="observation",status="experimental",
                         module=target.ToString("X4"),did=id.ToString("X4"),action="block",evidence }}));
                     File.Move(file+".tmp",file,true);
                     var outage=Stopwatch.StartNew();

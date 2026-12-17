@@ -46,6 +46,9 @@ public class ResearchTests
             using var archive=ZipFile.OpenRead(zip);
             using var reader=new StreamReader(Assert.Single(archive.Entries).Open());
             string json=reader.ReadToEnd();
+            Assert.Equal("02",System.Text.Json.Nodes.JsonNode.Parse(json)![0]!["scaling"]!.ToString());
+            Assert.Throws<InvalidDataException>(()=>(found with {Scaling="ABC"}).Document());
+            Assert.Throws<InvalidDataException>(()=>(found with {Scaling="SN-567812"}).Document());
             foreach(string secret in new[]{vin,"123456789012345","SN-567812","55.12345","37.54321"})
                 Assert.DoesNotContain(secret,json);
         }
@@ -116,6 +119,9 @@ public class ResearchTests
             var stopped=Assert.Single(crash.Results);
             Assert.Equal("unsafe",stopped.State);
             Assert.NotNull(stopped.Recovery);
+            var proof=new Catalog(additions).Get("hazards",$"local-{car.Gateway:X4}-AB03");
+            Assert.Equal("observation",proof["source"]!.ToString());
+            Assert.Contains("TX=22AB03 RX=no-response",proof["evidence"]!.ToString());
             Assert.Contains(new Catalog(additions).Hazards,h=>h.Target==car.Gateway && h.Did==0xab03);
             await Assert.ThrowsAsync<GuardViolation>(()=>link.ReadAsync(car.Gateway,ReadRequest.Identifiers(0xab03),token));
             Assert.Empty(new TraceFile(vm.TracePath!).Audit(data.Hazards,data.DriveSafe));

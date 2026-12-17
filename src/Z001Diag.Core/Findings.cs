@@ -58,7 +58,7 @@ public record Finding(ushort Address,ushort Did,string Description,string Unit,F
     public string Document()
     {
         if (Address is <0x1000 or >=0x1fff || Description.Length is 0 or >120 || Unit.Length>16 ||
-            Example.Length is <1 or >64 || Scaling?.Length>32) throw new InvalidDataException();
+            Example.Length is <1 or >64 || Scaling is not null && (Scaling.Length is 0 or >32 || Scaling.Length%2!=0 || !Scaling.All(Uri.IsHexDigit))) throw new InvalidDataException();
         var value=Formula.Calculate(Example);
         return JsonSerializer.Serialize(new[]{new{
             id=$"user-{Address:X4}-{Did:X4}",source="observation",status="experimental",
@@ -87,7 +87,7 @@ public record Finding(ushort Address,ushort Did,string Description,string Unit,F
         }
         // Only the numeric bytes used by the formula are shared. Strip unrelated payload.
         var raw=Example.AsSpan(Formula.Offset,Formula.Width).ToArray();
-        var clean=this with {Description=Mask(Description),Unit=Mask(Unit),Scaling=null,Example=raw,
+        var clean=this with {Description=Mask(Description),Unit=Mask(Unit),Example=raw,
             Formula=Formula with {Offset=0}};
         string json=clean.Document();
         if (tokens.Any(t=>json.Contains(t,StringComparison.OrdinalIgnoreCase)||

@@ -133,7 +133,7 @@
 | RES-02 | Core/Research | ResearchTests | Е-15 |
 | RES-03 | Core/Research, App/ResearchView | ResearchTests, StageFourTests | Список и возобновление |
 | RES-04 | Core/Findings, App/ResearchView | ResearchTests | Формулы, изменения и корреляция |
-| RES-05 | Core/Findings | ResearchTests | Е-15 |
+| RES-05 | Core/Findings, Research | ResearchTests | Е-15, З3-4, доказательства и ZIP с масштабом |
 | RES-06 | Protocols, Simulator/Vehicle | GuardTests, ResearchTests, StageFourTests | Эхо DID, NRC по блокам |
 | RES-07 | Core/Research | ResearchTests, StageThreeTests, StageFourTests | Е-14, Е-15 |
 | DTC-09 | App/Monitor, App/ResearchView | LiveTests, ResearchTests | Сравнение при безопасных условиях |
