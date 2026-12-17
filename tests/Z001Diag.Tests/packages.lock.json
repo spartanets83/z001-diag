@@ -562,6 +562,9 @@
         "resolved": "16.3.0",
         "contentHash": "SgMOdxbz8X65z8hraIs6hOEdnkH6hESTAIUa7viEngHOYaH+6q5XJmwr1+yb9vJpNQ19hCQY69xbFsLtXpobQA=="
       },
+      "z001diag.adb": {
+        "type": "Project"
+      },
       "z001diag.app": {
         "type": "Project",
         "dependencies": {
@@ -570,6 +573,7 @@
           "Avalonia.Themes.Fluent": "[12.2.1, )",
           "CommunityToolkit.Mvvm": "[8.4.0, )",
           "ScottPlot.Avalonia": "[5.1.59, 5.1.59]",
+          "Z001Diag.Adb": "[0.5.0-rc.1, )",
           "Z001Diag.Core": "[0.5.0-rc.1, )",
           "Z001Diag.Simulator": "[0.5.0-rc.1, )",
           "Z001Diag.Storage": "[0.5.0-rc.1, )"

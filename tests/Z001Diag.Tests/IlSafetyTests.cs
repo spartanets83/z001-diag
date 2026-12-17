@@ -82,6 +82,18 @@ public sealed class IlSafetyTests
                 {
                     Assert.False(owner is "FieldInfo" or "FieldInfoExtensions" && member.StartsWith("SetValue", StringComparison.Ordinal));
                     Assert.NotEqual("TestTransport",member);
+                    if(owner=="ProcessStartInfo" || owner=="Process" && member is "Start" or "set_StartInfo")
+                    {
+                        var outer=type.GetDeclaringType();
+                        Assert.False(outer.IsNil);
+                        string parent=metadata.GetString(metadata.GetTypeDefinition(outer).Name);
+                        Assert.True((Path.GetFileName(project),parent) switch
+                        {
+                            ("Z001Diag.Cli","Commands")=>name.StartsWith("<Simulator>",StringComparison.Ordinal),
+                            ("Z001Diag.Adb","AdbClient")=>name.StartsWith("<Execute>",StringComparison.Ordinal),
+                            _=>false
+                        },$"{name}: {owner}.{member}");
+                    }
                     if (owner=="Discovery" && member==".ctor" && !project.EndsWith(".Cli",StringComparison.Ordinal)) Assert.Equal("Connection",name);
                     if (owner == "ReadOnlyGuard" && member == "Validate") guarded = true;
                     if (!(owner switch

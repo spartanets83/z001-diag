@@ -1,2 +1,3 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup><InternalsVisibleTo Include="Z001Diag.Tests"/></ItemGroup>
 </Project>

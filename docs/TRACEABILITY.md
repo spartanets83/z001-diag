@@ -171,3 +171,4 @@
 | GEN-06, SIM-02 · З4-6 | Decoder, BatteryReader, sea.yaml | VoltageFormats, E17LengthAndMissingFormula | Гипотеза трёх байтов |
 | UI-04 · З4-7 | Measurements, LiveView, BatteryView | ScalePrecision, E17Window | Ресурсы ru/en, точность масштаба |
 | DATA-04 · З4-8 | DtcBook, FaultView, Commands | DictionaryTests | 4306 непроверенных P, признак ManualReview |
+| SAFE-07 | AdbPolicy, AdbClient | ClosedTemplates, ExternalExecutable, IlSafetyTests | Шаблоны Г.3, лимиты и проверка сборок |
