@@ -30,16 +30,24 @@ public sealed class Charging
         decimal seconds=Math.Max(0,(decimal)(time.GetUtcNow()-start).TotalSeconds);
         decimal paused=Math.Clamp(seconds-D("pause_at"),0,D("pause_s"));
         decimal initial=D("start_soc");
-        decimal ah=Math.Min((100-initial)*D("actual_ah")/100,(seconds-paused)*D("current")/3600);
+        decimal elapsed=seconds-paused;
+        decimal taper=scenario["mode"]!.ToString()=="DC"?0.1m:0;
+        decimal ramp=Math.Min(elapsed,630);
+        decimal delivered=D("current")*(ramp*(1+taper-taper*ramp/630)+(elapsed-ramp)*(1-taper));
+        decimal ah=Math.Min((100-initial)*D("actual_ah")/100,delivered/3600);
         decimal soc=initial+100*ah/D("actual_ah");
         bool rest=D("current")==0;
         bool active=!rest && soc<100 && (seconds<D("pause_at") || paused==D("pause_s"));
-        decimal current=active?D("current"):0;
+        decimal current=active?D("current")*(1+taper-2*taper*ramp/630):0;
         decimal sensor=-current;
         if(!rest) sensor+=D("offset_a")+D("noise_a")*(decimal)Math.Sin((double)seconds*Math.PI/4);
-        decimal Ocv(decimal percent)=>groups*(3.2m+0.0095m*percent)-D("loss_mv")/1000;
+        decimal Ocv(decimal percent)=>groups*(3.37m+0.006m*percent+0.000015m*percent*percent)-D("loss_mv")/1000;
         decimal voltage=Ocv(soc)+current*D("resistance_ohm");
-        decimal energy=ah*((Ocv(initial)+Ocv(soc))/2+D("current")*D("resistance_ohm"))/1000;
+        decimal averageOcv=(Ocv(initial)+4*Ocv((initial+soc)/2)+Ocv(soc))/6;
+        decimal a=1+taper,b=1+taper-2*taper*ramp/630;
+        decimal loss=D("current")*D("current")*D("resistance_ohm")*
+            (ramp*(a*a+a*b+b*b)/3+(elapsed-ramp)*b*b)/3600;
+        decimal energy=(ah*averageOcv+loss)/1000;
         static string Hex(decimal n,int width=1)=>decimal.ToInt32(decimal.Round(n)).ToString("X"+(2*width));
         string Cells()
         {

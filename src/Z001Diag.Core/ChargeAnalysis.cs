@@ -23,14 +23,26 @@ public record ChargePoint(DateTime At,decimal? Soc,decimal? Current,decimal? Vol
     }
 }
 public record Nominal(decimal Value,string Unit,string Basis,string Source);
+public record EstimatedRating(int Groups,string Chemistry,decimal MinV,decimal MaxV,string Source,decimal Kwh)
+{
+    public decimal MidV=>(MinV+MaxV)/2;
+    public decimal Ah=>Kwh*1000/(Groups*MidV);
+}
 public record Interruption(DateTime At,decimal Seconds,string Cause);
 public record ChargeResult(decimal Delta,string? Reason,decimal? CounterAh,decimal? IntegratedAh,decimal? EnergyKwh,
-    decimal? CounterHealth,decimal? IntegratedHealth,decimal? EnergyHealth,decimal? ErrorAh,decimal? ErrorKwh,
-    decimal? Resistance,Interruption[] Pauses,Nominal? Reference)
+    decimal? CounterHealth,decimal? IntegratedHealth,decimal? ErrorAh,decimal? ErrorKwh,
+    decimal? Resistance,Interruption[] Pauses,Nominal? Reference,EstimatedRating? Estimate=null,
+    decimal? StartSoc=null,decimal? EndSoc=null,decimal? MeanCurrent=null)
 {
     public string SocSource=>"BMS";
-    public decimal? Health=>CounterHealth??IntegratedHealth??EnergyHealth;
-    public bool Preliminary=>Reference?.Basis is not ("full" or "usable");
+    public decimal? Health=>CounterHealth??IntegratedHealth;
+    public bool Inconsistent=>Estimate!=null && RawLower>100;
+    public decimal? Lower=>Inconsistent?null:RawLower;
+    private decimal? RawLower=>Math.Max(0,(CounterAh??IntegratedAh??0)-(ErrorAh??0))*100/Rating(false);
+    public decimal? Upper=>Inconsistent?null:((CounterAh??IntegratedAh)+ErrorAh)*100/Rating(true);
+    private decimal? Rating(bool high)=>Estimate is {} e?e.Kwh*1000/(e.Groups*(high?e.MaxV:e.MinV)):
+        Reference is {Unit:"Ah",Value:>0}?Reference.Value:null;
+    public bool Preliminary=>Estimate!=null || Reference?.Basis is not ("full" or "usable");
 }
 
 public static class ChargeAnalysis
@@ -88,7 +100,7 @@ public static class ChargeAnalysis
         return result;
     }
 
-    public static ChargeResult Calculate(Catalog data,IReadOnlyList<ChargePoint> points,Nominal? nominal)
+    public static ChargeResult Calculate(Catalog data,IReadOnlyList<ChargePoint> points,Nominal? nominal,BatterySnapshot? battery=null,string? chemistry=null)
     {
         var rule=data.Get("thresholds","capacity_estimate")["definition"]!;
         var precision=data.Get("thresholds","integration")["definition"]!;
@@ -146,8 +158,16 @@ public static class ChargeAnalysis
         if(counter==null && integral==null)
             reason??=gapI || gapC?"chargeGap":Math.Max(dc,di)<minimum?"chargeDelta":"chargeDirection";
         decimal? r=gapI || !ordered || resistance.Count==0?null:Assessment.Median(resistance);
-        if(reason!=null) return new(delta,reason,null,null,null,null,null,null,null,null,r,pauses.ToArray(),nominal);
-        decimal? Ratio(decimal? estimate,string unit)=>nominal is {Value:>0} && nominal.Unit==unit?100*estimate/nominal.Value:null;
+        if(reason!=null) return new(delta,reason,null,null,null,null,null,null,null,r,pauses.ToArray(),nominal);
+        EstimatedRating? estimate=null;
+        if(nominal is {Unit:"kWh",Value:>0,Basis:"unknown" or "full"} && chemistry!=null &&
+            battery?.Cells is {Length:>0} cells && data.Get("fields","sea")["groups"]!.AsArray().Any(n=>(int)n! == cells.Length) &&
+            data.Find("thresholds","nominal_"+chemistry) is {} range &&
+            range["definition"] is {} definition && (decimal)definition["max_v"]! >= (decimal)definition["min_v"]!)
+            estimate=new(cells.Length,chemistry,(decimal)definition["min_v"]!,(decimal)definition["max_v"]!,
+                range["source"]!.ToString(),nominal.Value);
+        decimal? rating=nominal is {Unit:"Ah",Value:>0}?nominal.Value:estimate?.Ah;
+        decimal? Ratio(decimal? value)=>100*value/rating;
         decimal precisionSoc=(decimal)precision["soc_pp"]!;
         decimal? error=counter*precisionSoc/delta;
         decimal? kwh=null,energyError=null;
@@ -162,7 +182,9 @@ public static class ChargeAnalysis
                 energyError=scale*(edgeKwh+energy*precisionSoc/di+hours*current.Max(p=>p.Volts)*(decimal)precision["current_a"]!/1000+amp*(decimal)precision["volts_v"]!/1000);
             }
         }
-        return new(delta,null,counter,integral,kwh,Ratio(counter,"Ah"),Ratio(integral,"Ah"),
-            Ratio(kwh,"kWh"),error,energyError,r,pauses.ToArray(),nominal);
+        var result=new ChargeResult(delta,null,counter,integral,kwh,Ratio(counter),Ratio(integral),
+            error,energyError,r,pauses.ToArray(),nominal,estimate,current.FirstOrDefault()?.Soc,
+            current.LastOrDefault()?.Soc,hours>0?amp/hours:null);
+        return result.Inconsistent?result with {CounterHealth=null,IntegratedHealth=null}:result;
     }
 }

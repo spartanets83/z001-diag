@@ -14,19 +14,19 @@ public sealed partial class Workspace
     internal Guid ChargeId;
     internal Nominal? Reference()
     {
-        if(Plate!=null)return Plate;
-        if(Demo)return new((decimal)Data.Get("charging",Simulation)["nominal_ah"]!,"Ah","full","sim");
+        if(Plate?.Unit=="Ah")return Plate;
+        if(Demo)return Plate?? new((decimal)Data.Get("charging",Simulation)["nominal_ah"]!,"Ah","full","sim");
         var packs=Data.Rows("packs").Where(p=>Passport?.Year is int year &&
             p["years"]!.AsArray().Any(y=>(int)y! == year) && (int?)p["nominal_kwh"]==Passport.Capacity &&
             (Chemistry??Passport.Chemistry)==p["chemistry"]!.ToString()).ToList();
-        if (packs.Count!=1) return null;
+        if (packs.Count!=1) return Plate;
         var pack=packs[0];
         return pack["rated_ah"] is {} ah?new((decimal)ah,"Ah","unknown",pack["id"]!.ToString()):
-            new((decimal)pack["nominal_kwh"]!,"kWh","unknown",pack["id"]!.ToString());
+            Plate??new((decimal)pack["nominal_kwh"]!,"kWh","unknown",pack["id"]!.ToString());
     }
     internal void Calculate()
     {
-        Charge=Points.Count>0?ChargeAnalysis.Calculate(Data,Points,Reference()):null;
+        Charge=Points.Count>0?ChargeAnalysis.Calculate(Data,Points,Reference(),Battery,EffectiveChemistry):null;
         EvaluateBattery();
         Changed?.Invoke();
     }
@@ -107,7 +107,15 @@ public sealed partial class Shell
         else
         {
             area.Children.Add(Label($"{T("ampCounter")}   {F(result.CounterAh)} Ah   ·   ∫I   {F(result.IntegratedAh)} ± {F(result.ErrorAh)} Ah   ·   ∫UI   {F(result.EnergyKwh)} ± {F(result.ErrorKwh)} kWh",16,Ink,true));
-            area.Children.Add(Label($"SOH   {F(result.Health,"0.#")} %   ·   {T("preliminary")}",16,Accent,true));
+            if(result.Estimate is {} e)
+            {
+                area.Children.Add(Label($"{T("ratedEstimate")} · {e.Chemistry} {F(e.MinV,"0.00")}–{F(e.MaxV,"0.00")} V · {e.Source}",13,Sub));
+                area.Children.Add(Label($"{F(e.Kwh)} × 1000 / ({e.Groups} × {F(e.MidV,"0.000")}) = {F(e.Ah,"0.00")} Ah",14,Ink));
+            }
+            area.Children.Add(Label(result.Inconsistent?T("ratingConflict"):result.Health==null?T("needAh"):
+                $"SOH   {F(result.Health,"0.00")} %   [{F(result.Lower,"0.00")}–{F(result.Upper,"0.00")}] %   ·   {T("preliminary")}",16,Accent,true));
+            if(result.EnergyKwh!=null)
+                area.Children.Add(Label($"SOC BMS {F(result.StartSoc)}–{F(result.EndSoc)} % · Ī {F(result.MeanCurrent)} A · {T("energyHint")}",13,Sub));
         }
         if(vm.Points.Any(p=>p.Volts==null)) area.Children.Add(Label(T("chargeNoVoltage"),14,Sub));
         if(vm.Points.LastOrDefault(p=>p.Missing!=null) is {} missing)

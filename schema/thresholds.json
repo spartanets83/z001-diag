@@ -157,6 +157,37 @@
             }
           }
         }
+      },
+      {
+        "if": {
+          "properties": {
+            "id": {
+              "const": "nominal_NCM"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "definition": {
+              "required": [
+                "min_v",
+                "max_v"
+              ],
+              "properties": {
+                "min_v": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 5
+                },
+                "max_v": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 5
+                }
+              }
+            }
+          }
+        }
       }
     ]
   }

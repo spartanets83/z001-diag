@@ -55,3 +55,22 @@
   loss_mv: 35
   hot: 7
   excess_c: 10
+- id: "estimated"
+  source: "project"
+  status: "experimental"
+  mode: "DC"
+  chemistry: "NCM"
+  nominal_ah: 140
+  actual_ah: 127.4
+  soh: 91
+  start_soc: 10
+  current: 254.8
+  noise_a: 1
+  offset_a: 0.3
+  pause_at: 300
+  pause_s: 30
+  resistance_ohm: 0.04
+  weak: 37
+  loss_mv: 35
+  hot: 7
+  excess_c: 10

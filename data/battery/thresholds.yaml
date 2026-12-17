@@ -105,3 +105,9 @@
     sync_s: 5
     skew_s: 0.25
     pilot_dc_percent: 5
+- id: "nominal_NCM"
+  source: "customer-stage-5-clarification-1"
+  status: "experimental"
+  definition:
+    min_v: 3.60
+    max_v: 3.75

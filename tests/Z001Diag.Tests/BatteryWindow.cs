@@ -75,6 +75,23 @@ public sealed partial class BatteryTests
             Assert.InRange(vm.Charge.IntegratedHealth!.Value,89,93);
             Assert.Null(vm.Charge.EnergyKwh);
             Assert.Null(vm.Charge.Resistance);
+            vm.Points=await ChargeSeries(vm.Data,"estimated");
+            vm.Plate=new(100,"kWh","full","user");
+            vm.Chemistry="NCM";
+            vm.Calculate();
+            window.Navigate(6);
+            window.UpdateLayout();
+            string Labels()=>string.Join(" ",window.GetVisualDescendants().OfType<TextBlock>().Select(b=>b.Text));
+            Assert.Contains(vm.Text("ratedEstimate"),Labels());
+            Assert.Contains(vm.Text("preliminary"),Labels());
+            Assert.InRange(91m,vm.Charge!.Lower!.Value,vm.Charge.Upper!.Value);
+            await Capture(window,vm,"estimated");
+            vm.Plate=new(75,"kWh","full","user");
+            vm.Calculate();
+            window.Navigate(6);
+            window.UpdateLayout();
+            Assert.Contains(vm.Text("ratingConflict"),Labels());
+            Assert.Null(vm.Charge!.Health);
             Assert.Empty(new TraceFile(vm.TracePath!).Audit(vm.Data.Hazards,vm.Data.DriveSafe));
             if(Environment.GetEnvironmentVariable("Z001_TRACE_DIR") is string traces)
                 File.Copy(vm.TracePath!,Path.Combine(traces,"battery.jsonl"));

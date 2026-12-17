@@ -165,3 +165,4 @@
 |---|---|---|---|
 | BAT-04, BAT-06 · З4-1 | ChargePoint, ChargeAnalysis, ChargeView | MissingSeries, E17Window, E20ChargeThroughWindow | Частичные отсчёты, SQLite, границы пропусков |
 | BAT-06, SIM-03 · З4-2 | FindPauses, Charging | NoisyPauses, E20Physics, E18Capacity | AC/DC, шум, 45/120/150 с |
+| BAT-03, BAT-04, SIM-03 · З4-3 | ChargeAnalysis, Charging, ChargeView | EstimatedNominal, IndependentNominal, E17Window, E18Realtime | Два отдельных сценария SOH |

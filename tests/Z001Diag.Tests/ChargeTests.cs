@@ -15,8 +15,8 @@ public sealed partial class BatteryTests
         var car=new Vehicle(data,"zeekr001-2024",192,clock){Charge=new(data,mode,192,clock)};
         var reader=new BatteryReader(data,car,clock);
         List<ChargePoint> list=[];
-        int duration=mode=="dc"?660:11496;
-        var times=Enumerable.Range(0,duration/(mode=="dc"?5:30)+1).Select(i=>i*(mode=="dc"?5:30))
+        int duration=mode!="ac"?660:11496;
+        var times=Enumerable.Range(0,duration/(mode!="ac"?5:30)+1).Select(i=>i*(mode!="ac"?5:30))
             .Concat([299,300,329,330,duration]).Distinct().Order();
         foreach(int second in times)
         {
@@ -47,10 +47,6 @@ public sealed partial class BatteryTests
         Assert.Equal("chargeDelta",ChargeAnalysis.Calculate(data,points.Take(4).ToList(),Plate).Reason);
         Assert.Equal("chargeTemp",ChargeAnalysis.Calculate(data,points.Select(p=>p with {High=41}).ToList(),Plate).Reason);
         Assert.Equal("chargeGap",ChargeAnalysis.Calculate(data,[points[0],points[^1]],Plate).Reason);
-        var unknown=ChargeAnalysis.Calculate(data,points, new(100,"kWh","unknown","profile"));
-        Assert.True(unknown.Preliminary);
-        Assert.Null(unknown.CounterHealth);
-        Assert.Equal(unknown.EnergyKwh,unknown.EnergyHealth);
         var pause=points.Select(p=>p.At<DateTime.UnixEpoch.AddSeconds(200)?p:p with {Current=0}).ToArray();
         Assert.Equal("chargePause",ChargeAnalysis.Calculate(data,pause,Plate).Reason);
         var reset=points.ToArray();
@@ -117,18 +113,74 @@ public sealed partial class BatteryTests
     }
 
     [Fact]
+    public async Task EstimatedNominal()
+    {
+        const string mode="estimated";
+        var data=new Catalog();
+        var points=await ChargeSeries(data,mode);
+        var unknown=ChargeAnalysis.Calculate(data,points, new(100,"kWh","unknown","profile"));
+        Assert.True(unknown.Preliminary);
+        Assert.Null(unknown.CounterHealth);
+        Assert.Null(unknown.Health);
+        Assert.NotNull(unknown.EnergyKwh);
+        var snapshot=await new BatteryReader(data,new Vehicle(data,"zeekr001-2024",192)
+            {Charge=new(data,mode,192)}).Capture(TestContext.Current.CancellationToken,true);
+        var estimated=ChargeAnalysis.Calculate(data,points,unknown.Reference,snapshot,"NCM");
+        Assert.True(estimated.Preliminary);
+        Assert.NotNull(estimated.Estimate);
+        Assert.InRange(estimated.Upper!.Value-estimated.Lower!.Value,0,8);
+        Assert.InRange(91m,estimated.Lower!.Value,estimated.Upper!.Value);
+        Assert.Null(ChargeAnalysis.Calculate(data,points,unknown.Reference,snapshot,"unknown").Health);
+        Assert.Null(ChargeAnalysis.Calculate(data,points,unknown.Reference! with {Basis="usable"},snapshot,"NCM").Health);
+        var old=JsonSerializer.Serialize(unknown);
+        Assert.Null(JsonSerializer.Deserialize<ChargeResult>(old.Insert(1,"\"EnergyHealth\":99,"))!.Health);
+        var inconsistent=ChargeAnalysis.Calculate(data,points,new(75,"kWh","full","user"),snapshot,"NCM");
+        Assert.True(inconsistent.Inconsistent);
+        Assert.Null(inconsistent.Health);
+        Assert.Null(inconsistent.Upper);
+        Assert.NotNull(inconsistent.CounterAh);
+        var truth=data.Get("charging",mode);
+        decimal mean=3.37m+0.006m*50+0.000015m*10000/3;
+        Assert.InRange(mean*192*(decimal)truth["nominal_ah"]!/1000,99,101);
+        Assert.NotEqual(estimated.Estimate.MidV,mean);
+    }
+
+    [Fact]
+    public void IndependentNominal()
+    {
+        var data=new Catalog();
+        var snapshot=new BatterySnapshot(DateTime.UnixEpoch,new(){
+            ["cell_group_voltages"]=new("cell_group_voltages","1635","DA31","",DateTime.UnixEpoch,"test","Value","V",
+                Array:Enumerable.Repeat(3.81m,110).ToArray())
+        });
+        var series=Enumerable.Range(0,361).Select(i=>new ChargePoint(DateTime.UnixEpoch.AddSeconds(i*10),
+            10+i/9m,-85.44m,110*(3.81m+(i-180)*0.001m)+3.4m,20,25,85.44m*i/360,null,5,"charging",0)).ToArray();
+        var estimate=ChargeAnalysis.Calculate(data,series,new(100,"kWh","unknown","profile"),snapshot,"NCM");
+        Assert.Equal(213.6m,estimate.CounterAh);
+        Assert.InRange(88m,estimate.Lower!.Value,estimate.Upper!.Value);
+        Assert.InRange(estimate.Health!.Value,86,87);
+        Assert.NotEqual(3.81m,estimate.Estimate!.MidV);
+    }
+
+    [Fact]
     public async Task E18Realtime()
     {
         if(Environment.GetEnvironmentVariable("Z001_E18") is not string folder) return;
+        await Task.WhenAll(RunCharge(folder,"dc",39187),RunCharge(folder,"estimated",39189));
+    }
+
+    private static async Task RunCharge(string folder,string mode,int port)
+    {
+        string name=mode=="dc"?"E-18":"E-18-estimated";
         using var limit=CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         limit.CancelAfter(TimeSpan.FromMinutes(13));
         var token=limit.Token;
         var data=new Catalog();
         var car=new Vehicle(data,"zeekr001-2024",192);
-        var endpoint=new IPEndPoint(IPAddress.Loopback,TestPorts.Get(39187));
+        var endpoint=new IPEndPoint(IPAddress.Loopback,TestPorts.Get(port));
         var server=new Server(endpoint,car,new(Announce:true,DelayMin:0,DelayMax:0));
         var running=server.RunAsync(token);
-        string file=Path.Combine(folder,"E-18.jsonl");
+        string file=Path.Combine(folder,name+".jsonl");
         if(File.Exists(file)) File.Move(file,Path.Combine(folder,$"E-18-{Guid.NewGuid():N}.jsonl"));
         using var log=new TraceWriter(file,endpoint.Address,endpoint.Address,0xe80,"sea",true);
         try
@@ -138,7 +190,8 @@ public sealed partial class BatteryTests
             await link.Connect(token);
             var reader=new BatteryReader(data,link,TimeProvider.System);
             List<ChargePoint> points=[];
-            car.Charge=new(data,"dc",192,TimeProvider.System);
+            car.Charge=new(data,mode,192,TimeProvider.System);
+            var snapshot=await reader.Capture(token,true);
             do
             {
                 await link.Refresh(token);
@@ -147,13 +200,25 @@ public sealed partial class BatteryTests
                 if(points[^1].Soc>=45) break;
                 await Task.Delay(1500,token);
             }while(true);
-            var result=ChargeAnalysis.Calculate(data,points,Plate);
+            var result=mode=="dc"?ChargeAnalysis.Calculate(data,points,Plate):
+                ChargeAnalysis.Calculate(data,points,new(100,"kWh","unknown","profile"),snapshot,"NCM");
+            File.WriteAllText(Path.Combine(folder,name+"-truth.json"),data.Get("charging",mode).ToJsonString());
             var runtime=(points[^1].At-points[0].At).TotalSeconds;
-            File.WriteAllText(Path.Combine(folder,"E-18.json"),JsonSerializer.Serialize(new{runtime,result,points},new JsonSerializerOptions{WriteIndented=true}));
+            File.WriteAllText(Path.Combine(folder,name+".json"),JsonSerializer.Serialize(new{runtime,result,points},new JsonSerializerOptions{WriteIndented=true}));
             Assert.InRange(runtime,600,720);
             Assert.Null(result.Reason);
-            Assert.InRange(result.CounterHealth!.Value,89,93);
-            Assert.InRange(result.IntegratedHealth!.Value,89,93);
+            if(mode=="dc")
+            {
+                Assert.InRange(result.CounterHealth!.Value,89,93);
+                Assert.InRange(result.IntegratedHealth!.Value,89,93);
+            }
+            else
+            {
+                Assert.True(result.Preliminary);
+                Assert.NotNull(result.Estimate);
+                Assert.InRange(91m,result.Lower!.Value,result.Upper!.Value);
+                Assert.InRange(result.Upper.Value-result.Lower.Value,0,8);
+            }
             Assert.Empty(new TraceFile(file).Audit(data.Hazards,data.DriveSafe));
         }
         finally { limit.Cancel();await running; }

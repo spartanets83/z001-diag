@@ -48,6 +48,8 @@ public sealed partial class Workspace
         if(record!=null && (record.Assessment.Outliers==null || record.Assessment.Hot==null ||
             record.Snapshot.Fields.Values.Any(v=>v.Status==null || v.Raw==null || v.Unit==null || v.Array is {Length:0 or >1024}) ||
             record.Charge is {Pauses:null})) throw new InvalidDataException();
+        if(record is {Reference.Unit:"kWh",Charge.Estimate:null})
+            record=record with {Assessment=Core.Assessment.Evaluate(Data,record.Snapshot,record.Chemistry,null)};
         Record=record;
         Battery=record?.Snapshot;
         Chemistry=record?.Chemistry;
