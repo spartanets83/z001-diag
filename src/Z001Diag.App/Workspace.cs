@@ -146,6 +146,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         Operation = "busy";
         Demo = demo;
         Opened=null; Plan=null; Surveys.Clear(); CorrelationResult=null;
+        Record=null; Trend=[]; ChargeId=Guid.Empty;
         Battery=null; Assessment=null; Chemistry=null; Points=[]; Charge=null; Plate=null;
         Drive=false; Exported=null; PageOffset=0; Updates.Clear();
         if (Warning is not ("invalid" or "unsafe")) Warning = "";
@@ -246,7 +247,11 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
             Passport = await inspection.Run(full, token);
             db.Identify(Passport.Vin,Passport.Profile);
             db.Passport(Passport);
-            if (full) ReloadChecks();
+            if (full)
+            {
+                ReloadChecks();
+                await CaptureBattery(token);
+            }
             if (Passport.Profile == "sea") Warning = "warningProfile";
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { Warning = "cancelled"; }
@@ -292,6 +297,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
             Difference=null;
             ReloadChecks();
             Passport = passport; Modules = modules; Fields = fields; Demo = header.Demo;
+            RestoreEnergy(db,header);
             Reveal = false; Changes = null;
             TracePath = Library.Trace(id);
         }
@@ -374,6 +380,10 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
     }
     private async Task StopWork()
     {
+        BatteryCommand.Cancel();
+        if (BatteryCommand.ExecutionTask is {} battery) await battery;
+        RecordChargeCommand.Cancel();
+        if (RecordChargeCommand.ExecutionTask is {} charge) await charge;
         ResearchCommand.Cancel();
         if (ResearchCommand.ExecutionTask is { } research) await research;
         ObserveCommand.Cancel();

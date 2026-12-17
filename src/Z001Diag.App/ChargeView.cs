@@ -46,6 +46,7 @@ public sealed partial class Workspace
             before=await Snapshot(token);
             var reader=new BatteryReader(Data,link);
             Battery=await reader.Capture(token,Demo);
+            Charge=null;
             Points=[];
             ChargeId=Guid.NewGuid();
             var timer=System.Diagnostics.Stopwatch.StartNew();

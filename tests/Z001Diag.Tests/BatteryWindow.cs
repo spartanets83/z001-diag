@@ -48,6 +48,7 @@ public sealed partial class BatteryTests
             Assert.NotNull(vm.Battery);
             Assert.Equal(192,vm.Battery.Cells!.Length);
             Assert.Equal([37],vm.Assessment!.Outliers);
+            Assert.Equal(vm.Battery.Number("pack_voltage"),(await vm.Link!.Signal("pack_voltage",TestContext.Current.CancellationToken)).Value);
             window.UpdateLayout();
             Assert.Contains(window.GetVisualDescendants().OfType<Border>(),b=>ToolTip.GetTip(b)?.ToString()?.StartsWith("#37 ",StringComparison.Ordinal)==true);
             await Capture(window,vm,"battery");

@@ -123,6 +123,18 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
             ? Encoding.ASCII.GetString(bytes, 3, 17) : null;
     }
 
+    internal Reading DecodeSignal(System.Text.Json.Nodes.JsonObject row,byte[]? bytes,byte? nrc=null)
+    {
+        if ((string?)row["id"]=="pack_voltage" && bytes is {Length:not 2})
+        {
+            if (bytes.Length!=3 || Address==null || !IPAddress.IsLoopback(Address))
+                return new(ReadingStatus.LengthMismatch,Convert.ToHexString(bytes),null);
+            row=row.DeepClone().AsObject();
+            row["len"]=3;
+        }
+        return Decoder.Decode(row,bytes,nrc);
+    }
+
     public Task<Reading> Signal(string name, CancellationToken token) => ReadSignal(name,token,null);
 
     private async Task<Reading> ReadSignal(string name,CancellationToken token,DiagnosticChannel? recovering)
@@ -132,7 +144,7 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
         ushort did=Hex((string)row["did"]!);
         var request=ReadRequest.Identifiers(did);
         var result = recovering==null ? await ReadAsync(target,request,token) : await recovering.ReadAsync(target,request,token);
-        var decoded=Decoder.Decode(row, result.FirstOrDefault()?.Bytes is [0x62, _, _, ..] b ? b[3..] : null);
+        var decoded=DecodeSignal(row, result.FirstOrDefault()?.Bytes is [0x62, _, _, ..] b ? b[3..] : null);
         await ObserveSafety(target,did,decoded);
         return decoded;
     }

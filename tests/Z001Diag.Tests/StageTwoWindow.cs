@@ -43,6 +43,7 @@ public class StageTwoWindow
             var timer=Stopwatch.StartNew();
             await vm.ScanCommand.ExecuteAsync(true);
             timer.Stop();
+            Assert.NotNull(vm.Battery);
             Assert.NotNull(vm.Check);
             Assert.Equal("complete",vm.Check.State);
             Assert.Equal(perf?324:124,vm.Check.Codes.Count);
@@ -123,6 +124,7 @@ public class StageTwoWindow
             var id=vm.Session!.Id;
             await vm.DisconnectCommand.ExecuteAsync(null);
             vm.Open(id,false);
+            Assert.NotNull(vm.Battery);
             Assert.NotNull(vm.Check);
             Assert.Equal("7",Assert.Single(vm.Check.Details).Extended[0].Value);
         }

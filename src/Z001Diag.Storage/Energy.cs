@@ -4,6 +4,18 @@ namespace Z001Diag.Storage;
 
 public sealed partial class Session
 {
+    public void SaveEnergy<T>(T value)
+    {
+        Execute("CREATE TABLE IF NOT EXISTS energy(id INTEGER PRIMARY KEY, body TEXT NOT NULL)");
+        Execute("INSERT INTO energy(body) VALUES($p0)",JsonSerializer.Serialize(value));
+    }
+
+    public T? LatestEnergy<T>() where T:class
+    {
+        using var cmd=Command("SELECT count(*) FROM sqlite_master WHERE name='energy'");
+        return Convert.ToInt32(cmd.ExecuteScalar())==0?null:Fetch<T>("SELECT body FROM energy ORDER BY id DESC LIMIT 1").SingleOrDefault();
+    }
+
     public void AppendCharge<T>(Guid id,T point)
     {
         Execute("CREATE TABLE IF NOT EXISTS charging(seq INTEGER PRIMARY KEY, recording TEXT NOT NULL, body TEXT NOT NULL)");

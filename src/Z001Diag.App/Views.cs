@@ -39,6 +39,13 @@ public sealed partial class Shell
         var panel=Column(Operations());
         if (!vm.Online && vm.TracePath != null) panel.Children.Add(Label(T("previous"),15,Sub));
         if (vm.Check!=null) panel.Children.Add(Tiles(vm.Check));
+        if (vm.Assessment is {} result)
+        {
+            var supply=result.Ratings.Single(r=>r.Key=="supply");
+            panel.Children.Add(Row(ActionButton(T("battery")+" · "+T(result.Overall.ToString()),()=>Navigate(5)),
+                ActionButton(T("section_supply")+" · "+F(supply.Value)+" V · "+T(supply.Level.ToString()),()=>Navigate(6)),
+                Label(T("preliminary"),13,Sub)));
+        }
         if (vm.SavedState is "partial" or "interrupted") panel.Children.Add(Label(T(vm.SavedState+"Reason"),14,Sub));
         if (vm.Passport is not { } p)
         {

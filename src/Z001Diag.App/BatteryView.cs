@@ -15,7 +15,11 @@ public sealed partial class Workspace
     internal string? Chemistry;
     internal void EvaluateBattery()
     {
-        if (Battery!=null) Assessment=Core.Assessment.Evaluate(Data,Battery,Chemistry??Passport?.Chemistry??(Demo?"NCM":null),Charge?.Health);
+        if (Battery!=null)
+        {
+            Assessment=Core.Assessment.Evaluate(Data,Battery,EffectiveChemistry,Charge?.Health);
+            SaveEnergy();
+        }
         Changed?.Invoke();
     }
 
@@ -29,10 +33,7 @@ public sealed partial class Workspace
         Changed?.Invoke();
         try
         {
-            await link.Refresh(token);
-            if (link.Stop) {Warning=link.Moving?"driveWarning":"Stopped";return;}
-            Battery=await new BatteryReader(Data,link).Capture(token,Demo);
-            EvaluateBattery();
+            await CaptureBattery(token);
         }
         catch(OperationCanceledException) when(token.IsCancellationRequested){Warning="cancelled";}
         catch(Exception ex){Error(ex);}
@@ -83,6 +84,15 @@ public sealed partial class Shell
         }
         return new ScrollViewer{Content=bars,HorizontalScrollBarVisibility=Avalonia.Controls.Primitives.ScrollBarVisibility.Auto};
     }
+    internal bool historyVisible;
+    private Control WearPanel()
+    {
+        var rows=Column(Label(T("wearHistory"),18,Ink,true),Label(T("wearColumns"),13,Sub));
+        foreach(var item in (vm.BatteryReport?.History??vm.Trend).OrderByDescending(x=>x.At))
+            rows.Children.Add(Label($"{item.At.ToLocalTime().ToString("g",Locale)}    {item.Odometer??"—"}    {F(item.Health)} %    {F(item.Estimate)} %    {F(item.CapacityAh)} Ah    {F(item.EnergyKwh)} kWh    {F(item.Cycles,"0.#")}",15,Ink));
+        return Box(rows);
+    }
+
     private Control PackView(bool supply)
     {
         var main=Column();
@@ -90,9 +100,13 @@ public sealed partial class Shell
         var actions=Row();
         if(vm.Online&&!vm.Working) actions.Children.Add(Command("readBattery",vm.BatteryCommand,primary:true));
         if(vm.Operation=="readBattery") actions.Children.Add(Command("cancel",vm.BatteryCancelCommand));
-        if(!supply) actions.Children.Add(Select([T("profile"),"NCM","LFP"],vm.Chemistry switch {"NCM"=>1,"LFP"=>2,_=>0},
+        if(!supply && vm.Trend.Count>0)
+            actions.Children.Add(ActionButton(T("wearHistory"),()=>{historyVisible=!historyVisible;RenderPage();}));
+        if(!supply && !vm.Working) actions.Children.Add(Select([T("profile"),"NCM","LFP"],vm.Chemistry switch {"NCM"=>1,"LFP"=>2,_=>0},
             i=>{vm.Chemistry=i switch{1=>"NCM",2=>"LFP",_=>null};vm.EvaluateBattery();},185));
         main.Children.Add(actions);
+        if(vm.Record?.Partial==true)main.Children.Add(Label(T("partialPack"),15,Tone(Grade.Attention)));
+        if(!supply && historyVisible)main.Children.Add(WearPanel());
         if(vm.Battery is not {} shot || vm.Assessment is not {} report)
         {
             main.Children.Add(Label(T("batteryEmpty"),16,Sub));
@@ -111,8 +125,19 @@ public sealed partial class Shell
             }
             if(shot.Temperatures is {} temps) main.Children.Add(Box(Column(Label(T("temperatures"),15,Ink,true),Heat(temps,report.Hot,false))));
         }
+        if (supply && shot.Number("dcdc")==null && shot.Number("supply_v_dd02")!=null)
+        {
+            foreach(var mode in new[]{0,1})
+            {
+                var simulated=new Dictionary<string,PackValue>(shot.Fields);
+                simulated["dcdc"]=new("dcdc","","","",shot.At,"project","Value","",mode);
+                var conditional=Assessment.Evaluate(vm.Data,shot with { Fields=simulated },null).Ratings.Single(r=>r.Key=="supply");
+                main.Children.Add(Label($"{T("ifConverter")} {conditional.Context}   ·   {T(conditional.Level.ToString())}   {conditional.Rule} V",14,Tone(conditional.Level)));
+            }
+        }
         foreach(var r in report.Ratings.Where(r=>!supply || r.Key=="supply"))
             main.Children.Add(Label($"{T(r.Key)}   {F(r.Value)} {r.Unit}   ·   {T(r.Level.ToString())}   ·   {r.Rule}   {r.Context}",15,Tone(r.Level),true));
+        if(!supply && vm.Record?.ToWear().Cycles is {} cycles) main.Children.Add(Label(T("equivalentCycles")+"  "+F(cycles,"0.#")));
         main.Children.Add(Label(T("packReadings"),18,Ink,true));
         foreach(var field in shot.Fields.Values)
         {
@@ -120,6 +145,10 @@ public sealed partial class Shell
             var row=vm.Data.Find("signals",field.Id);
             var title=row?[vm.Settings.Russian?"name_ru":"name_en"]?.ToString()??row?["name_en"]?.ToString()??T(field.Id);
             string value=field.Array!=null?string.Join(" · ",field.Array.Select(n=>F(n))):field.Text??F(field.Number);
+            if(field.Id is "hvil" or "contactors" && field.Number!=null) value=T(field.Number==1?"closedCircuit":"openCircuit");
+            if(field.Id=="dcdc" && field.Number!=null) value=T(field.Number==1?"on":"off");
+            if(field.Id is "charge_counter" or "discharge_counter" && field.Number!=null)
+                value=F(field.Number/1000)+" Ah · "+value;
             if(field.Status!="Value") value=T("packMissing")+" · "+(field.Status.Contains(' ')?field.Status:T(field.Status));
             var label=Label($"{title}   {value} {field.Unit}   ·   {field.Address} {field.Did}   {field.At.ToLocalTime():HH:mm:ss}",14,Ink);
             ToolTip.SetTip(label,field.Source+" · "+T("experimental")+" · "+field.Raw);

@@ -156,3 +156,5 @@
 | BAT-04 | ChargeAnalysis, ChargeView | E18Capacity, E18Realtime | SOC BMS, два метода, погрешность |
 | BAT-05 | ChargeAnalysis | E18Capacity | Ориентир на зарядке |
 | BAT-06 | ChargeView, Storage/Energy | E17Window, E20Physics | Кривые, паузы, CDD |
+| BAT-08 | EnergyRecord, EnergyHistory, Storage/Energy | E19History | Сводка и история без генерации отчёта |
+| UI-02 | Workspace, Views | StageTwoWindow | Батарея и 12 В в полной проверке |

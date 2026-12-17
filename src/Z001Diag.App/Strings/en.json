@@ -309,5 +309,13 @@
   "ampCounter": "Charge counter",
   "chargeAxes": "Power, kW;Current, A;Voltage, V;Maximum, °C;Charge limit, kW;Minimum, °C",
   "pilotOff": "Pilot signal absent",
-  "carPause": "ECU reports a pause"
+  "carPause": "ECU reports a pause",
+  "wearHistory": "Wear history",
+  "wearColumns": "Date · distance, km · ECU SOH · charge SOH · capacity · energy · cycles",
+  "partialPack": "Snapshot interrupted. Available fields were saved.",
+  "equivalentCycles": "Equivalent full cycles",
+  "ifConverter": "Assuming",
+  "closedCircuit": "Closed",
+  "openCircuit": "Open",
+  "off": "Off"
 }
