@@ -36,7 +36,9 @@ public sealed partial class BatteryTests
         var start=await At(0);
         Assert.NotEqual(start.Number("hv_soc"),start.Number("display_soc"));
         var pause=await At(300);
-        Assert.Equal(0m,pause.Number("pack_current"));
+        Assert.Equal(0.3m,pause.Number("pack_current"));
+        Assert.Equal(-0.7m,(await At(302)).Number("pack_current"));
+        Assert.Equal(1.3m,(await At(306)).Number("pack_current"));
         Assert.StartsWith("paused",pause.Fields["charge_state"].Text);
         Assert.Equal(0m,pause.Number("pilot_duty"));
         var resume=await At(330);

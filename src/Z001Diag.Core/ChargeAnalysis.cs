@@ -37,6 +37,57 @@ public static class ChargeAnalysis
 {
     public static readonly IReadOnlySet<string> Channels=new HashSet<string>{
         "hv_soc","pack_current","pack_voltage","charge_counter","pack_temperatures","charge_power_limit_kw","pilot_duty","charge_state"};
+    private static List<Interruption> FindPauses(Catalog data,IReadOnlyList<ChargePoint> points,decimal limit)
+    {
+        var rule=data.Get("thresholds","rest_conditions")["definition"]!;
+        decimal rest=(decimal)rule["rest_a"]!;
+        var active=points.Where(p=>-p.Current>rest).Select(p=>-p.Current!.Value);
+        decimal enter=Math.Max(rest,Assessment.Median(active.DefaultIfEmpty(rest))*(decimal)rule["pause_fraction"]!);
+        decimal exit=enter*(decimal)rule["exit_factor"]!;
+        decimal resume=(decimal)rule["resume_s"]!,merge=(decimal)rule["merge_s"]!;
+        List<Interruption> result=[];
+        int start=-1,rising=-1;
+        decimal Elapsed(int i,int j)=>(decimal)(points[j].At-points[i].At).TotalSeconds;
+        void Close(int end)
+        {
+            if(start>=0 && end>start)
+            {
+                var evidence=points.Skip(start).Take(end-start).ToArray();
+                bool off=evidence.Any(p=>p.Pilot==0),on=evidence.Any(p=>p.Pilot>0);
+                bool car=evidence.Any(p=>p.State?.StartsWith("paused",StringComparison.Ordinal)==true);
+                bool conflict=off && on || evidence.Any(p=>p.State=="charging");
+                result.Add(new(points[start].At,Elapsed(start,end),conflict?"unknown":off?"pilotOff":car?"carPause":"unknown"));
+            }
+            start=rising=-1;
+        }
+        for(int i=0;i<points.Count;i++)
+        {
+            if(i>0 && Elapsed(i-1,i)>limit) Close(i-1);
+            if(points[i].Current is not {} measured) {Close(i-1);continue;}
+            if(start<0)
+            {
+                if(-measured<enter)start=i;
+                continue;
+            }
+            if(-measured>=exit)
+            {
+                if(rising<0)rising=i;
+                if(Elapsed(rising,i)>=resume && Elapsed(rising,i)>merge) Close(rising);
+            }
+            else
+            {
+                if(rising>=0 && Elapsed(rising,i)>merge && Elapsed(rising,i)>=resume)
+                {
+                    Close(rising);
+                    if(-measured<enter)start=i;
+                }
+                rising=-1;
+            }
+        }
+        Close(rising>=0?rising:points.Count-1);
+        return result;
+    }
+
     public static ChargeResult Calculate(Catalog data,IReadOnlyList<ChargePoint> points,Nominal? nominal)
     {
         var rule=data.Get("thresholds","capacity_estimate")["definition"]!;
@@ -67,22 +118,13 @@ public static class ChargeAnalysis
         bool voltage=current.Length>0 && current.All(p=>p.Volts>0);
         decimal amp=0,energy=0,edgeAh=0,edgeKwh=0,hours=0;
         List<decimal> resistance=[];
-        List<Interruption> pauses=[];
-        ChargePoint? paused=null;
+        var pauses=FindPauses(data,points,limit);
         string? reason=!ordered || Gap(temps)?"chargeGap":temps.Any(p=>p.Low<(decimal)rule["temp_c"]![0]! ||
             p.High>(decimal)rule["temp_c"]![1]!) || (temps.Length==0 && points.Count>0)?"chargeTemp":null;
+        if(pauses.Any(p=>p.Seconds>limit))reason??="chargePause";
         for(int k=0;k<current.Length;k++)
         {
             var p=current[k];
-            if(p.Current>=0) paused??=p;
-            if(paused!=null && (p.Current<0 || k==current.Length-1))
-            {
-                decimal length=(decimal)(p.At-paused.At).TotalSeconds;
-                if(length>limit) reason??="chargePause";
-                pauses.Add(new(paused.At,length,paused.Pilot==0?"pilotOff":
-                    paused.State?.StartsWith("paused",StringComparison.Ordinal)==true?"carPause":"unknown"));
-                paused=null;
-            }
             if(k==0) continue;
             var prev=current[k-1];
             decimal seconds=(decimal)(p.At-prev.At).TotalSeconds;

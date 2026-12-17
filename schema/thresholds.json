@@ -118,7 +118,11 @@
               "required": [
                 "rest_a",
                 "NCM",
-                "LFP"
+                "LFP",
+                "pause_fraction",
+                "exit_factor",
+                "resume_s",
+                "merge_s"
               ],
               "properties": {
                 "NCM": {
@@ -132,6 +136,22 @@
                     "soc_min",
                     "soc_max"
                   ]
+                },
+                "pause_fraction": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "exit_factor": {
+                  "type": "number",
+                  "exclusiveMinimum": 1
+                },
+                "resume_s": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "merge_s": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
                 }
               }
             }

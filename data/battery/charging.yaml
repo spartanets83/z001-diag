@@ -8,6 +8,8 @@
   soh: 91
   start_soc: 10
   current: 273
+  noise_a: 1
+  offset_a: 0.3
   pause_at: 300
   pause_s: 30
   resistance_ohm: 0.04
@@ -25,6 +27,8 @@
   soh: 91
   start_soc: 10
   current: 15
+  noise_a: 1
+  offset_a: 0.3
   pause_at: 300
   pause_s: 30
   resistance_ohm: 0.04
@@ -42,6 +46,8 @@
   soh: 91
   start_soc: 60
   current: 0
+  noise_a: 1
+  offset_a: 0.3
   pause_at: 300
   pause_s: 30
   resistance_ohm: 0.04

@@ -90,6 +90,32 @@ public sealed partial class BatteryTests
         Assert.Null(onlyCurrent.CounterAh);
     }
 
+    [Theory]
+    [InlineData(45)]
+    [InlineData(120)]
+    [InlineData(150)]
+    public void NoisyPauses(int duration)
+    {
+        var data=new Catalog();
+        foreach(decimal amps in new[]{15m,273m})
+        {
+            var points=Enumerable.Range(0,601).Select(i=>{
+                bool pause=i>=100 && i<100+duration;
+                decimal sensor=(pause && i!=110?0:-amps)+0.3m+(i%2==0?1:-1);
+                return new ChargePoint(DateTime.UnixEpoch.AddSeconds(i),10+i/10m,sensor,400,20,25,
+                    null,null,pause?0:5,pause?"paused":"charging",0);
+            }).ToArray();
+            var result=ChargeAnalysis.Calculate(data,points,Plate);
+            Assert.Equal(duration,Assert.Single(result.Pauses).Seconds);
+            Assert.Equal("pilotOff",result.Pauses[0].Cause);
+            Assert.Equal(duration>120?"chargePause":null,result.Reason);
+            points[112]=points[112] with {Pilot=5};
+            Assert.Equal("unknown",Assert.Single(ChargeAnalysis.Calculate(data,points,Plate).Pauses).Cause);
+            points[120]=points[120] with {Current=null};
+            Assert.Equal(2,ChargeAnalysis.Calculate(data,points,Plate).Pauses.Length);
+        }
+    }
+
     [Fact]
     public async Task E18Realtime()
     {

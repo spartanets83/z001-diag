@@ -84,6 +84,10 @@
   status: "experimental"
   definition:
     rest_a: 5
+    pause_fraction: 0.05
+    exit_factor: 1.2
+    resume_s: 3
+    merge_s: 4
     NCM:
       soc_min: 20
       soc_max: 90

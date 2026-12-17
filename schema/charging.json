@@ -69,6 +69,16 @@
           "DC",
           "Rest"
         ]
+      },
+      "noise_a": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 2
+      },
+      "offset_a": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 2
       }
     },
     "required": [
@@ -88,7 +98,9 @@
       "source",
       "chemistry",
       "status",
-      "mode"
+      "mode",
+      "noise_a",
+      "offset_a"
     ],
     "additionalProperties": false
   }

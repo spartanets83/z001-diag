@@ -35,6 +35,8 @@ public sealed class Charging
         bool rest=D("current")==0;
         bool active=!rest && soc<100 && (seconds<D("pause_at") || paused==D("pause_s"));
         decimal current=active?D("current"):0;
+        decimal sensor=-current;
+        if(!rest) sensor+=D("offset_a")+D("noise_a")*(decimal)Math.Sin((double)seconds*Math.PI/4);
         decimal Ocv(decimal percent)=>groups*(3.2m+0.0095m*percent)-D("loss_mv")/1000;
         decimal voltage=Ocv(soc)+current*D("resistance_ohm");
         decimal energy=ah*((Ocv(initial)+Ocv(soc))/2+D("current")*D("resistance_ohm"))/1000;
@@ -50,7 +52,7 @@ public sealed class Charging
             "hv_soc"=>Hex(soc*500,2),
             "display_soc"=>Hex(Math.Clamp((soc-3)*100/94,0,100)*100,2),
             "cell_soc_min" or "cell_soc_max" or "cell_soc_avg"=>"00"+Hex((soc+(id=="cell_soc_min"?-0.5m:id=="cell_soc_max"?0.5m:0))*1000000,4),
-            "pack_current"=>Hex(16384-current*10,2),
+            "pack_current"=>Hex(16384+sensor*10,2),
             "pack_voltage"=>Hex(voltage*100,groups>110?3:2),
             "cell_group_voltages"=>Cells(),
             "pack_temperatures"=>string.Concat(Enumerable.Range(1,28).Select(i=>
