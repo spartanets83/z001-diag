@@ -122,7 +122,7 @@
 | UI-02 · З2-5 | App/FaultView | StageTwoWindow | Снимки |
 | DTC-08 · З2-6 | Storage/DtcNotes | BookTests | Блок и код |
 | LIVE-01 | Core/Parameter, App/LiveView | LiveTests | Каталог |
-| LIVE-02 | Core/Live, App/Monitor | LiveTests | Е-13 |
+| LIVE-02 · З3-5 | Core/Live, App/Monitor | LiveTests | Е-13 |
 | LIVE-03 | App/LiveView, Storage/Recording | LiveTests | Е-13 |
 | LIVE-04 | data/live.yaml, App/Monitor | LiveTests | Наборы |
 | LIVE-05 | Core/Connection, App/LiveView, Protocols/ReadOnlyGuard | StageThreeTests, StageFourTests.E14PhysicalPolicy, IlSafetyTests | Е-14, одинаковые правила на всех картах |

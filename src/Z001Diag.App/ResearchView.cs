@@ -14,6 +14,22 @@ public sealed partial class Workspace
     internal bool ResearchExtended;
     internal List<Survey> Surveys=[];
     internal string? FindingsFile;
+    internal bool SavedFinding;
+    internal void SaveFinding(Finding finding,bool share)
+    {
+        if (share)
+        {
+            var path=Path.Combine(Paths.Config,Guid.NewGuid()+".zip");
+            finding.Export(path,Fields.Select(x=>x.Value).Append(Vin));
+            FindingsFile=path;
+        }
+        else
+        {
+            finding.Save(Path.Combine(Paths.Config,"data"));
+            SavedFinding=true;
+        }
+        Changed?.Invoke();
+    }
     internal string? CorrelationResult;
     public async Task Correlate(string first,string second)
     {
@@ -144,6 +160,8 @@ public sealed partial class Shell
                 flag.IsCheckedChanged+=(_,_)=>update(flag.IsChecked==true);
                 return flag;
             }
+            if (vm.SavedFinding) pane.Children.Add(Label(T("savedFinding"),15,Accent,true));
+            if (vm.FindingsFile!=null) pane.Children.Add(Label(vm.FindingsFile));
             var agree=Flag("parkAgree",false,v=>vm.Consent=v);
             void Start(int mode)
             {
@@ -189,13 +207,7 @@ public sealed partial class Shell
                             try
                             {
                                 var finding=new Finding(found.Address,did,description,unit,f,bytes,found.Scaling);
-                                if (share)
-                                {
-                                    var path=Path.Combine(vm.Paths.Config,Guid.NewGuid()+".zip");
-                                    finding.Export(path,vm.Fields.Select(x=>x.Value).Append(vm.Vin));
-                                    vm.FindingsFile=path;
-                                }
-                                else finding.Save(Path.Combine(vm.Paths.Config,"data"));
+                                vm.SaveFinding(finding,share);
                             }
                             catch(Exception ex){vm.Error(ex);}
                             RenderPage();
@@ -207,7 +219,7 @@ public sealed partial class Shell
                 pane.Children.Add(Row(Label($"{did:X4} · {found.Raw}"),Input("expected",expected,v=>expected=v,150),
                     Input("offset",offsetInput,v=>offsetInput=v,115),Input("description",description,v=>description=v,180),Input("unit",unit,v=>unit=v,100),ActionButton(T("findValue"),Find)));
                 pane.Children.Add(possible);
-                if (vm.FindingsFile!=null) pane.Children.Add(Label(vm.FindingsFile));
+
             }
         }
         else if (vm.Operation=="research") pane.Children.Add(Command("cancel",vm.ResearchCancelCommand));

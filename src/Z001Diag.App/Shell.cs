@@ -147,7 +147,7 @@ public sealed partial class Shell : Window
         if (vm.Operation=="details") body.Children.Add(Command("cancel",vm.DetailCancelCommand));
         var section = Section();
         Control content;
-        if (Page == 3 && section is DockPanel)
+        if (Page == 3 && section is DockPanel || Page == 4)
         {
             DockPanel.SetDock(body, Dock.Top);
             body.Margin = new Thickness(0,0,0,12);

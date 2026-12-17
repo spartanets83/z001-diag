@@ -124,6 +124,45 @@ public class ResearchTests
             Assert.Contains("TX=22AB03 RX=no-response",proof["evidence"]!.ToString());
             Assert.Contains(new Catalog(additions).Hazards,h=>h.Target==car.Gateway && h.Did==0xab03);
             await Assert.ThrowsAsync<GuardViolation>(()=>link.ReadAsync(car.Gateway,ReadRequest.Identifiers(0xab03),token));
+            if (Environment.GetEnvironmentVariable("Z001_SCREENSHOTS") is string screenshots)
+            {
+                async Task Capture(string page)
+                {
+                    foreach(bool ru in new[]{true,false})
+                    foreach(int theme in new[]{1,2})
+                    foreach(int width in new[]{1280,1920})
+                    {
+                        vm.Settings.Russian=ru;
+                        vm.Settings.Theme=theme;
+                        window.Width=width;
+                        window.Height=width==1280?720:1080;
+                        vm.Save();
+                        window.UpdateLayout();
+                        await Task.Delay(120,token);
+                        using var frame=window.CaptureRenderedFrame();
+                        frame!.Save(Path.Combine(screenshots,$"{page}-{(ru?"ru":"en")}-{theme}-{width}.png"),
+                            Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+                    }
+                }
+                vm.Plan=crash;
+                await Capture("unsafe");
+                vm.Plan=plan;
+                var finding=new Finding(car.Gateway,0xab01,"SOC","%",new(0,2,false,0.1m,0),[0,10],plan.Results[1].Scaling);
+                vm.SaveFinding(finding,false);
+                await Capture("finding");
+                vm.SaveFinding(finding,true);
+                Assert.True(File.Exists(vm.FindingsFile));
+                await Capture("export");
+                vm.Selection.UnionWith(["hv_soc","pack_voltage","pack_current","vddm_speed","low_volt_rail"]);
+                vm.Drive=true;
+                var observe=vm.ObserveCommand.ExecuteAsync(null);
+                window.Navigate(4);
+                await Task.Delay(1800,token);
+                Assert.False(observe.IsCompleted);
+                await Capture("driving");
+                vm.ObserveCommand.Cancel();
+                await observe;
+            }
             Assert.Empty(new TraceFile(vm.TracePath!).Audit(data.Hazards,data.DriveSafe));
             if (Environment.GetEnvironmentVariable("Z001_TRACE_DIR") is string traces)
                 File.Copy(vm.TracePath!,Path.Combine(traces,"research.jsonl"));

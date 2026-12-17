@@ -18,6 +18,15 @@ public sealed partial class Shell
     private int preset;
     private Control LiveView()
     {
+        var culture=CultureInfo.GetCultureInfo(vm.Settings.Russian?"ru-RU":"en-US");
+        var seconds=T("secondUnit");
+        string Format(object? value,Parameter signal)
+        {
+            if (value is not decimal n) return value?.ToString()??"—";
+            var scale=(decimal?)signal.Row["scale"]??1;
+            var places=Math.Min(3,(decimal.GetBits(scale)[3]>>16)&255);
+            return n.ToString("F"+places,culture);
+        }
         var parameters=Parameter.List(vm.Data,vm.Demo);
         if (vm.Selection.Count==0 && !vm.Working && vm.Opened==null)
             vm.Selection.UnionWith(vm.Data.Get("live","demo")["battery"]!.AsArray().Select(id=>id!.ToString()));
@@ -62,6 +71,10 @@ public sealed partial class Shell
             ActionButton(T("saveSet"),()=>{vm.Settings.Custom=vm.Selection.ToArray();vm.Save();}));
         left.Width=310;
         var plot=new AvaPlot {Height=244,Name="LiveChart"};
+        plot.Plot.Axes.Bottom.Label.Text=T("seconds");
+        plot.Plot.Legend.IsVisible=false;
+        var legend=new CheckBox{Content=T("legend")};
+        legend.IsCheckedChanged+=(_,_)=>{plot.Plot.Legend.IsVisible=legend.IsChecked==true;plot.Refresh();};
         plot.Plot.RenderManager.RenderFinished += (_,_) => Interlocked.Increment(ref Draws);
         var table=Column();
         var cursor=Label("—",12,Sub);
@@ -123,6 +136,7 @@ public sealed partial class Shell
                     }
                     line=plot.Plot.Add.DataLogger();
                     line.LegendText=parameter.Name(vm.Settings.Russian);
+                    plot.Plot.Legend.IsVisible=legend.IsChecked==true;
                     line.Axes.YAxis=axis;
                     line.ManageAxisLimits=false;
                     lines[s.Parameter]=line;
@@ -153,8 +167,8 @@ public sealed partial class Shell
                     row.Text=p.Name(vm.Settings.Russian)+" — "+T(p.DriveSafe?"notPrimed":"driveWarning");
                     continue;
                 }
-                row.Text=last==null?id+" —":$"{last.Signal.Name(vm.Settings.Russian)}   {last.Reading.Value} {last.Signal.Unit}   "+
-                    $"{stats.Minimum:0.##} / {stats.Maximum:0.##} / {stats.Mean:0.##}   {last.At.ToLocalTime():HH:mm:ss}   {age:0.0} s";
+                row.Text=last==null?id+" —":$"{last.Signal.Name(vm.Settings.Russian)}   {Format(last.Reading.Value,last.Signal)} {last.Signal.Unit}   "+
+                    $"{Format(stats.Minimum,last.Signal)} / {Format(stats.Maximum,last.Signal)} / {Format(stats.Mean,last.Signal)}   {last.At.ToLocalTime():HH:mm:ss}   {age.ToString("F1",culture)} {seconds}";
             }
             status.Text=recoverSpeed.IsVisible?T("speedLost"):vm.Link?.Moving==true?T("driveWarning"):vm.Exported==null?"":System.IO.Path.GetFileName(vm.Exported);
             plot.Refresh();
@@ -163,7 +177,7 @@ public sealed partial class Shell
         plot.PointerMoved+=(_,e)=>{
             var point=e.GetPosition(plot);
             var position=plot.Plot.GetCoordinates(new ScottPlot.Pixel((float)point.X,(float)point.Y));
-            cursor.Text=$"{position.X:F2} s · {position.Y:F3}";
+            cursor.Text=$"{position.X.ToString("F2",culture)} {seconds} · {position.Y.ToString("F3",culture)}";
         };
         var drive=new CheckBox {Content=T("driving"),IsChecked=vm.Drive};
         drive.IsCheckedChanged+=async (_,_)=>{
@@ -179,8 +193,10 @@ public sealed partial class Shell
             }),ActionButton(T("mark"),()=>Interlocked.Increment(ref vm.Marks)),drive);
         if (vm.Difference is {} delta && delta.Appeared.Count>0)
             actions.Children.Add(Label("+ "+string.Join(" ",delta.Appeared.Take(2).Select(c=>c.Sae)),13,Accent,true));
-        var right=Column(actions,status,recoverSpeed,plot,Row(axisA,axisB,cursor,ActionButton(T("fit"),()=>{manualZoom=false;plot.Plot.Axes.AutoScale();plot.Refresh();})),
-            Label(T("metrics"),12,Accent,true),new ScrollViewer{Height=150,Content=table});
+        var header=Column(actions,status,recoverSpeed,plot,Row(axisA,axisB,legend,cursor,ActionButton(T("fit"),()=>{manualZoom=false;plot.Plot.Axes.AutoScale();plot.Refresh();})),
+            Label(T("metrics"),12,Accent,true));
+        DockPanel.SetDock(header,Dock.Top);
+        var right=new DockPanel{Children={header,new ScrollViewer{Content=table}}};
         var grid=new Grid {ColumnDefinitions=new("320,16,*")};
         Grid.SetColumn(right,2);
         grid.Children.Add(left);
