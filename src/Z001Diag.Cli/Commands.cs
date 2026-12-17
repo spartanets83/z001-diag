@@ -185,8 +185,11 @@ public static partial class Commands
             if (value is JsonArray list) foreach (var item in list) Text(item, indent);
             else if (value is JsonObject fields)
             {
+                bool unreviewed=fields["Original"]!=null && fields["Text"]==null && (bool?)fields["ManualReview"]==false;
+                if(unreviewed) writer.WriteLine(indent+"перевод не проверен");
                 foreach (var (name, field) in fields)
                 {
+                    if(unreviewed && name=="Text") continue;
                     if (field is JsonArray or JsonObject) { writer.WriteLine(indent + name); Text(field, indent + "  "); }
                     else writer.WriteLine($"{indent}{name} = {field?.ToString() ?? "—"}");
                 }

@@ -170,6 +170,7 @@
   "statusBits": "Status and availability",
   "unavailable": "Unavailable",
   "noDescription": "No description",
+  "unreviewed": "translation not reviewed",
   "machine": "Machine translation",
   "categorySource": "By category",
   "copyLegacy": "Copy previous note without a module address",

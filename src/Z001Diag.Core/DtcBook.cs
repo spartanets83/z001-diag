@@ -5,6 +5,8 @@ namespace Z001Diag.Core;
 public record Description(string? Text,string? Failure,string Source,string Confidence,bool Machine)
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public bool? ManualReview {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     [System.Text.Json.Serialization.JsonPropertyOrder(-1)]
     public string? Original { get; init; }
 }
@@ -37,9 +39,12 @@ public sealed class DtcBook(Catalog data)
         var row=data.Find("zeekr",sae)??data.Find("zeekr",sae[..5])??data.Find("generic",sae[..5])
             ??data.Find("categories",sae[..1]);
         var failure=data.Find("ftb","code-"+sae[6..]);
-        return new((string?)row?[lang],(string?)failure?[lang],(string?)row?["source"]??"",
+        bool? reviewed=(bool?)row?["manual_review"];
+        bool originalOnly=russian && sae[0]=='P' && reviewed==false;
+        return new(originalOnly?null:(string?)row?[lang],(string?)failure?[lang],(string?)row?["source"]??"",
             (string?)row?["status"]??"unknown",(bool?)row?["machine_translated"]==true)
         {
+            ManualReview=reviewed,
             Original = russian && (bool?)row?["manual_review"] == false ? (string?)row["en"] : null
         };
     }

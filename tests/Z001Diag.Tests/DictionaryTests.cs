@@ -43,6 +43,24 @@ public class DictionaryTests
                 Assert.Contains("муфт",ru,StringComparison.OrdinalIgnoreCase);
         }
         var book = new DtcBook(data);
+        HashSet<string> uncheckedCodes=[];
+        foreach(var row in all.Where(r=>r["id"]!.ToString().StartsWith('P')))
+        {
+            var id=row["id"]!.ToString();
+            var hex=DtcBook.Hex(id+"-00");
+            var desc=book.Describe(hex,true);
+            Assert.Equal((bool)row["manual_review"]!,desc.ManualReview);
+            Assert.Equal(row["en"]!.ToString(),book.Describe(hex,false).Text);
+            if(desc.ManualReview==false)
+            {
+                uncheckedCodes.Add(id);
+                Assert.Null(desc.Text);
+                Assert.Equal(row["en"]!.ToString(),desc.Original);
+            }
+            else Assert.Equal(row["ru"]!.ToString(),desc.Text);
+        }
+        Assert.Equal(4306,uncheckedCodes.Count);
+        foreach(var id in new[]{"P0733","P0783","P25F0","P2BA6","P0881"})Assert.Contains(id,uncheckedCodes);
         var pending = all.First(r => !(bool)r["manual_review"]!);
         var code = DtcBook.Hex((string)pending["id"]! + "-00");
         Assert.Equal((string)pending["en"]!, book.Describe(code,true).Original);

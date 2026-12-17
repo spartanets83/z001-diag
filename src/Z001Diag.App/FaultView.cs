@@ -118,11 +118,12 @@ public sealed partial class Shell
     {
         var desc=book.Describe(fault.Code,vm.Settings.Russian);
         string source=desc.Source=="project"?T("categorySource"):desc.Source;
+        bool originalOnly=desc.Original!=null && desc.Text==null;
         var card=Column(Row(Label(Number(fault),22,Accent,true),Label(fault.Module+" · "+fault.Address,15,Sub)),
-            Label(desc.Text??T("noDescription"),17,Ink,true),
-            Label(source+" · "+T(desc.Confidence)+(desc.Machine?" · "+T("machine"):""),12,Sub),
+            Label(desc.Text??desc.Original??T("noDescription"),17,Ink,true),
+            Label(source+" · "+T(desc.Confidence)+(originalOnly?" · "+T("unreviewed"):desc.Machine && vm.Settings.Russian?" · "+T("machine"):""),12,Sub),
             Label("FTB "+fault.Code[4..]+" · "+(desc.Failure??T("noDescription")),14,Ink));
-        if (desc.Original is string original) card.Children.Insert(fault.Sae[0]=='P' ? 1 : 2, Label(original, 14, Sub));
+        if (!originalOnly && desc.Original is string original) card.Children.Insert(fault.Sae[0]=='P' ? 1 : 2, Label(original, 14, Sub));
         card.Spacing=8;
         var record=check.Details.Find(d=>d.Address==fault.Address && d.Code==fault.Code);
         if (vm.Online && !vm.Working) card.Children.Add(Command("details",vm.DetailCommand,fault,true));
