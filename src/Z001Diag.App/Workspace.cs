@@ -18,6 +18,8 @@ public sealed class Preferences
     public bool Russian { get; set; } = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru";
     public int Theme { get; set; }
     public int? Idle { get; set; }
+    public string? AdbPath {get;set;}
+    public bool AdbEnabled {get;set;}
     public string? Tester { get; set; }
     public string? Folder { get; set; }
 }
@@ -79,6 +81,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
     {
         SimulatorPort=simulatorPort;
         Settings = paths.Load<Preferences>(() => Warning = "invalid");
+        StopAdb();
         Paths = paths;
         Log = new(paths.Config);
         Log.Write(Event.Started);
@@ -365,6 +368,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
 
     private async Task CloseConnection()
     {
+        StopAdb();
         if (Link != null) await Link.DisposeAsync();
         Link = null; reader=null;
         trace?.Dispose(); trace = null;

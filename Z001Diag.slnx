@@ -10,6 +10,7 @@
     <Project Path="src/Z001Diag.Simulator/Z001Diag.Simulator.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/FakeAdb/FakeAdb.csproj" />
     <Project Path="tests/Z001Diag.Tests/Z001Diag.Tests.csproj" />
   </Folder>
 </Solution>

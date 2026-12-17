@@ -4,7 +4,7 @@ using System.Text;
 namespace Z001Diag.Adb;
 
 public enum Outcome { Ok,Missing,Failed,Timeout,Limit,Cancelled,Denied }
-public sealed record Device(string Serial,string State);
+public sealed record Device(string Serial,string State,bool IsDhu=false);
 public sealed record DiscoveryResult(Outcome Status,IReadOnlyList<Device> Devices);
 internal sealed record Output(Outcome Status,string Text="",string Error="",int Exit=-1)
 {
@@ -45,7 +45,7 @@ public sealed partial class AdbClient(string? executable=null)
                 {
                     var parts=line.Split((char[]?)null,StringSplitOptions.RemoveEmptyEntries);
                     if(parts.Length>=2 && AdbPolicy.Serial(parts[0]) && parts[1] is "device" or "unauthorized" or "offline")
-                        devices.Add(new(parts[0],parts[1]));
+                        devices.Add(new(parts[0],parts[1],parts.Skip(2).Any(p=>p.StartsWith("model:DHU",StringComparison.OrdinalIgnoreCase))));
                 }
                 available=devices.GroupBy(d=>d.Serial).Where(g=>g.Count()==1 && g.First().State=="device").Select(g=>g.Key).ToHashSet();
             }

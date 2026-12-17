@@ -51,3 +51,7 @@ Select parked, AC or DC before connecting to the demo. Read the battery snapshot
 To build from source, install the .NET SDK specified in global.json and run `./build.sh check` or `.\build.ps1 check`. Use `./build.sh publish` for win-x64, win-arm64 and linux-x64. Build outputs live in artifacts/stage-4. The CLI and simulator work offline.
 
 [Developer guide](docs/DEVELOPMENT.md) · [Safety](SECURITY.md) · [Release notes](RELEASE_NOTES.md) · [Third-party notices](THIRD_PARTY.md)
+
+### Подключение мультимедиа
+
+Скачайте [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools). В архиве программы adb нет. На странице «Мультимедиа» включите ADB и сохраните полный путь к доверенному adb.exe либо оставьте поле пустым для поиска в PATH. Указанный исполняемый файл запускается с правами пользователя. Подключите DHU кабелем USB для передачи данных. В инженерном меню выберите ADB → Peripheral, подтвердите отладку на DHU, нажмите «Найти устройства» и выберите DHU. При пустом списке проверьте кабель, режим USB и драйвер. При unauthorized разрешите отладку и повторите поиск, при offline переподключите кабель. После диагностики отключите отладку на DHU. Подключение DoIP работает самостоятельно.
