@@ -13,6 +13,8 @@ public sealed partial class Workspace
     internal readonly ConcurrentQueue<Sample> Updates = [];
     internal LivePoll? Monitor;
     internal bool Drive;
+    internal bool RecordLive=true;
+    internal bool CheckFaults=true;
     internal bool ExtendedConsent;
     internal bool ConfirmPark;
     internal int Marks;
@@ -77,8 +79,11 @@ public sealed partial class Workspace
         try
         {
             await link.Driving(Drive);
-            if (!link.Moving) before=await Snapshot(token);
-            else Warning="deferred";
+            if (CheckFaults)
+            {
+                if (!link.Moving) before=await Snapshot(token);
+                else Warning="deferred";
+            }
             var extended=chosen.Where(p=>p.Extended).Select(p=>p.Target).Distinct().ToList();
             if (!link.Moving && extended.Count>0) await link.BeginExtended(extended.Single(),ExtendedConsent,ConfirmPark,token);
             var poll=Monitor;
@@ -88,10 +93,10 @@ public sealed partial class Workspace
                 var flush=System.Diagnostics.Stopwatch.StartNew();
                 void SaveSample(Sample sample)
                 {
-                    batch.Add(sample);
+                    if (RecordLive) batch.Add(sample);
                     Updates.Enqueue(sample);
                     while (Updates.Count>4000) Updates.TryDequeue(out _);
-                    if (flush.ElapsedMilliseconds>=1000)
+                    if (RecordLive && flush.ElapsedMilliseconds>=1000)
                     {
                         db.Record(batch);
                         batch.Clear();

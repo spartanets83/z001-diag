@@ -164,7 +164,7 @@ public sealed partial class Shell : Window
     private Control StatusBar()
     {
         var state=vm.Link?.Status;
-        string mode=state?.Speed switch { >0=>"moving",0=>"parked",_=>"" };
+        string mode=vm.Link?.Moving==true?"moving":state?.Speed switch { >0=>"moving",0=>"parked",_=>"" };
         var line = Row(Label(vm.Online && vm.Demo?T("demo"):T("tag"),12,Accent,true),
             Label(vm.Online?T("connected"):T("disconnected"),14,Ink,true),
             Label(vm.Online ? vm.Passport?.Model??(vm.Demo?ProfileName(vm.Model):"") : "",13,Sub),

@@ -80,6 +80,7 @@ public class ResearchTests
             Assert.Empty(plan.Results);
             Assert.Equal("researchConsent",vm.Warning);
             vm.Consent=true;
+            vm.CheckFaults=false; // Research still requires DTC-09.
             vm.ResearchExtended=true;
             await vm.ResearchCommand.ExecuteAsync(null);
             Assert.Equal(4,plan.Results.Count);
@@ -138,7 +139,7 @@ public class ResearchTests
                         window.Height=width==1280?720:1080;
                         vm.Save();
                         window.UpdateLayout();
-                        await Task.Delay(120,token);
+                        await Task.Delay(page=="driving"?1800:120,token);
                         using var frame=window.CaptureRenderedFrame();
                         frame!.Save(Path.Combine(screenshots,$"{page}-{(ru?"ru":"en")}-{theme}-{width}.png"),
                             Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);

@@ -52,6 +52,17 @@ public sealed class LiveTests
             Assert.Equal(40,parameters.Count);
             vm.Selection.UnionWith(parameters.Keys);
             window.Navigate(4);
+            Assert.True(vm.RecordLive && vm.CheckFaults);
+            vm.RecordLive=vm.CheckFaults=false;
+            requests.Clear();
+            var preview=vm.ObserveCommand.ExecuteAsync(null);
+            while (!preview.IsCompleted && requests.Count<10) await Task.Delay(25,token);
+            vm.ObserveCommand.Cancel();
+            await preview;
+            Assert.True(requests.Count>=10);
+            Assert.DoesNotContain(requests,r=>r.Uds.StartsWith("19",StringComparison.Ordinal));
+            Assert.Empty(vm.Session!.Samples());
+            vm.RecordLive=vm.CheckFaults=true;
             truth.Clear(); // Ignore drive-safe reads made at connection time.
             var work=vm.ObserveCommand.ExecuteAsync(null);
             var report=Environment.GetEnvironmentVariable("Z001_E13");
@@ -103,6 +114,7 @@ public sealed class LiveTests
             Assert.True(worst<=200,$"{worst} ms");
             Assert.True(vm.Playback(0).Length>0);
             Assert.NotNull(vm.Difference);
+            Assert.True(requests.Count(x=>x.Uds.StartsWith("1902",StringComparison.Ordinal))>=2);
             if (Environment.GetEnvironmentVariable("Z001_SCREENSHOTS") is string folder)
             {
                 Directory.CreateDirectory(folder);

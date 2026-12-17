@@ -136,7 +136,7 @@
 | RES-05 | Core/Findings, Research | ResearchTests | Е-15, З3-4, доказательства и ZIP с масштабом |
 | RES-06 | Protocols, Simulator/Vehicle | GuardTests, ResearchTests, StageFourTests | Эхо DID, NRC по блокам |
 | RES-07 | Core/Research | ResearchTests, StageThreeTests, StageFourTests | Е-14, Е-15 |
-| DTC-09 | App/Monitor, App/ResearchView | LiveTests, ResearchTests | Сравнение при безопасных условиях |
+| DTC-09 · З3-6 | App/Monitor, App/ResearchView | LiveTests, ResearchTests | Сравнение при безопасных условиях |
 | DATA-06 | Core/Findings, Catalog | ResearchTests | experimental |
 | GEN-07 | Core/Findings | ResearchTests | Фильтрация экспортируемого примера |
 | SIM-03 | Simulator/Timeline, Server | StageThreeTests | Базовые сценарии |

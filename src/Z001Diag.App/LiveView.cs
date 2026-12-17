@@ -67,11 +67,17 @@ public sealed partial class Shell
         presets.IsEnabled=vm.Monitor==null;
         var confirm=new CheckBox { Content=T("confirmLive"),IsChecked=vm.ExtendedConsent,IsEnabled=!vm.Working };
         confirm.IsCheckedChanged+=(_,_)=>vm.ExtendedConsent=vm.ConfirmPark=confirm.IsChecked==true;
-        var left=Column(Row(presets,count),filter,new ScrollViewer {Height=282,Content=catalog},confirm,
+        var checks=new CheckBox{Content=T("checkFaults"),IsChecked=vm.CheckFaults,IsEnabled=!vm.Working};
+        checks.IsCheckedChanged+=(_,_)=>vm.CheckFaults=checks.IsChecked==true;
+        var record=new CheckBox{Content=T("recordLive"),IsChecked=vm.RecordLive,IsEnabled=!vm.Working};
+        record.IsCheckedChanged+=(_,_)=>checks.IsChecked=vm.RecordLive=record.IsChecked==true;
+        var left=Column(Row(presets,count),filter,new ScrollViewer {Height=198,Content=catalog},record,checks,confirm,
             ActionButton(T("saveSet"),()=>{vm.Settings.Custom=vm.Selection.ToArray();vm.Save();}));
         left.Width=310;
         var plot=new AvaPlot {Height=244,Name="LiveChart"};
         plot.Plot.Axes.Bottom.Label.Text=T("seconds");
+        string Tick(double x)=>x.ToString("0.###",culture);
+        plot.Plot.Axes.Bottom.TickGenerator=new ScottPlot.TickGenerators.NumericAutomatic{LabelFormatter=Tick};
         plot.Plot.Legend.IsVisible=false;
         var legend=new CheckBox{Content=T("legend")};
         legend.IsCheckedChanged+=(_,_)=>{plot.Plot.Legend.IsVisible=legend.IsChecked==true;plot.Refresh();};
@@ -127,6 +133,7 @@ public sealed partial class Shell
                     {
                         axis=units.Count==0?plot.Plot.Axes.Left:plot.Plot.Axes.AddRightAxis();
                         axis.Label.Text=s.Unit;
+                        axis.TickGenerator=new ScottPlot.TickGenerators.NumericAutomatic{LabelFormatter=Tick};
                         units[s.Unit]=axis;
                         names.Add(s.Unit);
                         axisA.Items.Add(s.Unit);
@@ -167,7 +174,7 @@ public sealed partial class Shell
                     row.Text=p.Name(vm.Settings.Russian)+" — "+T(p.DriveSafe?"notPrimed":"driveWarning");
                     continue;
                 }
-                row.Text=last==null?id+" —":$"{last.Signal.Name(vm.Settings.Russian)}   {Format(last.Reading.Value,last.Signal)} {last.Signal.Unit}   "+
+                row.Text=last==null?parameters.First(x=>x.Id==id).Name(vm.Settings.Russian)+" —":$"{last.Signal.Name(vm.Settings.Russian)}   {Format(last.Reading.Value,last.Signal)} {last.Signal.Unit}   "+
                     $"{Format(stats.Minimum,last.Signal)} / {Format(stats.Maximum,last.Signal)} / {Format(stats.Mean,last.Signal)}   {last.At.ToLocalTime():HH:mm:ss}   {age.ToString("F1",culture)} {seconds}";
             }
             status.Text=recoverSpeed.IsVisible?T("speedLost"):vm.Link?.Moving==true?T("driveWarning"):vm.Exported==null?"":System.IO.Path.GetFileName(vm.Exported);
