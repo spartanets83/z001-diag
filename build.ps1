@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][ValidateSet("check", "publish", "e13")][string]$Command)
+param([Parameter(Mandatory=$true)][ValidateSet("check", "publish", "e13", "e18")][string]$Command)
 
 $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot

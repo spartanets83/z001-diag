@@ -153,3 +153,6 @@
 | SIM-03 | Simulator/Charging, battery/charging | BatteryTests.E20Physics | AC, DC и покой |
 | BAT-02 | Core/Assessment, App/BatteryView | BatteryTests.E17RobustGroups | Медиана и MAD, пороги из данных |
 | BAT-03 | Core/Assessment, App/BatteryView | BatteryTests.E17RobustGroups | Медиана и MAD, пороги из данных |
+| BAT-04 | ChargeAnalysis, ChargeView | E18Capacity, E18Realtime | SOC BMS, два метода, погрешность |
+| BAT-05 | ChargeAnalysis | E18Capacity | Ориентир на зарядке |
+| BAT-06 | ChargeView, Storage/Energy | E17Window, E20Physics | Кривые, паузы, CDD |

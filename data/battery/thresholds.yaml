@@ -90,3 +90,13 @@
     LFP:
       soc_min: 30
       soc_max: 80
+- id: "integration"
+  source: "project"
+  status: "experimental"
+  definition:
+    current_a: 0.1
+    volts_v: 0.01
+    soc_pp: 0.002
+    step_a: 10
+    sync_s: 5
+    skew_s: 0.25

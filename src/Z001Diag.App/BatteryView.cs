@@ -15,7 +15,7 @@ public sealed partial class Workspace
     internal string? Chemistry;
     internal void EvaluateBattery()
     {
-        if (Battery!=null) Assessment=Core.Assessment.Evaluate(Data,Battery,Chemistry??Passport?.Chemistry??(Demo?"NCM":null));
+        if (Battery!=null) Assessment=Core.Assessment.Evaluate(Data,Battery,Chemistry??Passport?.Chemistry??(Demo?"NCM":null),Charge?.Health);
         Changed?.Invoke();
     }
 
@@ -86,6 +86,7 @@ public sealed partial class Shell
     private Control PackView(bool supply)
     {
         var main=Column();
+        if(supply) main.Children.Add(ChargePanel());
         var actions=Row();
         if(vm.Online&&!vm.Working) actions.Children.Add(Command("readBattery",vm.BatteryCommand,primary:true));
         if(vm.Operation=="readBattery") actions.Children.Add(Command("cancel",vm.BatteryCancelCommand));

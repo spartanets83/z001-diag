@@ -1,0 +1,103 @@
+using System.Net;
+using System.Text.Json;
+using Z001Diag.Core;
+using Z001Diag.Simulator;
+using Z001Diag.Storage;
+
+namespace Z001Diag.Tests;
+
+public sealed partial class BatteryTests
+{
+    private static readonly Nominal Plate=new(150,"Ah","full","user");
+    internal static async Task<List<ChargePoint>> ChargeSeries(Catalog data,string mode)
+    {
+        var clock=new VirtualClock();
+        var car=new Vehicle(data,"zeekr001-2024",192,clock){Charge=new(data,mode,192,clock)};
+        var reader=new BatteryReader(data,car,clock);
+        List<ChargePoint> list=[];
+        int duration=mode=="dc"?660:11496;
+        var times=Enumerable.Range(0,duration/(mode=="dc"?5:30)+1).Select(i=>i*(mode=="dc"?5:30))
+            .Concat([299,300,329,330,duration]).Distinct().Order();
+        foreach(int second in times)
+        {
+            clock.Seconds=second;
+            var observation=await reader.Capture(TestContext.Current.CancellationToken,true,only:ChargeAnalysis.Channels);
+            list.Add(ChargePoint.From(observation)!);
+        }
+        return list;
+    }
+
+    [Theory]
+    [InlineData("ac")]
+    [InlineData("dc")]
+    public async Task E18Capacity(string mode)
+    {
+        var data=new Catalog();
+        var points=await ChargeSeries(data,mode);
+        var report=ChargeAnalysis.Calculate(data,points,Plate);
+        Assert.Null(report.Reason);
+        Assert.Equal(35m,report.Delta);
+        Assert.Equal("BMS",report.SocSource);
+        Assert.Equal(91m,report.CounterHealth);
+        Assert.InRange(report.IntegratedHealth!.Value,89,93);
+        Assert.InRange(report.Resistance!.Value,32,48);
+        Assert.True(report.ErrorAh>0 && report.EnergyKwh>0);
+        Assert.Equal(30,Assert.Single(report.Pauses).Seconds);
+        Assert.Equal("pilotOff",report.Pauses[0].Cause);
+        Assert.Equal("chargeDelta",ChargeAnalysis.Calculate(data,points.Take(4).ToList(),Plate).Reason);
+        Assert.Equal("chargeTemp",ChargeAnalysis.Calculate(data,points.Select(p=>p with {High=41}).ToList(),Plate).Reason);
+        Assert.Equal("chargeGap",ChargeAnalysis.Calculate(data,[points[0],points[^1]],Plate).Reason);
+        var unknown=ChargeAnalysis.Calculate(data,points, new(100,"kWh","unknown","profile"));
+        Assert.True(unknown.Preliminary);
+        Assert.Null(unknown.CounterHealth);
+        Assert.Equal(unknown.EnergyKwh,unknown.EnergyHealth);
+        var pause=points.Select(p=>p.At<DateTime.UnixEpoch.AddSeconds(200)?p:p with {Current=0}).ToArray();
+        Assert.Equal("chargePause",ChargeAnalysis.Calculate(data,pause,Plate).Reason);
+        var reset=points.ToArray();
+        reset[^1]=reset[^1] with {Counter=0};
+        Assert.Null(ChargeAnalysis.Calculate(data,reset,Plate).CounterAh);
+    }
+
+    [Fact]
+    public async Task E18Realtime()
+    {
+        if(Environment.GetEnvironmentVariable("Z001_E18") is not string folder) return;
+        using var limit=CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        limit.CancelAfter(TimeSpan.FromMinutes(13));
+        var token=limit.Token;
+        var data=new Catalog();
+        var car=new Vehicle(data,"zeekr001-2024",192);
+        var endpoint=new IPEndPoint(IPAddress.Loopback,TestPorts.Get(39187));
+        var server=new Server(endpoint,car,new(Announce:true,DelayMin:0,DelayMax:0));
+        var running=server.RunAsync(token);
+        string file=Path.Combine(folder,"E-18.jsonl");
+        if(File.Exists(file)) File.Move(file,Path.Combine(folder,$"E-18-{Guid.NewGuid():N}.jsonl"));
+        using var log=new TraceWriter(file,endpoint.Address,endpoint.Address,0xe80,"sea",true);
+        try
+        {
+            await using var link=new Connection(data,"sea",Z001Diag.Protocols.SelectedAdapter.Find(endpoint.Address),
+                endpoint.Address,log,log.Reject,new(12,11.8m,60),endpoint.Port);
+            await link.Connect(token);
+            var reader=new BatteryReader(data,link,TimeProvider.System);
+            List<ChargePoint> points=[];
+            car.Charge=new(data,"dc",192,TimeProvider.System);
+            do
+            {
+                await link.Refresh(token);
+                var shot=await reader.Capture(token,true,only:ChargeAnalysis.Channels);
+                points.Add(ChargePoint.From(shot)??throw new InvalidDataException());
+                if(points[^1].Soc>=45) break;
+                await Task.Delay(1500,token);
+            }while(true);
+            var result=ChargeAnalysis.Calculate(data,points,Plate);
+            var runtime=(points[^1].At-points[0].At).TotalSeconds;
+            File.WriteAllText(Path.Combine(folder,"E-18.json"),JsonSerializer.Serialize(new{runtime,result,points},new JsonSerializerOptions{WriteIndented=true}));
+            Assert.InRange(runtime,600,720);
+            Assert.Null(result.Reason);
+            Assert.InRange(result.CounterHealth!.Value,89,93);
+            Assert.InRange(result.IntegratedHealth!.Value,89,93);
+            Assert.Empty(new TraceFile(file).Audit(data.Hazards,data.DriveSafe));
+        }
+        finally { limit.Cancel();await running; }
+    }
+}

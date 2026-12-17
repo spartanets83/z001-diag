@@ -13,6 +13,12 @@ try
         case ["check"]:
             Check();
             break;
+        case ["e18"]:
+            Directory.CreateDirectory("artifacts/stage-4");
+            Environment.SetEnvironmentVariable("Z001_E18",Path.GetFullPath("artifacts/stage-4"));
+            Run("restore", solution, "--locked-mode");
+            Run("test", solution, "--no-restore", "-c", "Release", "--filter", "FullyQualifiedName~E18Realtime");
+            break;
         case ["e13"]:
             Directory.CreateDirectory(artifacts);
             Environment.SetEnvironmentVariable("Z001_E13",Path.GetFullPath(Path.Combine(artifacts,"E-13-full.md")));
@@ -23,7 +29,7 @@ try
             Publish();
             break;
         default:
-            Console.Error.WriteLine("Usage: build check | e13 | publish");
+            Console.Error.WriteLine("Usage: build check | e13 | e18 | publish");
             return 2;
     }
     return 0;
@@ -45,7 +51,7 @@ void Check()
     Directory.CreateDirectory(traces);
     Environment.SetEnvironmentVariable("Z001_TRACE_DIR", traces);
     Environment.SetEnvironmentVariable("Z001_SCREENSHOTS", Path.GetFullPath(Path.Combine(artifacts,"screenshots")));
-    Run("test", solution, "--no-build", "-c", "Debug", "--collect", "XPlat Code Coverage",
+    Run("test", solution, "--no-build", "-c", "Debug", "--filter", "FullyQualifiedName!~E18Realtime", "--collect", "XPlat Code Coverage",
         "--results-directory", results, "--logger", "trx;LogFileName=tests.trx");
     CheckCoverage(results);
     CheckLicenses();

@@ -53,6 +53,13 @@ public sealed partial class BatteryTests
             await Capture(window,vm,"battery");
             window.Navigate(6);
             await Capture(window,vm,"supply");
+            vm.Points=await ChargeSeries(vm.Data,"dc");
+            vm.ChargeId=Guid.NewGuid();
+            foreach (var point in vm.Points) vm.Session!.AppendCharge(vm.ChargeId,point);
+            vm.Points=vm.Session!.ChargePoints<ChargePoint>(vm.ChargeId);
+            vm.Calculate();
+            Assert.Equal(91,vm.Charge!.CounterHealth);
+            await Capture(window,vm,"charge");
             Assert.Empty(new TraceFile(vm.TracePath!).Audit(vm.Data.Hazards,vm.Data.DriveSafe));
             if(Environment.GetEnvironmentVariable("Z001_TRACE_DIR") is string traces)
                 File.Copy(vm.TracePath!,Path.Combine(traces,"battery.jsonl"));

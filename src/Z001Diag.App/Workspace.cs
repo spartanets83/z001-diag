@@ -146,7 +146,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         Operation = "busy";
         Demo = demo;
         Opened=null; Plan=null; Surveys.Clear(); CorrelationResult=null;
-        Battery=null; Assessment=null; Chemistry=null;
+        Battery=null; Assessment=null; Chemistry=null; Points=[]; Charge=null; Plate=null;
         Drive=false; Exported=null; PageOffset=0; Updates.Clear();
         if (Warning is not ("invalid" or "unsafe")) Warning = "";
         Refusal = null;
