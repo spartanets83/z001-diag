@@ -158,3 +158,9 @@
 | BAT-06 | ChargeView, Storage/Energy | E17Window, E20Physics | Кривые, паузы, CDD |
 | BAT-08 | EnergyRecord, EnergyHistory, Storage/Energy | E19History | Сводка и история без генерации отчёта |
 | UI-02 | Workspace, Views | StageTwoWindow | Батарея и 12 В в полной проверке |
+
+## Этап 5
+
+| Требование | Код | Проверка | Статус |
+|---|---|---|---|
+| BAT-04, BAT-06 · З4-1 | ChargePoint, ChargeAnalysis, ChargeView | MissingSeries, E17Window, E20ChargeThroughWindow | Частичные отсчёты, SQLite, границы пропусков |

@@ -55,7 +55,8 @@ public sealed partial class Workspace
                 await link.Refresh(token);
                 if(link.Stop){Warning=link.Moving?"driveWarning":"Stopped";break;}
                 var shot=await reader.Capture(token,Demo,only:ChargeAnalysis.Channels);
-                if(ChargePoint.From(shot) is not {} point){ Warning="chargeMissing"; break; }
+                if(link.Stop){Warning=link.Moving?"driveWarning":"Stopped";break;}
+                var point=ChargePoint.From(shot);
                 Points.Add(point);
                 db.AppendCharge(ChargeId,point);
                 if(Points.Count%5==1) Calculate();
@@ -108,6 +109,9 @@ public sealed partial class Shell
             area.Children.Add(Label($"{T("ampCounter")}   {F(result.CounterAh)} Ah   ·   ∫I   {F(result.IntegratedAh)} ± {F(result.ErrorAh)} Ah   ·   ∫UI   {F(result.EnergyKwh)} ± {F(result.ErrorKwh)} kWh",16,Ink,true));
             area.Children.Add(Label($"SOH   {F(result.Health,"0.#")} %   ·   {T("preliminary")}",16,Accent,true));
         }
+        if(vm.Points.Any(p=>p.Volts==null)) area.Children.Add(Label(T("chargeNoVoltage"),14,Sub));
+        if(vm.Points.LastOrDefault(p=>p.Missing!=null) is {} missing)
+            area.Children.Add(Label($"{missing.At.ToLocalTime():HH:mm:ss} · {missing.Missing}",13,Sub));
         var pilot=vm.Points.LastOrDefault(p=>p.Pilot>0)?.Pilot;
         area.Children.Add(Label($"{T("chargeMode")}  {(pilot==null?T("unknown"):pilot==(decimal)vm.Data.Get("thresholds","integration")["definition"]!["pilot_dc_percent"]!?"DC":"AC")}   ·   {T("pilotHint")}",13,Sub));
         area.Children.Add(Label($"{T("internalR")}   {F(result.Resistance)} mΩ",13,Sub));
@@ -115,7 +119,7 @@ public sealed partial class Shell
         area.Children.Add(Select(titles,chargeAxis,i=>{chargeAxis=i;RenderPage();},295));
         var plot=new AvaPlot{Height=210};
         var samples=vm.Points.ToArray();
-        double[] x=samples.Select(p=>(double)p.Soc).ToArray();
+        double[] x=samples.Select(p=>p.Soc is {} soc?(double)soc:double.NaN).ToArray();
         double[] y=samples.Select(p=>(chargeAxis switch{1=>p.Current,2=>p.Volts,3=>p.High,4=>p.Limit,5=>p.Low,_=>p.Power}) is {} v?(double)v:double.NaN).ToArray();
         if(y.All(double.IsNaN)) {area.Children.Add(Label(T("packMissing")));return Box(area);}
         plot.Plot.Add.Scatter(x,y);

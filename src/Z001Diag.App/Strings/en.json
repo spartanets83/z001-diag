@@ -292,6 +292,7 @@
   "dcdc": "DC-DC",
   "cem_state": "CEM 12 V status",
   "recordCharge": "Record charge",
+  "chargeNoVoltage": "Voltage unavailable for energy and resistance calculations.",
   "chargeMissing": "Missing matching current, voltage and BMS SOC readings.",
   "nominal": "Rating",
   "basis": "Unknown basis;Gross;Usable",

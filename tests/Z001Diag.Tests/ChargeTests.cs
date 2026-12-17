@@ -58,6 +58,38 @@ public sealed partial class BatteryTests
         Assert.Null(ChargeAnalysis.Calculate(data,reset,Plate).CounterAh);
     }
 
+    [Theory]
+    [InlineData(30)]
+    [InlineData(120)]
+    [InlineData(121)]
+    public void MissingSeries(int seconds)
+    {
+        var data=new Catalog();
+        var points=Enumerable.Range(0,601).Select(i=>new ChargePoint(DateTime.UnixEpoch.AddSeconds(i),
+            10+i/10m,-54,null,20,25,i*0.015m,null,null,null,0)).ToArray();
+        foreach(int start in new[]{0,150,600-seconds})
+        {
+            var series=points.Select((p,i)=>(i>start || start==0) && (i<start+seconds || start+seconds==600)
+                ?p with {Current=null,Soc=null,Counter=null,Low=null,High=null}:p).ToArray();
+            var result=ChargeAnalysis.Calculate(data,series,Plate);
+            Assert.Null(result.EnergyKwh);
+            Assert.Null(result.Resistance);
+            if(seconds>120) Assert.Equal("chargeGap",result.Reason);
+            else
+            {
+                Assert.Null(result.Reason);
+                Assert.Equal(15m,result.CounterAh);
+                Assert.Equal(15m,decimal.Round(result.IntegratedAh!.Value,4));
+            }
+        }
+        var onlyCounter=ChargeAnalysis.Calculate(data,points.Select(p=>p with {Current=null}).ToArray(),Plate);
+        Assert.Equal(15m,onlyCounter.CounterAh);
+        Assert.Null(onlyCounter.IntegratedAh);
+        var onlyCurrent=ChargeAnalysis.Calculate(data,points.Select(p=>p with {Counter=null}).ToArray(),Plate);
+        Assert.NotNull(onlyCurrent.IntegratedAh);
+        Assert.Null(onlyCurrent.CounterAh);
+    }
+
     [Fact]
     public async Task E18Realtime()
     {
