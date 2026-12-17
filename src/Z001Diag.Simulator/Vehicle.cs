@@ -9,6 +9,7 @@ namespace Z001Diag.Simulator;
 public sealed class Vehicle : IDiagChannel
 {
     private readonly Catalog catalog;
+    public Charging? Charge {get;set;}
     public Timeline? Timeline { get; set; }
     public bool Changed { get; set; }
     public bool Stress { get; set; }
@@ -133,7 +134,7 @@ public sealed class Vehicle : IDiagChannel
                     }
                     if (name == (string)lab["module"]! && did == (string)lab["extended"]! &&
                         extended.GetValueOrDefault(address) <= clock.GetUtcNow()) return [0x7f,sid,0x7e];
-                    string? value = (name == "BECM" && (string?)model["signals"]![did] == "groups" ? "groups" : Timeline?.Get(address,did))
+                    string? value = (LowVoltage ? (string?)model["low"]![did] : null) ?? Charge?.Get(address,did) ?? (name == "BECM" && (string?)model["signals"]![did] == "groups" ? "groups" : Timeline?.Get(address,did))
                         ?? (name == (string)lab["module"]! ? (string?)lab["values"]![did] : null)
                         ?? (LowVoltage ? (string?)model["low"]![did] : null)
                         ?? (string?)model["by_module"]![name]?[did] ?? (string?)model["extra"]![did] ?? (string?)model["common"]![did] ?? (name == "BECM" ? (string?)model["signals"]![did] : null);

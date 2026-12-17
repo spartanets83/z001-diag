@@ -1,0 +1,95 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "nominal_ah": {
+        "type": "number",
+        "minimum": 0
+      },
+      "actual_ah": {
+        "type": "number",
+        "minimum": 0
+      },
+      "soh": {
+        "type": "number",
+        "minimum": 0
+      },
+      "start_soc": {
+        "type": "number",
+        "minimum": 0
+      },
+      "current": {
+        "type": "number",
+        "minimum": 0
+      },
+      "pause_at": {
+        "type": "number",
+        "minimum": 0
+      },
+      "pause_s": {
+        "type": "number",
+        "minimum": 0
+      },
+      "resistance_ohm": {
+        "type": "number",
+        "minimum": 0
+      },
+      "loss_mv": {
+        "type": "number",
+        "minimum": 0
+      },
+      "excess_c": {
+        "type": "number",
+        "minimum": 0
+      },
+      "weak": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "hot": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "id": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "chemistry": {
+        "type": "string"
+      },
+      "status": {
+        "const": "experimental"
+      },
+      "mode": {
+        "enum": [
+          "AC",
+          "DC",
+          "Rest"
+        ]
+      }
+    },
+    "required": [
+      "nominal_ah",
+      "actual_ah",
+      "soh",
+      "start_soc",
+      "current",
+      "pause_at",
+      "pause_s",
+      "resistance_ohm",
+      "loss_mv",
+      "excess_c",
+      "weak",
+      "hot",
+      "id",
+      "source",
+      "chemistry",
+      "status",
+      "mode"
+    ],
+    "additionalProperties": false
+  }
+}
