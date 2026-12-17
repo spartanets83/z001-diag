@@ -115,7 +115,7 @@
 | Требование | Реализация | Проверка | Статус этапа |
 |---|---|---|---|
 | REL-01 · З2-1 | Storage, upsert readings | StageOneTests | Сохранение порядка |
-| DATA-04 · З2-2 | data/dtc, App/FaultView, Cli | DictionaryTests | Оригинал для непроверенных строк. Доля смысловых ошибок требует выборочной приёмки |
+| DATA-04 · З2-2, З3-3 | data/dtc, App/FaultView, Cli | DictionaryTests | Оригинал для непроверенных строк. Доля смысловых ошибок требует выборочной приёмки |
 | CONN-04 · З2-3 | Protocols/DiagnosticChannel | PeriodicTests, StageOneTests | Замер в RELEASE_NOTES |
 | DTC-01 · З2-4 | Core, опрос 19 | DtcTests | 31 для необязательных списков |
 | DTC-06 · З2-4 | Core/Faults | CheckTests | Полнота по блокам |

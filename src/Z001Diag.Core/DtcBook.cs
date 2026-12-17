@@ -5,6 +5,7 @@ namespace Z001Diag.Core;
 public record Description(string? Text,string? Failure,string Source,string Confidence,bool Machine)
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    [System.Text.Json.Serialization.JsonPropertyOrder(-1)]
     public string? Original { get; init; }
 }
 public record DomainSummary(string Domain,string[] Responded,string[] Silent,string[] Lost);

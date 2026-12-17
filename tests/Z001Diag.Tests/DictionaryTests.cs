@@ -48,5 +48,9 @@ public class DictionaryTests
         Assert.Equal((string)pending["en"]!, book.Describe(code,true).Original);
         Assert.Null(book.Describe(code,false).Original);
         Assert.Null(book.Describe("0AA600",true).Original);
+        Assert.Contains("упор",data.Get("generic","P05B0")["ru"]!.ToString());
+        Assert.Contains("фиксатора",data.Get("generic","P2888")["ru"]!.ToString());
+        Assert.Equal("Капот открыт",data.Get("generic","P25A3")["ru"]!.ToString());
+        Assert.StartsWith("{\"Original\"",System.Text.Json.JsonSerializer.Serialize(book.Describe(code,true)),StringComparison.Ordinal);
     }
 }

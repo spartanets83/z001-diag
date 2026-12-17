@@ -14337,11 +14337,11 @@
 - id: "P034C"
   code: "P034C"
   en: "Ion Sense System Performance"
-  ru: "Ионный, контроль, система — нарушение работы"
+  ru: "Нарушение работы системы контроля ионного тока"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P0350"
   code: "P0350"
   en: "Ignition Coil Primary/Secondary Circuit/Open"
@@ -19033,243 +19033,243 @@
 - id: "P059A"
   code: "P059A"
   en: "Active Grille Air Shutter A Position Sensor Circuit"
-  ru: "Активные жалюзи решётки радиатора A, датчик положения — цепь"
+  ru: "Неисправность цепи датчика положения активных жалюзи A решётки радиатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P059B"
   code: "P059B"
   en: "Active Grille Air Shutter A Position Sensor Circuit Range/Performance"
-  ru: "Активные жалюзи решётки радиатора A, датчик положения, цепь — выход за диапазон или нарушение работы"
+  ru: "Сигнал вне диапазона или нарушение работы цепи датчика положения активных жалюзи A решётки радиатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P059C"
   code: "P059C"
   en: "Active Grille Air Shutter A Position Sensor Circuit High"
-  ru: "Активные жалюзи решётки радиатора A, датчик положения, цепь — высокий уровень"
+  ru: "Высокий уровень сигнала в цепи датчика положения активных жалюзи A решётки радиатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P059D"
   code: "P059D"
   en: "Active Grille Air Shutter A Position Sensor Circuit Low"
-  ru: "Активные жалюзи решётки радиатора A, датчик положения, цепь — низкий уровень"
+  ru: "Низкий уровень сигнала в цепи датчика положения активных жалюзи A решётки радиатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P059E"
   code: "P059E"
   en: "Active Grille Air Shutter A Position Sensor Circuit Intermittent"
-  ru: "Активные жалюзи решётки радиатора A, датчик положения, цепь — прерывистый сигнал"
+  ru: "Прерывистый сигнал в цепи датчика положения активных жалюзи A решётки радиатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P059F"
   code: "P059F"
   en: "Active Grille Air Shutter A Performance/Stuck Off"
-  ru: "Активные жалюзи решётки радиатора A, нарушение работы или заклинивание в положении «выключено»"
+  ru: "Нарушение работы активных жалюзи A решётки радиатора или заедание в выключенном положении"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05A0"
   code: "P05A0"
   en: "Active Grille Air Shutter A Stuck On"
-  ru: "Активные жалюзи решётки радиатора A — зависание во включённом состоянии"
+  ru: "Активные жалюзи A решётки радиатора застряли во включённом положении"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05A1"
   code: "P05A1"
   en: "Active Grille Air Shutter A Position Sensor Minimum/Maximum Stop Performance"
-  ru: "Активные жалюзи решётки радиатора A, датчик положения, минимум или максимум, остановка — нарушение работы"
+  ru: "Датчик положения активных жалюзи A решётки радиатора неверно определяет нижний или верхний упор"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05A2"
   code: "P05A2"
   en: "Active Grille Air Shutter A Control Circuit/Open"
-  ru: "Активные жалюзи решётки радиатора A, управление — обрыв цепи"
+  ru: "Обрыв цепи управления активными жалюзи A решётки радиатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05A3"
   code: "P05A3"
   en: "Active Grille Air Shutter A Control Circuit Range/Performance"
-  ru: "Активные жалюзи решётки радиатора A, цепь управления — выход за диапазон или нарушение работы"
+  ru: "Сигнал вне диапазона или нарушение работы цепи управления активными жалюзи A решётки радиатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05A4"
   code: "P05A4"
   en: "Active Grille Air Shutter A Control Circuit High"
-  ru: "Активные жалюзи решётки радиатора A, цепь управления — высокий уровень"
+  ru: "Высокий уровень сигнала в цепи управления активными жалюзи A решётки радиатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05A5"
   code: "P05A5"
   en: "Active Grille Air Shutter A Control Circuit Low"
-  ru: "Активные жалюзи решётки радиатора A, цепь управления — низкий уровень"
+  ru: "Низкий уровень сигнала в цепи управления активными жалюзи A решётки радиатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05A6"
   code: "P05A6"
   en: "Active Grille Air Shutter A Supply Voltage Circuit/Open"
-  ru: "Активные жалюзи решётки радиатора A, напряжение питания — обрыв цепи"
+  ru: "Обрыв цепи питания активных жалюзи A решётки радиатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05A7"
   code: "P05A7"
   en: "Active Grille Air Shutter A Supply Voltage Circuit Low"
-  ru: "Активные жалюзи решётки радиатора A, напряжение питания, цепь — низкий уровень"
+  ru: "Низкий уровень сигнала в цепи питания активных жалюзи A решётки радиатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05A8"
   code: "P05A8"
   en: "Active Grille Air Shutter A Supply Voltage Circuit High"
-  ru: "Активные жалюзи решётки радиатора A, напряжение питания, цепь — высокий уровень"
+  ru: "Высокий уровень сигнала в цепи питания активных жалюзи A решётки радиатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05A9"
   code: "P05A9"
   en: "Active Grille Air Shutter B Position Sensor Circuit"
-  ru: "Активные жалюзи решётки радиатора B, датчик положения — цепь"
+  ru: "Неисправность цепи датчика положения активных жалюзи B решётки радиатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05AA"
   code: "P05AA"
   en: "Active Grille Air Shutter B Position Sensor Circuit Range/Performance"
-  ru: "Активные жалюзи решётки радиатора B, датчик положения, цепь — выход за диапазон или нарушение работы"
+  ru: "Сигнал вне диапазона или нарушение работы цепи датчика положения активных жалюзи B решётки радиатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05AB"
   code: "P05AB"
   en: "Active Grille Air Shutter B Position Sensor Circuit High"
-  ru: "Активные жалюзи решётки радиатора B, датчик положения, цепь — высокий уровень"
+  ru: "Высокий уровень сигнала в цепи датчика положения активных жалюзи B решётки радиатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05AC"
   code: "P05AC"
   en: "Active Grille Air Shutter B Position Sensor Circuit Low"
-  ru: "Активные жалюзи решётки радиатора B, датчик положения, цепь — низкий уровень"
+  ru: "Низкий уровень сигнала в цепи датчика положения активных жалюзи B решётки радиатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05AD"
   code: "P05AD"
   en: "Active Grille Air Shutter B Position Sensor Circuit Intermittent"
-  ru: "Активные жалюзи решётки радиатора B, датчик положения, цепь — прерывистый сигнал"
+  ru: "Прерывистый сигнал в цепи датчика положения активных жалюзи B решётки радиатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05AE"
   code: "P05AE"
   en: "Active Grille Air Shutter B Performance/Stuck Off"
-  ru: "Активные жалюзи решётки радиатора B, нарушение работы или заклинивание в положении «выключено»"
+  ru: "Нарушение работы активных жалюзи B решётки радиатора или заедание в выключенном положении"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05AF"
   code: "P05AF"
   en: "Active Grille Air Shutter B Stuck On"
-  ru: "Активные жалюзи решётки радиатора B — зависание во включённом состоянии"
+  ru: "Активные жалюзи B решётки радиатора застряли во включённом положении"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05B0"
   code: "P05B0"
   en: "Active Grille Air Shutter B Position Sensor Minimum/Maximum Stop Performance"
-  ru: "Активные жалюзи решётки радиатора B, датчик положения, минимум или максимум, остановка — нарушение работы"
+  ru: "Датчик положения активных жалюзи B решётки радиатора неверно определяет нижний или верхний упор"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05B1"
   code: "P05B1"
   en: "Active Grille Air Shutter B Control Circuit/Open"
-  ru: "Активные жалюзи решётки радиатора B, управление — обрыв цепи"
+  ru: "Обрыв цепи управления активными жалюзи B решётки радиатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05B2"
   code: "P05B2"
   en: "Active Grille Air Shutter B Control Circuit Range/Performance"
-  ru: "Активные жалюзи решётки радиатора B, цепь управления — выход за диапазон или нарушение работы"
+  ru: "Сигнал вне диапазона или нарушение работы цепи управления активными жалюзи B решётки радиатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05B3"
   code: "P05B3"
   en: "Active Grille Air Shutter B Control Circuit High"
-  ru: "Активные жалюзи решётки радиатора B, цепь управления — высокий уровень"
+  ru: "Высокий уровень сигнала в цепи управления активными жалюзи B решётки радиатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05B4"
   code: "P05B4"
   en: "Active Grille Air Shutter B Control Circuit Low"
-  ru: "Активные жалюзи решётки радиатора B, цепь управления — низкий уровень"
+  ru: "Низкий уровень сигнала в цепи управления активными жалюзи B решётки радиатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05B5"
   code: "P05B5"
   en: "Active Grille Air Shutter B Supply Voltage Circuit/Open"
-  ru: "Активные жалюзи решётки радиатора B, напряжение питания — обрыв цепи"
+  ru: "Обрыв цепи питания активных жалюзи B решётки радиатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05B6"
   code: "P05B6"
   en: "Active Grille Air Shutter B Supply Voltage Circuit Low"
-  ru: "Активные жалюзи решётки радиатора B, напряжение питания, цепь — низкий уровень"
+  ru: "Низкий уровень сигнала в цепи питания активных жалюзи B решётки радиатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05B7"
   code: "P05B7"
   en: "Active Grille Air Shutter B Supply Voltage Circuit High"
-  ru: "Активные жалюзи решётки радиатора B, напряжение питания, цепь — высокий уровень"
+  ru: "Высокий уровень сигнала в цепи питания активных жалюзи B решётки радиатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05B8"
   code: "P05B8"
   en: "Restraint Deployment Signal Circuit/Open"
@@ -19337,19 +19337,19 @@
 - id: "P05C0"
   code: "P05C0"
   en: "Active Grille Air Shutter Module A Over Temperature"
-  ru: "Модуль активных жалюзи решётки A — перегрев"
+  ru: "Перегрев модуля A активных жалюзи решётки радиатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05C1"
   code: "P05C1"
   en: "Active Grille Air Shutter Module B Over Temperature"
-  ru: "Модуль активных жалюзи решётки B — перегрев"
+  ru: "Перегрев модуля B активных жалюзи решётки радиатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05C2"
   code: "P05C2"
   en: "Engine Coolant Pressure Sensor Circuit"
@@ -19617,43 +19617,43 @@
 - id: "P05E3"
   code: "P05E3"
   en: "Park Brake Sensor/Switch Circuit"
-  ru: "Стояночный тормоз, датчик или выключатель — цепь"
+  ru: "Неисправность цепи датчика или выключателя стояночного тормоза"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05E4"
   code: "P05E4"
   en: "Park Brake Sensor/Switch Circuit Low"
-  ru: "Стояночный тормоз, датчик или выключатель, цепь — низкий уровень"
+  ru: "Низкий уровень сигнала в цепи датчика или выключателя стояночного тормоза"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05E5"
   code: "P05E5"
   en: "Park Brake Sensor/Switch Circuit High"
-  ru: "Стояночный тормоз, датчик или выключатель, цепь — высокий уровень"
+  ru: "Высокий уровень сигнала в цепи датчика или выключателя стояночного тормоза"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05E6"
   code: "P05E6"
   en: "Park Brake Sensor/Switch Circuit Range/Performance"
-  ru: "Стояночный тормоз, датчик или выключатель, цепь — выход за диапазон или нарушение работы"
+  ru: "Сигнал вне диапазона или нарушение работы цепи датчика или выключателя стояночного тормоза"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05E7"
   code: "P05E7"
   en: "Park Brake Sensor/Switch Circuit Intermittent/Erratic"
-  ru: "Стояночный тормоз, датчик или выключатель, цепь — прерывистый или нестабильный сигнал"
+  ru: "Прерывистый или нестабильный сигнал в цепи датчика или выключателя стояночного тормоза"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05E8"
   code: "P05E8"
   en: "Engine Oil Bypass Valve Control Circuit/Open"
@@ -19833,11 +19833,11 @@
 - id: "P05FE"
   code: "P05FE"
   en: "Active Grille Air Shutter C Performance/Stuck Off"
-  ru: "Активные жалюзи решётки радиатора C, нарушение работы или заклинивание в положении «выключено»"
+  ru: "Нарушение работы активных жалюзи C решётки радиатора или заедание в выключенном положении"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P05FF"
   code: "P05FF"
   en: "Brake Pressure Sensor/Brake Pedal Position Sensor Correlation"
@@ -22337,11 +22337,11 @@
 - id: "P0737"
   code: "P0737"
   en: "TCM Engine Speed Output Circuit"
-  ru: "TCM, двигатель, скорость, выход — цепь"
+  ru: "Неисправность выходной цепи сигнала частоты вращения двигателя в блоке управления трансмиссией"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P0738"
   code: "P0738"
   en: "TCM Engine Speed Output Circuit Low"
@@ -23321,27 +23321,27 @@
 - id: "P07B2"
   code: "P07B2"
   en: "Transmission Park Position Sensor/Switch A Circuit/Open"
-  ru: "Трансмиссия, парковка, датчик или выключатель положения A — обрыв цепи"
+  ru: "Обрыв цепи датчика или выключателя A положения P трансмиссии"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P07B3"
   code: "P07B3"
   en: "Transmission Park Position Sensor/Switch A Circuit Low"
-  ru: "Трансмиссия, парковка, датчик или выключатель положения A, цепь — низкий уровень"
+  ru: "Низкий уровень сигнала в цепи датчика или выключателя A положения P трансмиссии"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P07B4"
   code: "P07B4"
   en: "Transmission Park Position Sensor/Switch A Circuit High"
-  ru: "Трансмиссия, парковка, датчик или выключатель положения A, цепь — высокий уровень"
+  ru: "Высокий уровень сигнала в цепи датчика или выключателя A положения P трансмиссии"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P07B5"
   code: "P07B5"
   en: "Transmission Park Position Sensor/Switch A Circuit Performance/Low"
@@ -23361,35 +23361,35 @@
 - id: "P07B7"
   code: "P07B7"
   en: "Transmission Park Position Sensor/Switch A Circuit Intermittent/Erratic"
-  ru: "Трансмиссия, парковка, датчик или выключатель положения A, цепь — прерывистый или нестабильный сигнал"
+  ru: "Прерывистый или нестабильный сигнал в цепи датчика или выключателя A положения P трансмиссии"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P07B8"
   code: "P07B8"
   en: "Transmission Park Position Sensor/Switch B Circuit/Open"
-  ru: "Трансмиссия, парковка, датчик или выключатель положения B — обрыв цепи"
+  ru: "Обрыв цепи датчика или выключателя B положения P трансмиссии"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P07B9"
   code: "P07B9"
   en: "Transmission Park Position Sensor/Switch B Circuit Low"
-  ru: "Трансмиссия, парковка, датчик или выключатель положения B, цепь — низкий уровень"
+  ru: "Низкий уровень сигнала в цепи датчика или выключателя B положения P трансмиссии"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P07BA"
   code: "P07BA"
   en: "Transmission Park Position Sensor/Switch B Circuit High"
-  ru: "Трансмиссия, парковка, датчик или выключатель положения B, цепь — высокий уровень"
+  ru: "Высокий уровень сигнала в цепи датчика или выключателя B положения P трансмиссии"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P07BB"
   code: "P07BB"
   en: "Transmission Park Position Sensor/Switch B Circuit Performance/Low"
@@ -23409,19 +23409,19 @@
 - id: "P07BD"
   code: "P07BD"
   en: "Transmission Park Position Sensor/Switch B Circuit Intermittent/Erratic"
-  ru: "Трансмиссия, парковка, датчик или выключатель положения B, цепь — прерывистый или нестабильный сигнал"
+  ru: "Прерывистый или нестабильный сигнал в цепи датчика или выключателя B положения P трансмиссии"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P07BE"
   code: "P07BE"
   en: "Transmission Park Position Sensor/Switch A/B Correlation"
-  ru: "Трансмиссия, парковка, датчик или выключатель положения A/B — рассогласование"
+  ru: "Расхождение сигналов датчиков или выключателей A и B положения P трансмиссии"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P07BF"
   code: "P07BF"
   en: "Input/Turbine Shaft Speed Sensor A Circuit Low"
@@ -24153,11 +24153,11 @@
 - id: "P081C"
   code: "P081C"
   en: "Park Input Circuit"
-  ru: "Парковка, вход — цепь"
+  ru: "Неисправность входной цепи сигнала положения P"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P081D"
   code: "P081D"
   en: "Neutral Input Circuit"
@@ -24561,35 +24561,35 @@
 - id: "P084F"
   code: "P084F"
   en: "Park/Neutral Switch Output Circuit"
-  ru: "Парковка или нейтраль, выключатель, выход — цепь"
+  ru: "Неисправность выходной цепи выключателя P/N"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P0850"
   code: "P0850"
   en: "Park/Neutral Switch Input Circuit"
-  ru: "Парковка или нейтраль, выключатель, вход — цепь"
+  ru: "Неисправность цепи входного сигнала выключателя P/N"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P0851"
   code: "P0851"
   en: "Park/Neutral Switch Input Circuit Low"
-  ru: "Парковка или нейтраль, выключатель, вход, цепь — низкий уровень"
+  ru: "Низкий уровень сигнала в цепи входного сигнала выключателя P/N"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P0852"
   code: "P0852"
   en: "Park/Neutral Switch Input Circuit High"
-  ru: "Парковка или нейтраль, выключатель, вход, цепь — высокий уровень"
+  ru: "Высокий уровень сигнала в цепи входного сигнала выключателя P/N"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P0853"
   code: "P0853"
   en: "Drive Switch Input Circuit"
@@ -40425,11 +40425,11 @@
 - id: "P218F"
   code: "P218F"
   en: "Reductant No Flow Detected"
-  ru: "Восстановитель, нет, поток, обнаружено"
+  ru: "Не обнаружен поток восстановителя"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2190"
   code: "P2190"
   en: "System Too Rich at Idle (Bank 2)"
@@ -48777,11 +48777,11 @@
 - id: "P25A3"
   code: "P25A3"
   en: "Engine Hood Open"
-  ru: "Капот — обрыв"
+  ru: "Капот открыт"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P25A4"
   code: "P25A4"
   en: "Fuel Mode Select Switch Circuit"
@@ -49017,11 +49017,11 @@
 - id: "P25C1"
   code: "P25C1"
   en: "Alternative Fuel Disable Signal Circuit"
-  ru: "Альтернативное топливо, отключение, сигнал — цепь"
+  ru: "Неисправность цепи сигнала отключения подачи альтернативного топлива"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P25C2"
   code: "P25C2"
   en: "Alternative Fuel Disable Signal Circuit High"
@@ -49521,35 +49521,35 @@
 - id: "P2600"
   code: "P2600"
   en: "Coolant Pump A Control Circuit/Open"
-  ru: "Насос охлаждающей жидкости A, управление — обрыв цепи"
+  ru: "Обрыв цепи управления насосом A охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2601"
   code: "P2601"
   en: "Coolant Pump A Control Circuit Performance/Stuck Off"
-  ru: "Насос охлаждающей жидкости A, цепь управления, нарушение работы или заклинивание в положении «выключено»"
+  ru: "Сбой управления или постоянное отключение в цепи управления насосом A охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2602"
   code: "P2602"
   en: "Coolant Pump A Control Circuit Low"
-  ru: "Насос охлаждающей жидкости A, цепь управления — низкий уровень"
+  ru: "Низкий уровень сигнала в цепи управления насосом A охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2603"
   code: "P2603"
   en: "Coolant Pump A Control Circuit High"
-  ru: "Насос охлаждающей жидкости A, цепь управления — высокий уровень"
+  ru: "Высокий уровень сигнала в цепи управления насосом A охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2604"
   code: "P2604"
   en: "Intake Air Heater A Circuit Range/Performance"
@@ -49729,51 +49729,51 @@
 - id: "P261A"
   code: "P261A"
   en: "Coolant Pump B Control Circuit/Open"
-  ru: "Насос охлаждающей жидкости B, управление — обрыв цепи"
+  ru: "Обрыв цепи управления насосом B охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P261B"
   code: "P261B"
   en: "Coolant Pump B Control Circuit Performance/Stuck Off"
-  ru: "Насос охлаждающей жидкости B, цепь управления, нарушение работы или заклинивание в положении «выключено»"
+  ru: "Сбой управления или постоянное отключение в цепи управления насосом B охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P261C"
   code: "P261C"
   en: "Coolant Pump B Control Circuit Low"
-  ru: "Насос охлаждающей жидкости B, цепь управления — низкий уровень"
+  ru: "Низкий уровень сигнала в цепи управления насосом B охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P261D"
   code: "P261D"
   en: "Coolant Pump B Control Circuit High"
-  ru: "Насос охлаждающей жидкости B, цепь управления — высокий уровень"
+  ru: "Высокий уровень сигнала в цепи управления насосом B охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P261E"
   code: "P261E"
   en: "Coolant Pump B Control Circuit Stuck On"
-  ru: "Насос охлаждающей жидкости B, цепь управления — зависание во включённом состоянии"
+  ru: "Постоянная активация цепи управления насосом B охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P261F"
   code: "P261F"
   en: "Coolant Pump A Control Circuit Stuck On"
-  ru: "Насос охлаждающей жидкости A, цепь управления — зависание во включённом состоянии"
+  ru: "Постоянная активация цепи управления насосом A охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2620"
   code: "P2620"
   en: "Throttle Position Output Circuit/Open"
@@ -50457,27 +50457,27 @@
 - id: "P2675"
   code: "P2675"
   en: "Air Cleaner Inlet Control Circuit/Open"
-  ru: "Воздух, очиститель, вход, управление — обрыв цепи"
+  ru: "Обрыв цепи управления впуском воздушного фильтра"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2676"
   code: "P2676"
   en: "Air Cleaner Inlet Control Circuit Low"
-  ru: "Воздух, очиститель, вход, цепь управления — низкий уровень"
+  ru: "Низкий уровень сигнала в цепи управления впуском воздушного фильтра"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2677"
   code: "P2677"
   en: "Air Cleaner Inlet Control Circuit High"
-  ru: "Воздух, очиститель, вход, цепь управления — высокий уровень"
+  ru: "Высокий уровень сигнала в цепи управления впуском воздушного фильтра"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2678"
   code: "P2678"
   en: "Coolant Degassing Valve Control Circuit/Open"
@@ -51473,59 +51473,59 @@
 - id: "P26F4"
   code: "P26F4"
   en: "Coolant Pump C Control Circuit/Open"
-  ru: "Насос охлаждающей жидкости C, управление — обрыв цепи"
+  ru: "Обрыв цепи управления насосом C охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P26F5"
   code: "P26F5"
   en: "Coolant Pump C Control Circuit Low"
-  ru: "Насос охлаждающей жидкости C, цепь управления — низкий уровень"
+  ru: "Низкий уровень сигнала в цепи управления насосом C охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P26F6"
   code: "P26F6"
   en: "Coolant Pump C Control Circuit High"
-  ru: "Насос охлаждающей жидкости C, цепь управления — высокий уровень"
+  ru: "Высокий уровень сигнала в цепи управления насосом C охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P26F7"
   code: "P26F7"
   en: "Coolant Pump C Supply Voltage Circuit"
-  ru: "Насос охлаждающей жидкости C, напряжение питания — цепь"
+  ru: "Неисправность цепи питания насоса C охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P26F8"
   code: "P26F8"
   en: "Coolant Pump C Stuck/Stalled"
-  ru: "Насос охлаждающей жидкости C, заклинивание или остановка"
+  ru: "Заклинивание или остановка насоса C охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P26F9"
   code: "P26F9"
   en: "Coolant Pump C Control Module Overtemperature"
-  ru: "Насос охлаждающей жидкости C, блок управления, перегрев"
+  ru: "Перегрев блока управления насоса C охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P26FA"
   code: "P26FA"
   en: "Coolant Pump C Overspeed/Air in System"
-  ru: "Насос охлаждающей жидкости C, превышение оборотов или воздух в системе, система"
+  ru: "Слишком высокая частота вращения насоса C охлаждающей жидкости или воздух в системе"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P26FB"
   code: "P26FB"
   en: "EGR Cooler Bypass Control Stuck Closed (Bank 1)"
@@ -51777,35 +51777,35 @@
 - id: "P271A"
   code: "P271A"
   en: "Park Pawl Position Sensor A Circuit Low"
-  ru: "Парковка, фиксатор, датчик положения A, цепь — низкий уровень"
+  ru: "Низкий уровень сигнала в цепи датчика A положения парковочного фиксатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P271B"
   code: "P271B"
   en: "Park Pawl Position Sensor A Circuit High"
-  ru: "Парковка, фиксатор, датчик положения A, цепь — высокий уровень"
+  ru: "Высокий уровень сигнала в цепи датчика A положения парковочного фиксатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P271C"
   code: "P271C"
   en: "Park Pawl Position Sensor B Circuit Low"
-  ru: "Парковка, фиксатор, датчик положения B, цепь — низкий уровень"
+  ru: "Низкий уровень сигнала в цепи датчика B положения парковочного фиксатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P271D"
   code: "P271D"
   en: "Park Pawl Position Sensor B Circuit High"
-  ru: "Парковка, фиксатор, датчик положения B, цепь — высокий уровень"
+  ru: "Высокий уровень сигнала в цепи датчика B положения парковочного фиксатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P271E"
   code: "P271E"
   en: "Transmission Performance"
@@ -51921,11 +51921,11 @@
 - id: "P272C"
   code: "P272C"
   en: "Park Pawl Motor Control Circuit"
-  ru: "Парковка, фиксатор, электродвигатель, управление — цепь"
+  ru: "Неисправность цепи управления электродвигателем парковочного фиксатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P272D"
   code: "P272D"
   en: "Park Pawl Motor Control Circuit Current Too High"
@@ -54553,43 +54553,43 @@
 - id: "P2887"
   code: "P2887"
   en: "Park Lock/Pawl Actuator Circuit"
-  ru: "Парковка, блокировка или фиксатор, привод — цепь"
+  ru: "Неисправность цепи привода парковочного фиксатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2888"
   code: "P2888"
   en: "Park Lock/Pawl Actuator Circuit/Open"
-  ru: "Парковка, блокировка или фиксатор, привод — обрыв цепи"
+  ru: "Обрыв цепи привода парковочного фиксатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2889"
   code: "P2889"
   en: "Park Lock/Pawl Actuator Circuit Low"
-  ru: "Парковка, блокировка или фиксатор, привод, цепь — низкий уровень"
+  ru: "Низкий уровень сигнала в цепи привода парковочного фиксатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P288A"
   code: "P288A"
   en: "Park Lock/Pawl Actuator Circuit High"
-  ru: "Парковка, блокировка или фиксатор, привод, цепь — высокий уровень"
+  ru: "Высокий уровень сигнала в цепи привода парковочного фиксатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P288B"
   code: "P288B"
   en: "Park Lock/Pawl Actuator Circuit Performance"
-  ru: "Парковка, блокировка или фиксатор, привод, цепь — нарушение работы"
+  ru: "Нарушение работы цепи привода парковочного фиксатора"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P288C"
   code: "P288C"
   en: "Engine Disconnect Clutch Actuator Control Circuit Driver Current/Temperature Too High"
@@ -58313,91 +58313,91 @@
 - id: "P2B62"
   code: "P2B62"
   en: "Coolant Pump B Supply Voltage Circuit"
-  ru: "Насос охлаждающей жидкости B, напряжение питания — цепь"
+  ru: "Неисправность цепи питания насоса B охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2B63"
   code: "P2B63"
   en: "Coolant Pump B Stuck/Stalled"
-  ru: "Насос охлаждающей жидкости B, заклинивание или остановка"
+  ru: "Заклинивание или остановка насоса B охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2B64"
   code: "P2B64"
   en: "Coolant Pump B Control Module Overtemperature"
-  ru: "Насос охлаждающей жидкости B, блок управления, перегрев"
+  ru: "Перегрев блока управления насоса B охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2B65"
   code: "P2B65"
   en: "Coolant Pump B Overspeed/Air in System"
-  ru: "Насос охлаждающей жидкости B, превышение оборотов или воздух в системе, система"
+  ru: "Слишком высокая частота вращения насоса B охлаждающей жидкости или воздух в системе"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2B66"
   code: "P2B66"
   en: "Coolant Pump D Control Circuit/Open"
-  ru: "Насос охлаждающей жидкости D, управление — обрыв цепи"
+  ru: "Обрыв цепи управления насосом D охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2B67"
   code: "P2B67"
   en: "Coolant Pump D Control Circuit Low"
-  ru: "Насос охлаждающей жидкости D, цепь управления — низкий уровень"
+  ru: "Низкий уровень сигнала в цепи управления насосом D охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2B68"
   code: "P2B68"
   en: "Coolant Pump D Control Circuit High"
-  ru: "Насос охлаждающей жидкости D, цепь управления — высокий уровень"
+  ru: "Высокий уровень сигнала в цепи управления насосом D охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2B69"
   code: "P2B69"
   en: "Coolant Pump D Supply Voltage Circuit"
-  ru: "Насос охлаждающей жидкости D, напряжение питания — цепь"
+  ru: "Неисправность цепи питания насоса D охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2B6A"
   code: "P2B6A"
   en: "Coolant Pump D Stuck/Stalled"
-  ru: "Насос охлаждающей жидкости D, заклинивание или остановка"
+  ru: "Заклинивание или остановка насоса D охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2B6B"
   code: "P2B6B"
   en: "Coolant Pump D Control Module Overtemperature"
-  ru: "Насос охлаждающей жидкости D, блок управления, перегрев"
+  ru: "Перегрев блока управления насоса D охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2B6C"
   code: "P2B6C"
   en: "Coolant Pump D Overspeed/Air in System"
-  ru: "Насос охлаждающей жидкости D, превышение оборотов или воздух в системе, система"
+  ru: "Слишком высокая частота вращения насоса D охлаждающей жидкости или воздух в системе"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2B6D"
   code: "P2B6D"
   en: "Engine Coolant Flow Control Valve Position Sensor Circuit Intermittent/Erratic"
@@ -58601,19 +58601,19 @@
 - id: "P2B86"
   code: "P2B86"
   en: "Coolant Pump A Overspeed/Air in System"
-  ru: "Насос охлаждающей жидкости A, превышение оборотов или воздух в системе, система"
+  ru: "Слишком высокая частота вращения насоса A охлаждающей жидкости или воздух в системе"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2B87"
   code: "P2B87"
   en: "Coolant Pump A Underspeed"
-  ru: "Насос охлаждающей жидкости A, низкая частота вращения"
+  ru: "Слишком низкая частота вращения насоса A охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2B88"
   code: "P2B88"
   en: "Intake Air O2 Sensor Circuit Bank 1"
@@ -58777,51 +58777,51 @@
 - id: "P2B9C"
   code: "P2B9C"
   en: "Coolant Pump A Stuck/Stalled"
-  ru: "Насос охлаждающей жидкости A, заклинивание или остановка"
+  ru: "Заклинивание или остановка насоса A охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2B9D"
   code: "P2B9D"
   en: "Coolant Pump A Supply Voltage Circuit"
-  ru: "Насос охлаждающей жидкости A, напряжение питания — цепь"
+  ru: "Неисправность цепи питания насоса A охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2B9E"
   code: "P2B9E"
   en: "Coolant Pump A Control Module Overtemperature"
-  ru: "Насос охлаждающей жидкости A, блок управления, перегрев"
+  ru: "Перегрев блока управления насоса A охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2B9F"
   code: "P2B9F"
   en: "Coolant Pump B Underspeed"
-  ru: "Насос охлаждающей жидкости B, низкая частота вращения"
+  ru: "Слишком низкая частота вращения насоса B охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2BA0"
   code: "P2BA0"
   en: "Coolant Pump C Underspeed"
-  ru: "Насос охлаждающей жидкости C, низкая частота вращения"
+  ru: "Слишком низкая частота вращения насоса C охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2BA1"
   code: "P2BA1"
   en: "Coolant Pump D Underspeed"
-  ru: "Насос охлаждающей жидкости D, низкая частота вращения"
+  ru: "Слишком низкая частота вращения насоса D охлаждающей жидкости"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2BA2"
   code: "P2BA2"
   en: "Engine Coolant Pump Stuck/Stalled"
@@ -59225,35 +59225,35 @@
 - id: "P2BD4"
   code: "P2BD4"
   en: "Motor Electronics Coolant Pump C Control Circuit/Open"
-  ru: "Управление насосом охлаждения электроники двигателя C — обрыв цепи"
+  ru: "Обрыв цепи управления насосом C охлаждения электроники электродвигателя"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2BD5"
   code: "P2BD5"
   en: "Motor Electronics Coolant Pump C Control Circuit Low"
-  ru: "Цепь управления насосом охлаждения электроники двигателя C — низкий уровень"
+  ru: "Низкий уровень сигнала в цепи управления насосом C охлаждения электроники электродвигателя"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2BD6"
   code: "P2BD6"
   en: "Motor Electronics Coolant Pump C Control Circuit High"
-  ru: "Цепь управления насосом охлаждения электроники двигателя C — высокий уровень"
+  ru: "Высокий уровень сигнала в цепи управления насосом C охлаждения электроники электродвигателя"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2BD7"
   code: "P2BD7"
   en: "Motor Electronics Coolant Pump C Control Performance"
-  ru: "Управление насосом охлаждения электроники двигателя C — нарушение работы"
+  ru: "Нарушение управления насосом C охлаждения электроники электродвигателя"
   source: "obdex"
   status: "provisional"
   machine_translated: true
-  manual_review: false
+  manual_review: true
 - id: "P2BD8"
   code: "P2BD8"
   en: "Motor Electronics Coolant Temperature Sensor B Circuit"
