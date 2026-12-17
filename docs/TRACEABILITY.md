@@ -151,3 +151,5 @@
 | BAT-01 | Core/Battery, battery/fields | BatteryTests.E17LengthAndMissingFormula | Снимок, экспериментально |
 | BAT-07 | Core/Battery | BatteryTests | Источники 12 В |
 | SIM-03 | Simulator/Charging, battery/charging | BatteryTests.E20Physics | AC, DC и покой |
+| BAT-02 | Core/Assessment, App/BatteryView | BatteryTests.E17RobustGroups | Медиана и MAD, пороги из данных |
+| BAT-03 | Core/Assessment, App/BatteryView | BatteryTests.E17RobustGroups | Медиана и MAD, пороги из данных |

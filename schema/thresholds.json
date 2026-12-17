@@ -43,9 +43,101 @@
             "type": "number",
             "minimum": 0,
             "maximum": 999999
+          },
+          "rest_a": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "LFP": {
+            "type": "object",
+            "required": [],
+            "properties": {
+              "soc_min": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "soc_max": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "normal_max": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "attention_max": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            }
+          },
+          "NCM": {
+            "type": "object",
+            "required": [],
+            "properties": {
+              "soc_min": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "soc_max": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "normal_max": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "attention_max": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            }
           }
         }
       }
-    }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "id": {
+              "const": "rest_conditions"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "definition": {
+              "required": [
+                "rest_a",
+                "NCM",
+                "LFP"
+              ],
+              "properties": {
+                "NCM": {
+                  "required": [
+                    "soc_min",
+                    "soc_max"
+                  ]
+                },
+                "LFP": {
+                  "required": [
+                    "soc_min",
+                    "soc_max"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
   }
 }

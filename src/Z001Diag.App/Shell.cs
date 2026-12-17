@@ -184,6 +184,7 @@ public sealed partial class Shell : Window
         if (Page==2) return ModuleView();
         if (Page==3) return FaultView();
         if (Page==4) return LiveView();
+        if (Page is 5 or 6) return PackView(Page==6);
         if (Page==8) return ResearchView();
         if (Page==9) return Sessions();
         if (Page==10) return Frames();
@@ -238,7 +239,9 @@ public sealed partial class Shell : Window
             main.Children.Add(Box(selection));
             string[] names=vm.Data.Rows("models").Select(m=>(string)m["id"]!).ToArray();
             main.Children.Add(Box(Column(Label(T("demo"),16,Accent,true),Label(T("demoHelp"),15,Sub),
-                Row(Select(names.Select(ProfileName).ToArray(),Array.IndexOf(names,vm.Model),i=>vm.Model=names[i]),Command("connectDemo",vm.ConnectCommand,true,true)))));
+                Row(Select(names.Select(ProfileName).ToArray(),Array.IndexOf(names,vm.Model),i=>vm.Model=names[i]),
+                    Select([T("parked"),"AC","DC"],Array.IndexOf(new[]{"rest","ac","dc"},vm.Simulation),i=>vm.Simulation=new[]{"rest","ac","dc"}[i],140),
+                    Command("connectDemo",vm.ConnectCommand,true,true)))));
         }
         else if (vm.Link is {Connected:true} link)
         {

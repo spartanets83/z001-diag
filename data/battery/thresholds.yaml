@@ -79,3 +79,14 @@
     cell_delta_mv: 19
     source: "news.qq.com, 21.06.2024"
   status: "experimental"
+- id: "rest_conditions"
+  source: "project"
+  status: "experimental"
+  definition:
+    rest_a: 5
+    NCM:
+      soc_min: 20
+      soc_max: 90
+    LFP:
+      soc_min: 30
+      soc_max: 80

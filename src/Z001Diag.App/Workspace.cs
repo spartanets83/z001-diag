@@ -31,6 +31,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
     public List<string> History { get; } = [];
     public byte? Refusal { get; private set; }
     public string Warning { get; set; } = "";
+    internal string Simulation="rest";
     public string Model { get; set; } = "zeekr001-2024";
     public string? Profile { get; set; }
     public Card? Card { get; set; }
@@ -145,6 +146,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         Operation = "busy";
         Demo = demo;
         Opened=null; Plan=null; Surveys.Clear(); CorrelationResult=null;
+        Battery=null; Assessment=null; Chemistry=null;
         Drive=false; Exported=null; PageOffset=0; Updates.Clear();
         if (Warning is not ("invalid" or "unsafe")) Warning = "";
         Refusal = null;
@@ -160,7 +162,9 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
             if (demo)
             {
                 simulator = new();
-                var server = new Server(new(IPAddress.Loopback,13400),new Vehicle(Data,Model){Timeline=new Timeline(Data,"parked")},
+                var car=new Vehicle(Data,Model){Timeline=new Timeline(Data,"parked")};
+                car.Charge=new Charging(Data,Simulation,car.Groups);
+                var server = new Server(new(IPAddress.Loopback,simulatorPort??13400),car,
                     new(DelayMin:0,DelayMax:0));
                 running = server.RunAsync(simulator.Token);
                 if (running.IsCompleted) await running;

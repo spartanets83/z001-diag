@@ -189,4 +189,38 @@ public sealed class StageFourTests
         }
         finally {stop.Cancel();await running;dir.Delete(true);}
     }
+
+    [Fact]
+    public async Task E20SupplyProtection()
+    {
+        var data=new Catalog();
+        var model=data.Get("models","zeekr001-2024")["by_module"]!;
+        model["VGM"]!.AsObject().Remove("DD02");
+        var local=IPAddress.Loopback;
+        var port=TestPorts.Get(39189);
+        using var stop=CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var token=stop.Token;
+        var server=new Server(new(local,port),new Vehicle(data,"zeekr001-2024"),new(Announce:true,DelayMin:0,DelayMax:0));
+        var running=server.RunAsync(token);
+        using var trace=new TraceWriter(Path.Combine(Environment.GetEnvironmentVariable("Z001_TRACE_DIR")??Path.GetTempPath(),Guid.NewGuid()+".jsonl"),local,local,0xe80,"sea");
+        try
+        {
+            await using var link=TestTransport(data,trace,port);
+            await link.Connect(token);
+            List<Step> steps=[];
+            link.Notify=steps.Add;
+            foreach(int mv in new[]{12000,11999,11800,11799})
+            {
+                steps.Clear();
+                model["BECM"]!["4947"]=mv.ToString("X4");
+                await link.Refresh(token);
+                Assert.Equal(mv/1000m,link.Status.Volts);
+                Assert.Equal(mv<11800,link.Stop);
+                Assert.Equal(mv<12000,steps.Contains(Step.Low)||steps.Contains(Step.Stopped));
+            }
+            await Assert.ThrowsAsync<InvalidOperationException>(()=>new LivePoll(link).Run(
+                Parameter.List(data,true).Take(1),_=>Assert.Fail(),token));
+        }
+        finally {stop.Cancel();await running;}
+    }
 }

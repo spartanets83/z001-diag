@@ -1,0 +1,62 @@
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.VisualTree;
+using Z001Diag.App;
+using Z001Diag.Core;
+using Z001Diag.Storage;
+
+namespace Z001Diag.Tests;
+
+public sealed partial class BatteryTests
+{
+    private sealed class Cards:ICards { public IEnumerable<Card> Enumerate()=>[]; }
+    private static async Task Capture(Shell window,Workspace vm,string page)
+    {
+        if(Environment.GetEnvironmentVariable("Z001_SCREENSHOTS") is not string dir) return;
+        foreach(bool ru in new[]{true,false})
+        foreach(int theme in new[]{1,2})
+        foreach(int width in new[]{1280,1920})
+        {
+            vm.Settings.Russian=ru;
+            vm.Settings.Theme=theme;
+            window.Width=width;
+            window.Height=width==1280?720:1080;
+            vm.Save();
+            window.UpdateLayout();
+            await Task.Delay(170,TestContext.Current.CancellationToken);
+            using var frame=window.CaptureRenderedFrame();
+            frame!.Save(Path.Combine(dir,$"{page}-{(ru?"ru":"en")}-{theme}-{width}.png"),
+                Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task E17Window()
+    {
+        var root=Directory.CreateTempSubdirectory();
+        var vm=new Workspace(new(root.FullName,Path.Combine(root.FullName,"sessions"),true),TestPorts.Get(39188));
+        var window=new Shell(vm,new Cards(),false);
+        try
+        {
+            window.Show();
+            vm.AcceptCommand.Execute(null);
+            await vm.ConnectCommand.ExecuteAsync(true);
+            Assert.True(vm.Online);
+            window.Navigate(5);
+            await vm.BatteryCommand.ExecuteAsync(null);
+            Assert.NotNull(vm.Battery);
+            Assert.Equal(192,vm.Battery.Cells!.Length);
+            Assert.Equal([37],vm.Assessment!.Outliers);
+            window.UpdateLayout();
+            Assert.Contains(window.GetVisualDescendants().OfType<Border>(),b=>ToolTip.GetTip(b)?.ToString()?.StartsWith("#37 ",StringComparison.Ordinal)==true);
+            await Capture(window,vm,"battery");
+            window.Navigate(6);
+            await Capture(window,vm,"supply");
+            Assert.Empty(new TraceFile(vm.TracePath!).Audit(vm.Data.Hazards,vm.Data.DriveSafe));
+            if(Environment.GetEnvironmentVariable("Z001_TRACE_DIR") is string traces)
+                File.Copy(vm.TracePath!,Path.Combine(traces,"battery.jsonl"));
+        }
+        finally {window.Close();root.Delete(true);}
+    }
+}
