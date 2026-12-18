@@ -90,6 +90,11 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
         DiagReply? reply;
         try { reply = await Read(address, ReadRequest.Identifiers(Hex(did)), token); }
         finally { if (link != null) link.Ambiguous -= Flag; }
+        return Store(address,did,reply,suspect);
+    }
+
+    private Field Store(ushort address,string did,DiagReply? reply,byte? suspect=null)
+    {
         byte[] raw = reply?.Bytes is [0x62, _, _, ..] bytes ? bytes[3..] : [];
         string hex = Convert.ToHexString(raw);
         string text = raw.All(b => b is >= 32 and <= 126) ? Encoding.ASCII.GetString(raw) : hex;
@@ -111,6 +116,70 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
         Fields.Add(field);
         SaveField(field);
         return field;
+    }
+
+    private async Task Identify(ushort address,string[] dids,IdentityCache? cache,CancellationToken token)
+    {
+        var link=channel as Connection;
+        var dynamicDids=Set("volatile").Concat(MileageSignals().Select(s=>s["did"]!.ToString()))
+            .Append(Rule("groups")).ToHashSet();
+        int Length(string did)=>(int?)data.Find("dids",did)?["len"] ??
+            (int?)MileageSignals().FirstOrDefault(s=>s["did"]!.ToString()==did)?["len"] ?? 0;
+        bool Active()=>cache!=null && link?.CachedIdentity==cache && vin.Length==17 && link.Vin==vin;
+        bool Cached(string did)=>Active() && cache!.Values.ContainsKey((address,did));
+        var fixedIds=dids.Where(d=>Length(d)>0 && !Cached(d)).ToArray();
+        var received=new Dictionary<string,DiagReply>();
+        foreach(var did in dids)
+        {
+            token.ThrowIfCancellationRequested();
+            if(link is {Stop:true}) throw new InvalidOperationException(nameof(Step.Stopped));
+            if(Cached(did))
+            {
+                var old=cache!.Values[(address,did)];
+                Fields.Add(old);
+                SaveField(old);
+                Progress(new(++done,total,(int)Math.Ceiling(timer.Elapsed.TotalSeconds*Math.Max(0,total-done)/done)));
+                continue;
+            }
+            if(fixedIds.Length>=4 && fixedIds[0]==did && link?.SingleOnly.Contains(address)!=true)
+            {
+                int count=fixedIds.Length is >8 and <12 ? fixedIds.Length-4 : Math.Min(8,fixedIds.Length);
+                var batch=fixedIds[..count];
+                fixedIds=fixedIds[count..];
+                var reply=await Read(address,ReadRequest.Identifiers(batch.Select(Hex).ToArray()),token);
+                if(reply is {Bytes:[0x62,..],Nack:null} && reply.Source==address &&
+                    TrySplit(reply.Bytes,batch,out var parts))
+                {
+                    received=parts;
+                    done+=batch.Length-1;
+                    Progress(new(done,total,(int)Math.Ceiling(timer.Elapsed.TotalSeconds*Math.Max(0,total-done)/done)));
+                }
+                else
+                {
+                    link?.SingleOnly.Add(address);
+                    fixedIds=[];
+                    total++;
+                }
+            }
+            var field=received.Remove(did,out var part)?Store(address,did,part):await Identifier(address,did,token);
+            if(Active() && !dynamicDids.Contains(did) && field.Raw.Length>0 &&
+               (Length(did)==0 || field.Raw.Length==2*Length(did)))
+                cache!.Values[(address,did)]=field;
+        }
+
+        bool TrySplit(byte[] bytes,string[] batch,out Dictionary<string,DiagReply> parts)
+        {
+            parts=[];
+            int i=1;
+            foreach(string id in batch)
+            {
+                int end=i+2+Length(id);
+                if(end>bytes.Length || (bytes[i]<<8 | bytes[i+1])!=Hex(id))return false;
+                parts.Add(id,new(address,[0x62,..bytes[i..end]]));
+                i=end;
+            }
+            return i==bytes.Length;
+        }
     }
 
     public async Task<Passport> Run(bool full, CancellationToken token)
@@ -155,11 +224,13 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
             return (address==gateway?common.Concat(extra):common).Concat(distances).Distinct()
                 .Where(did=>!data.Hazards.Any(h=>h.Target==address && h.Did==Hex(did))).ToArray();
         }
+        var cache=(channel as Connection)?.BeginIdentity(string.Join("|",vin,profile,gateway,
+            string.Join(",",Modules.Where(m=>m.Responded).Select(m=>m.Address).Order())));
         if (!full)
         {
             var summary = Set("gateway").Append(Rule("vin")).Concat(rules["config"]!.AsObject().Select(k=>k.Key)).Distinct().ToList();
             total += summary.Count;
-            foreach (var did in summary) await Identifier(gateway,did,token);
+            await Identify(gateway,summary.ToArray(),cache,token);
         }
         else
         {
@@ -169,12 +240,10 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
                 var module = Modules[i];
                 if (!module.Responded) continue;
                 ushort address = Hex(module.Address);
-                foreach (string did in Identification(address))
-                {
-                    var value = await Identifier(address,did,token);
-                    if (did == Rule("vin") && value.Raw.Length == 34 && vin.Length == 17 && value.Value != vin)
-                        module = module with { Foreign = true };
-                }
+                int start=Fields.Count;
+                await Identify(address,Identification(address),cache,token);
+                if(vin.Length==17 && Fields.Skip(start).Any(value=>value.Did==Rule("vin") &&
+                    value.Raw.Length==34 && value.Value!=vin))module=module with {Foreign=true};
                 Modules[i]=module;
                 SaveModule(module);
             }

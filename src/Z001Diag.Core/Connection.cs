@@ -89,8 +89,23 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
     }
 
     public event Action<ushort,ushort[],byte>? Ambiguous;
+    internal sealed class IdentityCache(string key)
+    {
+        public string Key { get; } = key;
+        public Dictionary<(ushort,string),Field> Values { get; } = [];
+    }
+    internal IdentityCache? CachedIdentity { get; private set; }
+    internal HashSet<ushort> SingleOnly { get; } = [];
+    internal IdentityCache BeginIdentity(string key)
+    {
+        if (CachedIdentity?.Key != key) CachedIdentity = new(key);
+        return CachedIdentity;
+    }
+
     private async Task<DiagnosticChannel> Open(CancellationToken token)
     {
+        CachedIdentity = null;
+        SingleOnly.Clear();
         stationary.Clear();
         noScaling.Clear();
         Status=new(null,null,null,null,false);

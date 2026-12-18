@@ -189,3 +189,4 @@
 | RPT-03, GEN-07 | Reports/Export, PortableRecords, App/ReportDialog, CLI export | E24Export, OfflineSupport, PortableAndPrivateLogs | ZIP, JSON, CSV, JSONL, pcapng, набор для ошибки |
 | RPT-03 | SessionImport, PortableRecords.Read, Session.MarkImported | E24RejectArchive, E24Export | Проверки ZIP, схем, SQLite, новый ID и метка |
 | RPT-03, TEST-03 | InspectionReplay, CLI replay --scope inspection | RoundTripTests.Verify, E11FullCheck, E24Export | Е-24, сравнение после импорта и повторное декодирование |
+| PERF-02 | Inspection.Identify, Connection.IdentityCache | BatchTests, PerformanceTests.E25Latency | Проверка бюджета 180 с отдельно в artifacts/stage-6/PERF-02 |
