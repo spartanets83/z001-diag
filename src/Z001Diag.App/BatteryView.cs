@@ -83,11 +83,44 @@ public sealed partial class Shell
         return new ScrollViewer{Content=bars,HorizontalScrollBarVisibility=Avalonia.Controls.Primitives.ScrollBarVisibility.Auto};
     }
     internal bool historyVisible;
+    private int metric;
+    private Control TrendChart()
+    {
+        var titles=T("trendMetrics").Split(';');
+        var plot=new ScottPlot.Avalonia.AvaPlot{Height=210};
+        var points=vm.Trend.OrderBy(t=>t.At).ToArray();
+        decimal? Value(Wear w)=>metric switch {0=>w.Health,1=>w.Estimate,2=>w.CapacityAh,3=>w.SpreadMv,_=>w.SupplyV};
+        for(int i=0;i<points.Length;)
+        {
+            if(Value(points[i])==null){i++;continue;}
+            int first=i++;
+            while(i<points.Length && Value(points[i])!=null)i++;
+            var run=points[first..i];
+            plot.Plot.Add.Scatter(run.Select(p=>p.At.ToLocalTime().ToOADate()).ToArray(),
+                run.Select(p=>(double)Value(p)!.Value).ToArray());
+        }
+        var dates=points.Select(p=>p.At.ToLocalTime()).Distinct().ToArray();
+        var ticks=new ScottPlot.TickGenerators.NumericManual();
+        bool sameDay=dates.Length>0 && dates[0].Date==dates[^1].Date;
+        DateTime? lastTick=null;
+        foreach(var date in dates)
+        {
+            if(lastTick!=null && (date-lastTick.Value).TotalSeconds<(dates[^1]-dates[0]).TotalSeconds/5)continue;
+            if(!sameDay && date.Date==lastTick?.Date)continue;
+            ticks.AddMajor(date.ToOADate(),date.ToString(sameDay?"T":"d",Locale));
+            lastTick=date;
+        }
+        plot.Plot.Axes.Bottom.TickGenerator=ticks;
+        plot.Plot.Axes.Left.Label.Text=titles[metric];
+        plot.Plot.Axes.AutoScale();
+        return Column(Select(titles,metric,i=>{metric=i;RenderPage();}),plot);
+    }
+
     private Control WearPanel()
     {
-        var rows=Column(Label(T("wearHistory"),18,Ink,true),Label(T("wearColumns"),13,Sub));
+        var rows=Column(Label(T("wearHistory"),18,Ink,true),TrendChart(),Label(T("wearColumns"),13,Sub));
         foreach(var item in (vm.BatteryReport?.History??vm.Trend).OrderByDescending(x=>x.At))
-            rows.Children.Add(Label($"{item.At.ToLocalTime().ToString("g",Locale)}    {item.Odometer??"—"}    {F(item.Health)} %    {F(item.Estimate)} %    {F(item.CapacityAh)} {Unit("Ah")}    {F(item.EnergyKwh)} {Unit("kWh")}    {F(item.Cycles,"0.#")}",15,Ink));
+            rows.Children.Add(Label($"{item.At.ToLocalTime().ToString("g",Locale)}    {item.Odometer??"—"}    {F(item.Health)} %    {F(item.Estimate)} %    {F(item.CapacityAh)} {Unit("Ah")}    {F(item.EnergyKwh)} {Unit("kWh")}    {F(item.Cycles,"0.#")}    {F(item.SpreadMv)} {Unit("mV")}    {F(item.SupplyV)} {Unit("V")}",15,Ink));
         return Box(rows);
     }
 

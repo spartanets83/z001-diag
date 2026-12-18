@@ -37,7 +37,7 @@ public sealed record FaultCheck(int Id,string Vin,string Profile,DateTime At)
     public List<FaultDetails> Details { get; init; }=[];
     public int Count(string category)=>Codes.Count(c=>c.Categories.Contains(category));
     public static bool SameVehicle(string a,string b)=>a is { Length:17 } && a==b &&
-        a.All(x=>char.IsAsciiLetterOrDigit(x) && x is not ('I' or 'O' or 'Q'));
+        a.All(x=>(char.IsAsciiDigit(x) || char.IsAsciiLetterUpper(x)) && x is not ('I' or 'O' or 'Q')) && a.Distinct().Skip(1).Any();
 
     public static FaultDiff Compare(FaultCheck before,FaultCheck after)
     {

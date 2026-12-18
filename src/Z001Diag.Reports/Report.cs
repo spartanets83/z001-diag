@@ -113,7 +113,7 @@ public sealed partial class Report
             }
             Start("history");
             foreach(var w in data.History)
-                Add(Date(w.At),$"SOH {N(w.Health)} %   ·   {N(w.Estimate)} %   ·   {N(w.CapacityAh)} {T("Ah")}   ·   {N(w.EnergyKwh)} {T("kWh")}");
+                Add(Date(w.At),$"SOH {N(w.Health)} %   ·   {N(w.Estimate)} %   ·   {N(w.CapacityAh)} {T("Ah")}   ·   {N(w.EnergyKwh)} {T("kWh")}   ·   {N(w.SpreadMv)} mV   ·   {N(w.SupplyV)} V");
         }
         Start("supply");
         if(data.Battery is {} battery)

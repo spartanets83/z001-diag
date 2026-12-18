@@ -32,15 +32,15 @@ internal static class CheckStorage
         return list;
     }
 
-    internal static List<FaultCheck> History(Library library,string vin,Action<Exception> invalid)
+    internal static List<FaultCheck> History(Library library,string vin,string profile,bool demo,Action<Exception> invalid)
     {
         var checks=new List<FaultCheck>();
-        foreach (var entry in library.List(invalid).Where(s=>FaultCheck.SameVehicle(s.Vin,vin)))
+        foreach (var entry in library.List(invalid).Where(s=>s.Profile==profile && s.Demo==demo && FaultCheck.SameVehicle(s.Vin,vin)))
         {
             try
             {
                 using var db=library.Open(entry.Id);
-                checks.AddRange(Load(db).Where(c=>c.Vin==vin));
+                checks.AddRange(Load(db).Where(c=>c.Vin==vin && c.Profile==profile));
             }
             catch(Exception e) { invalid(e); }
         }

@@ -24,10 +24,27 @@ public sealed partial class Workspace
         Trend=HistoryFor(current,Record);
     }
 
+    internal (Wear Before,Wear After)? BatteryDifference;
+    private string? BatterySerial(Session db)
+    {
+        var rules=Data.Get("identity","sea");
+        var address=Data.Get("modules",rules["battery"]!.ToString())["address"]!.ToString();
+        return db.Readings<Field>().LastOrDefault(f=>f.Address==address && f.Did==rules["serial"]!.ToString() &&
+            !f.Missing && f.Nrc==null && f.Raw.Length>0)?.Raw;
+    }
+
+    private static bool Compatible(EnergyRecord? a,EnergyRecord? b,string? leftSerial,string? rightSerial)=>
+        a is {Partial:false} && b is {Partial:false} && a.Snapshot.Cells is {Length:>0} cells &&
+        cells.Length==b.Snapshot.Cells?.Length && a.Chemistry==b.Chemistry &&
+        a.Reference?.Unit==b.Reference?.Unit && a.Reference?.Value==b.Reference?.Value &&
+        a.Reference?.Basis==b.Reference?.Basis && leftSerial==rightSerial;
+
     internal List<Wear> HistoryFor(Summary current,EnergyRecord? record)
     {
         List<Wear> trend=[];
-        if(record==null || current.Vin.Length!=17 || record.Snapshot.Cells==null)return trend;
+        if(record==null || !FaultCheck.SameVehicle(current.Vin,current.Vin) || record.Snapshot.Cells==null)return trend;
+        using var selected=Library.Open(current.Id);
+        var serial=BatterySerial(selected);
         foreach(var summary in Library.List(e=>Log.Write(Event.FileError,e)).OrderBy(s=>s.Started))
         {
             if(summary.Profile!=current.Profile || !FaultCheck.SameVehicle(current.Vin,summary.Vin) || current.Demo!=summary.Demo)continue;
@@ -35,15 +52,11 @@ public sealed partial class Workspace
             {
                 using var db=Library.Open(summary.Id);
                 var prior=db.LatestEnergy<EnergyRecord>();
-                if(prior is not {Partial:false} || prior.Snapshot==null || prior.Snapshot.Fields==null ||
-                    prior.Snapshot.Cells?.Length!=record.Snapshot.Cells?.Length || prior.Chemistry!=record.Chemistry ||
-                    prior.Reference?.Unit!=record.Reference?.Unit || prior.Reference?.Value!=record.Reference?.Value ||
-                    prior.Reference?.Basis!=record.Reference?.Basis) continue;
-                trend.Add(prior.ToWear());
+                if(Compatible(record,prior,serial,BatterySerial(db)))trend.Add(prior!.ToWear());
             }
             catch(Exception ex){Log.Write(Event.FileError,ex);}
         }
-        return trend;
+        return trend.OrderBy(w=>w.At).ToList();
     }
     internal void RestoreEnergy(Session db,Summary header)
     {

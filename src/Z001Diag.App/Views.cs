@@ -139,10 +139,31 @@ public sealed partial class Shell
         return panel;
     }
 
+    private string vinFilter="";
+    private DateTime? fromDate,toDate;
+    internal static IEnumerable<Summary> FilterSessions(IEnumerable<Summary> entries,string vin,DateTime? from,DateTime? to)=>
+        entries.Where(s=>s.Vin.Contains(vin.Trim(),StringComparison.OrdinalIgnoreCase) &&
+            (from==null || s.Started.ToLocalTime().Date>=from.Value.Date) &&
+            (to==null || s.Started.ToLocalTime().Date<=to.Value.Date))
+            .OrderBy(s=>s.Demo).ThenBy(s=>s.Vin,StringComparer.Ordinal).ThenByDescending(s=>s.Started);
+
     private Control Sessions()
     {
         var panel=Column();
-        var entries=vm.Library.List(_=>panel.Children.Add(Label(T("invalid")))).ToList();
+        var vin=new TextBox{Width=180,MaxLength=17,PlaceholderText=T("sessionVin"),Text=vinFilter};
+        var from=new CalendarDatePicker{Width=145,PlaceholderText=T("dateFrom"),SelectedDate=fromDate};
+        var to=new CalendarDatePicker{Width=145,PlaceholderText=T("dateTo"),SelectedDate=toDate};
+        panel.Children.Add(Row(vin,from,to,ActionButton(T("sessionApply"),()=>{
+            vinFilter=vin.Text??"";fromDate=from.SelectedDate;toDate=to.SelectedDate;RenderPage();
+        }),ActionButton(T("sessionReset"),()=>{vinFilter="";fromDate=toDate=null;RenderPage();})));
+        var entries=FilterSessions(vm.Library.List(_=>panel.Children.Add(Label(T("invalid")))),vinFilter,fromDate,toDate).ToList();
+        if(vm.BatteryDifference is {} battery)
+        {
+            string SummaryLine(Wear w)=>$"{w.At.ToLocalTime().ToString("g",Locale)}   SOH {F(w.Health)} %   ·   {F(w.Estimate)} %   ·   {F(w.CapacityAh)} {Unit("Ah")}   ·   {F(w.SpreadMv)} {Unit("mV")}   ·   {F(w.SupplyV)} {Unit("V")}";
+            panel.Children.Add(Box(Column(Label(T("batteryCompare"),16,Accent,true),
+                Label(SummaryLine(battery.Before)),Label(SummaryLine(battery.After)))));
+        }
+        if(vm.Trend.Count>0)panel.Children.Add(WearPanel());
         if (entries.Count==0) panel.Children.Add(Box(Label(T("noSession"),16,Sub)));
         if (vm.Check!=null && vm.Difference!=null) panel.Children.Add(Tiles(vm.Check));
         if (vm.Changes!=null)
@@ -152,16 +173,21 @@ public sealed partial class Shell
                 changes.Children.Add(Label($"{change.Address}   {T(change.Kind)}   {change.Did}   {change.Before} → {change.After}"));
             panel.Children.Add(Box(changes));
         }
+        Summary? previous=null;
         foreach (var entry in entries)
         {
-            var actions=Row(Label((entry.Demo?T("demo")+"   ":"")+AppLog.Mask(entry.Vin),15,Accent,true),
-                Label(ProfileName(entry.Profile)),Label(entry.Started.ToLocalTime().ToString(vm.Settings.Russian?"dd.MM.yyyy HH:mm":"yyyy-MM-dd HH:mm")));
+            bool identified=FaultCheck.SameVehicle(entry.Vin,entry.Vin);
+            if(previous==null || previous.Demo!=entry.Demo || !FaultCheck.SameVehicle(previous.Vin,entry.Vin))
+                panel.Children.Add(Label((entry.Demo?T("demo")+"   ":"")+(identified?AppLog.Mask(entry.Vin):T("vinUnknown")),17,Accent,true));
+            previous=entry;
+            var actions=Row(Label(entry.Started.ToLocalTime().ToString("g",Locale),15,Accent,true),Label(ProfileName(entry.Profile)));
             if (vm.Link==null) actions.Children.Add(ActionButton(T("open"),()=>{vm.Open(entry.Id,false);Navigate(1);}));
-            if (vm.Passport!=null || vm.Check!=null) actions.Children.Add(ActionButton(T("compare"),()=>vm.Open(entry.Id,true)));
+            if ((vm.Session?.Id??vm.Opened) is {} current && current!=entry.Id)
+                actions.Children.Add(ActionButton(T("compare"),()=>{vm.Open(entry.Id,true);RenderPage();}));
             if(entry.Id!=vm.Session?.Id)actions.Children.Add(ActionButton(T("report"),()=>ReportDialog(entry.Id)));
             if (entry.Id!=vm.Session?.Id) actions.Children.Add(ActionButton(T(deleting==entry.Id?"confirm":"delete"),()=>
             {
-                if (deleting==entry.Id) { vm.Library.Delete(entry.Id);deleting=null; }
+                if (deleting==entry.Id) { vm.RemoveSession(entry.Id);deleting=null; }
                 else deleting=entry.Id;
                 RenderPage();
             }));

@@ -150,7 +150,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         Media=null;
         Demo = demo;
         Opened=null; Plan=null; Surveys.Clear(); CorrelationResult=null;
-        Record=null; Trend=[]; ChargeId=Guid.Empty;
+        Record=null; Trend=[]; BatteryDifference=null; ChargeId=Guid.Empty;
         Battery=null; Assessment=null; Chemistry=null; Points=[]; Charge=null; Plate=null;
         Drive=false; Exported=null; PageOffset=0; Updates.Clear();
         if (Warning is not ("invalid" or "unsafe")) Warning = "";
@@ -271,6 +271,27 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         finally { Finish(); }
     }
 
+    internal void RemoveSession(Guid id)
+    {
+        if(Session?.Id==id || Working)return;
+        Library.Delete(id);
+        Changes=null;
+        BatteryDifference=null;
+        Difference=null;
+        if(Opened==id)
+        {
+            Opened=null;Passport=null;Fields=[];Modules=[];SavedState=null;TracePath=null;
+            Check=null;Checks=[];Record=null;Trend=[];Battery=null;Assessment=null;
+            Charge=null;Points=[];ChargeId=Guid.Empty;Plate=null;Media=null;Demo=false;
+        }
+        else if((Session?.Id??Opened) is {} current)
+        {
+            using var active=Library.Open(current);
+            ReloadHistory(active.Header());
+            ReloadChecks();
+        }
+    }
+
     public void Open(Guid id, bool compare)
     {
         try
@@ -287,18 +308,29 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
             {
                 Changes=null;
                 Difference=null;
+                BatteryDifference=null;
+                var activeId=Session?.Id??Opened;
+                if(activeId==null || activeId==id){Warning="different";return;}
+                using var active=Library.Open(activeId.Value);
+                var left=db.Header();
+                var right=active.Header();
+                if(left.Demo!=right.Demo || left.Profile!=right.Profile || !FaultCheck.SameVehicle(left.Vin,right.Vin))
+                {Warning="different";return;}
+                var prior=db.LatestEnergy<EnergyRecord>();
+                if(Compatible(prior,Record,BatterySerial(db),BatterySerial(active)))
+                    BatteryDifference=(prior!.ToWear(),Record!.ToWear());
                 var before=CheckStorage.Load(db).FirstOrDefault();
                 if (Check!=null && before!=null && FaultCheck.SameVehicle(before.Vin,Check.Vin))
                     Difference=FaultCheck.Compare(before,Check);
                 if (Passport!=null && passport!=null && FaultCheck.SameVehicle(Passport.Vin,passport.Vin))
                     Changes=Inspection.Compare(Data,passport,Passport,modules,Modules,fields,Fields).ToList();
-                Warning=Changes==null && Difference==null?"different":"";
+                Warning=Changes==null && Difference==null && BatteryDifference==null?"different":"";
                 return;
             }
             if (Link != null) return;
             var header = db.Header();
             if (header.State is not ("complete" or "interrupted" or "partial")) throw new InvalidDataException();
-            Opened=id; PageOffset=0;
+            Opened=id; PageOffset=0; BatteryDifference=null;
             Plan=null; Surveys.Clear(); CorrelationResult=null; Exported=null; Updates.Clear();
             SavedState = header.State; Warning = "";
             Check=CheckStorage.Load(db).FirstOrDefault();
@@ -316,7 +348,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
     }
 
     private void ReloadChecks() => Checks=Check==null?[]:
-        CheckStorage.History(Library,Check.Vin,e=>Log.Write(Event.FileError,e));
+        CheckStorage.History(Library,Check.Vin,Check.Profile,Demo,e=>Log.Write(Event.FileError,e));
 
     [RelayCommand]
     private void Previous()
@@ -381,6 +413,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         {
             SavedState = Passport?.Complete == true ? "complete" : "partial";
             Session.Finish(SavedState);
+            Opened=Session.Id;
         }
         Session?.Dispose(); Session = null;
         if (simulator != null)
