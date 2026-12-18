@@ -2,7 +2,7 @@
 
 ## Русский
 
-Z001 Diag — неофициальная программа диагностики Zeekr 001 по DoIP. Этап 4 поставляет окно, CLI и отдельный симулятор для Windows 11. Для подключения по ENET предусмотрены проводная сетевая карта и пассивный кабель OBD-II → RJ45. Этот выпуск проверяется на локальной модели 2024 YOU. Чтение нагружает блоки. Гипотезы о батарее и адресах 2024 года имеют статус experimental.
+Z001 Diag — неофициальная программа диагностики Zeekr 001 по DoIP. Этап 5 поставляет окно, CLI и отдельный симулятор для Windows 11. Для подключения по ENET предусмотрены проводная сетевая карта и пассивный кабель OBD-II → RJ45. Этот выпуск проверяется на локальной модели 2024 YOU. Чтение нагружает блоки. Гипотезы о батарее и адресах 2024 года имеют статус experimental.
 
 Распакуйте ZIP своей архитектуры. Запустите `App/Z001Diag.App.exe`, подтвердите предупреждение и нажмите «Подключиться к демо-автомобилю». Выберите «Поиск блоков» для краткой проверки или «Полная проверка» для полного опроса. Для автономного просмотра откройте «Сессии и отчёты». Трассы и базы содержат полные идентификаторы. Закройте демо перед запуском отдельного симулятора на том же порту.
 
@@ -32,11 +32,11 @@ Z001 Diag — неофициальная программа диагностик
 
 Для демонстрации выберите стоянку, AC или DC перед подключением. Откройте «Батарея» и запросите снимок. В «Зарядка и 12 В» начните запись и остановите её после роста SOC BMS минимум на 30 п. п. Сохраняйте измерения только при безопасном питании. Отдельный тест DC занимает около 11 минут и запускается командой `./build.sh e18`.
 
-Сборка из корня репозитория требует .NET SDK по global.json. Запустите `./build.sh check` на Linux или `.\build.ps1 check` в PowerShell. Команда `./build.sh publish` создаёт самодостаточные каталоги трёх платформ и три ZIP в artifacts/stage-4. Исходники и данные имеют лицензию MIT и уведомления, указанные в THIRD_PARTY.md.
+Сборка из корня репозитория требует .NET SDK по global.json. Запустите `./build.sh check` на Linux или `.\build.ps1 check` в PowerShell. Команда `./build.sh publish` создаёт самодостаточные каталоги трёх платформ и три ZIP в artifacts/stage-5. Исходники и данные имеют лицензию MIT и уведомления, указанные в THIRD_PARTY.md.
 
 ## English
 
-Z001 Diag is an unofficial read-only DoIP diagnostic tool for Zeekr 001. Stage 4 ships a Windows 11 desktop application, CLI and a standalone simulator. The intended hardware is a wired Ethernet adapter and a passive OBD-II to RJ45 ENET cable. The 2024 YOU profile is experimental. Reading an ECU places load on it. Stage 4 has been exercised against a local simulator.
+Z001 Diag is an unofficial read-only DoIP diagnostic tool for Zeekr 001. Stage 5 ships a Windows 11 desktop application, CLI and a standalone simulator. The intended hardware is a wired Ethernet adapter and a passive OBD-II to RJ45 ENET cable. The 2024 YOU profile is experimental. Reading an ECU places load on it. Stage 4 has been exercised against a local simulator.
 
 Extract the ZIP for your Windows architecture. Open `App/Z001Diag.App.exe`, accept the first-run warning and choose **Connect to demo vehicle**. Use **Find modules** or **Full check**. Open saved sessions offline from **Sessions & reports**. Traces and databases retain full identifiers. Disconnect the demo before running a separate simulator on the same port.
 
@@ -48,7 +48,7 @@ Select a live preset in demo mode and stop recording before exporting CSV. Resea
 
 Select parked, AC or DC before connecting to the demo. Read the battery snapshot or record charging until BMS SOC increases by at least 30 percentage points. Run `./build.sh e18` for the separate 11-minute DC test.
 
-To build from source, install the .NET SDK specified in global.json and run `./build.sh check` or `.\build.ps1 check`. Use `./build.sh publish` for win-x64, win-arm64 and linux-x64. Build outputs live in artifacts/stage-4. The CLI and simulator work offline.
+To build from source, install the .NET SDK specified in global.json and run `./build.sh check` or `.\build.ps1 check`. Use `./build.sh publish` for win-x64, win-arm64 and linux-x64. Build outputs live in artifacts/stage-5. The CLI and simulator work offline.
 
 [Developer guide](docs/DEVELOPMENT.md) · [Safety](SECURITY.md) · [Release notes](RELEASE_NOTES.md) · [Third-party notices](THIRD_PARTY.md)
 

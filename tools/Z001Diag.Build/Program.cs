@@ -71,6 +71,7 @@ void Check()
 
 void Publish()
 {
+    var sums=new List<string>();
     foreach (string rid in new[] { "win-x64", "win-arm64", "linux-x64" })
     {
         string destination = Path.GetFullPath(Path.Combine(artifacts, rid));
@@ -98,9 +99,13 @@ void Publish()
             string path = Path.Combine(artifacts, $"z001-diag-{rid}.zip");
             using (FileStream archive = File.Create(path))
                 ZipFile.CreateFromDirectory(destination, archive, CompressionLevel.Optimal, includeBaseDirectory: false);
+            ReleaseEvidence.VerifyArchive(path,rid,artifacts);
             if(rid.StartsWith("win-",StringComparison.Ordinal)) ReleaseEvidence.VerifyWindows(path,rid,artifacts);
+            using var stream=File.OpenRead(path);
+            sums.Add(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream)).ToLowerInvariant()+"  "+Path.GetFileName(path));
         }
     }
+    File.WriteAllLines(Path.Combine(artifacts,"SHA256SUMS"),sums);
 }
 
 static void CheckCoverage(string results)

@@ -28,8 +28,31 @@ Protocols владеет транспортом и типизированным�
 
 ## Этап 4
 
-Команды `./build.sh check`, `./build.sh e13`, `./build.sh e18`, `./build.sh publish` пишут результаты в artifacts/stage-4. В Windows используйте build.ps1 с теми же аргументами. Для воспроизведения физики в отдельном процессе запустите `dotnet run --project src/Z001Diag.Simulator -- --ip 127.0.0.1 --model zeekr001-2024 --groups 192 --timeline dc --truth local/dc.jsonl`. Укажите новое имя файла. Для других режимов замените dc на ac или rest. В первой строке файла записаны входные значения сценария, далее идут ответы.
+Команды `./build.sh check`, `./build.sh e13`, `./build.sh e18`, `./build.sh publish` пишут результаты в artifacts/stage-5. В Windows используйте build.ps1 с теми же аргументами. Для воспроизведения физики в отдельном процессе запустите `dotnet run --project src/Z001Diag.Simulator -- --ip 127.0.0.1 --model zeekr001-2024 --groups 192 --timeline dc --truth local/dc.jsonl`. Укажите новое имя файла. Для других режимов замените dc на ac или rest. В первой строке файла записаны входные значения сценария, далее идут ответы.
 
 Ускоренная Е-18 использует одни виртуальные часы в читателе и модели. Отдельная команда e18 прогоняет DoIP в реальном времени. Проверяйте runtime, result.CounterHealth, result.IntegratedHealth и points в E-18.json. Трасса E-18.jsonl проходит отдельный аудит. Обе проверки нормируют по SOC BMS. Номинал можно ввести с таблички в А·ч или кВт·ч, выбрав полную, доступную или неизвестную базу.
 
 Хранение расширено без изменения формата старых записей. Таблицы energy и charging создаются в момент первой записи снимка или отсчёта. Исходные данные сессии и трассы содержат идентификаторы, их нельзя публиковать.
+
+## Этап 5
+
+Пример независимой проверки в проекте со ссылкой на Z001Diag.Adb. Передайте абсолютный путь к своему исполняемому файлу, в том числе к сценарию Python с исполняемым битом на Linux. На akgai допускается только локальный тестовый стенд.
+
+```csharp
+using Z001Diag.Adb;
+var client = new AdbClient(path);
+var listing = await client.DiscoverAsync(token);
+if (listing.Status == Outcome.Ok && client.Select(chosenSerial))
+{
+    var model = await client.ReadAsync(new Request(Query.Property, "ro.product.model"), token);
+    var report = await client.InspectAsync(TimeSpan.FromDays(1), "", token);
+    var values = await client.VehicleAsync([
+        new Property("EV_BATTERY_LEVEL", "291504905", 0, "Wh"),
+        new Property("INFO_EV_BATTERY_CAPACITY", "291504390", 0, "Wh")
+    ], token);
+}
+```
+
+Выбор допускается по последнему успешному списку устройств. Номер устройства оставляйте только в памяти. При Truncated результат неполон. Для подписки на метаданные используйте Audited. Для ручного запуска стенда соберите решение и скопируйте содержимое tests/FakeAdb/bin/Debug/net10.0 в отдельный каталог. В нём создайте файл mode со значением normal, empty, unauthorized, offline, lost, error, hang или overflow без перевода строки. В responses.json можно задать объект с парами «команда без префикса устройства» и «текст ответа». Стенд пишет argv.jsonl и не требует USB.
+
+Е-18 запускает две независимые модели на loopback. Файлы E-18-estimated.json и E-18-estimated-truth.json содержат результат и эталон для NCM 100 кВт·ч. Файл E-21-argv.jsonl содержит только синтетические аргументы тестового стенда. Справочник [VehiclePropertyIds](https://developer.android.com/reference/android/car/VehiclePropertyIds) задаёт единицы и идентификаторы, доступность на автомобиле остаётся гипотезой.

@@ -4,6 +4,30 @@ using System.Xml.Linq;
 
 internal static class ReleaseEvidence
 {
+    internal static void VerifyArchive(string path,string rid,string output)
+    {
+        using var zip=ZipFile.OpenRead(path);
+        List<string> elf=[];
+        foreach(var entry in zip.Entries)
+        {
+            string name=entry.Name.ToLowerInvariant();
+            if(name is "adb" or "adb.exe" || name.StartsWith("adb.",StringComparison.Ordinal) ||
+                name.Contains("fakeadb",StringComparison.Ordinal) || name.StartsWith("z001diag.tests",StringComparison.Ordinal))
+                throw new InvalidDataException(entry.FullName);
+            if(rid!="linux-x64" || entry.Length<20)continue;
+            using var input=entry.Open();
+            var header=new byte[20];
+            input.ReadExactly(header);
+            if(header is not [127,69,76,70,..])continue;
+            if(header[4]!=2 || header[5]!=1 || header[18]!=62 || header[19]!=0)throw new InvalidDataException(entry.FullName);
+            elf.Add(entry.FullName);
+        }
+        if(rid!="linux-x64")return;
+        foreach(var app in new[]{"App","Cli","Simulator"})
+            if(!elf.Contains($"{app}/Z001Diag.{app}"))throw new InvalidDataException(app);
+        File.WriteAllLines(Path.Combine(output,"elf-x64.txt"),elf);
+    }
+
     internal static void VerifyWindows(string path, string rid, string output)
     {
         using var archive = ZipFile.OpenRead(path);
@@ -36,15 +60,15 @@ internal static class ReleaseEvidence
         string trx = Path.Combine(results,"tests.trx");
         string coverage = Directory.EnumerateFiles(results,"coverage.cobertura.xml",SearchOption.AllDirectories)
             .First(f=>Guid.TryParse(Path.GetFileName(Path.GetDirectoryName(f)),out _));
-        foreach (string file in new[] { trx,coverage,Path.Combine(results,"audit.json") })
+        foreach (string file in new[] { trx,coverage,Path.Combine(results,"audit.json"),Path.Combine(results,"E-21-argv.jsonl") })
             File.Copy(file,Path.Combine(folder,Path.GetFileName(file)),true);
         var tests = XDocument.Load(trx).Descendants().Where(n=>n.Name.LocalName=="UnitTestResult" &&
             (string?)n.Attribute("outcome")=="Passed").Select(n=>(string)n.Attribute("testName")!).Order().ToList();
         string[] groups = ["ArchitectureTests","GuardTests IlSafetyTests IsolationTests","CliTests ExchangeTests",
             "TraceTests TraceViolationTests","CatalogTests DataIntegrityTests","InspectionTests WindowTests",
-            "InspectionTests PeriodicLateReplies","E08","E09","WindowTests ResourceTests","E11 BookTests DtcTests ScenarioTests","E12","E13Recording","E14E16Motion E14Physical","E15","E14E16Motion","E17","E18Capacity","E19","E20"];
-        using var report = File.CreateText(Path.Combine(folder,"E-01-E-20.md"));
-        report.WriteLine($"# Этап 4 · пройдено тестов {tests.Count}");
+            "InspectionTests PeriodicLateReplies","E08","E09","WindowTests ResourceTests","E11 BookTests DtcTests ScenarioTests","E12","E13Recording","E14E16Motion E14Physical","E15","E14E16Motion","E17","E18Capacity","E19","E20","E21 AdbTests WheelComparison"];
+        using var report = File.CreateText(Path.Combine(folder,"E-01-E-21.md"));
+        report.WriteLine($"# Этап 5 · пройдено тестов {tests.Count}");
         for (int i=0;i<groups.Length;i++)
         {
             var names=groups[i].Split(' ');

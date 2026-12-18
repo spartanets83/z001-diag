@@ -28,7 +28,7 @@ public static partial class Commands
             object result;
             if (command!="dtc" && options.Keys.Any(k=>k is "--compare" or "--details" or "--all")) throw new ArgumentException(command);
             if (command == "dtc") result=await DtcCommand(options,catalog,token);
-            else if (command == "info") result = new { program = "Z001 Diag", version = "0.5.0-rc.1", signals = catalog.Rows("signals").Count() };
+            else if (command == "info") result = new { program = "Z001 Diag", version = "0.6.0-rc.1", signals = catalog.Rows("signals").Count() };
             else if (command is "audit" or "replay" or "export")
             {
                 var trace = new TraceFile(Opt("--file") ?? Need("--trace"));

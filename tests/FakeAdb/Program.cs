@@ -2,6 +2,7 @@ using System.Text.Json;
 
 string FileAt(string name)=>Path.Combine(AppContext.BaseDirectory,name);
 File.AppendAllText(FileAt("argv.jsonl"),JsonSerializer.Serialize(args)+"\n");
+if(Environment.GetEnvironmentVariables().Keys.Cast<string>().Any(k=>k.StartsWith("ANDROID_",StringComparison.OrdinalIgnoreCase) || k.StartsWith("ADB_",StringComparison.OrdinalIgnoreCase)))return 27;
 string scenario=File.Exists(FileAt("mode"))?File.ReadAllText(FileAt("mode")):"normal";
 if(scenario=="hang")await Task.Delay(60000);
 if(scenario=="overflow"){Console.Write(new string('X',300000));return 0;}
