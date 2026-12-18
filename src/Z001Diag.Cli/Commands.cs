@@ -48,6 +48,11 @@ public static partial class Commands
                 }
                 else
                 {
+                    if(Opt("--scope")=="inspection")
+                    {
+                        Print(output,await Reports.InspectionReplay.Run(trace,catalog,Opt("--profile"),token),json);
+                        return 0;
+                    }
                     var replay = new ReplayChannel(trace);
                     List<object> operations = [];
                     foreach (var row in trace.Records.Where(r => (string?)r["dir"] == "tx" && (string?)r["doip"] == "0x8001"))

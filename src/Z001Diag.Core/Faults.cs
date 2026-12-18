@@ -25,7 +25,7 @@ public record CheckedModule(string Address,string Module,string Domain,string St
 }
 
 public record FaultDetails(string Address,string Code,List<DtcPart> Snapshots,List<DtcPart> Extended,byte? Detection,
-    string[] Issues);
+    string[] Issues,DateTime? SnapshotReadAt=null);
 
 public record FaultResponse(string Address,string Request,DateTime At,byte[] Raw,byte? Nack,byte? Nrc,string? Issue);
 

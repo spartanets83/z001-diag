@@ -93,7 +93,7 @@ public sealed partial class SessionProjection
             p.Did!=null && ids.Personal(p.Did)?null:Anonymous && p.Name==null?null:ids.Clean(p.Value)};
         var details=check.Details.AsEnumerable().Reverse().DistinctBy(d=>(d.Address,d.Code));
         return check with {Vin=ids.Vin(check.Vin),At=Time(check.At),Details=details.Select(d=>d with {
-            Snapshots=d.Snapshots.Select(Part).ToList(),Extended=d.Extended.Select(Part).ToList()}).ToList()};
+            SnapshotReadAt=null,Snapshots=d.Snapshots.Select(Part).ToList(),Extended=d.Extended.Select(Part).ToList()}).ToList()};
     }
 
     private EnergyRecord? Project(EnergyRecord? record)

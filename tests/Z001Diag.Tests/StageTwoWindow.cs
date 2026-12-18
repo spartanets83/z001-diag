@@ -141,6 +141,7 @@ public class StageTwoWindow
                 File.Copy(vm.TracePath!,Path.Combine(traces,"full.jsonl"));
             var id=vm.Session!.Id;
             await vm.DisconnectCommand.ExecuteAsync(null);
+            await RoundTripTests.Verify(vm.Library,id,data,lifetime.Token);
             vm.Open(id,false);
             Assert.NotNull(vm.Battery);
             Assert.NotNull(vm.Check);

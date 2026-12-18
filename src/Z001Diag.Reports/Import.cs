@@ -77,7 +77,11 @@ public static class SessionImport
                 {
                     int key=db.BeginCheck(c.Vin,c.Profile);
                     db.SaveCheck(key,c with {Id=key},c.State);
-                    foreach(var detail in c.Details)db.SaveDetails(key,detail.Address,detail.Code,detail);
+                    var times=data.Integrity.Sources.Where(s=>s.CheckId==c.Id && s.Code!=null)
+                        .ToLookup(s=>(s.Address,s.Code));
+                    foreach(var detail in c.Details)
+                        db.SaveDetails(key,detail.Address,detail.Code,detail with {
+                            SnapshotReadAt=times[(detail.Address,detail.Code)].FirstOrDefault()?.ReadAt});
                     foreach(var r in data.Integrity.Srs.Responses.Where(r=>r.CheckId==c.Id))
                         db.SaveResponse(key,data.Integrity.Srs.Address,r.Request,r.At,r.Raw,null,null,r.Issue);
                 }

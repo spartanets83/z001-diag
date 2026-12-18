@@ -86,7 +86,7 @@ public record Integrity(List<DistanceSource> Sources,List<DistanceGap> Gaps,
                     if(format?["signal"]?.ToString()!=signals[did]["id"]!.ToString())continue;
                     var response=session.Responses(check.Id,detail.Address).LastOrDefault(r=>
                         r.Request.StartsWith("1904"+detail.Code,StringComparison.Ordinal) && r.Issue==null);
-                    sources.Add(new(detail.Address,did,km,response?.At??check.At,
+                    sources.Add(new(detail.Address,did,km,response?.At??detail.SnapshotReadAt??check.At,
                         format!["status"]!.ToString(),detail.Code,part.Record,check.Id));
                 }
             }
