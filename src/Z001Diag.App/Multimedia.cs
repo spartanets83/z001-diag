@@ -99,6 +99,8 @@ public sealed partial class Workspace
 
 public sealed partial class Shell
 {
+    internal string MediaDate(DateTime at)=>at.ToLocalTime().ToString("g",Locale);
+
     private Control Multimedia()
     {
         var path=new TextBox{Text=vm.Settings.AdbPath,PlaceholderText=T("adbPath"),Width=440};
@@ -128,12 +130,12 @@ public sealed partial class Shell
         }
         if(vm.Media is {} media)
         {
-            root.Children.Add(Label(T("adbSnapshot")+" · "+media.Report.At.ToLocalTime().ToString("g",Locale),19,Ink,true));
+            root.Children.Add(Label(T("adbSnapshot")+" · "+MediaDate(media.Report.At),19,Ink,true));
             foreach(var item in media.Values)
             {
                 var title=item.Key=="SOC_DHU"?T("adbSoc"):item.Key=="TIRE_PRESSURE"?T("adbWheels").Split(';')[item.Area switch{1=>0,2=>1,4=>2,_=>3}]:item.Key;
                 var text=item.Reason==null?F(item.Value)+" "+Unit(item.Unit):T(item.Reason);
-                root.Children.Add(Label($"{title}   {text}   ·   {item.Source}   {item.At.ToLocalTime():HH:mm:ss}",14,Ink));
+                root.Children.Add(Label($"{title}   {text}   ·   {item.Source}   {MediaDate(item.At)}",14,Ink));
                 if(item.Cached)root.Children.Add(Label(T("adbCached"),14,Sub));
                 foreach(var diagnostic in item.Diagnostics??[])
                     root.Children.Add(Label($"{diagnostic.Source} · {T("adbUnknown")} · {T(diagnostic.Detail)} {(diagnostic.Cut?T("adbCut"):"")}\n{diagnostic.Text}",14,Sub));
@@ -150,7 +152,7 @@ public sealed partial class Shell
             }
             root.Children.Add(Label(T("adbTires"),14,Sub));
             foreach(var item in media.Report.Fields.Concat(media.Report.Events))
-                root.Children.Add(Label($"{item.At.ToLocalTime():g} · {item.Source}   {item.Value??T(item.Reason??"adbNoData")}",14,Ink));
+                root.Children.Add(Label($"{MediaDate(item.At)} · {item.Source}   {item.Value??T(item.Reason??"adbNoData")}",14,Ink));
         }
         return Box(root);
     }

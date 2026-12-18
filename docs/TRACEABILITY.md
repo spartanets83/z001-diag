@@ -181,3 +181,4 @@
 | LIVE-05, З5-3 | LivePoll, Connection, Workspace | SpeedFirst | Продолжение наблюдения после остановки и чтения VIN |
 | BAT-06, З5-4 | ChargeAnalysis | NoisyPauses | Причина перерыва зарядки по внутренним точкам |
 | DATA-02, З5-5 | thresholds.yaml, sources.yaml, ChargeView | EstimatedNominal, IndependentNominal | Экспериментальное допущение проекта для напряжения NCM |
+| UI-04, З5-6 | Multimedia | E21SaveAndReopen | Даты мультимедиа по языку интерфейса |

@@ -78,6 +78,19 @@ public sealed partial class BatteryTests
             vm.Media=null;
             vm.Open(id,false);
             Assert.NotNull(vm.Media);
+            var original=System.Globalization.CultureInfo.CurrentCulture;
+            try
+            {
+                var at=vm.Media.Report.At;
+                foreach(bool russian in new[]{true,false})
+                {
+                    vm.Settings.Russian=russian;
+                    System.Globalization.CultureInfo.CurrentCulture=new(russian?"en-US":"ru-RU");
+                    var expected=at.ToLocalTime().ToString("g",new System.Globalization.CultureInfo(russian?"ru-RU":"en-US"));
+                    Assert.Equal(expected,window.MediaDate(at));
+                }
+            }
+            finally {System.Globalization.CultureInfo.CurrentCulture=original;}
             Assert.Equal(soc,vm.Media.Values.Single(v=>v.Key=="SOC_DHU"));
             Assert.Contains(vm.Media.Values,v=>v.Diagnostics!=null && v.Diagnostics.Any(d=>d.Text.Contains("unknown-vhal")));
             PrivacyTests.Clean(System.Text.Json.JsonSerializer.Serialize(vm.Media));
