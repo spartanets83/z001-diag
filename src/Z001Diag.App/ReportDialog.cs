@@ -8,9 +8,49 @@ namespace Z001Diag.App;
 
 public sealed partial class Shell
 {
-    internal Window ReportDialog(Guid sessionId)
+    private static async Task Deliver(IStorageFile file,Action<Stream> generate)
     {
-        var dialog=new Window {Title=T("report"),RequestedThemeVariant=ActualThemeVariant,Background=Surface,Width=570,Height=355,WindowStartupLocation=WindowStartupLocation.CenterOwner};
+        var folder=Directory.CreateTempSubdirectory();
+        try
+        {
+            string temp=Path.Combine(folder.FullName,"output");
+            await Task.Run(()=>{using var stream=File.Create(temp);generate(stream);});
+            await using var input=File.OpenRead(temp);
+            await using var target=await file.OpenWriteAsync();
+            if(target.CanSeek)target.SetLength(0);
+            await input.CopyToAsync(target);
+        }
+        finally {folder.Delete(true);}
+    }
+
+    private async void SupportBundle()
+    {
+        try
+        {
+            var file=await StorageProvider.SaveFilePickerAsync(new(){Title=T("bundle"),SuggestedFileName="Z001-support.zip",DefaultExtension="zip"});
+            if(file==null)return;
+            var id=vm.Session?.Id??vm.Opened;
+            await Deliver(file,output=>{
+                SessionProjection? view=null;
+                if(id is {} current && File.Exists(vm.Library.Trace(current)))
+                {
+                    try
+                    {
+                        using var db=vm.Library.Open(current);
+                        view=new(db,vm.Data,true,source:new TraceFile(vm.Library.Trace(current)));
+                    }
+                    catch(Exception ex){vm.Log.Write(Event.FileError,ex);}
+                }
+                SessionProjection.Support(output,vm.Data,cards,vm.Log,view);
+            });
+        }
+        catch(Exception ex){vm.Error(ex);}
+    }
+
+    internal Window ReportDialog(Guid sessionId,string? only=null)
+    {
+        var dialog=new Window {Title=T("report"),RequestedThemeVariant=ActualThemeVariant,Background=Surface,
+            Width=570,Height=405,WindowStartupLocation=WindowStartupLocation.CenterOwner};
         var logs=new CheckBox{Content=T("reportLogs")};
         var level=Disclosure.Masked;
         var choice=Select(T("reportLevels").Split(';'),0,i=>{
@@ -19,7 +59,7 @@ public sealed partial class Shell
             if(!logs.IsEnabled)logs.IsChecked=false;
         });
         bool saving=false;
-        async void Save(bool pdf)
+        async void Save(string extension)
         {
             if(saving)return;
             saving=true;
@@ -27,37 +67,42 @@ public sealed partial class Shell
             {
                 var selected=level;
                 var events=logs.IsChecked==true?MediaLogs.Confirmed:MediaLogs.Exclude;
-                var extension=pdf?"pdf":"html";
                 var file=await dialog.StorageProvider.SaveFilePickerAsync(new(){
                     Title=T("report"),SuggestedFileName=$"Z001-{selected}.{extension}",DefaultExtension=extension,
                     FileTypeChoices=[new(extension.ToUpperInvariant()){Patterns=["*."+extension]}]});
                 if(file==null)return;
                 bool russian=vm.Settings.Russian;
-
-                using var bytes=await Task.Run(()=>{
+                await Deliver(file,output=>{
                     using var session=vm.Library.Open(sessionId);
                     var path=vm.Library.Trace(sessionId);
                     var history=vm.HistoryFor(session.Header(),session.LatestEnergy<Core.EnergyRecord>());
                     var projection=new SessionProjection(session,vm.Data,russian,selected,events,
                         File.Exists(path)?new TraceFile(path):null,history.Count>0?history:null);
-                    var report=new Report(projection.Data,vm.Data,russian);
-                    var buffer=new MemoryStream();
-                    if(pdf)report.Pdf(buffer);
-                    else buffer.Write(System.Text.Encoding.UTF8.GetBytes(report.Html()));
-                    buffer.Position=0;
-                    return buffer;
+                    if(extension is "pdf" or "html")
+                    {
+                        var report=new Report(projection.Data,vm.Data,russian);
+                        if(extension=="pdf")report.Pdf(output);
+                        else output.Write(System.Text.Encoding.UTF8.GetBytes(report.Html()));
+                    }
+                    else projection.Export(output,extension,session,vm.Data,vm.Notes);
                 });
-                await using var target=await file.OpenWriteAsync();
-                if(target.CanSeek)target.SetLength(0);
-                await bytes.CopyToAsync(target);
                 dialog.Close();
             }
             catch(Exception ex){dialog.Close();Failure(ex);}
             finally {saving=false;}
         }
+        var buttons=Row();
+        var exports=Row();
+        foreach(string format in only==null?new[]{"html","pdf","zip","json","csv","jsonl","pcapng"}:[only])
+        {
+            if(format is "pcapng" or "jsonl" && !File.Exists(vm.Library.Trace(sessionId)))continue;
+            var row=format is "html" or "pdf" || only!=null?buttons:exports;
+            row.Children.Add(ActionButton(format.ToUpperInvariant(),()=>Save(format),row==buttons));
+        }
+        buttons.Children.Add(ActionButton(T("cancel"),dialog.Close));
+        logs.IsVisible=only==null;
         dialog.Content=new Border{Padding=new Thickness(25),Child=Column(Label(T("report"),19,Ink,true),choice,Label(T("reportPrivacy"),15,Ink),
-            Label(T("mediaPrivacy"),14,Sub),logs,Row(ActionButton("HTML",()=>Save(false),true),
-            ActionButton("PDF",()=>Save(true),true),ActionButton(T("cancel"),dialog.Close)))};
+            Label(T("mediaPrivacy"),14,Sub),logs,buttons,exports)};
         dialog.ShowDialog(this);
         return dialog;
     }

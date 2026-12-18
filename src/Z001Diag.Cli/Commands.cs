@@ -34,8 +34,11 @@ public static partial class Commands
                 var trace = new TraceFile(Opt("--file") ?? Need("--trace"));
                 if (command == "export")
                 {
+                    var level=(Opt("--privacy")??"masked") switch {
+                        "full"=>Reports.Disclosure.Full,"masked"=>Reports.Disclosure.Masked,
+                        "anonymous"=>Reports.Disclosure.Anonymous,_=>throw new ArgumentException("--privacy")};
                     using var file = new FileStream(Need("--output"), FileMode.CreateNew);
-                    PcapExport.Write(trace, file); result = new { file = file.Name };
+                    Reports.SessionProjection.Pcap(trace,catalog,file,level); result = new { file = file.Name };
                 }
                 else if (command == "audit")
                 {
@@ -169,7 +172,7 @@ public static partial class Commands
                 values.Add(key,args[++i]); values.Add("--second",args[++i]); continue;
             }
             if (key == "--json") { json = true; continue; }
-            if (key is not ("--details" or "--ip" or "--adapter" or "--port" or "--tester" or "--ecu" or "--did" or "--file" or "--output" or "--data" or "--profile" or "--trace" or "--sessions" or "--scope") ||
+            if (key is not ("--details" or "--ip" or "--adapter" or "--port" or "--tester" or "--ecu" or "--did" or "--file" or "--output" or "--data" or "--profile" or "--trace" or "--sessions" or "--scope" or "--privacy") ||
                 ++i == args.Length) throw new ArgumentException($"Invalid argument {key}");
             values.Add(key, args[i]);
         }

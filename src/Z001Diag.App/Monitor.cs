@@ -142,14 +142,15 @@ public sealed partial class Workspace
     {
         if (Working || (Session==null && Opened==null)) return;
         var id=Session?.Id??Opened!.Value;
-        var file=Path.Combine(Paths.Sessions,$"{id:N}-{Guid.NewGuid():N}.csv");
+        var file=Path.Combine(Paths.Sessions,$"Z001-{Guid.NewGuid():N}.csv");
         try
         {
             await Task.Run(() =>
             {
                 using var db=Library.Open(id);
                 using var output=new StreamWriter(file);
-                db.ExportCsv(output);
+                var projection=new Reports.SessionProjection(db,Data,Settings.Russian);
+                db.ExportCsv(output,projection.Project);
             });
             Exported=file;
             Changed?.Invoke();

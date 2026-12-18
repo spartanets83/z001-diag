@@ -100,7 +100,7 @@ public sealed partial class Shell : Window
         vm.Error(error);
         var popup = new Window { Width=550,Height=245, Title=T("brand"),WindowStartupLocation=WindowStartupLocation.CenterOwner };
         popup.Content = new Border { Padding=new Thickness(24),Child=Column(Label(T("failed")),Label(vm.Log.Folder),
-            ActionButton(T("bundle"),()=> { vm.Log.Bundle(System.IO.Path.Combine(vm.Paths.Config,Guid.NewGuid()+".zip")); popup.Close(); },true)) };
+            ActionButton(T("bundle"),()=> { popup.Close();SupportBundle(); },true)) };
         popup.Show(this);
     }
 

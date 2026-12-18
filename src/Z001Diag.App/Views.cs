@@ -150,6 +150,7 @@ public sealed partial class Shell
     private Control Sessions()
     {
         var panel=Column();
+        panel.Children.Add(ActionButton(T("bundle"),SupportBundle));
         var vin=new TextBox{Width=180,MaxLength=17,PlaceholderText=T("sessionVin"),Text=vinFilter};
         var from=new CalendarDatePicker{Width=145,PlaceholderText=T("dateFrom"),SelectedDate=fromDate};
         var to=new CalendarDatePicker{Width=145,PlaceholderText=T("dateTo"),SelectedDate=toDate};
@@ -224,11 +225,7 @@ public sealed partial class Shell
         catch (Exception) { return Box(Label(T("invalid"))); }
         void Export(bool pcap)
         {
-            string path=System.IO.Path.Combine(vm.Log.Folder,Guid.NewGuid()+(pcap?".pcapng":".jsonl"));
-            if (pcap) { using var file=File.Create(path);PcapExport.Write(trace,file); }
-            else File.Copy(vm.TracePath!,path);
-            vm.Warning="export";
-            RenderPage();
+            if((vm.Session?.Id??vm.Opened) is {} id)ReportDialog(id,pcap?"pcapng":"jsonl");
         }
         return Box(Column(Row(search,Select(T("directions").Split(';'),direction,i=>{direction=i;Filter();},185),
             ActionButton("JSONL",()=>Export(false)),ActionButton("pcapng",()=>Export(true)),ActionButton(T("refresh"),RenderPage)),

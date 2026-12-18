@@ -38,7 +38,7 @@ public sealed partial class Session
                 rows.GetInt64(1),rows.GetString(2),rows.GetString(3),rows.GetString(4),rows.GetString(5),rows.GetString(6));
     }
 
-    public void ExportCsv(TextWriter output)
+    public void ExportCsv(TextWriter output,Func<Sample,Sample>? project=null)
     {
         static string Cell(string text)
         {
@@ -47,7 +47,7 @@ public sealed partial class Session
             return "\"" + text.Replace("\"","\"\"") + "\"";
         }
         output.WriteLine("utc,ms,parameter,value,unit,raw,status");
-        foreach (var r in Samples())
+        foreach (var r in Samples().Select(s=>project?.Invoke(s)??s))
             output.WriteLine($"{r.At:O},{r.Milliseconds},{Cell(r.Parameter)},{Cell(r.Value)},{Cell(r.Unit)},{Cell(r.Raw)},{Cell(r.Status)}");
     }
 }

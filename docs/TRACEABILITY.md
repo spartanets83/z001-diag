@@ -186,3 +186,4 @@
 | GEN-07 | Reports/SessionProjection, Disclosure, PersonalText, Multimedia | E22Projection, E21Privacy | Три уровня данных, обработка журналов, байты и JSONL. Файлы проверяются на шагах 9 и 11 |
 | RPT-01, BAT-08, GEN-07 | Reports/Report, Render, App/ReportDialog | E22Files, E11FullCheck, E22Projection | HTML и PDF, два языка, три уровня |
 | RPT-02 | Workspace, Views, BatteryView, EnergyHistory, CheckStorage | E24Filters, E19History, E12 | Библиотека, сравнение, пять рядов с пропусками |
+| RPT-03, GEN-07 | Reports/Export, PortableRecords, App/ReportDialog, CLI export | E24Export, OfflineSupport, PortableAndPrivateLogs | ZIP, JSON, CSV, JSONL, pcapng, набор для ошибки |

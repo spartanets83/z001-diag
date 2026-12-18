@@ -17,7 +17,7 @@ public record MediaData(MediaReport Report,MediaValue[] Values);
 public record SessionData(Disclosure Level,Summary Header,Passport? Passport,Module[] Modules,Field[] Fields,
     FaultCheck[] Checks,EnergyRecord? Battery,MediaData? Media,Integrity Integrity,Wear[] History);
 
-public sealed class SessionProjection
+public sealed partial class SessionProjection
 {
     private readonly Identifiers ids;
     private readonly Disclosure mode;
@@ -52,14 +52,7 @@ public sealed class SessionProjection
             foreach(var part in check.Details.SelectMany(d=>d.Snapshots.Concat(d.Extended)))
                 if(part.Did!=null && ids.Personal(part.Did))ids.Learn(part.Did,Convert.FromHexString(part.Raw));
         }
-        if(trace!=null && mode!=Disclosure.Full)
-            foreach(var row in trace.Records.Where(r=>(string?)r["kind"]=="frame" && (string?)r["dir"]=="rx"))
-            {
-                var frame=DoipFrame.Decode(Convert.FromHexString((string)row["wire"]!));
-                if(frame.Type==4 && frame.Payload.Length>=17)ids.Learn(Encoding.ASCII.GetString(frame.Payload[..17]),true);
-                if(frame.Type==0x8001 && frame.Payload.Length>7 && frame.Uds[0]==0x62)
-                    ids.Learn(Convert.ToHexString(frame.Uds[1..3]),frame.Uds[3..]);
-            }
+        LearnTrace(ids,trace,mode);
 
         var energy=session.LatestEnergy<EnergyRecord>();
         if(energy!=null)
@@ -137,8 +130,33 @@ public sealed class SessionProjection
         return copy;
     }
 
-    public void WriteTrace(TextWriter output)
+    private static void LearnTrace(Identifiers ids,TraceFile? trace,Disclosure mode)
     {
+        if(trace!=null && mode!=Disclosure.Full)
+            foreach(var row in trace.Records.Where(r=>(string?)r["kind"]=="frame" && (string?)r["dir"]=="rx"))
+            {
+                var frame=DoipFrame.Decode(Convert.FromHexString((string)row["wire"]!));
+                if(frame.Type==4 && frame.Payload.Length>=17)ids.Learn(Encoding.ASCII.GetString(frame.Payload[..17]),true);
+                if(frame.Type==0x8001 && frame.Payload.Length>7 && frame.Uds[0]==0x62)
+                    ids.Learn(Convert.ToHexString(frame.Uds[1..3]),frame.Uds[3..]);
+            }
+
+    }
+
+    public static void WriteTrace(TraceFile source,Catalog data,TextWriter output,Disclosure level=Disclosure.Masked)
+    {
+        if(!Enum.IsDefined(level))throw new ArgumentOutOfRangeException(nameof(level));
+        var ids=new Identifiers(data,level);
+        LearnTrace(ids,source,level);
+        WriteTrace(output,source,level,ids,source.Header["t"]!.GetValue<DateTime>());
+    }
+
+    public void WriteTrace(TextWriter output)=>WriteTrace(output,trace,mode,ids,origin);
+
+    private static void WriteTrace(TextWriter output,TraceFile? trace,Disclosure mode,Identifiers ids,DateTime origin)
+    {
+        bool anonymous=mode==Disclosure.Anonymous;
+        DateTime Time(DateTime value)=>anonymous?DateTime.UnixEpoch+(value-origin):value;
         if(trace==null)throw new InvalidOperationException();
         if(mode==Disclosure.Full)
         {
@@ -149,7 +167,7 @@ public sealed class SessionProjection
         var header=Copy(trace.Header,"v kind version data_version profile demo adapter gateway tester t");
         header["disclosure"]=mode.ToString();
         header["t"]=Time(header["t"]!.GetValue<DateTime>());
-        if(Anonymous){header["adapter"]="127.0.0.1";header["gateway"]="127.0.0.2";}
+        if(anonymous){header["adapter"]="127.0.0.1";header["gateway"]="127.0.0.2";}
         output.WriteLine(header.ToJsonString());
         foreach(var original in trace.Records)
         {
@@ -163,14 +181,14 @@ public sealed class SessionProjection
                 case "ambiguous":case "end":break;
                 case "frame":
                     if((string?)original["note"]=="late response")row["note"]="late response";
-                    if(Anonymous)row["peer"]="127.0.0.2";
+                    if(anonymous)row["peer"]="127.0.0.2";
                     var bytes=Convert.FromHexString((string)row["wire"]!);
                     var frame=DoipFrame.Decode(bytes);
                     var payload=bytes.AsSpan(DoipFrame.HeaderSize);
                     if(frame.Type==4 && payload.Length<31)throw new InvalidDataException();
                     if(frame.Type==4)
                     {
-                        payload[(Anonymous?0:11)..17].Fill(0x2a);
+                        payload[(anonymous?0:11)..17].Fill(0x2a);
                         payload.Slice(19,12).Clear();
                     }
                     else if(frame.Type==0x8001 && payload.Length>4)
@@ -181,7 +199,7 @@ public sealed class SessionProjection
                             int start=uds[0]==0x62?3:uds[0]==0x59?2:1;
                             if(uds.Length>=start)
                             {
-                                if(Anonymous)uds[start..].Clear();
+                                if(anonymous)uds[start..].Clear();
                                 else if(uds[0]==0x62 && ids.Personal(Convert.ToHexString(uds[1..3])))
                                     Convert.FromHexString(ids.Raw(Convert.ToHexString(uds[3..]),Convert.ToHexString(uds[1..3]))).CopyTo(uds[3..]);
                                 else ids.Scrub(uds[start..]);
@@ -191,7 +209,7 @@ public sealed class SessionProjection
                     }
                     else if(frame.Type is 0x8002 or 0x8003 && payload.Length>5)
                     {
-                        if(Anonymous)payload[5..].Clear();
+                        if(anonymous)payload[5..].Clear();
                         else ids.Scrub(payload[5..]);
                     }
                     else if(frame.Type is 2 or 3)payload.Clear();

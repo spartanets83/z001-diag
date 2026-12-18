@@ -1,0 +1,29 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "type":"object",
+  "required":["Format","Program","DataVersion","Session"],
+  "additionalProperties":false,
+  "properties":{
+    "Format":{"const":1},
+    "Program":{"type":"string","minLength":1,"maxLength":64},
+    "DataVersion":{"type":"integer","minimum":1},
+    "Session":{
+      "type":"object","additionalProperties":false,
+      "required":["Level","Header","Passport","Modules","Fields","Checks","Battery","Media","Integrity","History"],
+      "properties":{
+        "Level":{"enum":["Masked","Full","Anonymous"]},
+        "Header":{"type":"object","required":["Id","Vin","Profile","Demo","Started","State"],
+          "properties":{"Id":{"type":"string","maxLength":36},"Vin":{"type":"string","maxLength":17},
+          "Profile":{"type":"string","maxLength":80},"Demo":{"type":"boolean"},"Started":{"type":"string"},
+          "State":{"enum":["complete","partial","interrupted"]}},"additionalProperties":false},
+        "Passport":{"type":["object","null"]},
+        "Modules":{"type":"array","maxItems":4096,"items":{"type":"object","required":["Address","Name","Status"]}},
+        "Fields":{"type":"array","maxItems":100000,"items":{"type":"object","required":["Address","Did","Raw","Value","At","Confidence"]}},
+        "Checks":{"type":"array","maxItems":1000,"items":{"type":"object","required":["Id","Vin","Profile","Modules","Codes","Details"]}},
+        "Battery":{"type":["object","null"]},"Media":{"type":["object","null"]},
+        "Integrity":{"type":"object","required":["Sources","Gaps","Issues","Srs"]},
+        "History":{"type":"array","maxItems":100000}
+      }
+    }
+  }
+}

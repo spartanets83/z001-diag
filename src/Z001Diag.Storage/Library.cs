@@ -58,12 +58,37 @@ public sealed class AppLog : IDisposable
 
     public void Bundle(string destination)
     {
-        using var archive = ZipFile.Open(destination, ZipArchiveMode.Create);
-        foreach (var path in Directory.GetFiles(Folder, "diag*.log"))
+        using var archive=ZipFile.Open(destination,ZipArchiveMode.Create);
+        AddLogs(archive);
+    }
+
+    public void AddLogs(ZipArchive archive)
+    {
+        int index=0;
+        foreach(string path in Directory.GetFiles(Folder,"diag*.log").OrderByDescending(File.GetLastWriteTimeUtc).Take(10))
         {
-            using var input = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-            using var output = archive.CreateEntry(Path.GetFileName(path)).Open();
-            input.CopyTo(output);
+            if(File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint))continue;
+            using var input=File.Open(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite);
+            using var reader=new StreamReader(input,new System.Text.UTF8Encoding(false,true));
+            using var writer=new StreamWriter(archive.CreateEntry($"logs/diag-{++index:D2}.log").Open());
+            try
+            {
+                while(reader.ReadLine() is {} line)
+                {
+                    var parts=line.Split(' ',StringSplitOptions.RemoveEmptyEntries).Select(p=>p.Trim('"')).ToArray();
+                    int code=Array.FindIndex(parts,p=>Enum.TryParse<Event>(p,out var e) && Enum.IsDefined(e) && p==e.ToString());
+                    if(code<0)continue;
+                    string? error=parts.Skip(code+1).FirstOrDefault(p=>p.EndsWith("Exception",StringComparison.Ordinal) &&
+                        p.All(char.IsAsciiLetter) && p.Length<=80 && Type.GetType("System."+p)!=null);
+                    var time=code>=2 && DateTime.TryParseExact(parts[0]+" "+parts[1],"yyyy-MM-dd HH:mm:ss.fff",
+                        System.Globalization.CultureInfo.InvariantCulture,System.Globalization.DateTimeStyles.None,out var at)?
+                        at.ToString("O"):"";
+                    string mask=parts.Length>code+1 && parts[code+1].Length==17 && parts[code+1].AsSpan(3,11).IndexOfAnyExcept('*')<0 &&
+                        parts[code+1][..3].All(char.IsAsciiLetterOrDigit)?parts[code+1][..3]+"**************":"***";
+                    writer.WriteLine($"{time} {parts[code]} {mask} {error}");
+                }
+            }
+            catch(System.Text.DecoderFallbackException){writer.WriteLine("Invalid UTF-8");}
         }
     }
     public void Dispose() => factory.Dispose();

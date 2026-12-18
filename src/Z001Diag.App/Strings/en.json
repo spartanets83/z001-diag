@@ -4,7 +4,7 @@
   "adbPeriods": "Last hour;Last day;Last week",
   "adbSnapshot": "DHU snapshot · experimental data",
   "ncmAssumption": "Project assumption · experimental",
-  "report": "Report",
+  "report": "Report and export",
   "reportLevels": "Masked;Full;Anonymous",
   "reportLogs": "Include multimedia logs",
   "reportPrivacy": "The full report may contain VINs and serial numbers.",

@@ -191,7 +191,7 @@ public sealed partial class Shell
             if(vm.Link!=null) await vm.Link.Driving(vm.Drive);
         };
         var actions=vm.Monitor==null ? Row(Command("observe",vm.ObserveCommand,primary:true),drive,
-            ActionButton("CSV",async ()=>await vm.Export()),
+            ActionButton("CSV",()=>{if((vm.Session?.Id??vm.Opened) is {} id)ReportDialog(id,"csv");}),
             ActionButton("‹",()=>{vm.PageOffset=Math.Max(0,vm.PageOffset-500);RenderPage();}),
             ActionButton("›",()=>{vm.PageOffset+=500;RenderPage();}))
             :Row(Command("stopLive",vm.ObserveCancelCommand),ActionButton(T("pauseLive"),()=>{

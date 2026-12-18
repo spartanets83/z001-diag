@@ -5,5 +5,6 @@
     <ProjectReference Include="../Z001Diag.Protocols/Z001Diag.Protocols.csproj" />
     <ProjectReference Include="../Z001Diag.Core/Z001Diag.Core.csproj" />
     <ProjectReference Include="../Z001Diag.Storage/Z001Diag.Storage.csproj" />
+    <ProjectReference Include="../Z001Diag.Reports/Z001Diag.Reports.csproj" />
   </ItemGroup>
 </Project>
