@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace Z001Diag.Storage;
 
-public record StoredResponse(string Request, DateTime At, byte[] Raw, string? Issue);
+public record StoredResponse(string Request, DateTime At, byte[] Raw, string? Issue,int CheckId);
 
 public sealed partial class Session
 {
@@ -88,7 +88,7 @@ public sealed partial class Session
         while(rows.Read())
             result.Add(new(rows.GetString(0),DateTime.ParseExact(rows.GetString(1),"O",
                 System.Globalization.CultureInfo.InvariantCulture,System.Globalization.DateTimeStyles.RoundtripKind),
-                (byte[])rows[2],rows.IsDBNull(3)?null:rows.GetString(3)));
+                (byte[])rows[2],rows.IsDBNull(3)?null:rows.GetString(3),checkId));
         return result;
     }
 

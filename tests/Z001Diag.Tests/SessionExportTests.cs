@@ -108,6 +108,13 @@ public sealed class SessionExportTests
                 Assert.DoesNotContain(Convert.ToHexString(Encoding.ASCII.GetBytes(vin)),all);
             }
             else Assert.Contains(serial,all);
+            using var saved=new MemoryStream(Export("zip"));
+            var id=SessionImport.Read(saved,library,data,TestContext.Current.CancellationToken);
+            Assert.NotEqual(db.Id,id);
+            using var opened=library.Open(id);
+            Assert.True(opened.Header().Imported);
+            Assert.Equal(2,opened.Samples().Count());
+            Assert.Equal(projection.Data.Fields,opened.Readings<Field>());
             Assert.Throws<NotSupportedException>(()=>projection.Export(new MemoryStream([],false),"json",db,data));
         }
         finally {root.Delete(true);}

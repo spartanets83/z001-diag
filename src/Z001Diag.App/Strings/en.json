@@ -4,6 +4,8 @@
   "adbPeriods": "Last hour;Last day;Last week",
   "adbSnapshot": "DHU snapshot · experimental data",
   "ncmAssumption": "Project assumption · experimental",
+  "sessionImport": "Import ZIP",
+  "imported": "Imported",
   "report": "Report and export",
   "reportLevels": "Masked;Full;Anonymous",
   "reportLogs": "Include multimedia logs",

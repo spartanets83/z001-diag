@@ -23,6 +23,23 @@ public sealed partial class Shell
         finally {folder.Delete(true);}
     }
 
+    private async void ImportSession()
+    {
+        if(vm.Working || vm.Link!=null)return;
+        try
+        {
+            var files=await StorageProvider.OpenFilePickerAsync(new(){Title=T("sessionImport"),
+                AllowMultiple=false,FileTypeFilter=[new("ZIP"){Patterns=["*.zip"]}]});
+            if(files.Count!=1)return;
+            await using var input=await files[0].OpenReadAsync();
+            var library=vm.Library;
+            var id=await Task.Run(()=>SessionImport.Read(input,library,new Core.Catalog()));
+            if(vm.Link==null && !vm.Working)vm.Open(id,false);
+            RenderPage();
+        }
+        catch(Exception ex){vm.Log.Write(Event.FileError,ex);vm.Warning="invalid";RenderPage();}
+    }
+
     private async void SupportBundle()
     {
         try

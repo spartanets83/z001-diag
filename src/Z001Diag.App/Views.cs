@@ -150,7 +150,9 @@ public sealed partial class Shell
     private Control Sessions()
     {
         var panel=Column();
-        panel.Children.Add(ActionButton(T("bundle"),SupportBundle));
+        var tools=Row(ActionButton(T("bundle"),SupportBundle));
+        if(vm.Link==null && !vm.Working)tools.Children.Add(ActionButton(T("sessionImport"),ImportSession));
+        panel.Children.Add(tools);
         var vin=new TextBox{Width=180,MaxLength=17,PlaceholderText=T("sessionVin"),Text=vinFilter};
         var from=new CalendarDatePicker{Width=145,PlaceholderText=T("dateFrom"),SelectedDate=fromDate};
         var to=new CalendarDatePicker{Width=145,PlaceholderText=T("dateTo"),SelectedDate=toDate};
@@ -192,7 +194,7 @@ public sealed partial class Shell
                 else deleting=entry.Id;
                 RenderPage();
             }));
-            panel.Children.Add(Box(Column(actions,Label(T(entry.Id==vm.Session?.Id?"checking":entry.State),13,Sub))));
+            panel.Children.Add(Box(Column(actions,Label((entry.Imported?T("imported")+" · ":"")+T(entry.Id==vm.Session?.Id?"checking":entry.State),13,Sub))));
         }
         return panel;
     }

@@ -30,7 +30,7 @@ public sealed partial class Report
         var p=data.Passport;
         var book=new DtcBook(catalog);
         var integrity=data.Integrity;
-        subtitle=string.Join("   /   ",new[]{T(data.Level.ToString()),Date(h.Started),h.Demo?T("demo"):null}
+        subtitle=string.Join("   /   ",new[]{T(data.Level.ToString()),Date(h.Started),h.Demo?T("demo"):null,h.Imported?T("imported"):null}
             .Where(x=>x!=null));
         Start("passport");
         if(p?.Complete!=true || h.State!="complete" || data.Checks.Any(c=>c.State!="complete"))

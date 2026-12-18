@@ -77,7 +77,9 @@ public sealed partial class SessionProjection
                 foreach(var point in session.ChargePoints<ChargePoint>(battery.Recording))
                     writer.WriteLine(JsonSerializer.Serialize(point with {At=Time(point.At)},Json));
             }
-            if(mode!=Disclosure.Anonymous && notes!=null)
+            if(mode!=Disclosure.Anonymous && session.ImportedNotes() is {Length:>0} imported)
+                File.WriteAllText(FileAt("notes.md"),mode==Disclosure.Full?imported:PersonalText.Mask(ids.Clean(imported)));
+            else if(mode!=Disclosure.Anonymous && notes!=null && !Data.Header.Imported)
             {
                 var lines=new List<string>();
                 foreach(var fault in Data.Checks.SelectMany(c=>c.Codes).DistinctBy(c=>c.Key))

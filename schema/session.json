@@ -15,7 +15,7 @@
         "Header":{"type":"object","required":["Id","Vin","Profile","Demo","Started","State"],
           "properties":{"Id":{"type":"string","maxLength":36},"Vin":{"type":"string","maxLength":17},
           "Profile":{"type":"string","maxLength":80},"Demo":{"type":"boolean"},"Started":{"type":"string"},
-          "State":{"enum":["complete","partial","interrupted"]}},"additionalProperties":false},
+          "Imported":{"type":"boolean"},"State":{"enum":["complete","partial","interrupted"]}},"additionalProperties":false},
         "Passport":{"type":["object","null"]},
         "Modules":{"type":"array","maxItems":4096,"items":{"type":"object","required":["Address","Name","Status"]}},
         "Fields":{"type":"array","maxItems":100000,"items":{"type":"object","required":["Address","Did","Raw","Value","At","Confidence"]}},

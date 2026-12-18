@@ -94,7 +94,7 @@ public sealed class AppLog : IDisposable
     public void Dispose() => factory.Dispose();
 }
 
-public sealed record Summary(Guid Id, string Vin, string Profile, bool Demo, DateTime Started, string State);
+public sealed record Summary(Guid Id, string Vin, string Profile, bool Demo, DateTime Started, string State,bool Imported=false);
 
 public sealed class Library(string root)
 {
@@ -193,7 +193,7 @@ public sealed partial class Session : IDisposable
         using var row = cmd.ExecuteReader();
         if (!row.Read() || row.GetString(0) != Id.ToString("N")) throw new InvalidDataException();
         return new(Id, row.GetString(1), row.GetString(2), row.GetBoolean(3), row.GetDateTime(4),
-            row.GetString(5) == "active" ? "interrupted" : row.GetString(5));
+            row.GetString(5) == "active" ? "interrupted" : row.GetString(5),HasImport());
     }
     public void Identify(string vin, string profile) => Execute("UPDATE sessions SET vin=$p0,profile=$p1", vin, profile);
     public void Module<T>(string address, T module) =>

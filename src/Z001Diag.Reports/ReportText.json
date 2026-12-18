@@ -1,6 +1,7 @@
 {
   "weakGroups": ["Отклонения групп", "Group outliers"],
   "Value": ["Измерено", "Measured"],
+  "imported": ["Импортировано", "Imported"],
   "title": ["Диагностический отчёт", "Diagnostic report"],
   "passport": ["Паспорт автомобиля", "Vehicle details"],
   "blocks": ["Блоки и версии", "Modules and versions"],
