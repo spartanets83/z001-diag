@@ -183,3 +183,4 @@
 | DATA-02, З5-5 | thresholds.yaml, sources.yaml, ChargeView | EstimatedNominal, IndependentNominal | Экспериментальное допущение проекта для напряжения NCM |
 | UI-04, З5-6 | Multimedia | E21SaveAndReopen | Даты мультимедиа по языку интерфейса |
 | RPT-04, RPT-05, ID-05 | Inspection, Reports/Integrity, Storage/Checks | E23Mileage, E11FullCheck, HazardsSessionsMotionAndOperationLifetime | Е-23, сверка пробега и факты SRS для отчёта |
+| GEN-07 | Reports/SessionProjection, Disclosure, PersonalText, Multimedia | E22Projection, E21Privacy | Три уровня данных, обработка журналов, байты и JSONL. Файлы проверяются на шагах 9 и 11 |

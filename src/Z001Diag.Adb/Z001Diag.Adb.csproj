@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup><InternalsVisibleTo Include="Z001Diag.Tests"/></ItemGroup>
   <ItemGroup><ProjectReference Include="../Z001Diag.Protocols/Z001Diag.Protocols.csproj"/></ItemGroup>
+  <ItemGroup><Compile Include="../PersonalText.cs" Link="PersonalText.cs" /></ItemGroup>
 </Project>

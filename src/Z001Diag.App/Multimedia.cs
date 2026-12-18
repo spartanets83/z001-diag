@@ -122,6 +122,7 @@ public sealed partial class Shell
         }
         if(vm.SelectedDevice>=0 && vm.AdbWork==null && vm.Opened==null)
         {
+            root.Children.Add(Label(T("mediaPrivacy"),14,Sub));
             var search=new TextBox{Width=280,MaxLength=256,Text=vm.MediaFilter,PlaceholderText=T("adbFilter")};
             search.TextChanged+=(_,_)=>vm.MediaFilter=search.Text??"";
             int[] hours=[1,24,168];

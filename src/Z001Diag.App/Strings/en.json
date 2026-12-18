@@ -4,6 +4,7 @@
   "adbPeriods": "Last hour;Last day;Last week",
   "adbSnapshot": "DHU snapshot · experimental data",
   "ncmAssumption": "Project assumption · experimental",
+  "mediaPrivacy": "Multimedia logs may contain personal data even after filtering. Reading saves them in the local session. Review or exclude logs before sharing.",
   "adbUnknown": "Unknown format",
   "adbProperty": "Different property",
   "adbArea": "Different area",
