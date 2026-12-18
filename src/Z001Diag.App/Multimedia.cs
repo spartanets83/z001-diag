@@ -134,6 +134,9 @@ public sealed partial class Shell
                 var title=item.Key=="SOC_DHU"?T("adbSoc"):item.Key=="TIRE_PRESSURE"?T("adbWheels").Split(';')[item.Area switch{1=>0,2=>1,4=>2,_=>3}]:item.Key;
                 var text=item.Reason==null?F(item.Value)+" "+Unit(item.Unit):T(item.Reason);
                 root.Children.Add(Label($"{title}   {text}   ·   {item.Source}   {item.At.ToLocalTime():HH:mm:ss}",14,Ink));
+                if(item.Cached)root.Children.Add(Label(T("adbCached"),14,Sub));
+                foreach(var diagnostic in item.Diagnostics??[])
+                    root.Children.Add(Label($"{diagnostic.Source} · {T("adbUnknown")} · {T(diagnostic.Detail)} {(diagnostic.Cut?T("adbCut"):"")}\n{diagnostic.Text}",14,Sub));
                 if(item.Key=="SOC_DHU")
                     root.Children.Add(Label($"SOC BMS · DoIP 4801   {F(vm.Battery?.Number("hv_soc"))} %   ·   {T("adbBuffers")}",14,Sub));
                 if(item.Key=="PERF_ODOMETER")

@@ -124,7 +124,16 @@ public sealed partial class AdbClient(string? executable=null)
             return new(client.ExitCode==0?Outcome.Ok:Outcome.Failed,Encoding.UTF8.GetString(stdout.ToArray()),
                 Encoding.UTF8.GetString(stderr.ToArray()),client.ExitCode);
         }
-        catch(OperationCanceledException){return new(token.IsCancellationRequested?Outcome.Cancelled:remaining<0?Outcome.Limit:Outcome.Timeout);}
+        catch(OperationCanceledException)
+        {
+            if(token.IsCancellationRequested)return new(Outcome.Cancelled);
+            static string Complete(MemoryStream stream)
+            {
+                var bytes=stream.ToArray();
+                return Encoding.UTF8.GetString(bytes,0,Array.LastIndexOf(bytes,(byte)10)+1);
+            }
+            return new(remaining<0?Outcome.Limit:Outcome.Timeout,Complete(stdout),Complete(stderr));
+        }
         catch(Exception ex) when(ex is IOException or System.ComponentModel.Win32Exception or InvalidOperationException)
         {return new(Outcome.Failed);}
         finally

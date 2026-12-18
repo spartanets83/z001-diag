@@ -176,3 +176,4 @@
 | ADB-02, ADB-03, SAFE-07 | Inspection, Privacy, Trace | E21Privacy | Два потока, маска serial, аудит |
 | ADB-04, ADB-05 | VehicleValues, Multimedia, vhal.yaml | WheelComparison, E21SaveAndReopen, E11FullCheck | Экспериментальная сверка и автономное открытие |
 | TEST-03, SAFE-07, DEP-01 | BoundaryTests, ReleaseEvidence | E21ActualArguments, check, publish | Контроль argv, сборок, архивов и архитектур |
+| ADB-04, З5-1 | VehicleValues, AdbClient, Multimedia | AospValues, E21SaveAndReopen | AOSP, очищенные фрагменты, источник кэша |

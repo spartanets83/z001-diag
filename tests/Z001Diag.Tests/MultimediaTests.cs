@@ -56,6 +56,7 @@ public sealed partial class BatteryTests
             vm.ChooseDevice(1);
             File.WriteAllText(fake.PathTo("responses.json"),System.Text.Json.JsonSerializer.Serialize(new Dictionary<string,string>{
                 ["shell getprop ro.product.model"]="DHU 001\n"+PrivacyTests.Input,
+                ["shell cmd car_service get-property-value 291504644 0"]="unknown-vhal "+PrivacyTests.Input,
                 ["shell cmd car_service get-property-value 392168201 1"]="value=240"
             }));
             await vm.ReadMedia();
@@ -78,6 +79,7 @@ public sealed partial class BatteryTests
             vm.Open(id,false);
             Assert.NotNull(vm.Media);
             Assert.Equal(soc,vm.Media.Values.Single(v=>v.Key=="SOC_DHU"));
+            Assert.Contains(vm.Media.Values,v=>v.Diagnostics!=null && v.Diagnostics.Any(d=>d.Text.Contains("unknown-vhal")));
             PrivacyTests.Clean(System.Text.Json.JsonSerializer.Serialize(vm.Media));
         }
         finally {window.Close();}
