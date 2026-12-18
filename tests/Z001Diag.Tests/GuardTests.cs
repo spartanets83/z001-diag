@@ -132,6 +132,9 @@ public sealed class GuardTests
         }
         Check(false, [0x22, 0, 1, 0xee, 0x13], Research, ReadOnlyGuard.Functional);
         Check(false, [0x22, 0xee, 0x14], Research, 0x1301);
+        Check(false, [0x22, 0xee, 0x13], Active, 0x1301);
+        Check(false, [0x22, 0xdd, 1, 0xee, 0x13], Active, 0x1301);
+        Check(false, [0x22, 0xee, 0x14, 0xdd, 1], Active, 0x1301);
         Check(false, [0x22, 0xd9, 0x28], Active);
         Check(true, [0x22, 0xd9, 0x28], Research);
         Check(false, [0x10, 3], Research, ReadOnlyGuard.Functional);

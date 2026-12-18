@@ -10,6 +10,7 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0"/>
     <ProjectReference Include="../Z001Diag.Adb/Z001Diag.Adb.csproj" />
     <ProjectReference Include="../Z001Diag.Core/Z001Diag.Core.csproj" />
+    <ProjectReference Include="../Z001Diag.Reports/Z001Diag.Reports.csproj" />
     <ProjectReference Include="../Z001Diag.Storage/Z001Diag.Storage.csproj" />
     <ProjectReference Include="../Z001Diag.Simulator/Z001Diag.Simulator.csproj" />
     <EmbeddedResource Include="Strings/*.json"/>

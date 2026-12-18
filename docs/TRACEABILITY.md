@@ -182,3 +182,4 @@
 | BAT-06, З5-4 | ChargeAnalysis | NoisyPauses | Причина перерыва зарядки по внутренним точкам |
 | DATA-02, З5-5 | thresholds.yaml, sources.yaml, ChargeView | EstimatedNominal, IndependentNominal | Экспериментальное допущение проекта для напряжения NCM |
 | UI-04, З5-6 | Multimedia | E21SaveAndReopen | Даты мультимедиа по языку интерфейса |
+| RPT-04, RPT-05, ID-05 | Inspection, Reports/Integrity, Storage/Checks | E23Mileage, E11FullCheck, HazardsSessionsMotionAndOperationLifetime | Е-23, сверка пробега и факты SRS для отчёта |

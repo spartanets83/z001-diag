@@ -117,7 +117,7 @@ static void CheckCoverage(string results)
     if (reports.Length != 1)
         throw new InvalidOperationException("Expected one Cobertura coverage report.");
     var report = XDocument.Load(reports[0]);
-    var expected = new HashSet<string> { "Z001Diag.Adb", "Z001Diag.App", "Z001Diag.Core", "Z001Diag.Protocols", "Z001Diag.Cli", "Z001Diag.Simulator", "Z001Diag.Storage" };
+    var expected = new HashSet<string> { "Z001Diag.Reports", "Z001Diag.Adb", "Z001Diag.App", "Z001Diag.Core", "Z001Diag.Protocols", "Z001Diag.Cli", "Z001Diag.Simulator", "Z001Diag.Storage" };
     foreach (var package in report.Descendants("package"))
     {
         string assembly = (string)package.Attribute("name")!;

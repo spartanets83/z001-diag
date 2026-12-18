@@ -11,6 +11,9 @@
       "serial",
       "release",
       "odometer",
+      "mileage_signals",
+      "mileage_gap_km",
+      "mileage_gap_percent",
       "groups",
       "common",
       "gateway",
@@ -47,6 +50,9 @@
         "type": "string",
         "pattern": "^[0-9A-F]{4}$"
       },
+      "mileage_signals": {"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","minLength":1}},
+      "mileage_gap_km": {"type":"number","minimum":0},
+      "mileage_gap_percent": {"type":"number","minimum":0,"maximum":100},
       "odometer": {
         "type": "string",
         "pattern": "^[0-9A-F]{4}$"

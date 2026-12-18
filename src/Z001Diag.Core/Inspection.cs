@@ -67,6 +67,9 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
     }
     private double lastCheck;
 
+    private IEnumerable<JsonObject> MileageSignals()=>rules["mileage_signals"]!.AsArray()
+        .Select(id=>data.Get("signals",id!.ToString()));
+
     private async Task<Field> Identifier(ushort address, string did, CancellationToken token)
     {
         byte? suspect = null;
@@ -93,11 +96,10 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
         string? unit = null;
         if (raw.Length > 0)
         {
-            if (did == Rule("odometer"))
+            if (MileageSignals().FirstOrDefault(s=>s["did"]!.ToString()==did) is {} signal)
             {
-                var signal = data.Get("signals","odometer");
                 text = Decoder.Decode(signal, raw).Value?.ToString() ?? hex;
-                unit = (string?)signal["unit"];
+                if (raw.Length==(int?)signal["len"]) unit = (string?)signal["unit"];
             }
             if (did == Rule("release") && text.Length % 2 == 0 && text.All(Uri.IsHexDigit)
                 && Convert.FromHexString(text).All(b => b is >= 32 and <= 126)) text = Encoding.ASCII.GetString(Convert.FromHexString(text));
@@ -145,6 +147,14 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
         }
         int count = Modules.Count(m => m.Responded);
         total = done + (full ? (common.Length + 1) * count + extra.Length : 0);
+        var mileage=MileageSignals().ToArray();
+        string[] Identification(ushort address)
+        {
+            var distances=mileage.Where(s=>s["modules"]!.AsArray().Any(m=>Hex(m!.ToString())==address))
+                .Select(s=>s["did"]!.ToString());
+            return (address==gateway?common.Concat(extra):common).Concat(distances).Distinct()
+                .Where(did=>!data.Hazards.Any(h=>h.Target==address && h.Did==Hex(did))).ToArray();
+        }
         if (!full)
         {
             var summary = Set("gateway").Append(Rule("vin")).Concat(rules["config"]!.AsObject().Select(k=>k.Key)).Distinct().ToList();
@@ -153,12 +163,13 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
         }
         else
         {
+            total=done+Modules.Where(m=>m.Responded).Sum(m=>Identification(Hex(m.Address)).Length);
             for (int i = 0; i < Modules.Count; i++)
             {
                 var module = Modules[i];
                 if (!module.Responded) continue;
                 ushort address = Hex(module.Address);
-                foreach (string did in address == gateway ? common.Concat(extra) : common)
+                foreach (string did in Identification(address))
                 {
                     var value = await Identifier(address,did,token);
                     if (did == Rule("vin") && value.Raw.Length == 34 && vin.Length == 17 && value.Value != vin)

@@ -81,6 +81,9 @@
   - "D0D0"
   release: "D0D0"
   odometer: "DD01"
+  mileage_signals: ["odometer"]
+  mileage_gap_km: 50
+  mileage_gap_percent: 1
   groups: "DA31"
   battery: "BECM"
   front: "MGM"

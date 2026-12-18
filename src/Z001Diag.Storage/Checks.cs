@@ -2,6 +2,8 @@ using System.Text.Json;
 
 namespace Z001Diag.Storage;
 
+public record StoredResponse(string Request, DateTime At, byte[] Raw, string? Issue);
+
 public sealed partial class Session
 {
     private bool legacy;
@@ -73,6 +75,22 @@ public sealed partial class Session
 
     public void SaveDetails<T>(int id,string address,string code,T value) =>
         Execute("INSERT OR REPLACE INTO dtc_details VALUES($p0,$p1,$p2,$p3)",id,address,code,JsonSerializer.Serialize(value));
+
+    public List<StoredResponse> Responses(int checkId,string address)
+    {
+        List<StoredResponse> result=[];
+        if(legacy)return result;
+        using var command=Command("""
+            SELECT request,utc,raw,issue FROM dtc_responses
+            WHERE check_id=$p0 AND address=$p1 ORDER BY id
+            """,checkId,address);
+        using var rows=command.ExecuteReader();
+        while(rows.Read())
+            result.Add(new(rows.GetString(0),DateTime.ParseExact(rows.GetString(1),"O",
+                System.Globalization.CultureInfo.InvariantCulture,System.Globalization.DateTimeStyles.RoundtripKind),
+                (byte[])rows[2],rows.IsDBNull(3)?null:rows.GetString(3)));
+        return result;
+    }
 
     public List<T> Checks<T>()=>legacy?[]:Fetch<T>("SELECT body FROM checks WHERE body IS NOT NULL ORDER BY id DESC");
     public List<T> Details<T>(int id)=>legacy?[]:Fetch<T>("SELECT body FROM dtc_details WHERE check_id=$p0",id);

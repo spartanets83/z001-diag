@@ -29,8 +29,11 @@ public class StageTwoWindow
         var data=vm.Data;
         bool perf=Environment.GetEnvironmentVariable("Z001_PERF")!=null;
         int delay=perf?50:0;
+        data.Get("models","zeekr001-2024")["by_module"]!["CEM"]=new System.Text.Json.Nodes.JsonObject {["DD01"]="004A38"};
+        System.Collections.Concurrent.ConcurrentQueue<(ushort Target,byte[] Request)> journal=[];
         var server=new Server(new(IPAddress.Loopback,39157),new(data,"zeekr001-2024"),
             new(Announce:true,DelayMin:delay,DelayMax:delay,Stress:perf));
+        server.Received=(target,bytes)=>journal.Enqueue((target,bytes));
         var running=server.RunAsync(lifetime.Token);
         vm.SimulatorPort=server.Port;
         var window=new Shell(vm,new Cards(),automatic:false);
@@ -69,6 +72,14 @@ public class StageTwoWindow
             window.Navigate(3);
             await vm.DetailCommand.ExecuteAsync(fault);
             Assert.Equal("16980",Assert.Single(vm.Check.Details).Snapshots[0].Value);
+            var count=journal.Count;
+            var integrity=Z001Diag.Reports.Integrity.Read(vm.Session!,data,true);
+            Assert.Equal(count,journal.Count);
+            Assert.Contains(integrity.Sources,s=>s.Record!=null && s.Km==16980);
+            Assert.Contains(integrity.Gaps,g=>g.Left.Km==19000 || g.Right.Km==19000);
+            Assert.NotEmpty(integrity.Srs.Responses);
+            Assert.DoesNotContain(journal,r=>r.Target==0x1301 && r.Request is [0x22,..] &&
+                Enumerable.Range(0,r.Request.Length/2).Any(i=>r.Request[2*i+1]==0xEE && r.Request[2*i+2] is 0x13 or 0x14));
             var folder=Directory.CreateDirectory(Environment.GetEnvironmentVariable("Z001_SCREENSHOTS")??root.FullName);
             foreach (bool russian in new[]{true,false})
             foreach (int theme in new[]{1,2})

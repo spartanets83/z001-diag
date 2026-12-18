@@ -58,7 +58,11 @@ public sealed class StageOneTests
             Assert.True(exit==0,error.ToString());
             var result=JsonNode.Parse(output.ToString())!;
             var fields=result["fields"]!.Deserialize<Field[]>()!;
-            Assert.Equal(3531,fields.Length);
+            var mileage=fields.Where(f=>f.Did=="DD01" && f.Address!="0x1001").ToArray();
+            Assert.Equal(31,mileage.Length);
+            Assert.All(mileage,f=>Assert.Contains(data.Get("signals","odometer")["modules"]!.AsArray(),
+                m=>m!.ToString()==f.Address[2..]));
+            Assert.Equal(3531,fields.Length-mileage.Length);
             Assert.Equal(fields.Length,fields.DistinctBy(x=>(x.Address,x.Did)).Count());
             Assert.Contains(fields,f=>f.Missing);
             Assert.Equal(1,server.Activations);

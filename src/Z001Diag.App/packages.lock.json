@@ -397,6 +397,13 @@
       "z001diag.protocols": {
         "type": "Project"
       },
+      "z001diag.reports": {
+        "type": "Project",
+        "dependencies": {
+          "Z001Diag.Core": "[0.6.0-rc.1, )",
+          "Z001Diag.Storage": "[0.6.0-rc.1, )"
+        }
+      },
       "z001diag.simulator": {
         "type": "Project",
         "dependencies": {
