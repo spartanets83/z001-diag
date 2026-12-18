@@ -177,3 +177,4 @@
 | ADB-04, ADB-05 | VehicleValues, Multimedia, vhal.yaml | WheelComparison, E21SaveAndReopen, E11FullCheck | Экспериментальная сверка и автономное открытие |
 | TEST-03, SAFE-07, DEP-01 | BoundaryTests, ReleaseEvidence | E21ActualArguments, check, publish | Контроль argv, сборок, архивов и архитектур |
 | ADB-04, З5-1 | VehicleValues, AdbClient, Multimedia | AospValues, E21SaveAndReopen | AOSP, очищенные фрагменты, источник кэша |
+| ADB-03, З5-2 | Privacy | NamedLocation, E21Privacy, AospValues, E21SaveAndReopen | Маскирование отдельных полей координат и высоты |
