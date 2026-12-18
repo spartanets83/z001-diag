@@ -49,7 +49,9 @@ public class ConnectionTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public async Task SpeedFirst(bool announce)
+    [InlineData(true,true)]
+    [InlineData(false,true)]
+    public async Task SpeedFirst(bool announce,bool live=false)
     {
         using var stop=CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var token=stop.Token;
@@ -72,6 +74,30 @@ public class ConnectionTests
             await link.Connect(token);
             Assert.Equal(["22E36E"],requests.ToArray());
             Assert.Equal(announce?car.Vin:"",link.Vin);
+            if(live)
+            {
+                using var limit=CancellationTokenSource.CreateLinkedTokenSource(token);
+                limit.CancelAfter(TimeSpan.FromSeconds(12));
+                var resumed=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                string? identity=null;
+                link.Identified+=vin=>identity=vin;
+                var selected=Parameter.List(data,false).Where(p=>p.Id is "vddm_speed" or "hv_soc")
+                    .OrderByDescending(p=>p.Id=="vddm_speed");
+                var work=new LivePoll(link).Run(selected,item=>{
+                    if(item.Signal.Id=="vddm_speed")speed["E36E"]="0000";
+                    if(item.Signal.Id=="hv_soc" && item.Reading.Status==ReadingStatus.Value)resumed.TrySetResult();
+                },limit.Token);
+                try
+                {
+                    await await Task.WhenAny(resumed.Task,work);
+                    Assert.False(work.IsCompleted);
+                    Assert.Equal(car.Vin,identity);
+                    Assert.Equal(car.Vin,link.Vin);
+                    Assert.Equal("22F190",requests.First(r=>r!="22E36E"));
+                }
+                finally {limit.Cancel();await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>work);}
+                return;
+            }
             speed.Remove("E36E");
             await link.Refresh(token);
             Assert.True(link.SpeedLost);

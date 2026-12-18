@@ -186,6 +186,8 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
             Link = new(Data,profile,adapter,ip,trace,trace.Reject,Safety,port:IPAddress.IsLoopback(adapter.Address)?SimulatorPort:null,tester:Connection.Hex(tester)) { Notify = StepChanged, Fault = f => History.Add(f.ToString()) };
             await Link.Connect(CancellationToken.None);
             Session.Identify(Link.Vin,profile);
+            var activeSession=Session;
+            Link.Identified+=vin=>activeSession.Identify(vin,profile);
             reader=new(Data,Link,demo || IPAddress.IsLoopback(adapter.Address));
             Log.Write(Event.Connected,identifier:Link.Vin);
         }
@@ -354,9 +356,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         var previous = Link.Status;
         try
         {
-            var priorVin=Link.Vin;
             await Link.Refresh(CancellationToken.None);
-            if(priorVin!=Link.Vin && Profile is {} profile) Session?.Identify(Link.Vin,profile);
         }
         catch (Exception e) { Error(e); await CloseConnection(); }
         finally { Working = false; if (Link == null || Link.Status != previous) Changed?.Invoke(); }

@@ -33,7 +33,11 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
     public bool Connected => channel != null;
     public State Status { get; private set; } = new(null, null, null, null, false);
     public bool Stop => Status.Volts < Safety.Stop || Moving || speedLost || pendingIdentity;
-    private bool pendingIdentity,reconnecting;
+    private volatile bool pendingIdentity;
+    private bool reconnecting;
+    internal bool AwaitingIdentity=>pendingIdentity;
+    internal bool IsSpeed(ushort target,ushort did)=>(target,did)==speedKey;
+    public event Action<string>? Identified;
     public bool Idle => time.GetElapsedTime(touched).TotalSeconds >= Safety.Idle;
     public void Touch() => touched = time.GetTimestamp();
     public static ushort Hex(string s) => Convert.ToUInt16(s, 16);
@@ -129,8 +133,9 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
             throw new InvalidOperationException(nameof(Step.Changed));
         }
         Vin=observed??Vin;
-        pendingIdentity=false;
         await PrepareDrive(token,current);
+        pendingIdentity=false;
+        Identified?.Invoke(Vin);
     }
 
     private async Task<string?> GetVin(DiagnosticChannel current, CancellationToken token)

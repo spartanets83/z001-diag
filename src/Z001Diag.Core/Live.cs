@@ -42,17 +42,18 @@ public sealed class LivePoll(Connection link)
             var cycle = elapsed.Elapsed;
             foreach (var group in groups)
             {
-                if (refresh.ElapsedMilliseconds >= 1500)
+                if (refresh.ElapsedMilliseconds >= 1500 || link.AwaitingIdentity && !link.Moving && !link.SpeedLost)
                 {
                     await link.Refresh(token).ConfigureAwait(false);
                     refresh.Restart();
                 }
                 if (link.Status.Volts < link.Safety.Stop) throw new InvalidOperationException(nameof(Step.Stopped));
+                if (link.AwaitingIdentity && !link.IsSpeed(group.Key.Target,group.Key.Did)) continue;
                 if (Paused || link.SpeedLost || link.Moving && !group.All(p=>p.DriveSafe && !p.Extended && link.CanDrive(p.Target,p.Did))) continue;
                 if (group.Any(p=>p.Extended) && !link.HasExtended(group.Key.Target)) continue;
                 IReadOnlyList<DiagReply> replies;
                 try { replies = await link.ReadAsync(group.Key.Target,ReadRequest.Identifiers(group.Key.Did),token).ConfigureAwait(false); }
-                catch (GuardViolation) when (link.Moving) { continue; }
+                catch (GuardViolation ex) when (ex.Message==nameof(Step.Moving) && (link.Moving || link.AwaitingIdentity || link.SpeedLost)) { continue; }
                 var bytes = replies.FirstOrDefault()?.Bytes;
                 var at = DateTime.UtcNow;
                 long ms = elapsed.ElapsedMilliseconds;
