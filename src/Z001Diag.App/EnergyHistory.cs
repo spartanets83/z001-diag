@@ -21,8 +21,13 @@ public sealed partial class Workspace
 
     internal void ReloadHistory(Summary current)
     {
-        Trend=[];
-        if(Record==null || current.Vin.Length!=17 || Record.Snapshot.Cells==null)return;
+        Trend=HistoryFor(current,Record);
+    }
+
+    internal List<Wear> HistoryFor(Summary current,EnergyRecord? record)
+    {
+        List<Wear> trend=[];
+        if(record==null || current.Vin.Length!=17 || record.Snapshot.Cells==null)return trend;
         foreach(var summary in Library.List(e=>Log.Write(Event.FileError,e)).OrderBy(s=>s.Started))
         {
             if(summary.Profile!=current.Profile || !FaultCheck.SameVehicle(current.Vin,summary.Vin) || current.Demo!=summary.Demo)continue;
@@ -31,13 +36,14 @@ public sealed partial class Workspace
                 using var db=Library.Open(summary.Id);
                 var prior=db.LatestEnergy<EnergyRecord>();
                 if(prior is not {Partial:false} || prior.Snapshot==null || prior.Snapshot.Fields==null ||
-                    prior.Snapshot.Cells?.Length!=Record.Snapshot.Cells?.Length || prior.Chemistry!=Record.Chemistry ||
-                    prior.Reference?.Unit!=Record.Reference?.Unit || prior.Reference?.Value!=Record.Reference?.Value ||
-                    prior.Reference?.Basis!=Record.Reference?.Basis) continue;
-                Trend.Add(prior.ToWear());
+                    prior.Snapshot.Cells?.Length!=record.Snapshot.Cells?.Length || prior.Chemistry!=record.Chemistry ||
+                    prior.Reference?.Unit!=record.Reference?.Unit || prior.Reference?.Value!=record.Reference?.Value ||
+                    prior.Reference?.Basis!=record.Reference?.Basis) continue;
+                trend.Add(prior.ToWear());
             }
             catch(Exception ex){Log.Write(Event.FileError,ex);}
         }
+        return trend;
     }
     internal void RestoreEnergy(Session db,Summary header)
     {

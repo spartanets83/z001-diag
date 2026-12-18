@@ -4,6 +4,9 @@
 
 | Пакет | Версия | Лицензия | Источник |
 |---|---|---|---|
+| PDFsharp-MigraDoc | 6.2.4 | MIT | [NuGet](https://www.nuget.org/packages/PDFsharp-MigraDoc/6.2.4) |
+| System.Security.Cryptography.Pkcs | 10.0.16 | MIT | [NuGet](https://www.nuget.org/packages/System.Security.Cryptography.Pkcs/10.0.16) |
+| PDFsharp | 6.2.4 | MIT | [NuGet](https://www.nuget.org/packages/PDFsharp/6.2.4) |
 | Avalonia | 12.2.1 | MIT | [NuGet](https://www.nuget.org/packages/Avalonia/12.2.1) |
 | Avalonia.Angle.Windows.Natives | 2.1.27548.20260419 | BSD-3-Clause | [NuGet](https://www.nuget.org/packages/Avalonia.Angle.Windows.Natives/2.1.27548.20260419) |
 | Avalonia.BuildServices | 12.0.0 | MIT | [NuGet](https://www.nuget.org/packages/Avalonia.BuildServices/12.0.0) |
@@ -95,3 +98,7 @@
 ## Справочник ошибок
 
 Краткие английские описания взяты из [OBDex, данные CC0 1.0](https://github.com/foerbsnavi/OBDex/blob/9ba1ffa095f3140d9e21b985b322ddea3134bb60/LICENSE-DATA). Перевод выполнен в проекте. Подсказки длин DID из docs/did-map.csv относятся к Polestar 4 и распространяются с тем же уведомлением MIT, что и ранее импортированные данные polestar4-doip.
+
+## PDF · Inter
+
+Inter Regular и Bold встроены без изменений из Avalonia.Fonts.Inter 12.2.1. Copyright (c) 2016 The Inter Project Authors. Лицензия [OFL-1.1](data/LICENSES/Inter.txt).

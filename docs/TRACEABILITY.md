@@ -184,3 +184,4 @@
 | UI-04, З5-6 | Multimedia | E21SaveAndReopen | Даты мультимедиа по языку интерфейса |
 | RPT-04, RPT-05, ID-05 | Inspection, Reports/Integrity, Storage/Checks | E23Mileage, E11FullCheck, HazardsSessionsMotionAndOperationLifetime | Е-23, сверка пробега и факты SRS для отчёта |
 | GEN-07 | Reports/SessionProjection, Disclosure, PersonalText, Multimedia | E22Projection, E21Privacy | Три уровня данных, обработка журналов, байты и JSONL. Файлы проверяются на шагах 9 и 11 |
+| RPT-01, BAT-08, GEN-07 | Reports/Report, Render, App/ReportDialog | E22Files, E11FullCheck, E22Projection | HTML и PDF, два языка, три уровня |

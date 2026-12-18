@@ -145,6 +145,29 @@ public class StageTwoWindow
             Assert.NotNull(vm.Battery);
             Assert.NotNull(vm.Check);
             Assert.Equal("7",Assert.Single(vm.Check.Details).Extended[0].Value);
+            foreach(bool russian in new[]{true,false})
+            foreach(int theme in new[]{1,2})
+            {
+                vm.Settings.Russian=russian;
+                vm.Settings.Theme=theme;
+                vm.Save();
+                window.Navigate(9);
+                var popup=window.ReportDialog(id);
+                Assert.Equal(window.ActualThemeVariant,popup.RequestedThemeVariant);
+                popup.UpdateLayout();
+                var choice=popup.GetVisualDescendants().OfType<ComboBox>().Single();
+                var logs=popup.GetVisualDescendants().OfType<CheckBox>().Single();
+                Assert.Equal(0,choice.SelectedIndex);
+                Assert.False(logs.IsChecked);
+                using var image=popup.CaptureRenderedFrame();
+                image!.Save(Path.Combine(folder.FullName,$"report-{(russian?"ru":"en")}-{theme}.png"),
+                    Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+                logs.IsChecked=true;
+                choice.SelectedIndex=2;
+                Assert.False(logs.IsEnabled);
+                Assert.False(logs.IsChecked);
+                popup.Close();
+            }
         }
         finally {window.Close(); lifetime.Cancel();await running;root.Delete(true);}
     }

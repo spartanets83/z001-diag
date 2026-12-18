@@ -4,4 +4,10 @@
     <ProjectReference Include="../Z001Diag.Storage/Z001Diag.Storage.csproj" />
   </ItemGroup>
   <ItemGroup><Compile Include="../PersonalText.cs" Link="PersonalText.cs" /></ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Fonts/*.ttf" />
+    <EmbeddedResource Include="ReportText.json" />
+    <PackageReference Include="PDFsharp-MigraDoc" Version="6.2.4" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+  </ItemGroup>
 </Project>

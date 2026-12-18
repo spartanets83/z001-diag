@@ -15,7 +15,7 @@ public record MediaValue(string Key,int Area,string Unit,decimal? Value,DateTime
 public record MediaData(MediaReport Report,MediaValue[] Values);
 
 public record SessionData(Disclosure Level,Summary Header,Passport? Passport,Module[] Modules,Field[] Fields,
-    FaultCheck[] Checks,EnergyRecord? Battery,MediaData? Media,Integrity Integrity);
+    FaultCheck[] Checks,EnergyRecord? Battery,MediaData? Media,Integrity Integrity,Wear[] History);
 
 public sealed class SessionProjection
 {
@@ -29,7 +29,7 @@ public sealed class SessionProjection
         new DateTime(Math.Clamp(DateTime.UnixEpoch.Ticks+time.Ticks-origin.Ticks,0,DateTime.MaxValue.Ticks),DateTimeKind.Utc):time;
 
     public SessionProjection(Session session,Catalog catalog,bool russian,Disclosure level=Disclosure.Masked,
-        MediaLogs logs=MediaLogs.Exclude,TraceFile? source=null)
+        MediaLogs logs=MediaLogs.Exclude,TraceFile? source=null,IEnumerable<Wear>? history=null)
     {
         if(!Enum.IsDefined(level) || !Enum.IsDefined(logs))throw new ArgumentOutOfRangeException();
         if(logs==MediaLogs.Cancel)throw new OperationCanceledException();
@@ -80,7 +80,9 @@ public sealed class SessionProjection
                 Software=passport.Software==null?null:ids.Clean(passport.Software)},
             session.Modules<Module>().ToArray(),fields.Select(Project).ToArray(),
             checks.Select(Project).ToArray(),Project(energy),
-            Project(session.LatestMultimedia<MediaData>(),logs),integrity);
+            Project(session.LatestMultimedia<MediaData>(),logs),integrity,
+            (history??(energy==null?[]:[energy.ToWear()])).Select(w=>w with {At=Time(w.At),
+                Odometer=w.Odometer==null?null:ids.Clean(w.Odometer)}).ToArray());
     }
 
     private Field Project(Field field)=>ids.Project(field) with {At=Time(field.At)};

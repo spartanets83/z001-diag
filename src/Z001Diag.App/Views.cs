@@ -158,6 +158,7 @@ public sealed partial class Shell
                 Label(ProfileName(entry.Profile)),Label(entry.Started.ToLocalTime().ToString(vm.Settings.Russian?"dd.MM.yyyy HH:mm":"yyyy-MM-dd HH:mm")));
             if (vm.Link==null) actions.Children.Add(ActionButton(T("open"),()=>{vm.Open(entry.Id,false);Navigate(1);}));
             if (vm.Passport!=null || vm.Check!=null) actions.Children.Add(ActionButton(T("compare"),()=>vm.Open(entry.Id,true)));
+            if(entry.Id!=vm.Session?.Id)actions.Children.Add(ActionButton(T("report"),()=>ReportDialog(entry.Id)));
             if (entry.Id!=vm.Session?.Id) actions.Children.Add(ActionButton(T(deleting==entry.Id?"confirm":"delete"),()=>
             {
                 if (deleting==entry.Id) { vm.Library.Delete(entry.Id);deleting=null; }
