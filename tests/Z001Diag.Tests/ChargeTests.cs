@@ -105,6 +105,11 @@ public sealed partial class BatteryTests
             Assert.Equal(duration,Assert.Single(result.Pauses).Seconds);
             Assert.Equal("pilotOff",result.Pauses[0].Cause);
             Assert.Equal(duration>120?"chargePause":null,result.Reason);
+            points[100]=points[100] with {Pilot=5,State="charging"};
+            Assert.Equal("charging",points[100+duration].State);
+            var edge=Assert.Single(ChargeAnalysis.Calculate(data,points,Plate).Pauses);
+            Assert.Equal(duration,edge.Seconds);
+            Assert.Equal("pilotOff",edge.Cause);
             points[112]=points[112] with {Pilot=5};
             Assert.Equal("unknown",Assert.Single(ChargeAnalysis.Calculate(data,points,Plate).Pauses).Cause);
             points[120]=points[120] with {Current=null};

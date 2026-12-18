@@ -179,3 +179,4 @@
 | ADB-04, З5-1 | VehicleValues, AdbClient, Multimedia | AospValues, E21SaveAndReopen | AOSP, очищенные фрагменты, источник кэша |
 | ADB-03, З5-2 | Privacy | NamedLocation, E21Privacy, AospValues, E21SaveAndReopen | Маскирование отдельных полей координат и высоты |
 | LIVE-05, З5-3 | LivePoll, Connection, Workspace | SpeedFirst | Продолжение наблюдения после остановки и чтения VIN |
+| BAT-06, З5-4 | ChargeAnalysis | NoisyPauses | Причина перерыва зарядки по внутренним точкам |
