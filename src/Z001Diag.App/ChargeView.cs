@@ -109,7 +109,7 @@ public sealed partial class Shell
             area.Children.Add(Label($"{T("ampCounter")}   {F(result.CounterAh)} {Unit("Ah")}   ·   ∫I   {F(result.IntegratedAh)} ± {F(result.ErrorAh)} {Unit("Ah")}   ·   ∫UI   {F(result.EnergyKwh)} ± {F(result.ErrorKwh)} {Unit("kWh")}",16,Ink,true));
             if(result.Estimate is {} e)
             {
-                area.Children.Add(Label($"{T("ratedEstimate")} · {e.Chemistry} {F(e.MinV,"0.##")}–{F(e.MaxV,"0.##")} {Unit("V")} · {e.Source}",13,Sub));
+                area.Children.Add(Label($"{T("ratedEstimate")} · {e.Chemistry} {F(e.MinV,"0.##")}–{F(e.MaxV,"0.##")} {Unit("V")} · {(e.Source=="project-ncm-assumption"?T("ncmAssumption"):e.Source)}",13,Sub));
                 area.Children.Add(Label($"{F(e.Kwh)} × 1000 / ({e.Groups} × {F(e.MidV,"0.###")}) = {F(e.Ah,"0.##")} {Unit("Ah")}",14,Ink));
             }
             area.Children.Add(Label(result.Inconsistent?T("ratingConflict"):result.Health==null?T("needAh"):

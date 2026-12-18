@@ -3,6 +3,7 @@
   "adbFilter": "Event filter",
   "adbPeriods": "Last hour;Last day;Last week",
   "adbSnapshot": "DHU snapshot · experimental data",
+  "ncmAssumption": "Project assumption · experimental",
   "adbUnknown": "Unknown format",
   "adbProperty": "Different property",
   "adbArea": "Different area",

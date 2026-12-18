@@ -133,6 +133,9 @@ public sealed partial class BatteryTests
         var estimated=ChargeAnalysis.Calculate(data,points,unknown.Reference,snapshot,"NCM");
         Assert.True(estimated.Preliminary);
         Assert.NotNull(estimated.Estimate);
+        Assert.Equal("project-ncm-assumption",estimated.Estimate.Source);
+        Assert.Equal("experimental",data.Get("thresholds","nominal_NCM")["status"]!.ToString());
+        Assert.Equal(estimated.Estimate,JsonSerializer.Deserialize<ChargeResult>(JsonSerializer.Serialize(estimated))!.Estimate);
         Assert.InRange(estimated.Upper!.Value-estimated.Lower!.Value,0,8);
         Assert.InRange(91m,estimated.Lower!.Value,estimated.Upper!.Value);
         Assert.Null(ChargeAnalysis.Calculate(data,points,unknown.Reference,snapshot,"unknown").Health);

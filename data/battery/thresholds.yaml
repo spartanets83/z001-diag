@@ -106,7 +106,7 @@
     skew_s: 0.25
     pilot_dc_percent: 5
 - id: "nominal_NCM"
-  source: "customer-stage-5-clarification-1"
+  source: "project-ncm-assumption"
   status: "experimental"
   definition:
     min_v: 3.60

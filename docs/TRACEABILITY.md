@@ -180,3 +180,4 @@
 | ADB-03, З5-2 | Privacy | NamedLocation, E21Privacy, AospValues, E21SaveAndReopen | Маскирование отдельных полей координат и высоты |
 | LIVE-05, З5-3 | LivePoll, Connection, Workspace | SpeedFirst | Продолжение наблюдения после остановки и чтения VIN |
 | BAT-06, З5-4 | ChargeAnalysis | NoisyPauses | Причина перерыва зарядки по внутренним точкам |
+| DATA-02, З5-5 | thresholds.yaml, sources.yaml, ChargeView | EstimatedNominal, IndependentNominal | Экспериментальное допущение проекта для напряжения NCM |
