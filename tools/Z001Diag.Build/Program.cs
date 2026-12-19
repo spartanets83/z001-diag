@@ -4,7 +4,7 @@ using System.Text.Json;
 using System.Xml.Linq;
 
 const string solution = "Z001Diag.slnx";
-const string artifacts = "artifacts/stage-7-rc1";
+const string artifacts = "artifacts/stage-7-rc2";
 
 try
 {
@@ -14,8 +14,8 @@ try
             Check();
             break;
         case ["e18"]:
-            Directory.CreateDirectory("artifacts/stage-7-rc1");
-            Environment.SetEnvironmentVariable("Z001_E18",Path.GetFullPath("artifacts/stage-7-rc1"));
+            Directory.CreateDirectory("artifacts/stage-7-rc2");
+            Environment.SetEnvironmentVariable("Z001_E18",Path.GetFullPath("artifacts/stage-7-rc2"));
             Run("restore", solution, "--locked-mode");
             Run("test", solution, "--no-restore", "-c", "Release", "--filter", "FullyQualifiedName~E18Realtime");
             break;

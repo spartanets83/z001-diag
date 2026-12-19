@@ -1,6 +1,12 @@
 - id: "hv_soc"
   modules:
   - "1635"
+  overrides:
+    "1695":
+      scale: 0.1
+      note: "001 2024: 0x0165–0x016A при SOC ячеек 38–40 %; сверить с экраном"
+      source: "car-2024-12-19"
+      status: "experimental"
   did: "4801"
   name_en: "HV battery state of charge"
   name_ru: "SOC высоковольтной батареи"
@@ -548,6 +554,13 @@
 - id: "pack_current"
   modules:
   - "1635"
+  overrides:
+    "1695":
+      scale: 0.1
+      add: -3000
+      note: "001 2024: смещение 30000; +2,1…2,4 А разряда подтверждено ростом EE13 на 60 мА·ч за 101 с"
+      source: "car-2024-12-19"
+      status: "experimental"
   did: "4802"
   name_en: "HV pack current (+ = discharge)"
   name_ru: "Ток батареи (+ разряд)"
@@ -571,6 +584,12 @@
 - id: "pack_voltage"
   modules:
   - "1635"
+  overrides:
+    "1695":
+      scale: 0.1
+      note: "001 2024: 0x1ACE = 686,2 В; сумма 186 групп DA31/4806 — 682–685 В"
+      source: "car-2024-12-19"
+      status: "experimental"
   did: "497C"
   response_len: 2
   variants:
@@ -757,6 +776,12 @@
 - id: "discharge_power_limit_kw"
   modules:
   - "1635"
+  overrides:
+    "1695":
+      scale: 0.0001
+      note: "001 2024: гипотеза по порядку величины (0x0019933F → 167,6 кВт при SOC 38 %)"
+      source: "car-2024-12-19"
+      status: "experimental"
   did: "489E"
   name_en: "Discharge power limit"
   name_ru: "Предел мощности разряда"
@@ -1130,6 +1155,20 @@
 - id: "cell_group_voltages"
   modules:
   - "1635"
+  overrides:
+    "1695":
+      repeat:
+        count: 210
+        len: 2
+        type: "u"
+        scale: 0.001
+        unit: " V"
+        count_by_length: true
+        padding: "0000"
+        slots: 210
+      note: "001 2024: 210 мест, заняты 186, хвост 0000"
+      source: "car-2024-12-19"
+      status: "experimental"
   did: "DA31"
   name_en: "Cell-group voltages, groups 1-110"
   name_ru: "Напряжения групп ячеек"

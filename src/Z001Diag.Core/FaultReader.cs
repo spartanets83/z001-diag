@@ -86,9 +86,12 @@ public sealed class FaultReader(Catalog data,IDiagChannel channel,bool demo=fals
                         denied[(m.Address,0x15)]=0x31;
                     }
                     bool Ok(byte sub,byte? bits)=>bits!=null || denied.ContainsKey((m.Address,sub));
+                    // Stage 7: 0x1692 and 0x1693 refuse service 0x19 with NRC 0x11 — they have no fault memory to read.
+                    bool unsupported=current.Mask==null && denied.GetValueOrDefault((m.Address,(byte)2))==0x11;
                     result=result with
                     {
-                        State=current.Mask!=null && Ok(10,supported.Mask) && Ok(21,permanent.Mask) ? "ok" : string.Join(", ",errors),
+                        State=unsupported ? "unsupported" :
+                            current.Mask!=null && Ok(10,supported.Mask) && Ok(21,permanent.Mask) ? "ok" : string.Join(", ",errors),
                         Available=current.Mask, PermanentMask=permanent.Mask, SupportedMask=supported.Mask,
                         Supported=supported.Rows.Select(x=>x.Code).Distinct().ToArray()
                     };
@@ -109,7 +112,7 @@ public sealed class FaultReader(Catalog data,IDiagChannel channel,bool demo=fals
                 int done=check.Modules.Count;
                 Progress?.Invoke(new(done,modules.Length,(int)Math.Ceiling(elapsed.Elapsed.TotalSeconds*(modules.Length-done)/done)));
             }
-            check.State=check.Modules.All(m=>m.Complete || m.State is "skipped" or "not-equipped" or "no-response")
+            check.State=check.Modules.All(m=>m.Complete || m.State is "skipped" or "not-equipped" or "no-response" or "unsupported")
                 ? "complete":"partial";
         }
         catch { check.State="partial"; throw; }

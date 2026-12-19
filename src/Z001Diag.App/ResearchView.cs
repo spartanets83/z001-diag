@@ -136,7 +136,7 @@ public sealed partial class Shell
 {
     private string address="",ranges="",neighbor="",expected="",description="",unit="";
     private bool cautious=true;
-    internal const string BatteryRanges="4800-49FF, DA00-DAFF, F400-F4FF";
+    internal const string BatteryRanges="4800-49FF, DA00-DAFF, EE00-EEFF, F400-F4FF";
     private Probe? candidate;
     private int resultOffset;
     private int firstSeries,secondSeries=1;

@@ -106,6 +106,7 @@
     "XXXPS4": "polestar4"
   expected_groups:
     "zeekr001-2024":
+    - 186
     - 192
     - 200
     - 216

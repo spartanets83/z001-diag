@@ -96,16 +96,22 @@ public sealed class BatteryReader(Catalog data,IDiagChannel channel,TimeProvider
 
     private PackValue Decode(JsonObject row,byte[] bytes,PackValue field)
     {
+        row=Decoder.ForModule(row,field.Address);
         var id=field.Id;
         field=field with {Raw=Convert.ToHexString(bytes)};
         if (id is "soce" or "socr" && bytes.Length!=3) return field with {Status="LengthMismatch"};
-        if (row["variants"]==null && row["len"] is {} len && bytes.Length!= (int)len+((int?)row["offset"]??0) &&
+        // A value that shares its DID with others (4907/4908: index, then voltage) may be followed by more bytes.
+        bool shared=row["offset"]!=null && row["len"] is {} part && bytes.Length>(int)part+(int)row["offset"]! && id.StartsWith("cell_m",StringComparison.Ordinal);
+        if (!shared && row["variants"]==null && row["len"] is {} len && bytes.Length!= (int)len+((int?)row["offset"]??0) &&
             id is not ("soce" or "pilot_duty"))
             return field with {Status="LengthMismatch"};
         var decoded=Decoder.Decode(row,bytes);
         if (row["repeat"]!=null)
         {
-            if (decoded.Value is not List<object?> list || list.Count==0 || id=="cell_group_voltages" && bytes.Length!=list.Count*2 || list.Any(n=>n is not decimal) ||
+            // A fixed array (001 2024: 210 places, 186 groups, tail 0000) keeps its places after the last group.
+            bool slots=row["repeat"]?["slots"] is {} places && bytes.Length==(int)places*2;
+            if (decoded.Value is not List<object?> list || list.Count==0 ||
+                id=="cell_group_voltages" && !slots && bytes.Length!=list.Count*2 || list.Any(n=>n is not decimal) ||
                 id=="cell_group_voltages" && !spec["groups"]!.AsArray().Any(n=>(int)n! == list.Count))
                 return field with {Status="ambiguousLength"};
             var items=list.Cast<decimal>().ToArray();

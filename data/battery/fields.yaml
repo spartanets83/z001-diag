@@ -1,13 +1,13 @@
 - id: "sea"
   source: "project"
   status: "experimental"
-  groups: [110, 192, 200, 216]
+  groups: [110, 186, 192, 200, 216]
   cell_min_v: 2
   cell_max_v: 4.5
   sum_tolerance: 0.025
   temp_min: -50
   temp_max: 100
-  fields: ["hv_soc", "pack_current", "pack_voltage", "cell_group_voltages", "pack_temperatures", "cell_soc_min", "cell_soc_max", "cell_soc_avg", "charge_power_limit_kw", "discharge_power_limit_kw", "charge_counter", "discharge_counter", "charge_energy_counter", "charging_flag", "charge_state", "pilot_duty", "last_charge_avg_power", "last_charge_energy", "supply_v_dd02", "low_volt_rail", "bscm_supply_v", "low_volt_rail_bms"]
+  fields: ["hv_soc", "pack_current", "pack_voltage", "cell_group_voltages", "pack_temperatures", "cell_soc_min", "cell_soc_max", "cell_soc_avg", "charge_power_limit_kw", "discharge_power_limit_kw", "charge_counter", "discharge_counter", "charge_energy_counter", "charging_flag", "charge_state", "pilot_duty", "last_charge_avg_power", "last_charge_energy", "supply_v_dd02", "low_volt_rail", "bscm_supply_v", "low_volt_rail_bms", "cell_v_mean", "cell_max_v", "cell_max_index", "cell_min_v", "cell_min_index"]
   extra:
   - id: "soh_obd"
     source: "unece-eve-sae"

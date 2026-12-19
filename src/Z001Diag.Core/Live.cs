@@ -81,7 +81,7 @@ public sealed class LivePoll(Connection link)
                 long ms = elapsed.ElapsedMilliseconds;
                 foreach (var p in group)
                 {
-                    var reading = link.DecodeSignal(p.Row,bytes is [0x62,_,_,..] ? bytes[3..] : null,
+                    var reading = link.DecodeSignal(Decoder.ForModule(p.Row,target.ToString("X4")),bytes is [0x62,_,_,..] ? bytes[3..] : null,
                         bytes is [0x7f,0x22,var code] ? code : null);
                     await link.ObserveSafety(target,p.Did,reading).ConfigureAwait(false);
                     receive(new(at,ms,p,reading));

@@ -244,7 +244,11 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
         {
             ushort target = Hex(batteryAddress);
             var cells = await Identifier(target,Rule("groups"),token);
-            if (cells.Raw.Length > 0 && cells.Raw.Length % 4 == 0) groups = cells.Raw.Length / 4;
+            var layout = data.Rows("signals").FirstOrDefault(r => (string?)r["did"] == Rule("groups") && r["repeat"] != null);
+            if (cells.Raw.Length > 0 && layout != null && Decoder.Decode(Decoder.ForModule(layout, batteryAddress),
+                    Convert.FromHexString(cells.Raw)) is { Status: ReadingStatus.Value, Value: List<object?> { Count: > 0 } list })
+                groups = list.Count;
+            else if (cells.Raw.Length > 0 && cells.Raw.Length % 4 == 0) groups = cells.Raw.Length / 4;
         }
         int count = Modules.Count(m => m.Responded);
         total = done + (full ? (common.Length + 1) * count + extra.Length : 0);

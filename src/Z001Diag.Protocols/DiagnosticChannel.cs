@@ -288,6 +288,12 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
     public Task<IReadOnlyList<DiagReply>> ReadAsync(ushort target, ReadRequest request, RequestPriority priority, CancellationToken token) =>
         ExecuteAsync(target, request, priority, context, token);
 
+    // Stage 7: behind the gateway long answers take longer than P2. On the 2024 001 a 0x19 0x0A list of 0.5–0.7 kB
+    // arrived after 1.05–1.71 s and a 0x22 array of 0.4 kB after 0.68 s, both without 0x78.
+    public const int DtcTimeoutMs = 3000, ResearchTimeoutMs = 2500;
+    internal static int ResponseTimeout(ReadRequest request, bool research, int requested) =>
+        request.Uds[0] == 0x19 ? DtcTimeoutMs : research ? Math.Clamp(requested, 250, ResearchTimeoutMs) : 1000;
+
     public async Task<IReadOnlyList<DiagReply>> ExecuteAsync(ushort target, ReadRequest request, RequestPriority priority,
         OperationContext state, CancellationToken token, int timeoutMs=1000)
     {
@@ -315,7 +321,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
                 load.Record(now(), current.Moving, dids);
                 List<DiagReply> replies = [];
                 using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
-                timeout.CancelAfter(TimeSpan.FromMilliseconds(state.Research ? Math.Clamp(timeoutMs,250,1000):1000));
+                timeout.CancelAfter(TimeSpan.FromMilliseconds(ResponseTimeout(request, state.Research, timeoutMs)));
                 int pending = 0;
                 bool pendingBudgetStarted = false;
                 while (true)

@@ -55,5 +55,5 @@ If ADB cannot see the DHU, check Peripheral mode, cable, driver and authorisatio
 5. Repeat after 10 minutes. Compare codes and note any new faults.
 6. Record the Battery preset for five minutes while parked. Mark climate control on and off.
 7. If possible record the Charging preset during 30–60 minutes of AC charging.
-8. On a 2024 Zeekr 001 the battery answers as BMU 0x1695. In Research press Battery: known DIDs, then Check DIDs (about a minute). If time allows, press Battery: DID search and Check DIDs (about 20 minutes in careful mode). Photograph the on-screen SOC before and after. Optionally read DHU data over USB.
+8. On a 2024 Zeekr 001 the battery answers as BMU 0x1695. In Research press Battery: known DIDs, then Check DIDs (about a minute). If time allows, press Battery: DID search and Check DIDs (25–30 minutes in careful mode; if the search stops, press Continue rather than the Battery button again). Photograph the on-screen SOC before and after. Optionally read DHU data over USB.
 9. Send the acceptance reviewer session ZIPs at the agreed privacy level or the App\sessions folder, the App\logs folder, a bug bundle, screen photos and a description of unusual behaviour. Include times of warnings, failures and delays.

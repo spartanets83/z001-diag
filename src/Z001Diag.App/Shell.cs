@@ -205,7 +205,7 @@ public sealed partial class Shell : Window
         }
         if (Page==12)
         {
-            var guide=Column(Label(T("brand")+"  1.0.0-rc.3",20,Accent,true),
+            var guide=Column(Label(T("brand")+"  1.0.0-rc.4",20,Accent,true),
                 Label(T("warning"),16,Sub),Label(T("readOnly")),Label(vm.Log.Folder));
             string locale=vm.Settings.Russian?"ru":"en";
             using var stream=typeof(Desktop).Assembly.GetManifestResourceStream($"Guide.GUIDE.{locale}.md")!;

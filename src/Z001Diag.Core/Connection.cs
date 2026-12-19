@@ -202,7 +202,7 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
             if (Present(target)==false && (target,did)!=speedKey) { decoded=DecodeSignal(row,null); break; }
             var result = recovering==null ? await ReadAsync(target,request,token) : await recovering.ReadAsync(target,request,token);
             if (recovering!=null) Seen(target,request,result);
-            decoded=DecodeSignal(row, result.FirstOrDefault()?.Bytes is [0x62, _, _, ..] b ? b[3..] : null);
+            decoded=DecodeSignal(Decoder.ForModule(row,target.ToString("X4")), result.FirstOrDefault()?.Bytes is [0x62, _, _, ..] b ? b[3..] : null);
             if ((target,did)!=speedKey || decoded is {Status:ReadingStatus.Value,Value:decimal} || attempt==1) break;
             // Re-enter the channel so late replies drain and the normal rate limits apply.
             token.ThrowIfCancellationRequested();

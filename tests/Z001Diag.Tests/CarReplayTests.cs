@@ -25,8 +25,9 @@ public sealed class CarReplayTests
         Assert.Equal("L6T79ZCE2RP000001", replay.Vin);
         Assert.Empty(replay.Next(0x1635, [0x22, 0x48, 0x01]));
         Assert.Equal((byte?)3, replay.Next(0x1674, [0x3e, 0])[0].Nack);
-        Assert.Equal([0x7f, 0x22, 0x31], replay.Next(0x1695, [0x22, 0x48, 0x01])[0].Bytes);
-        Assert.Equal([0x7f, 0x19, 0x12], replay.Next(0x1695, [0x19, 0x02, 0xff])[0].Bytes);
+        Assert.Equal([0x7f, 0x22, 0x31], replay.Next(0x1695, [0x22, 0x48, 0x00])[0].Bytes);
+        Assert.Equal([0x7f, 0x19, 0x12], replay.Next(0x1695, [0x19, 0x06, 0x0a, 0xa8, 0x01, 0xff])[0].Bytes);
+        Assert.Equal("6248010167", Convert.ToHexString(replay.Next(0x1695, [0x22, 0x48, 0x01])[0].Bytes));
         Assert.Equal(48, replay.Next(ReadOnlyGuard.Functional, [0x3e, 0]).Count);
         Assert.StartsWith("62F18601F1904C36", Convert.ToHexString(replay.Next(0x1001, [0x22, 0xf1, 0x86, 0xf1, 0x90])[0].Bytes));
     }
@@ -118,19 +119,31 @@ public sealed class CarReplayTests
             Assert.DoesNotContain(inspection.Modules, m => m.Foreign);
             // Faults: 31 confirmed (15 active), 11 history only; CEM 0x19 0x15 mirrors 0x19 0x0A and is not "permanent".
             var check = inspection.Check!;
-            Assert.Equal(31, check.Faults);
+            // Second trip: 0x1306 B1185-2F and the steering twin 0x1676 add 3 confirmed faults.
+            Assert.Equal(34, check.Faults);
             Assert.Equal(15, check.Count("active"));
             Assert.Equal(11, check.HistoryOnly);
-            Assert.Equal(1145, check.Codes.Count);
             Assert.DoesNotContain(check.Codes, c => c.Permanent);
-            Assert.Equal(31, passport.Errors);
+            Assert.Equal(34, passport.Errors);
+            Assert.Equal("complete", check.State);
+            Assert.Equal("unsupported", check.Modules.Single(m => m.Address == "0x1692").State);
+            Assert.Equal(186, passport.Groups);
+            Assert.Contains("groups", passport.Reasons);
             Assert.Contains(check.Modules, m => m.Address == "0x1695");
             // Identification: odometer of TCAM little-endian, part numbers decoded.
             Assert.Equal("19628", inspection.Fields.Last(f => f.Address == "0x1011" && f.Did == "DD01").Value);
             Assert.Equal("6608141739 A", inspection.Fields.Last(f => f.Address == "0x1001" && f.Did == "F1A0").Value);
             Assert.StartsWith("6608745858 C, 6608157440 A", inspection.Fields.Last(f => f.Address == "0x1001" && f.Did == "F1AE").Value);
-            // Battery: read at 0x1695 (DIDs not known yet), 12 V of CEM scaled 0.1 V.
-            Assert.Equal(("1695", "NRC 31"), (shot.Fields["hv_soc"].Address, shot.Fields["hv_soc"].Status));
+            // Battery of the 2024 car at BMU 0x1695 with its own scaling; 12 V of CEM scaled 0.1 V.
+            Assert.Equal(("1695", "Value"), (shot.Fields["hv_soc"].Address, shot.Fields["hv_soc"].Status));
+            Assert.Equal(35.9m, shot.Number("hv_soc"));
+            Assert.Equal(686.5m, shot.Number("pack_voltage"));
+            Assert.Equal(2.3m, shot.Number("pack_current"));
+            Assert.Equal(186, shot.Cells!.Length);
+            Assert.InRange(shot.Range!.Min, 3.6m, 3.7m);
+            Assert.Equal(3.687m, shot.Number("cell_max_v"));
+            Assert.Equal(134m, shot.Number("cell_min_index"));
+            Assert.Equal("NRC 31", shot.Fields["pack_temperatures"].Status);
             Assert.Equal(14.3m, shot.Number("cem_voltage"));
             Assert.Equal(14.25m, shot.Number("lv_sensor"));
             var frames = new TraceFile(file).Records.Where(r => (string?)r["kind"] == "frame" && (string?)r["dir"] == "tx").ToList();
@@ -141,6 +154,66 @@ public sealed class CarReplayTests
             Assert.DoesNotContain(frames, r => (string?)r["uds"] == "22DA31" && (string?)r["ta"] == "0x1635");
             Assert.Contains(frames, r => (string?)r["uds"] == "22DA31" && (string?)r["ta"] == "0x1695");
             Assert.Contains(frames, r => (string?)r["uds"] == "1902FF" && (string?)r["ta"] == "0x1695");
+        }
+        finally
+        {
+            lifetime.Cancel();
+            await running;
+        }
+    }
+
+    [Fact]
+    public void Bmu1695Scaling()
+    {
+        var data = new Catalog();
+        decimal? Value(string id, string raw) =>
+            Decoder.Decode(Decoder.ForModule(data.Get("signals", id), "0x1695"), Convert.FromHexString(raw)).Value as decimal?;
+        Assert.Equal(36.2m, Value("hv_soc", "016A"));
+        Assert.Equal(2.3m, Value("pack_current", "7547"));
+        Assert.Equal(686.5m, Value("pack_voltage", "1AD1"));
+        Assert.Equal(167.6095m, Value("discharge_power_limit_kw", "0019933F"));
+        Assert.Equal(61.262m, Decoder.Decode(data.Get("signals", "hv_soc"), Convert.FromHexString("77A7")).Value);
+        var cells = Decoder.Decode(Decoder.ForModule(data.Get("signals", "cell_group_voltages"), "1695"),
+            Convert.FromHexString(string.Concat(Enumerable.Repeat("0E56", 186)) + string.Concat(Enumerable.Repeat("0000", 24))));
+        Assert.Equal(186, Assert.IsType<List<object?>>(cells.Value).Count);
+        Assert.Equal(3000, DiagnosticChannel.ResponseTimeout(ReadRequest.DtcList(0xff), false, 1000));
+        Assert.Equal(1000, DiagnosticChannel.ResponseTimeout(ReadRequest.Identifiers(0x4801), false, 1000));
+        Assert.Equal(2500, DiagnosticChannel.ResponseTimeout(ReadRequest.Identifiers(0x4837), true, 2500));
+    }
+
+    [Fact]
+    public async Task SlowAnswersAreKept()
+    {
+        // The 2024 car answered 0x19 0x0A lists after 1.05–1.71 s and a 0.4 kB research read after 0.68 s.
+        var data = new Catalog();
+        var car = new Vehicle(data, "zeekr001-2024");
+        var local = IPAddress.Loopback;
+        using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var slow = new HashSet<string> { "190A", "22AB01" };
+        var server = new Server(new(local, 39132), car, new(Announce: true, DelayMin: 0, DelayMax: 0))
+        {
+            DelayOnce = uds => slow.Remove(Convert.ToHexString(uds))
+        };
+        var running = server.RunAsync(lifetime.Token);
+        string file = TraceName();
+        try
+        {
+            var token = lifetime.Token;
+            using var trace = new TraceWriter(file, local, local, 0xe80, "zeekr001-2024");
+            await using var link = new Connection(data, "zeekr001-2024", SelectedAdapter.Find(local), local, trace, trace.Reject,
+                new(12, 11.8m, 60), server.Port);
+            await link.Connect(token);
+            var check = new FaultCheck(1, car.Vin, "zeekr001-2024", DateTime.UtcNow);
+            await new FaultReader(data, link).Scan(check, [new("BECM", "0x1635", "responded", true, false)], token);
+            Assert.Equal("ok", check.Modules.Single().State);
+            var root = Directory.CreateTempSubdirectory();
+            var plan = new Survey { Target = car.Gateway, Items = [.. Enumerable.Range(0xab10, 9).Select(i => (ushort)i), 0xab01] };
+            await link.Investigate(plan, true, root.FullName, _ => { }, token);
+            Assert.Equal(10, plan.Results.Count);
+            Assert.All(plan.Results.Take(9), r => Assert.Equal("NRC 31", r.State));
+            Assert.Equal("responded", plan.Results[9].State);
+            Assert.Empty(slow);
+            root.Delete(true);
         }
         finally
         {

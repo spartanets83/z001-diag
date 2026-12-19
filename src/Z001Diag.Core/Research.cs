@@ -99,13 +99,17 @@ public sealed partial class Connection
                 continue;
             }
             if (plan.Cautious) { await Task.Delay(1000,token); await Check(); }
-            var reply=await Send(target,ReadRequest.Identifiers(id),empty>=8?250:1000);
+            // Stage 7: only silence shortens the wait; a refusal (NRC) proves the module is alive. The 2024 BMU answered
+            // 0x22 4837 (0.4 kB) after 0.68 s, so the old 250 ms after eight refusals lost the answer.
+            var reply=await Send(target,ReadRequest.Identifiers(id),empty>=8?250:DiagnosticChannel.ResearchTimeoutMs);
             var bytes=reply?.Bytes??[];
             string state=bytes is [0x62,_,_,..]?"responded":bytes is [0x7f,0x22,var code]?$"NRC {code:X2}":"no-response";
-            empty=state=="responded"?0:empty+1;
+            empty=state=="no-response"?empty+1:0;
             var result=new Probe(target,id,state,Convert.ToHexString(bytes),DateTime.UtcNow);
             if (plan.Cautious)
             {
+                // RES-02: a module that stays silent right after the read stops the search. With the longer research wait a slow
+                // answer is no longer mistaken for a dropped module.
                 bool module=await Alive(target),gateway=await Alive(Gateway);
                 if (!module || !gateway)
                 {
