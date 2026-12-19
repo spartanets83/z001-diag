@@ -16,6 +16,7 @@ public interface IExchangeLog
 {
     void Frame(bool tx, DoipFrame frame, IPEndPoint peer, bool udp);
     void Late(DoipFrame frame, IPEndPoint peer) => Frame(false, frame, peer, false);
+    void Unsupported(ushort target,ushort[] dids) { }
     void Ambiguous(ushort target, ushort[] dids, byte nrc) { }
     void Operation(bool opened);
     void Operation(bool opened, OperationContext state) => Operation(opened);
@@ -369,6 +370,13 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
 
     internal static bool Matches(ReadOnlySpan<byte> request, ReadOnlySpan<byte> response)
     {
+        // A multi-DID response can start at any supported member.
+        if(request[0]==0x22 && request.Length>3 && response is [0x62,_,_,..])
+        {
+            for(int i=1;i+1<request.Length;i+=2)
+                if(request.Slice(i,2).SequenceEqual(response.Slice(1,2)))return true;
+            return false;
+        }
         int echo = request[0] is 0x22 or 0x24 ? 2 : 1;
         if (request[0] == 0x24 && (request.Length != 3 || response.Length < 4)) return false;
         return response.Length > echo && response[0] == request[0] + 0x40 &&

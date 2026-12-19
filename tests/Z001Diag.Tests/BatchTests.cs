@@ -6,57 +6,73 @@ namespace Z001Diag.Tests;
 
 public class BatchTests
 {
-    private sealed class Fixture(Vehicle car,int mode):IDiagChannel
+    private sealed class Fixture(Vehicle car,string? fault=null):IDiagChannel
     {
-        public int Groups,Singles;
-        public async Task<IReadOnlyList<DiagReply>> ReadAsync(ushort target,ReadRequest request,CancellationToken token)
+        public List<(ushort Target,string Request)> Groups=[];
+        public Task<IReadOnlyList<DiagReply>> ReadAsync(ushort target,ReadRequest request,CancellationToken token)
         {
-            byte[] uds=request.Uds.ToArray();
-            if(uds[0]!=0x22)return await car.ReadAsync(target,request,token);
-            if(uds.Length==3)
+            if(request.Uds is [0x22,_,_,_,..])
             {
-                if(uds[1]==0xf1 && uds[2] is 0x80 or 0x81 or 0x84 or 0x87)
-                {
-                    Singles++;
-                    return [new(target,[0x62,uds[1],uds[2],0xf1,0x81])];
-                }
-                return await car.ReadAsync(target,request,token);
+                Assert.InRange(request.Uds.Length,5,17);
+                Groups.Add((target,Convert.ToHexString(request.Uds)));
+                if(fault!=null)
+                    return Task.FromResult<IReadOnlyList<DiagReply>>(fault==""?[]:[new(target,Convert.FromHexString(fault))]);
             }
-            Groups++;
-            Assert.InRange(uds.Length,9,17);
-            List<byte> bytes=[0x62];
-            for(int i=1;i<uds.Length;i+=2)
-            {
-                if(uds[i]==0xdd && uds[i+1]==1){bytes.AddRange([0xdd,1,0,0,1]);continue;}
-                Assert.Equal(0xf1,uds[i]);
-                Assert.Contains(uds[i+1],new byte[]{0x80,0x81,0x84,0x87,0x86,0x90});
-                bytes.AddRange(uds[i..(i+2)]);
-                if(uds[i+1]==0x86)bytes.Add(1);
-                else if(uds[i+1]==0x90)bytes.AddRange(System.Text.Encoding.ASCII.GetBytes(car.Vin));
-                else bytes.AddRange([0xf1,0x81]);
-            }
-            if(mode==1)return [new(target,[0x7f,0x22,0x31])];
-            if(mode==2)bytes.RemoveAt(bytes.Count-1);
-            if(mode==3)bytes[2]=0;
-            return [new(target,bytes.ToArray())];
+            return car.ReadAsync(target,request,token);
         }
     }
 
     [Theory]
-    [InlineData(0)]
-    [InlineData(1)]
-    [InlineData(2)]
-    [InlineData(3)]
-    public async Task FixedLengthsOnly(int mode)
+    [InlineData(MultiRead.Iso)]
+    [InlineData(MultiRead.Strict)]
+    [InlineData(MultiRead.Reject)]
+    [InlineData(MultiRead.FirstOnly)]
+    public async Task SameAsSingles(MultiRead mode)
     {
         var data=new Catalog();
-        foreach(string id in new[]{"F180","F181","F184","F187"})data.Get("dids",id)["len"]=2;
+        var byModule=data.Get("models","zeekr001-2024")["by_module"]!;
+        byModule["VGM"]!["F181"]="F18601";
+        byModule["BECM"]!["F12C"]="F190";
+        byModule["VDDM"]!["F80A"]="AA";
+        var car=new Vehicle(data,"zeekr001-2024"){DefaultRead=mode};
+        var fixture=new Fixture(car);
+        var scan=new Inspection(data,fixture,car.Vin,car.Gateway){IncludeFaults=false};
+        var baseline=new Inspection(data,car,car.Vin,car.Gateway){IncludeFaults=false,ProbeGroups=false};
+        await baseline.Run(true,TestContext.Current.CancellationToken);
+        var passport=await scan.Run(true,TestContext.Current.CancellationToken);
+        static Field[] Compare(Inspection s)=>s.Fields.OrderBy(f=>f.Address).ThenBy(f=>f.Did)
+            .Select(f=>f with {At=default,Probe=null}).ToArray();
+        Assert.Equal(Compare(baseline),Compare(scan));
+        Assert.Equal(passport.Blocks,fixture.Groups.Select(g=>g.Target).Distinct().Count());
+        foreach(var g in fixture.Groups.GroupBy(g=>g.Target))
+        {
+            Assert.EndsWith("F186",g.First().Request);
+            if(mode==MultiRead.Strict)Assert.Single(g);
+            if(mode==MultiRead.Reject)Assert.Equal(3,g.Count());
+        }
+        if(mode==MultiRead.Iso)
+        {
+            Assert.Contains(scan.Fields,f=>f.Probe?.Response=="62F18601");
+            Assert.Contains(scan.Fields,f=>f.Probe?.Response=="7F2231");
+        }
+        else Assert.DoesNotContain(scan.Fields,f=>f.Probe!=null);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("62000001")]
+    [InlineData("62F18601FF")]
+    [InlineData("7F2214")]
+    [InlineData("7F2222")]
+    public async Task InconclusiveProbesFallBack(string fault)
+    {
+        var data=new Catalog();
         var car=new Vehicle(data,"zeekr001-2024");
-        var fixture=new Fixture(car,mode);
+        var fixture=new Fixture(car,fault);
         var scan=new Inspection(data,fixture,car.Vin,car.Gateway){IncludeFaults=false};
         var passport=await scan.Run(true,TestContext.Current.CancellationToken);
-        Assert.Equal(passport.Blocks,fixture.Groups);
-        Assert.Equal(mode==0?0:4*passport.Blocks,fixture.Singles);
-        Assert.Equal(4*passport.Blocks,scan.Fields.Count(f=>f.Raw=="F181"));
+        Assert.Equal(3*passport.Blocks,fixture.Groups.Count);
+        Assert.DoesNotContain(scan.Fields,f=>f.Probe!=null || f.Missing);
+        Assert.Contains(scan.Fields,f=>f.Did=="F120" && f.Raw=="0102");
     }
 }

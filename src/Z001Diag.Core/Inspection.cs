@@ -6,8 +6,9 @@ using static Z001Diag.Core.Connection;
 
 namespace Z001Diag.Core;
 
+public sealed record GroupProbe(string Request,string Response);
 public sealed record Field(string Address, string Did, string Raw, string Value, DateTime At,
-    string Confidence, string? Unit = null, byte? Nrc = null, byte? Nack = null, bool Missing = false, byte? AmbiguousNrc = null);
+    string Confidence, string? Unit = null, byte? Nrc = null, byte? Nack = null, bool Missing = false, byte? AmbiguousNrc = null, GroupProbe? Probe = null);
 public sealed record Module(string Name, string Address, string Status, bool Physical, bool Functional,
     bool Foreign = false, int? Errors = null)
 {
@@ -118,7 +119,9 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
         return field;
     }
 
-    private async Task Identify(ushort address,string[] dids,IdentityCache? cache,CancellationToken token)
+    public bool ProbeGroups { get; init; }=true;
+    private async Task Identify(ushort address,string[] dids,IdentityCache? cache,CancellationToken token,
+        HashSet<string>? priority=null)
     {
         var link=channel as Connection;
         var dynamicDids=Set("volatile").Concat(MileageSignals().Select(s=>s["did"]!.ToString()))
@@ -127,9 +130,14 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
             (int?)MileageSignals().FirstOrDefault(s=>s["did"]!.ToString()==did)?["len"] ?? 0;
         bool Active()=>cache!=null && link?.CachedIdentity==cache && vin.Length==17 && link.Vin==vin;
         bool Cached(string did)=>Active() && cache!.Values.ContainsKey((address,did));
-        var fixedIds=dids.Where(d=>Length(d)>0 && !Cached(d)).ToArray();
-        var received=new Dictionary<string,DiagReply>();
-        foreach(var did in dids)
+        var singleOnly=link?.SingleOnly??[];
+        bool Disabled()=>singleOnly.Contains(address) || (link!=null && link.CachedIdentity!=cache);
+        void Advance(int count)
+        {
+            done+=count;
+            Progress(new(done,total,(int)Math.Ceiling(timer.Elapsed.TotalSeconds*Math.Max(0,total-done)/done)));
+        }
+        async Task<Field> Single(string did)
         {
             token.ThrowIfCancellationRequested();
             if(link is {Stop:true}) throw new InvalidOperationException(nameof(Step.Stopped));
@@ -138,47 +146,66 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
                 var old=cache!.Values[(address,did)];
                 Fields.Add(old);
                 SaveField(old);
-                Progress(new(++done,total,(int)Math.Ceiling(timer.Elapsed.TotalSeconds*Math.Max(0,total-done)/done)));
-                continue;
+                Advance(1);
+                return old;
             }
-            if(fixedIds.Length>=4 && fixedIds[0]==did && link?.SingleOnly.Contains(address)!=true)
-            {
-                int count=fixedIds.Length is >8 and <12 ? fixedIds.Length-4 : Math.Min(8,fixedIds.Length);
-                var batch=fixedIds[..count];
-                fixedIds=fixedIds[count..];
-                var reply=await Read(address,ReadRequest.Identifiers(batch.Select(Hex).ToArray()),token);
-                if(reply is {Bytes:[0x62,..],Nack:null} && reply.Source==address &&
-                    TrySplit(reply.Bytes,batch,out var parts))
-                {
-                    received=parts;
-                    done+=batch.Length-1;
-                    Progress(new(done,total,(int)Math.Ceiling(timer.Elapsed.TotalSeconds*Math.Max(0,total-done)/done)));
-                }
-                else
-                {
-                    link?.SingleOnly.Add(address);
-                    fixedIds=[];
-                    total++;
-                }
-            }
-            var field=received.Remove(did,out var part)?Store(address,did,part):await Identifier(address,did,token);
+            var field=await Identifier(address,did,token);
             if(Active() && !dynamicDids.Contains(did) && field.Raw.Length>0 &&
                (Length(did)==0 || field.Raw.Length==2*Length(did)))
                 cache!.Values[(address,did)]=field;
+            return field;
         }
 
-        bool TrySplit(byte[] bytes,string[] batch,out Dictionary<string,DiagReply> parts)
+        Field? anchor=null;
+        List<string> pending=[];
+        foreach(string did in dids)
         {
-            parts=[];
-            int i=1;
-            foreach(string id in batch)
+            if(priority!=null && ProbeGroups && !priority.Contains(did) && !Cached(did))
             {
-                int end=i+2+Length(id);
-                if(end>bytes.Length || (bytes[i]<<8 | bytes[i+1])!=Hex(id))return false;
-                parts.Add(id,new(address,[0x62,..bytes[i..end]]));
-                i=end;
+                pending.Add(did);
+                continue;
             }
-            return i==bytes.Length;
+            var field=await Single(did);
+            if(anchor==null && Length(did)>0 && field.Raw.Length==2*Length(did) &&
+                field.Nrc==null && field.Nack==null && !field.Missing)anchor=field;
+        }
+        int failures=0;
+        bool calibrated=false;
+        for(int i=0;i<pending.Count;)
+        {
+            bool calibrate=!calibrated;
+            var batch=pending.Skip(i).Take(calibrate?7:8).ToArray();
+            i+=batch.Length;
+            if(anchor!=null && !Disabled() && (calibrate || batch.Length>1))
+            {
+                // The anchor goes last so a first-DID-only ECU cannot pass calibration.
+                var ids=calibrate?batch.Append(anchor.Did):batch;
+                var request=ReadRequest.Identifiers(ids.Select(Hex).ToArray());
+                var reply=await Read(address,request,token);
+                bool valid=reply!=null && reply.Source==address && reply.Nack==null && !Disabled();
+                bool unsupported=valid && reply!.Bytes is [0x7f,0x22,0x31];
+                bool exact=valid && calibrate &&
+                    Convert.ToHexString(reply!.Bytes)=="62"+anchor.Did+anchor.Raw;
+                if(exact || (!calibrate && unsupported))
+                {
+                    calibrated=true;
+                    link?.Unsupported(address,batch.Select(Hex).ToArray());
+                    var proof=new GroupProbe(Convert.ToHexString(request.Uds),Convert.ToHexString(reply!.Bytes));
+                    var at=DateTime.UtcNow;
+                    foreach(string did in batch)
+                    {
+                        var field=new Field(Address(address),did,"",Decoder.DescribeNrc(0x31),at,
+                            "experimental",Nrc:0x31,Probe:proof);
+                        Fields.Add(field);
+                        SaveField(field);
+                    }
+                    Advance(batch.Length-1);
+                    continue;
+                }
+                total++;
+                if((calibrate && unsupported) || ++failures>=3)singleOnly.Add(address);
+            }
+            foreach(string did in batch)await Single(did);
         }
     }
 
@@ -234,6 +261,8 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
         }
         else
         {
+            var priority=Set("priority").Concat(vehicle["identification_dids"]!.AsArray().Select(x=>x!.ToString()))
+                .Concat(mileage.Select(x=>x["did"]!.ToString())).ToHashSet();
             total=done+Modules.Where(m=>m.Responded).Sum(m=>Identification(Hex(m.Address)).Length);
             for (int i = 0; i < Modules.Count; i++)
             {
@@ -241,7 +270,7 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
                 if (!module.Responded) continue;
                 ushort address = Hex(module.Address);
                 int start=Fields.Count;
-                await Identify(address,Identification(address),cache,token);
+                await Identify(address,Identification(address),cache,token,address==gateway?priority.Concat(extra).ToHashSet():priority);
                 if(vin.Length==17 && Fields.Skip(start).Any(value=>value.Did==Rule("vin") &&
                     value.Raw.Length==34 && value.Value!=vin))module=module with {Foreign=true};
                 Modules[i]=module;

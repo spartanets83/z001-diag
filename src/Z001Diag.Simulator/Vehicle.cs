@@ -6,12 +6,16 @@ using Z001Diag.Protocols;
 
 namespace Z001Diag.Simulator;
 
+public enum MultiRead { Iso, Strict, Reject, FirstOnly }
+
 public sealed class Vehicle : IDiagChannel
 {
     private readonly Catalog catalog;
     public Charging? Charge {get;set;}
     public Timeline? Timeline { get; set; }
     public bool Changed { get; set; }
+    public MultiRead DefaultRead {get;init;}
+    public Dictionary<string,MultiRead> Reads {get;}=[];
     public bool Stress { get; set; }
 
     internal bool Pending(ushort address, ReadOnlySpan<byte> uds) => uds is [0x19,2,_] &&
@@ -120,6 +124,9 @@ public sealed class Vehicle : IDiagChannel
                 var scale = (string?)model["scales"]?[name]?[Convert.ToHexString(uds, 1, 2)];
                 return scale == null ? [0x7f, sid, 0x31] : [0x64, uds[1], uds[2], .. Convert.FromHexString(scale)];
             case 0x22 when uds.Length >= 3 && uds.Length % 2 == 1:
+                var mode=Reads.GetValueOrDefault(name,DefaultRead);
+                if(uds.Length>3 && mode==MultiRead.Reject)return [0x7f,sid,0x13];
+                if(mode==MultiRead.FirstOnly)uds=uds[..3];
                 List<byte> result = [0x62];
                 for (int i = 1; i < uds.Length; i += 2)
                 {
@@ -140,6 +147,7 @@ public sealed class Vehicle : IDiagChannel
                         ?? (string?)model["by_module"]![name]?[did] ?? (string?)model["extra"]![did] ?? (string?)model["common"]![did] ?? (name == "BECM" ? (string?)model["signals"]![did] : null);
                     if (Software != null && did == (string?)model["software_did"])
                         value = Convert.ToHexString(Encoding.ASCII.GetBytes(Software));
+                    if(value==null && mode==MultiRead.Iso)continue;
                     if (value == null) return [0x7f, sid, 0x31];
                     byte[] data = value switch
                     {
@@ -153,7 +161,7 @@ public sealed class Vehicle : IDiagChannel
                     };
                     result.AddRange(uds[i..(i + 2)]); result.AddRange(data);
                 }
-                return result.ToArray();
+                return result.Count==1?[0x7f,sid,0x31]:result.ToArray();
             default: return [0x7f, sid, 0x11];
         }
     }

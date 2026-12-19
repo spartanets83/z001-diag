@@ -253,11 +253,24 @@ public static class SessionImport
                 Disclosure.Full=>h.Vin.Length!=17 || !h.Vin.All(char.IsAsciiLetterOrDigit),
                 Disclosure.Masked=>h.Vin.Length!=17 || !h.Vin[..11].All(char.IsAsciiLetterOrDigit) || h.Vin[11..]!="******",
                 _=>true}))throw new InvalidDataException("VIN");
+        bool ValidProbe(Field f)
+        {
+            if(f.Probe is not {} p)return true;
+            if(f.Nrc!=0x31 || f.Raw.Length!=0 || p.Request is not {Length:>=10 and <=34} ||
+                p.Request.Length%4!=2 || !Raw(p.Request) || !p.Request.StartsWith("22",StringComparison.Ordinal) ||
+                p.Response is not {Length:>=6 and <=1024} || !Raw(p.Response))return false;
+            var ids=Enumerable.Range(0,p.Request.Length/4).Select(i=>p.Request.Substring(2+4*i,4)).ToArray();
+            if(!ids.Contains(f.Did) || ids.Distinct().Count()!=ids.Length ||
+                ids.Any(id=>catalog.Hazards.Any(x=>x.Target==Connection.Hex(f.Address) && x.Did==Connection.Hex(id))))return false;
+            return p.Response=="7F2231" || (ids[^1]!=f.Did && p.Response.StartsWith("62"+ids[^1],StringComparison.Ordinal)
+                && catalog.Find("dids",ids[^1])?["len"] is {} len &&
+                p.Response.Length==(data.Level==Disclosure.Anonymous?6:6+2*(int)len));
+        }
         if(catalog.Find("vehicles",h.Profile)==null || h.Started.Kind!=DateTimeKind.Utc ||
             data.Passport is {} p && (p.Vin!=h.Vin || p.Profile!=h.Profile || p.Reasons==null) ||
             data.Modules.Any(m=>!Address(m.Address) || m.Name==null || m.Status is not ("unknown" or "responded" or "not-equipped" or "no-response")) ||
             data.Modules.DistinctBy(m=>m.Address).Count()!=data.Modules.Length ||
-            data.Fields.Any(f=>!Address(f.Address) || !Hex(f.Did,4) || !Raw(f.Raw) || f.Value==null ||
+            data.Fields.Any(f=>!Address(f.Address) || !Hex(f.Did,4) || !Raw(f.Raw) || !ValidProbe(f) || f.Value==null ||
                 catalog.Hazards.Any(x=>x.Target==Connection.Hex(f.Address) && x.Did==Connection.Hex(f.Did))) ||
             data.Checks.DistinctBy(c=>c.Id).Count()!=data.Checks.Length)
             throw new InvalidDataException("session");

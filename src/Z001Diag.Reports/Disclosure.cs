@@ -130,6 +130,12 @@ internal sealed class Identifiers
         var value=field.Did==vinDid?Vin(field.Value):Personal(field.Did)?"***":Clean(field.Value);
         if(mode==Disclosure.Anonymous && (!known.Contains(field.Did) || Personal(field.Did) || field.Value==field.Raw))value="";
         if(!Personal(field.Did) && field.Value==field.Raw)value=Raw(field.Raw);
-        return field with {Raw=Raw(field.Raw,field.Did),Value=value};
+        var probe=field.Probe;
+        if(probe!=null && probe.Response.StartsWith("62",StringComparison.Ordinal))
+        {
+            string prefix=probe.Response[..6];
+            probe=probe with {Response=prefix+Raw(probe.Response[6..],prefix[2..])};
+        }
+        return field with {Raw=Raw(field.Raw,field.Did),Value=value,Probe=probe};
     }
 }

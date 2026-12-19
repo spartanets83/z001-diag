@@ -42,6 +42,11 @@ public sealed class TraceWriter : IExchangeLog, IDisposable
             Write(new { v = 1, kind = opened ? "begin" : "end", op = operation, state, t = DateTime.UtcNow, mono_us = clock.Elapsed.Ticks / 10 });
         }
     }
+    public void Unsupported(ushort target,ushort[] dids)
+    {
+        lock(sync)Write(new {v=1,kind="unsupported",op=operation,t=DateTime.UtcNow,
+            mono_us=clock.Elapsed.Ticks/10,target,dids});
+    }
     public void Ambiguous(ushort target, ushort[] dids, byte nrc)
     {
         lock (sync) Write(new { v = 1, kind = "ambiguous", op = operation, t = DateTime.UtcNow,
@@ -144,6 +149,7 @@ public sealed class TraceFile
                 {
                     case "begin" when active == null && op > 0: active = op; state = row["state"]?.Deserialize<OperationContext>() ?? default; break;
                     case "end" when active == op: active = null; break;
+                    case "unsupported" when active==null && op>0 && row["dids"]?.Deserialize<ushort[]>() is {Length: >0 and <=8}: break;
                     case "ambiguous" when active == op:
                     case "rejected": break;
                     case "adb":
@@ -169,7 +175,7 @@ public sealed class TraceFile
                     default: throw new InvalidDataException("Invalid operation or event.");
                 }
             }
-            catch (Exception e) when (e is GuardViolation or InvalidDataException or FormatException or InvalidOperationException or ArgumentException or NullReferenceException)
+            catch (Exception e) when (e is JsonException or GuardViolation or InvalidDataException or FormatException or InvalidOperationException or ArgumentException or NullReferenceException)
             { errors.Add($"line {i + 2}: {e.Message}"); }
         }
         if (active != null) errors.Add("Unclosed operation.");

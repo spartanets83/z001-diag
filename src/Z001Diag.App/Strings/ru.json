@@ -149,6 +149,7 @@
   "unknown": "Неизвестный",
   "responded": "Ответил",
   "not-equipped": "Нет в комплектации",
+  "groupUnsupported": "Не поддерживается (групповая проба)",
   "no-response": "Нет ответа",
   "foreign": "Другой VIN",
   "physical": "Только физический адрес",

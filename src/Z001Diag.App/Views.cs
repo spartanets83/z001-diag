@@ -89,6 +89,7 @@ public sealed partial class Shell
     private static string Short(string text) => text.Length>34 ? text[..32]+"…" : text;
     private string Describe(Field field)
     {
+        if (field.Probe!=null) return T("groupUnsupported");
         if (field.Missing) return T("no-response");
         if (field.Nack is byte nack)
             return $"NACK 0x{nack:X2} "+vm.Data.Rows("nacks").FirstOrDefault(n=>(string?)n["id"]==nack.ToString("X2"))?[vm.Settings.Russian?"ru":"en"];
@@ -127,7 +128,13 @@ public sealed partial class Shell
             var content=Column(Label(Describe(field),14,Ink));
             if (field.AmbiguousNrc is byte code) content.Children.Add(Label(T("suspect")+$" NRC 0x{code:X2}",12,Sub));
             content.Width=275;
-            if (vm.Raw && (vm.Reveal || field.Did!=(string?)vm.Data.Get("identity","sea")["vin"]))
+            if(vm.Raw && field.Probe is {} probe)
+            {
+                content.Children.Add(Label(probe.Request,12,Sub));
+                if(vm.Reveal || !probe.Response.StartsWith("62"+vm.Data.Get("identity","sea")["vin"],StringComparison.Ordinal))
+                    content.Children.Add(Label(probe.Response,12,Sub));
+            }
+            else if (vm.Raw && (vm.Reveal || field.Did!=(string?)vm.Data.Get("identity","sea")["vin"]))
                 content.Children.Add(Label(field.Raw,12,Sub));
             var line=Row(caption,content,Label(field.At.ToLocalTime().ToString("HH:mm:ss"),12,Sub));
             ToolTip.SetTip(line,field.Address+" · "+field.Did+" · "+T(field.Confidence));

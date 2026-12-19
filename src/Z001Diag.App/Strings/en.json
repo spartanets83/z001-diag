@@ -149,6 +149,7 @@
   "unknown": "Unknown",
   "responded": "Responded",
   "not-equipped": "Not equipped",
+  "groupUnsupported": "Unsupported (group probe)",
   "no-response": "No reply",
   "foreign": "Different VIN",
   "physical": "Physical address only",

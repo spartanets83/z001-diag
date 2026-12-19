@@ -29,7 +29,15 @@ public class PerformanceTests
         var data=vm.Data;
         data.Get("models","zeekr001-2024")["fictional"]!.AsObject().Remove("RCMR");
         using var stop=CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
-        var server=new Server(new(IPAddress.Loopback,39198),new(data,"zeekr001-2024"),
+        var byModule=data.Get("models","zeekr001-2024")["by_module"]!;
+        byModule["VGM"]!["F19A"]="1234";
+        byModule["BECM"]!["F12C"]="F180F186";
+        byModule["VDDM"]!["F1AB"]="AABB";
+        byModule["BECM"]!["F80A"]="010203";
+        var car=new Vehicle(data,"zeekr001-2024");
+        car.Reads["CEM"]=MultiRead.Strict;
+        car.Reads["HUD"]=MultiRead.FirstOnly;
+        var server=new Server(new(IPAddress.Loopback,39198),car,
             new(Announce:true,DelayMin:50,DelayMax:50,Stress:true));
         var timer=new Stopwatch();
         ConcurrentQueue<Request> journal=[];
@@ -56,6 +64,8 @@ public class PerformanceTests
                 Assert.NotNull(vm.Battery);
                 Assert.NotNull(vm.Check);
                 Assert.Equal("complete",vm.Check.State);
+                foreach(string did in new[]{"F19A","F12C","F1AB","F80A"})
+                    Assert.Contains(vm.Fields,f=>f.Did==did && f.Raw.Length>0);
                 var all=journal.ToArray();
                 int firstFault=Array.FindIndex(all,r=>r.Uds.StartsWith("19",StringComparison.Ordinal));
                 int lastFault=Array.FindLastIndex(all,r=>r.Uds.StartsWith("19",StringComparison.Ordinal));

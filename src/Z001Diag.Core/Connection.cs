@@ -89,6 +89,7 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
     }
 
     public event Action<ushort,ushort[],byte>? Ambiguous;
+    internal void Unsupported(ushort address,ushort[] dids)=>trace.Unsupported(address,dids);
     internal sealed class IdentityCache(string key)
     {
         public string Key { get; } = key;

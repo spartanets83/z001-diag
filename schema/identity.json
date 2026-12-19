@@ -15,6 +15,7 @@
       "mileage_gap_km",
       "mileage_gap_percent",
       "groups",
+      "priority",
       "volatile",
       "common",
       "gateway",
@@ -62,6 +63,7 @@
         "type": "string",
         "pattern": "^[0-9A-F]{4}$"
       },
+      "priority": {"type":"array","uniqueItems":true,"items":{"type":"string","pattern":"^[0-9A-F]{4}$"}},
       "volatile": {"type":"array","items":{"type":"string","pattern":"^[0-9A-F]{4}$"}},
       "common": {
         "type": "array",

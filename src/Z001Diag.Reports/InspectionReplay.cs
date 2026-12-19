@@ -47,6 +47,7 @@ public static class InspectionReplay
             return (vin,gateway);
         }
 
+        public bool Grouped=>requests.TakeWhile(f=>f.Uds[0]!=0x19).Any(f=>f.Uds[0]==0x22 && f.Uds.Length>3);
         private bool Safety(DoipFrame f)=>f.Uds is [0x22,var hi,var lo] && safety.Contains((f.Target,(ushort)(hi<<8|lo)));
         public async Task<IReadOnlyList<DiagReply>> ReadAsync(ushort target,ReadRequest request,CancellationToken token)
         {
@@ -87,7 +88,7 @@ public static class InspectionReplay
         var (vin,gateway)=await recorded.Start(token);
         bool demo=(bool?)trace.Header["demo"]==true;
         var reader=new FaultReader(data,recorded,demo || IPAddress.IsLoopback(IPAddress.Parse((string)trace.Header["adapter"]!)));
-        var scan=new Inspection(data,recorded,vin,gateway,manual){Reader=reader};
+        var scan=new Inspection(data,recorded,vin,gateway,manual){Reader=reader,ProbeGroups=recorded.Grouped};
         var passport=await scan.Run(true,token);
         var shot=await new BatteryReader(data,recorded).Capture(token,demo);
         await recorded.Details(reader,scan.Check!,token);

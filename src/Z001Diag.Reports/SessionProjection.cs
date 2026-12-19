@@ -178,7 +178,7 @@ public sealed partial class SessionProjection
                 case "adb":continue;
                 case "rejected":row["note"]="rejected";break;
                 case "begin":row["state"]=JsonSerializer.SerializeToNode(row["state"]!.Deserialize<OperationContext>());break;
-                case "ambiguous":case "end":break;
+                case "unsupported":case "ambiguous":case "end":break;
                 case "frame":
                     if((string?)original["note"]=="late response")row["note"]="late response";
                     if(anonymous)row["peer"]="127.0.0.2";
