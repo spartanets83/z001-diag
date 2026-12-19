@@ -43,7 +43,7 @@ public sealed partial class Report
             Add(T("battery"),$"{p.Chemistry}   {p.Capacity} {Unit("kWh")}   {p.Voltage} {Unit("V")}   ·   {T("groups")} {p.Groups}");
             Add("SW",p.Software);
             Add(T("distance"),p.Odometer==null?null:p.Odometer+" "+Unit("km"));
-            Add(T("blocks"),$"{p.Blocks}   ·   {T("codes")} {p.Errors}");
+            Add(T("blocks"),$"{p.Blocks}   ·   {T("faults")} {data.Checks.LastOrDefault()?.Faults ?? p.Errors}");
         }
         Start("integrity");
         foreach(var issue in integrity.Issues)Add(issue.Address??T("warning"),T(issue.Reason),true);
@@ -63,14 +63,16 @@ public sealed partial class Report
         {
             var versions=fields[module.Address].Where(f=>software.Contains(f.Did) && f.Raw.Length+f.Value.Length>0 &&
                 !f.Missing && f.Nrc==null && f.Nack==null).Select(f=>f.Did+" "+f.Value).Distinct();
-            Add(module.Address+"   "+module.Name,string.Join("   ·   ",versions.Prepend(T(module.Status))),module.Foreign);
+            Add(module.Address+"   "+ModuleNames.Title(catalog,module.Name,module.Address,russian),string.Join("   ·   ",versions.Prepend(T(module.Status))),module.Foreign);
         }
         Start("dtc");
         foreach(var check in data.Checks)
         {
-            Add(Date(check.At),$"{T("codes")} {check.Codes.Count}   ·   "+
-                string.Join("   ",check.Codes.SelectMany(c=>c.Categories).GroupBy(c=>c).Select(g=>g.Key+" "+g.Count())));
-            foreach(var fault in check.Codes)
+            // З7-3: faults and history are listed; codes whose tests have not run are only counted per module.
+            Add(Date(check.At),$"{T("faults")} {check.Faults}   ·   {T("active")} {check.Count("active")}   ·   {T("historyOnly")} {check.HistoryOnly}   ·   {T("untested")} {check.NotTested}");
+            var untested=check.Codes.Where(c=>c.NotTested).GroupBy(c=>c.Module).Select(g=>g.Key+" "+g.Count()).ToList();
+            if(untested.Count>0)Add(T("untested"),string.Join("   ",untested));
+            foreach(var fault in check.Codes.Where(c=>!c.NotTested))
             {
                 var d=book.Describe(fault.Code,russian);
                 Add(fault.Module+"   "+fault.Sae,$"{fault.Address}   ·   0x{fault.Status:X2}   {d.Text??d.Original??T("raw")}   {d.Failure}   {d.Confidence}"+

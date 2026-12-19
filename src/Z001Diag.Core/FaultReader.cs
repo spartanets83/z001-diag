@@ -71,12 +71,20 @@ public sealed class FaultReader(Catalog data,IDiagChannel channel,bool demo=fals
                 var row=data.Find("modules",m.Name);
                 var result=new CheckedModule(m.Address,m.Name,(string?)row?["domain"]??"unknown",
                     m.Responded?"skipped":m.Status,mask);
-                if (m.Responded && (bool?)row?["dtc"]==true && (string?)row["address"]==m.Address)
+                // З7-4: a responder outside the catalogue is asked too; a catalogue module unless marked dtc: false.
+                if (m.Responded && (row==null ? m.Name==m.Address : (bool?)row["dtc"]==true && (string?)row["address"]==m.Address))
                 {
                     List<string> errors=[];
                     var current=await List(m.Address,DtcList(mask),errors,token);
                     var supported=await List(m.Address,DtcInformation(DtcReport.Supported),errors,token);
                     var permanent=await List(m.Address,DtcInformation(DtcReport.Permanent),errors,token);
+                    if (Mirror(permanent.Rows,supported.Rows))
+                    {
+                        // З7-3: some modules answer 0x19 0x15 with their whole supported list (CEM on 001 2024).
+                        errors.Add("15 mirror");
+                        permanent=(null,[]);
+                        denied[(m.Address,0x15)]=0x31;
+                    }
                     bool Ok(byte sub,byte? bits)=>bits!=null || denied.ContainsKey((m.Address,sub));
                     result=result with
                     {
@@ -106,6 +114,9 @@ public sealed class FaultReader(Catalog data,IDiagChannel channel,bool demo=fals
         }
         catch { check.State="partial"; throw; }
     }
+
+    public static bool Mirror(DtcEntry[] permanent,DtcEntry[] supported)=>
+        permanent.Length>0 && supported.Length>1 && permanent.Select(e=>e.Code).ToHashSet().SetEquals(supported.Select(e=>e.Code));
 
     public async Task<FaultDetails> Details(string address,string hex,CancellationToken token)
     {

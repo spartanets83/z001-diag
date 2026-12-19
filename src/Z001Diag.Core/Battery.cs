@@ -53,11 +53,20 @@ public sealed class BatteryReader(Catalog data,IDiagChannel channel,TimeProvider
             var address=row["modules"]![0]!.ToString();
             var code=row["did"]!.ToString();
             var key=(Connection.Hex(address),Connection.Hex(code));
+            bool absent=false;
+            if (channel is Connection located && (bool?)row["demo_only"]!=true)
+            {
+                // З7-2, З7-10: a silent module is not polled; its declared alternate (0x1635 → 0x1695) is read instead.
+                key=(await located.Locate(key.Item1,token),key.Item2);
+                absent=located.Present(key.Item1)==false;
+                address=key.Item1.ToString("X4");
+            }
             var unit=(row["unit"]??row["repeat"]?["unit"])?.ToString().Trim()??"";
             var value=new PackValue(id,address,code,"",Now,row["source"]!.ToString(),"noFormula",unit);
             if ((bool?)row["demo_only"]==true && !simulated)
                 value=value with {Address="",Did=""};
             else if (data.Hazards.Any(h=>(h.Target,h.Did)==key)) value=value with {Status="blocked"};
+            else if (absent) value=value with {Status="absent"};
             else
             {
                 if (!cache.TryGetValue(key,out var response))

@@ -26,6 +26,7 @@ internal static class CheckStorage
                 check.Codes.Any(c=>c.Code==null || c.Categories==null || c.Address==null || c.Module==null))
                 throw new InvalidDataException();
             if (check.State=="active") check.State="interrupted";
+            check.DropMirroredPermanent();
             check.Details.Clear();
             check.Details.AddRange(db.Details<FaultDetails>(check.Id));
         }

@@ -50,11 +50,44 @@ public sealed class AppLog : IDisposable
         factory = LoggerFactory.Create(b => b.AddSerilog(sink, dispose: true));
     }
 
-    // Only closed event codes, masked identifiers and exception types may enter this log.
+    // Only closed event codes, masked identifiers, exception types and code locations may enter this log.
+    // Exception messages are never written: they may carry paths, addresses or vehicle data.
     public static string Mask(string? id) => id is { Length: > 6 } ? id[..3] + new string('*', id.Length - 6) + id[^3..] : "***";
     public void Write(Event code, Exception? error = null, string? identifier = null) =>
         factory.CreateLogger<AppLog>().Log(error == null ? LogLevel.Information : LogLevel.Error,
-            "{Code} {Identifier} {Error} {HResult}", code, Mask(identifier), error?.GetType().Name, error?.HResult);
+            "{Code} {Identifier} {Error} {HResult} {Stack}", code, Mask(identifier), error == null ? null : TypeName(error),
+            error?.HResult, error == null ? null : Stack(error));
+
+    private static readonly System.Text.RegularExpressions.Regex TypePattern = new(@"^[A-Za-z_][A-Za-z0-9_.`+]{0,200}Exception$");
+    private static readonly System.Text.RegularExpressions.Regex StackPattern = new(@"^[A-Za-z0-9_.`+<>:;~|]{1,8000}$");
+    private static string Clean(string? text) => new((text ?? "?").Select(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '.' or '`' or '+' or '<' or '>' ? c : '_').ToArray());
+    public static string TypeName(Exception error) => Clean(error.GetType().FullName);
+
+    /// <summary>Frames as Type.Method:line separated by ';', inner exceptions after '~'. No spaces, no messages, no paths.</summary>
+    public static string Stack(Exception error)
+    {
+        var parts = new List<string>();
+        for (var current = error; current != null && parts.Count < 4; current = current.InnerException)
+        {
+            var frames = new System.Diagnostics.StackTrace(current, true).GetFrames()
+                .Where(f => f.GetMethod() != null).Take(40)
+                .Select(f => Clean(f.GetMethod()!.DeclaringType?.FullName) + "." + Clean(f.GetMethod()!.Name) +
+                    (f.GetFileLineNumber() > 0 ? ":" + f.GetFileLineNumber() : ""));
+            parts.Add((parts.Count == 0 ? "" : TypeName(current) + "|") + string.Join(";", frames));
+        }
+        string text = string.Join("~", parts);
+        return text.Length == 0 ? "-" : text.Length > 8000 ? text[..8000] : text;
+    }
+
+    /// <summary>Short place of failure for the user: type and the first frame of our own code.</summary>
+    public static string Summary(Exception error)
+    {
+        var frame = new System.Diagnostics.StackTrace(error, true).GetFrames()
+            .FirstOrDefault(f => f.GetMethod()?.DeclaringType?.FullName?.StartsWith("Z001Diag", StringComparison.Ordinal) == true);
+        string place = frame == null ? "" : " · " + Clean(frame.GetMethod()!.DeclaringType!.Name) + "." + Clean(frame.GetMethod()!.Name) +
+            (frame.GetFileLineNumber() > 0 ? ":" + frame.GetFileLineNumber() : "");
+        return error.GetType().Name + place;
+    }
 
     public void Bundle(string destination)
     {
@@ -78,14 +111,15 @@ public sealed class AppLog : IDisposable
                     var parts=line.Split(' ',StringSplitOptions.RemoveEmptyEntries).Select(p=>p.Trim('"')).ToArray();
                     int code=Array.FindIndex(parts,p=>Enum.TryParse<Event>(p,out var e) && Enum.IsDefined(e) && p==e.ToString());
                     if(code<0)continue;
-                    string? error=parts.Skip(code+1).FirstOrDefault(p=>p.EndsWith("Exception",StringComparison.Ordinal) &&
-                        p.All(char.IsAsciiLetter) && p.Length<=80 && Type.GetType("System."+p)!=null);
+                    string? error=parts.Skip(code+1).FirstOrDefault(p=>TypePattern.IsMatch(p));
+                    string? stack=error==null?null:parts.Skip(code+1).SkipWhile(p=>p!=error).Skip(1)
+                        .FirstOrDefault(p=>p!=error && StackPattern.IsMatch(p) && !p.All(c=>char.IsAsciiDigit(c) || c=='-') && p.Contains('.'));
                     var time=code>=2 && DateTime.TryParseExact(parts[0]+" "+parts[1],"yyyy-MM-dd HH:mm:ss.fff",
                         System.Globalization.CultureInfo.InvariantCulture,System.Globalization.DateTimeStyles.None,out var at)?
                         at.ToString("O"):"";
                     string mask=parts.Length>code+1 && parts[code+1].Length==17 && parts[code+1].AsSpan(3,11).IndexOfAnyExcept('*')<0 &&
                         parts[code+1][..3].All(char.IsAsciiLetterOrDigit)?parts[code+1][..3]+"**************":"***";
-                    writer.WriteLine($"{time} {parts[code]} {mask} {error}");
+                    writer.WriteLine($"{time} {parts[code]} {mask} {error} {stack}".TrimEnd());
                 }
             }
             catch(System.Text.DecoderFallbackException){writer.WriteLine("Invalid UTF-8");}

@@ -31,7 +31,7 @@ public sealed class TraceWriter : IExchangeLog, IDisposable
         {
             v = 1,
             kind = "session",
-            version = "1.0.0-rc.2",
+            version = "1.0.0-rc.3",
             data_version = "1",
             profile, demo,
             adapter = local.ToString(),

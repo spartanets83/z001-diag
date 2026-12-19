@@ -85,6 +85,16 @@ public static class Decoder
         return Result(ReadingStatus.Value, scaled);
     }
 
+    /// <summary>The signal as one module encodes it: <c>overrides</c> keyed by address (З7-7, TCAM odometer little-endian).</summary>
+    public static JsonObject ForModule(JsonObject signal, string address)
+    {
+        string key = address.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? address[2..] : address;
+        if (signal["overrides"]?[key.ToUpperInvariant()] is not JsonObject change) return signal;
+        var copy = signal.DeepClone().AsObject();
+        foreach (var (name, value) in change) copy[name] = value?.DeepClone();
+        return copy;
+    }
+
     public static string DescribeNrc(byte code) => $"0x{code:X2} " + (code switch
     {
         0x11 => "Service not supported",

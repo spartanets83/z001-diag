@@ -40,7 +40,7 @@ public sealed partial class SessionProjection
         origin=header.Started;
         var passport=session.Passport<Passport>();
         var fields=session.Readings<Field>();
-        var checks=session.Checks<FaultCheck>();
+        var checks=session.Checks<FaultCheck>().Select(c=>c.DropMirroredPermanent()).ToList();
         ids.Learn(header.Vin,true);
         if(passport!=null)ids.Learn(passport.Vin,true);
         foreach(var check in checks)ids.Learn(check.Vin,true);

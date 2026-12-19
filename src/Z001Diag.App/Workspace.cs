@@ -71,7 +71,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
 
     internal int? SimulatorPort {get;set;}
     private FaultReader? reader;
-    public FaultCheck? Check { get; private set; }
+    public FaultCheck? Check { get; internal set; }
     public FaultDiff? Difference { get; private set; }
     public List<FaultCheck> Checks { get; private set; }=[];
     public DtcNotes Notes => new(Paths);
@@ -124,7 +124,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         {
             GuardViolation { Message: "Moving" } => "driveWarning",
             RoutingRefused { Code: 1 or 3 } => "Busy",
-            InvalidOperationException { Message: "SpeedLost" or "Stopped" or "Changed" } => error.Message,
+            InvalidOperationException { Message: "SpeedLost" or "Stopped" or "Changed" or LivePoll.Absent or LivePoll.NoAnswer } => error.Message,
             IOException { Message: "Failed" } => "Failed",
             _ => "failed"
         };

@@ -528,6 +528,10 @@
   name_ru: "Пробег"
   type: "u"
   unit: " km"
+  overrides:
+    "1011":
+      endian: "LE"
+      source: "car-2024-12-19"
   examples:
   - raw: "004254"
     value: 16980

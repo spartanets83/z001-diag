@@ -46,6 +46,11 @@ public sealed partial class Workspace
             before=await Snapshot(token);
             var reader=new BatteryReader(Data,link);
             Battery=await reader.Capture(token,Demo);
+            bool Silent(BatterySnapshot shot)=>ChargeAnalysis.Channels.All(id=>shot.Fields.GetValueOrDefault(id)?.Status!="Value");
+            // Stage 7 note 10: do not record from a module that is absent in this connection.
+            if(ChargeAnalysis.Channels.All(id=>Battery.Fields.GetValueOrDefault(id)?.Status=="absent"))
+                throw new InvalidOperationException(LivePoll.Absent);
+            int silent=0;
             Charge=null;
             Points=[];
             ChargeId=Guid.NewGuid();
@@ -56,6 +61,8 @@ public sealed partial class Workspace
                 await link.EnsureStationary(token);
                 var shot=await reader.Capture(token,Demo,only:ChargeAnalysis.Channels);
                 await link.EnsureStationary(token);
+                silent=Silent(shot)?silent+1:0;
+                if(silent>=LivePoll.SilentLimit) throw new InvalidOperationException(LivePoll.NoAnswer);
                 var point=ChargePoint.From(shot);
                 Points.Add(point);
                 db.AppendCharge(ChargeId,point);

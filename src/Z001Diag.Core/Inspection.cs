@@ -104,12 +104,13 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
         {
             if (MileageSignals().FirstOrDefault(s=>s["did"]!.ToString()==did) is {} signal)
             {
-                text = Decoder.Decode(signal, raw).Value?.ToString() ?? hex;
+                text = Decoder.Decode(Decoder.ForModule(signal, Address(address)), raw).Value?.ToString() ?? hex;
                 if (raw.Length==(int?)signal["len"]) unit = (string?)signal["unit"];
             }
             if (did == Rule("release") && text.Length % 2 == 0 && text.All(Uri.IsHexDigit)
                 && Convert.FromHexString(text).All(b => b is >= 32 and <= 126)) text = Encoding.ASCII.GetString(Convert.FromHexString(text));
             if (address == gateway && rules["config"]?[did]?[hex[..2]] is JsonNode label) text = label + " " + hex[2..];
+            if (PartNumbers.Text(rules, did, raw) is { } part) text = part;
         }
         byte? nrc = reply?.Bytes is [0x7f, _, var n] ? n : null;
         if (nrc.HasValue) text = Decoder.DescribeNrc(nrc.Value);
@@ -229,15 +230,19 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
             bool seen = functional.Remove(address);
             bool expected = profile == "sea" || m["years"]!.AsArray().Any(y => (int)y! == year);
             bool physical = expected && (await Read(address,ReadRequest.TesterPresent(),token))?.Bytes is [0x7e,0];
+            bool optional = (bool?)m["optional"] == true;
             Add(new((string)m["id"]!, Address(address), !expected ? seen ? "unknown" : "not-equipped" :
-                seen || physical ? "responded" : "no-response",physical,seen));
+                seen || physical ? "responded" : optional ? "not-equipped" : "no-response",physical,seen));
         }
         foreach (ushort address in functional.Order()) Add(new(Address(address),Address(address),"unknown",false,true));
         bool Has(string key) => Modules.Any(m => m.Name == Rule(key) && m.Responded);
         int? groups = null;
-        if (Has("battery"))
+        var batteryRow = data.Get("modules", Rule("battery"));
+        string? batteryAddress = Modules.Any(m => m.Address == (string?)batteryRow["address"] && m.Responded) ? (string?)batteryRow["address"]
+            : batteryRow["alternate"] is { } alternate && Modules.Any(m => m.Address == alternate.ToString() && m.Responded) ? alternate.ToString() : null;
+        if (batteryAddress != null)
         {
-            ushort target = Hex((string)data.Get("modules", Rule("battery"))["address"]!);
+            ushort target = Hex(batteryAddress);
             var cells = await Identifier(target,Rule("groups"),token);
             if (cells.Raw.Length > 0 && cells.Raw.Length % 4 == 0) groups = cells.Raw.Length / 4;
         }
@@ -272,7 +277,7 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
                 int start=Fields.Count;
                 await Identify(address,Identification(address),cache,token,address==gateway?priority.Concat(extra).ToHashSet():priority);
                 if(vin.Length==17 && Fields.Skip(start).Any(value=>value.Did==Rule("vin") &&
-                    value.Raw.Length==34 && value.Value!=vin))module=module with {Foreign=true};
+                    value.Raw.Length==34 && value.Value!=vin && PartNumbers.Written(value.Raw)))module=module with {Foreign=true};
                 Modules[i]=module;
                 SaveModule(module);
             }
@@ -287,7 +292,7 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
                 for (int i=0;i<Modules.Count;i++)
                 {
                     if (Check.Modules[i].Available==null) continue;
-                    Modules[i]=Modules[i] with { Errors=Check.Codes.Count(c=>c.Address==Modules[i].Address) };
+                    Modules[i]=Modules[i] with { Errors=Check.Codes.Count(c=>c.Address==Modules[i].Address && c.IsFault) };
                     SaveModule(Modules[i]);
                 }
             }
@@ -304,7 +309,7 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
         if (groups.HasValue && profile != "sea" && !reasons.Contains("groups")) reasons.Add("conflict");
         var pack = data.Rows("packs").FirstOrDefault(p => (string?)p["id"] == (string?)vehicle["battery"]);
         string? GatewayField(string key) => Fields.FirstOrDefault(f => f.Address == Address(gateway) &&
-            f.Did == Rule(key) && f.Raw.Length > 0)?.Value;
+            f.Did == Rule(key) && f.Raw.Length > 0 && !string.IsNullOrWhiteSpace(f.Value))?.Value?.Trim();
         Progress(new(done,done,0));
         return Result = new(vin,profile,(string)vehicle["model"]!,Year,Has("front") ? "AWD" : "RWD?",groups,
             (string?)pack?["chemistry"],(int?)pack?["nominal_kwh"],(int?)pack?["voltage_class"],

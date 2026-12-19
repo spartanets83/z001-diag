@@ -16,6 +16,7 @@ public sealed class Server
     private Socket? active;
     private int requests, activations;
     public RecordedReplies? Recording { get; init; }
+    public CarReplay? Replay { get; init; }
     public Action<ushort,byte[],byte[]>? Truth { get; set; }
     public Func<byte[],bool>? DelayOnce { get; set; }
     public Action<ushort,byte[]>? Received { get; set; }
@@ -138,7 +139,7 @@ public sealed class Server
                     vehicle.LowVoltage = settings.LowVoltage;
                     vehicle.Software = settings.Software;
                     vehicle.Changed = settings.Changed; vehicle.Stress = settings.Stress;
-                    var replies = Recording?.Next(frame.Target, frame.Uds) ?? vehicle.Respond(frame.Target, frame.Uds.ToArray());
+                    var replies = Recording?.Next(frame.Target, frame.Uds) ?? Replay?.Next(frame.Target, frame.Uds) ?? vehicle.Respond(frame.Target, frame.Uds.ToArray());
                     var ack = DoipFrame.Addressed(0x8002, frame.Target, tester, [0]);
                     if (!settings.AnswerFirst && !replies.Any(r => r.Nack != null)) await Reply(ack);
                     foreach (var reply in replies)

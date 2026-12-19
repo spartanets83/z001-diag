@@ -10,7 +10,7 @@ namespace Z001Diag.App;
 
 public sealed partial class Shell
 {
-    private bool onlySilent,networkMode,hexCodes;
+    private bool onlySilent,networkMode,hexCodes,showUntested;
     private string? filterModule,filterKind,chosen;
     private string LanguageKey=>vm.Settings.Russian?"ru":"en";
     private string Category(string key)=>(string)vm.Data.Get("status-bits",key)[LanguageKey]!;
@@ -75,13 +75,18 @@ public sealed partial class Shell
         if (Array.IndexOf(modules,filterModule)<0) filterModule=null;
         var raw=new CheckBox { Name="RawFaults",Content=T("rawCodes"),IsChecked=hexCodes };
         raw.IsCheckedChanged+=(_,_)=>{hexCodes=raw.IsChecked==true;RenderPage();};
+        // Stage 7 note 3: codes whose tests only have not run yet are not faults; they are hidden unless asked for.
+        var untested=new CheckBox { Name="UntestedFaults",Content=$"{T("showUntested")} ({check.NotTested})",IsChecked=showUntested };
+        untested.IsCheckedChanged+=(_,_)=>{showUntested=untested.IsChecked==true;RenderPage();};
+        page.Children.Add(Label($"{T("faultsTotal")} {check.Faults}   ·   {T("historyTotal")} {check.HistoryOnly}   ·   {T("untestedTotal")} {check.NotTested}",15,Ink,true));
         var visible=check.Codes.Where(c=>(filterModule==null||c.Module==filterModule) &&
+            (showUntested || !c.NotTested || filterKind!=null) &&
             (filterKind==null||c.Categories.Contains(filterKind))).OrderByDescending(c=>c.Permanent)
             .ThenByDescending(c=>c.Categories.Contains("active")).ThenBy(c=>c.Module).ThenBy(c=>c.Code).ToList();
         page.Children.Add(Row(Select([T("allModules"),..modules],Array.IndexOf(modules,filterModule)+1,
             i=>{filterModule=i==0?null:modules[i-1];RenderPage();},200),
             Select([T("allKinds"),..kinds.Select(Category)],Array.IndexOf(kinds,filterKind)+1,
-            i=>{filterKind=i==0?null:kinds[i-1];RenderPage();},240),raw,
+            i=>{filterKind=i==0?null:kinds[i-1];RenderPage();},240),raw,untested,
             Label($"{visible.Count} / {check.Codes.Count}",14,Sub,true)));
         if (visible.Count==0)
         {
@@ -92,6 +97,8 @@ public sealed partial class Shell
         var list=new ListBox { Name="FaultList", ItemsSource=visible,
             ItemTemplate=new FuncDataTemplate<Fault>((f,_)=>
             {
+                // Stage 7 note 1: a recycled container is cleared with null content when a long list scrolls.
+                if (f==null) return new TextBlock();
                 var cell=Column(Row(Label(Number(f),16,Accent,true),Label(f.Module,14,Ink,true),Label(f.Address,12,Sub)),
                     Label(string.Join(" · ",f.Categories.Select(Category)),12,Sub));
                 cell.Spacing=3;

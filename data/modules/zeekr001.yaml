@@ -89,6 +89,9 @@
   address_status: "p4-confirmed"
   dtc: true
   note: "Главный источник данных ВВБ"
+  note_2024: "На 001 2024 не отвечает — данные читаются у BMU 0x1695 (машина 19.12.2026)"
+  optional: true
+  alternate: "0x1695"
   id: "BECM"
   source: "xtool-zeekr"
   address_source: "polestar4-doip"
@@ -105,6 +108,8 @@
   address: "0x1650"
   address_status: "p4-confirmed"
   dtc: true
+  optional: true
+  note_2024: "На 001 2024 (машина 19.12.2026) не отвечает"
   id: "CDD"
   source: "xtool-zeekr"
   address_source: "polestar4-doip"
@@ -188,6 +193,7 @@
   address_status: "volvo-convention"
   dtc: false
   note: "НЕ батарея высокого напряжения. У P4 по 0x1B61 отвечает неизвестный блок"
+  note_2024: "На 001 2024 отвечает на DD02 и F1xx (машина 19.12.2026)"
   id: "BMS"
   source: "xtool-zeekr"
   address_source: "project"
@@ -952,3 +958,243 @@
   source: "xtool-zeekr"
   address_source: "polestar4-doip"
   status: "experimental"
+- acronym: "BMU"
+  name_ru: "Блок управления высоковольтной батареей (BMU)"
+  name_en: "High-voltage Battery Management Unit (BMU)"
+  domain: "energy"
+  years:
+  - 2024
+  address: "0x1695"
+  address_status: "car-confirmed"
+  dtc: true
+  optional: true
+  note: "F193 BMUG211C…, F195 BMUDC1E211N… — отвечает на 001 2024 вместо BECM 0x1635"
+  id: "BMU"
+  source: "car-2024-12-19"
+  address_source: "car-2024-12-19"
+  status: "provisional"
+- acronym: "M1676"
+  name_ru: "Второй канал усилителя руля (пара 0x1670)"
+  name_en: "Power steering, second channel (pair of 0x1670)"
+  domain: "chassis"
+  years:
+  - 2024
+  address: "0x1676"
+  address_status: "car-confirmed"
+  dtc: true
+  optional: true
+  note: "Совпадают F18A и F18C с 0x1670"
+  id: "M1676"
+  source: "car-2024-12-19"
+  address_source: "car-2024-12-19"
+  status: "unknown"
+- acronym: "M1675"
+  name_ru: "Блок шасси 0x1675 (поставщик как у BBM 0x1701)"
+  name_en: "Chassis module 0x1675 (supplier as BBM 0x1701)"
+  domain: "chassis"
+  years:
+  - 2024
+  address: "0x1675"
+  address_status: "car-confirmed"
+  dtc: true
+  optional: true
+  note: "F18A как у 0x1701; назначение не подтверждено"
+  id: "M1675"
+  source: "car-2024-12-19"
+  address_source: "car-2024-12-19"
+  status: "unknown"
+- acronym: "M121B"
+  name_ru: "Блок аудио 0x121B (поставщик как у AUD 0x1212)"
+  name_en: "Audio module 0x121B (supplier as AUD 0x1212)"
+  domain: "infotainment"
+  years:
+  - 2024
+  address: "0x121B"
+  address_status: "car-confirmed"
+  dtc: true
+  optional: true
+  note: "F18A как у 0x1212; назначение не подтверждено"
+  id: "M121B"
+  source: "car-2024-12-19"
+  address_source: "car-2024-12-19"
+  status: "unknown"
+- acronym: "M1692"
+  name_ru: "Блок 0x1692 (пара 0x1693)"
+  name_en: "Module 0x1692 (pair of 0x1693)"
+  domain: "energy"
+  years:
+  - 2024
+  address: "0x1692"
+  address_status: "car-confirmed"
+  dtc: true
+  optional: true
+  note: "Общий F18C с 0x1693; назначение не подтверждено"
+  id: "M1692"
+  source: "car-2024-12-19"
+  address_source: "car-2024-12-19"
+  status: "unknown"
+- acronym: "M1693"
+  name_ru: "Блок 0x1693 (пара 0x1692)"
+  name_en: "Module 0x1693 (pair of 0x1692)"
+  domain: "energy"
+  years:
+  - 2024
+  address: "0x1693"
+  address_status: "car-confirmed"
+  dtc: true
+  optional: true
+  note: "Общий F18C с 0x1692; назначение не подтверждено"
+  id: "M1693"
+  source: "car-2024-12-19"
+  address_source: "car-2024-12-19"
+  status: "unknown"
+- acronym: "M1306"
+  name_ru: "Блок помощи водителю 0x1306"
+  name_en: "Driver assistance module 0x1306"
+  domain: "adas"
+  years:
+  - 2024
+  address: "0x1306"
+  address_status: "car-confirmed"
+  dtc: true
+  optional: true
+  note: "Назначение не подтверждено"
+  id: "M1306"
+  source: "car-2024-12-19"
+  address_source: "car-2024-12-19"
+  status: "unknown"
+- acronym: "M1310"
+  name_ru: "Блок помощи водителю 0x1310"
+  name_en: "Driver assistance module 0x1310"
+  domain: "adas"
+  years:
+  - 2024
+  address: "0x1310"
+  address_status: "car-confirmed"
+  dtc: true
+  optional: true
+  note: "Назначение не подтверждено"
+  id: "M1310"
+  source: "car-2024-12-19"
+  address_source: "car-2024-12-19"
+  status: "unknown"
+- acronym: "M1317"
+  name_ru: "Блок помощи водителю 0x1317"
+  name_en: "Driver assistance module 0x1317"
+  domain: "adas"
+  years:
+  - 2024
+  address: "0x1317"
+  address_status: "car-confirmed"
+  dtc: true
+  optional: true
+  note: "Назначение не подтверждено"
+  id: "M1317"
+  source: "car-2024-12-19"
+  address_source: "car-2024-12-19"
+  status: "unknown"
+- acronym: "M1A36"
+  name_ru: "Блок кузова 0x1A36 (пара 0x1A37)"
+  name_en: "Body module 0x1A36 (pair of 0x1A37)"
+  domain: "body"
+  years:
+  - 2024
+  address: "0x1A36"
+  address_status: "car-confirmed"
+  dtc: true
+  optional: true
+  note: "Назначение не подтверждено"
+  id: "M1A36"
+  source: "car-2024-12-19"
+  address_source: "car-2024-12-19"
+  status: "unknown"
+- acronym: "M1A37"
+  name_ru: "Блок кузова 0x1A37 (пара 0x1A36)"
+  name_en: "Body module 0x1A37 (pair of 0x1A36)"
+  domain: "body"
+  years:
+  - 2024
+  address: "0x1A37"
+  address_status: "car-confirmed"
+  dtc: true
+  optional: true
+  note: "Назначение не подтверждено"
+  id: "M1A37"
+  source: "car-2024-12-19"
+  address_source: "car-2024-12-19"
+  status: "unknown"
+- acronym: "M1BB0"
+  name_ru: "Блок кузова 0x1BB0 (один из четырёх однотипных)"
+  name_en: "Body module 0x1BB0 (one of four alike)"
+  domain: "body"
+  years:
+  - 2024
+  address: "0x1BB0"
+  address_status: "car-confirmed"
+  dtc: true
+  optional: true
+  note: "F18A 250062 как у 0x1BB1, 0x1BBB, 0x1BBC"
+  id: "M1BB0"
+  source: "car-2024-12-19"
+  address_source: "car-2024-12-19"
+  status: "unknown"
+- acronym: "M1BB1"
+  name_ru: "Блок кузова 0x1BB1 (один из четырёх однотипных)"
+  name_en: "Body module 0x1BB1 (one of four alike)"
+  domain: "body"
+  years:
+  - 2024
+  address: "0x1BB1"
+  address_status: "car-confirmed"
+  dtc: true
+  optional: true
+  note: "F18A 250062 как у 0x1BB0, 0x1BBB, 0x1BBC"
+  id: "M1BB1"
+  source: "car-2024-12-19"
+  address_source: "car-2024-12-19"
+  status: "unknown"
+- acronym: "M1BB2"
+  name_ru: "Блок кузова 0x1BB2"
+  name_en: "Body module 0x1BB2"
+  domain: "body"
+  years:
+  - 2024
+  address: "0x1BB2"
+  address_status: "car-confirmed"
+  dtc: true
+  optional: true
+  note: "Назначение не подтверждено"
+  id: "M1BB2"
+  source: "car-2024-12-19"
+  address_source: "car-2024-12-19"
+  status: "unknown"
+- acronym: "M1BBB"
+  name_ru: "Блок кузова 0x1BBB (один из четырёх однотипных)"
+  name_en: "Body module 0x1BBB (one of four alike)"
+  domain: "body"
+  years:
+  - 2024
+  address: "0x1BBB"
+  address_status: "car-confirmed"
+  dtc: true
+  optional: true
+  note: "F18A 250062 как у 0x1BB0, 0x1BB1, 0x1BBC"
+  id: "M1BBB"
+  source: "car-2024-12-19"
+  address_source: "car-2024-12-19"
+  status: "unknown"
+- acronym: "M1BBC"
+  name_ru: "Блок кузова 0x1BBC (один из четырёх однотипных)"
+  name_en: "Body module 0x1BBC (one of four alike)"
+  domain: "body"
+  years:
+  - 2024
+  address: "0x1BBC"
+  address_status: "car-confirmed"
+  dtc: true
+  optional: true
+  note: "F18A 250062 как у 0x1BB0, 0x1BB1, 0x1BBB"
+  id: "M1BBC"
+  source: "car-2024-12-19"
+  address_source: "car-2024-12-19"
+  status: "unknown"

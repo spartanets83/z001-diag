@@ -136,6 +136,7 @@ public sealed partial class Shell
 {
     private string address="",ranges="",neighbor="",expected="",description="",unit="";
     private bool cautious=true;
+    internal const string BatteryRanges="4800-49FF, DA00-DAFF, F400-F4FF";
     private Probe? candidate;
     private int resultOffset;
     private int firstSeries,secondSeries=1;
@@ -181,6 +182,10 @@ public sealed partial class Shell
             pane.Children.Add(Row(agree,Flag("extended",vm.ResearchExtended,v=>vm.ResearchExtended=v)));
             pane.Children.Add(Row(ActionButton(T("readDids"),()=>Start(0),true),
                 ActionButton(T("addresses"),()=>Start(1)),ActionButton(T("continueScan"),()=>Start(2))));
+            // Stage 7 note 2: on a 2024 001 the battery answers at BMU 0x1695; its DIDs are not known yet.
+            pane.Children.Add(Row(ActionButton(T("batteryKnown"),()=>{address="1695";neighbor="1635";ranges="";RenderPage();}),
+                ActionButton(T("batteryScan"),()=>{address="1695";neighbor="";ranges=BatteryRanges;RenderPage();})));
+            pane.Children.Add(Label(T("batteryHint"),13,Sub));
             pane.Children.Add(Label(T("timeEstimate"),13,Sub));
             if (candidate is { Did:ushort did } found && found.State=="responded")
             {

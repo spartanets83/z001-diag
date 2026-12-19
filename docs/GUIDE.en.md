@@ -30,7 +30,7 @@ In Charging & 12 V enter the rated Ah from the label and start recording. Aim fo
 
 ## 5. Optional checks
 
-Only after normal checks, while parked, select BECM and cautious research for previously unread ranges. Do not explore SRS or bypass a block after refusal. An extended session requires separate consent. Save raw bytes, time, conditions and profile version.
+Only after normal checks, while parked, select the battery module (BECM 0x1635 on 2021–2023, BMU 0x1695 on 2024 — the Battery buttons) and cautious research for previously unread ranges. Do not explore SRS or bypass a block after refusal. An extended session requires separate consent. Save raw bytes, time, conditions and profile version.
 
 Install Android SDK Platform-Tools separately and set the path to adb.exe. On supported versions, tapping the orange button near the top of the display about ten times opens the engineering menu. Select ADB Peripheral, connect the DHU with a USB data cable and authorise only your own computer. Read DHU and vehicle information, then disable debugging. Display SOC may differ from BMS SOC because of buffers. Compare units and sources.
 
@@ -55,5 +55,5 @@ If ADB cannot see the DHU, check Peripheral mode, cable, driver and authorisatio
 5. Repeat after 10 minutes. Compare codes and note any new faults.
 6. Record the Battery preset for five minutes while parked. Mark climate control on and off.
 7. If possible record the Charging preset during 30–60 minutes of AC charging.
-8. Optionally perform cautious BECM research and read DHU data over USB.
-9. Send the acceptance reviewer session ZIPs at the agreed privacy level, a bug bundle, screen photos and a description of unusual behaviour. Include times of warnings, failures and delays.
+8. On a 2024 Zeekr 001 the battery answers as BMU 0x1695. In Research press Battery: known DIDs, then Check DIDs (about a minute). If time allows, press Battery: DID search and Check DIDs (about 20 minutes in careful mode). Photograph the on-screen SOC before and after. Optionally read DHU data over USB.
+9. Send the acceptance reviewer session ZIPs at the agreed privacy level or the App\sessions folder, the App\logs folder, a bug bundle, screen photos and a description of unusual behaviour. Include times of warnings, failures and delays.

@@ -194,11 +194,14 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
         var row = data.Get("signals", name);
         ushort target=Hex((string)row["modules"]![0]!);
         ushort did=Hex((string)row["did"]!);
+        if ((target,did)!=speedKey) target=Resolve(target);
         var request=ReadRequest.Identifiers(did);
         Reading decoded;
         for (int attempt=0;;attempt++)
         {
+            if (Present(target)==false && (target,did)!=speedKey) { decoded=DecodeSignal(row,null); break; }
             var result = recovering==null ? await ReadAsync(target,request,token) : await recovering.ReadAsync(target,request,token);
+            if (recovering!=null) Seen(target,request,result);
             decoded=DecodeSignal(row, result.FirstOrDefault()?.Bytes is [0x62, _, _, ..] b ? b[3..] : null);
             if ((target,did)!=speedKey || decoded is {Status:ReadingStatus.Value,Value:decimal} || attempt==1) break;
             // Re-enter the channel so late replies drain and the normal rate limits apply.
@@ -315,6 +318,7 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
                     throw new GuardViolation(nameof(Step.Moving));
                 if(attempt>0)SingleOnly.Add(target);
                 var replies = await channel.ReadAsync(target, request, token);
+                Seen(target, request, replies);
                 if (replies.FirstOrDefault()?.Bytes is [0x50, 3, ..]) extended.Add(target);
                 return replies;
             }

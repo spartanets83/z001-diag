@@ -14,6 +14,13 @@ public record Fault(string Address,string Module,string Code, byte Status,byte A
         _ => null
     };
     public bool Permanent => PermanentStatus.HasValue;
+    // З7-3: a fault is failing, pending, confirmed or lights a lamp; history failed earlier; the rest was only "not tested".
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsFault => Categories.Any(c => c is "active" or "confirmed" or "pending" or "lamp") || Permanent;
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsHistory => !IsFault && Categories.Contains("history");
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool NotTested => !IsFault && !IsHistory;
     public bool?[] Bits => Enumerable.Range(0,8).Select(i=>(Available & 1<<i)==0 ? (bool?)null : (Status & 1<<i)!=0).ToArray();
     public string Key => Address+"/"+Code;
 }
@@ -36,6 +43,24 @@ public sealed record FaultCheck(int Id,string Vin,string Profile,DateTime At)
     public List<Fault> Codes { get; init; }=[];
     public List<FaultDetails> Details { get; init; }=[];
     public int Count(string category)=>Codes.Count(c=>c.Categories.Contains(category));
+    [System.Text.Json.Serialization.JsonIgnore] public int Faults=>Codes.Count(c=>c.IsFault);
+    [System.Text.Json.Serialization.JsonIgnore] public int HistoryOnly=>Codes.Count(c=>c.IsHistory);
+    [System.Text.Json.Serialization.JsonIgnore] public int NotTested=>Codes.Count(c=>c.NotTested);
+    // Sessions of 1.0.0-rc.2 kept a mirrored 0x19 0x15 list (the module's whole supported list) as permanent codes (З7-3).
+    public FaultCheck DropMirroredPermanent()
+    {
+        foreach (var module in Modules.Where(m => m.Supported is { Length: > 1 }))
+        {
+            var permanent = Codes.Where(c => c.Address == module.Address && c.Permanent).Select(c => c.Code).ToHashSet();
+            if (permanent.Count == 0 || !permanent.SetEquals(module.Supported!)) continue;
+            for (int i = 0; i < Codes.Count; i++)
+                if (Codes[i].Address == module.Address && Codes[i].Permanent)
+                    Codes[i] = Codes[i] with { PermanentStatus = null, PermanentMask = null,
+                        Categories = Codes[i].Categories.Where(x => x != "permanent").ToArray() };
+        }
+        return this;
+    }
+
     public static bool SameVehicle(string a,string b)=>a is { Length:17 } && a==b &&
         a.All(x=>(char.IsAsciiDigit(x) || char.IsAsciiLetterUpper(x)) && x is not ('I' or 'O' or 'Q')) && a.Distinct().Skip(1).Any();
 

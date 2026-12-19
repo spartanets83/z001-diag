@@ -8,8 +8,8 @@ try
     var options = new Dictionary<string, string>();
     for (int i = 0; i < args.Length; i += 2)
     {
-        if (i + 1 == args.Length || args[i] is not ("--ip" or "--port" or "--model" or "--groups" or "--scenario" or "--trace" or "--timeline" or "--truth"))
-            throw new ArgumentException("Expected --ip, --port, --model, --groups --trace, --timeline, --truth or --scenario with a value.");
+        if (i + 1 == args.Length || args[i] is not ("--ip" or "--port" or "--model" or "--groups" or "--scenario" or "--trace" or "--timeline" or "--truth" or "--replay"))
+            throw new ArgumentException("Expected --ip, --port, --model, --groups --trace, --timeline, --truth, --replay or --scenario with a value.");
         options.Add(args[i], args[i + 1]);
     }
     Catalog catalog = new();
@@ -26,7 +26,8 @@ try
     Scenario Settings(string path) => JsonSerializer.Deserialize<Scenario>(File.ReadAllText(path)) ?? throw new InvalidDataException(path);
     var endpoint = new IPEndPoint(IPAddress.Parse(options.GetValueOrDefault("--ip", "127.0.0.1")), int.Parse(options.GetValueOrDefault("--port", "13400")));
     var server = new Server(endpoint, Make(options.GetValueOrDefault("--model", "zeekr001-2024")),
-        options.TryGetValue("--scenario", out var scenario) ? Settings(scenario) : new()) { Recording = options.TryGetValue("--trace", out var input) ? new RecordedReplies(input) : null };
+        options.TryGetValue("--scenario", out var scenario) ? Settings(scenario) : new()) { Recording = options.TryGetValue("--trace", out var input) ? new RecordedReplies(input) : null,
+          Replay = options.TryGetValue("--replay", out var car) ? new CarReplay(car) : null };
     using var truth = options.TryGetValue("--truth", out var pathOut) ?
         new StreamWriter(File.Open(pathOut,FileMode.CreateNew,FileAccess.Write,FileShare.Read)) {AutoFlush=true} : null;
     if (truth!=null && options.TryGetValue("--timeline",out var selected) && catalog.Find("charging",selected) is {} truthRow)

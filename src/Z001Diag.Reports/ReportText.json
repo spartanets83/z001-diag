@@ -63,5 +63,10 @@
   "thermalSpread": ["Разброс температур", "Temperature spread"],
   "capacity": ["Ёмкость", "Capacity"],
   "health": ["Состояние батареи", "Battery health"],
-  "isolation": ["Изоляция", "Isolation"]
+  "isolation": ["Изоляция", "Isolation"],
+  "faults": ["Неисправностей", "Faults"],
+  "active": ["активных", "active"],
+  "historyOnly": ["в истории", "history only"],
+  "untested": ["Не проверялись", "Not tested yet"],
+  "absent": ["Блок не найден", "Module not found"]
 }

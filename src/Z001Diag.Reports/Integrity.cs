@@ -42,12 +42,12 @@ public record Integrity(List<DistanceSource> Sources,List<DistanceGap> Gaps,
             if(module.Status is "unknown" or "no-response")issues.Add(new(module.Status,module.Address));
         }
 
-        decimal? Distance(string did,string raw,string? unit)
+        decimal? Distance(string address,string did,string raw,string? unit)
         {
             if(unit?.Trim()!="km" || !signals.TryGetValue(did,out var signal) ||
                 signal["unit"]?.ToString().Trim()!="km" || raw.Length!=2*(int?)signal["len"] ||
                 !raw.All(Uri.IsHexDigit))return null;
-            return Decoder.Decode(signal,Convert.FromHexString(raw)) is { Status:ReadingStatus.Value, Value:decimal km } && km>=0?km:null;
+            return Decoder.Decode(Decoder.ForModule(signal,address),Convert.FromHexString(raw)) is { Status:ReadingStatus.Value, Value:decimal km } && km>=0?km:null;
         }
 
         foreach(var field in session.Readings<Field>())
@@ -55,15 +55,15 @@ public record Integrity(List<DistanceSource> Sources,List<DistanceGap> Gaps,
             if(field.Missing || field.Nrc!=null || field.Nack!=null || field.AmbiguousNrc!=null ||
                 field.Raw.Length==0 || field.Did.Length!=4 || !field.Did.All(Uri.IsHexDigit))continue;
             if(field.Did==rules["vin"]!.ToString() && field.Raw.Length==34 && header.Vin.Length==17 &&
-                field.Value!=header.Vin && !issues.Contains(new("foreign",field.Address)))
+                field.Value!=header.Vin && PartNumbers.Written(field.Raw) && !issues.Contains(new("foreign",field.Address)))
                 issues.Add(new("foreign",field.Address));
-            var km=Distance(field.Did,field.Raw,field.Unit);
+            var km=Distance(field.Address,field.Did,field.Raw,field.Unit);
             if(km!=null)sources.Add(new(field.Address,field.Did,km.Value,field.At,field.Confidence));
             if(field.Address==srs.Address && data.Find("dids",field.Did)!=null &&
                 !data.Hazards.Any(h=>h.Target==Connection.Hex(field.Address) && h.Did==Connection.Hex(field.Did)))
                 srs.Fields.Add(new(field,km==null && field.Raw==field.Value));
         }
-        foreach(var check in session.Checks<FaultCheck>())
+        foreach(var check in session.Checks<FaultCheck>().Select(c=>c.DropMirroredPermanent()))
         {
             if(check.Vin!=header.Vin || check.Profile!=header.Profile)
             {
@@ -81,7 +81,7 @@ public record Integrity(List<DistanceSource> Sources,List<DistanceGap> Gaps,
                 foreach(var part in detail.Snapshots)
                 {
                     if(part.Provisional || part.Problem!=null || part.Did is not {} did ||
-                        Distance(did,part.Raw,part.Unit) is not {} km)continue;
+                        Distance(detail.Address,did,part.Raw,part.Unit) is not {} km)continue;
                     var format=data.Find("formats",detail.Address+"-"+did)??data.Find("formats",did);
                     if(format?["signal"]?.ToString()!=signals[did]["id"]!.ToString())continue;
                     var response=session.Responses(check.Id,detail.Address).LastOrDefault(r=>

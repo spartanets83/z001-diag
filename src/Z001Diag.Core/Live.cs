@@ -27,6 +27,8 @@ public sealed class Statistics
 
 public sealed class LivePoll(Connection link)
 {
+    public const string Absent = "Absent", NoAnswer = "NoAnswer";
+    public const int SilentLimit = 10;
     public volatile bool Paused;
     public TimeSpan Period { get; private set; } = TimeSpan.FromSeconds(2);
     public async Task Run(IEnumerable<Parameter> selected, Action<Observation> receive, CancellationToken token)
@@ -34,12 +36,22 @@ public sealed class LivePoll(Connection link)
         var signals = selected.DistinctBy(x=>x.Id).ToArray();
         if (signals.Length is <1 or >40) throw new ArgumentOutOfRangeException(nameof(selected));
         var groups = signals.GroupBy(p=>(p.Target,p.Did)).ToArray();
+        // З7-10: read a silent module's alternate, skip modules that stayed silent, stop when nothing answers.
+        var targets = new Dictionary<(ushort,ushort),ushort>();
+        foreach (var group in groups)
+            targets[group.Key] = link.IsSpeed(group.Key.Target,group.Key.Did) ? group.Key.Target
+                : await link.Locate(group.Key.Target,token).ConfigureAwait(false);
+        bool Polled((ushort,ushort) key) => !link.IsSpeed(key.Item1,key.Item2) && link.Present(targets[key])!=false;
+        if (!groups.Any(g=>Polled(g.Key)) && groups.Any(g=>!link.IsSpeed(g.Key.Target,g.Key.Did)))
+            throw new InvalidOperationException(Absent);
+        int silentCycles = 0;
         var elapsed = Stopwatch.StartNew();
         var refresh = Stopwatch.StartNew();
         while (elapsed.Elapsed < TimeSpan.FromHours(8))
         {
             token.ThrowIfCancellationRequested();
             var cycle = elapsed.Elapsed;
+            int asked = 0, answered = 0;
             foreach (var group in groups)
             {
                 if (refresh.ElapsedMilliseconds >= 1500 || link.AwaitingIdentity && !link.Moving && !link.SpeedLost)
@@ -57,20 +69,26 @@ public sealed class LivePoll(Connection link)
                     foreach(var p in group) receive(new(DateTime.UtcNow,elapsed.ElapsedMilliseconds,p,speed));
                     continue;
                 }
+                if (!Polled(group.Key)) continue;
+                ushort target = targets[group.Key];
                 IReadOnlyList<DiagReply> replies;
-                try { replies = await link.ReadAsync(group.Key.Target,ReadRequest.Identifiers(group.Key.Did),token).ConfigureAwait(false); }
+                try { replies = await link.ReadAsync(target,ReadRequest.Identifiers(group.Key.Did),token).ConfigureAwait(false); }
                 catch (GuardViolation ex) when (ex.Message==nameof(Step.Moving) && (link.Moving || link.AwaitingIdentity || link.SpeedLost)) { continue; }
                 var bytes = replies.FirstOrDefault()?.Bytes;
+                asked++;
+                if (bytes is { Length: > 0 }) answered++;
                 var at = DateTime.UtcNow;
                 long ms = elapsed.ElapsedMilliseconds;
                 foreach (var p in group)
                 {
                     var reading = link.DecodeSignal(p.Row,bytes is [0x62,_,_,..] ? bytes[3..] : null,
                         bytes is [0x7f,0x22,var code] ? code : null);
-                    await link.ObserveSafety(p.Target,p.Did,reading).ConfigureAwait(false);
+                    await link.ObserveSafety(target,p.Did,reading).ConfigureAwait(false);
                     receive(new(at,ms,p,reading));
                 }
             }
+            silentCycles = asked > 0 && answered == 0 ? silentCycles + 1 : asked > 0 ? 0 : silentCycles;
+            if (silentCycles >= SilentLimit) throw new InvalidOperationException(NoAnswer);
             var rest = TimeSpan.FromMilliseconds(link.Moving ? 510 : 100) - (elapsed.Elapsed-cycle);
             if (rest > TimeSpan.Zero) await Task.Delay(rest,token).ConfigureAwait(false);
             if (!Paused) Period = elapsed.Elapsed-cycle;

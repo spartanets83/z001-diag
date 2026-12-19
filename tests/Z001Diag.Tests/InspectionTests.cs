@@ -20,7 +20,10 @@ public class InspectionTests
         Assert.Equal(profile,first.Profile);
         Assert.Equal(voltage,first.Voltage);
         Assert.Equal(car.Groups,first.Groups);
-        Assert.Equal(124,first.Errors);
+        // З7-3: the passport counts faults only (bits 0, 2, 3, 7 or permanent); all 124 codes stay in the check.
+        Assert.Equal(124,a.Check!.Codes.Count);
+        Assert.Equal(a.Check.Faults,first.Errors);
+        Assert.InRange(first.Errors,1,123);
         Assert.Equal("16980",first.Odometer);
         Assert.Contains(a.Modules,m=>m.Name=="HUD" && m.Physical && !m.Functional);
         Assert.Contains(a.Modules,m=>m.Name=="WAM" && !m.Responded);

@@ -58,7 +58,7 @@
     raw: "33"
     expected: 12.75
   - id: "cem_voltage"
-    source: "project"
+    source: "car-2024-12-19"
     modules: ["1A01"]
     did: "DD02"
     demo_only: false
@@ -66,9 +66,9 @@
     type: "u"
     len: 1
     offset: 0
-    scale: 0.25
-    raw: "33"
-    expected: 12.75
+    scale: 0.1
+    raw: "8F"
+    expected: 14.3
   - id: "display_soc"
     source: "project"
     modules: ["1635"]

@@ -115,12 +115,12 @@ public sealed partial class Shell
         {
             var item=ActionButton("",()=>{ selected=m.Address;RenderPage(); });
             item.HorizontalAlignment=HorizontalAlignment.Stretch;
-            item.Content=Column(Label(m.Address+"    "+m.Name,15,Ink,true),
+            item.Content=Column(Label(m.Address+"    "+ModuleNames.Title(vm.Data,m.Name,m.Address,vm.Settings.Russian),15,Ink,true),
                 Label(T(m.Foreign?"foreign":m.Physical&&!m.Functional?"physical":m.Status),13,m.Foreign?Accent:Sub));
             if (m==module) item.BorderBrush=Accent;
             list.Children.Add(item);
         }
-        var details=Column(Label(module.Name+"   "+module.Address,18,Accent,true));
+        var details=Column(Label(ModuleNames.Title(vm.Data,module.Name,module.Address,vm.Settings.Russian)+"   "+module.Address,18,Accent,true));
         foreach (var field in vm.Fields.Where(f=>f.Address==module.Address))
         {
             var caption=Label("◇ "+field.Did,14,Accent,true);

@@ -15,8 +15,19 @@ public sealed class Desktop : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            var window = new Shell(new Workspace(Locations.Resolve()));
+            var workspace = new Workspace(Locations.Resolve());
+            var window = new Shell(workspace);
             desktop.MainWindow = window;
+            // Stage 7 note 11: failures outside the UI thread are logged with their stack before the process ends.
+            AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+            {
+                if (e.ExceptionObject is Exception error) workspace.Log.Write(Event.Failed, error);
+            };
+            TaskScheduler.UnobservedTaskException += (_, e) =>
+            {
+                workspace.Log.Write(Event.Failed, e.Exception);
+                e.SetObserved();
+            };
             Avalonia.Threading.Dispatcher.UIThread.UnhandledException += (_, e) =>
             {
                 e.Handled = true;

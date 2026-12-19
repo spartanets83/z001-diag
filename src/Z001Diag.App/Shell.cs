@@ -6,6 +6,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
 using Z001Diag.Core;
+using Z001Diag.Storage;
 
 namespace Z001Diag.App;
 
@@ -99,7 +100,8 @@ public sealed partial class Shell : Window
     {
         vm.Error(error);
         var popup = new Window { Width=550,Height=245, Title=T("brand"),WindowStartupLocation=WindowStartupLocation.CenterOwner };
-        popup.Content = new Border { Padding=new Thickness(24),Child=Column(Label(T("failed")),Label(vm.Log.Folder),
+        popup.Height=275;
+        popup.Content = new Border { Padding=new Thickness(24),Child=Column(Label(T("failed")),Label(AppLog.Summary(error),13,Sub),Label(vm.Log.Folder),
             ActionButton(T("bundle"),()=> { popup.Close();SupportBundle(); },true)) };
         popup.Show(this);
     }
@@ -203,7 +205,7 @@ public sealed partial class Shell : Window
         }
         if (Page==12)
         {
-            var guide=Column(Label(T("brand")+"  1.0.0-rc.2",20,Accent,true),
+            var guide=Column(Label(T("brand")+"  1.0.0-rc.3",20,Accent,true),
                 Label(T("warning"),16,Sub),Label(T("readOnly")),Label(vm.Log.Folder));
             string locale=vm.Settings.Russian?"ru":"en";
             using var stream=typeof(Desktop).Assembly.GetManifestResourceStream($"Guide.GUIDE.{locale}.md")!;
