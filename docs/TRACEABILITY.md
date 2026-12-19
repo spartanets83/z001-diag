@@ -205,3 +205,5 @@
 Е-24. ReplayChannel воспроизводит отказ от групповых проб при отсутствии итогового ответа блока. Проверка в StageTwoWindow.E11FullCheck через RoundTripTests.Verify.
 
 З6-2 / UI-04, RPT-01. Units.Format в Shell и Report. ReportTests.E22Files проверяет напряжение в двух языках на трёх уровнях.
+
+DEP-01, DEP-05. 1.0.0-rc.2. Проверка архивов через build.sh publish и SHA256SUMS. Е-26 на Windows ожидает проверки.
