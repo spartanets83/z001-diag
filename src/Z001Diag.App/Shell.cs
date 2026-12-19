@@ -187,12 +187,14 @@ public sealed partial class Shell : Window
         if (Page==2) return ModuleView();
         if (Page==3) return FaultView();
         if (Page==4) return LiveView();
-        if (Page is 5 or 6) return PackView(Page==6);
-        if (Page==7) return Multimedia();
-        if (Page==8) return ResearchView();
-        if (Page==9) return Sessions();
-        if (Page==10) return Frames();
-        if (Page==11)
+        if (Page==5) return PackView(false);
+        if (Page==6) return HealthView();
+        if (Page==7) return PackView(true);
+        if (Page==8) return Multimedia();
+        if (Page==9) return ResearchView();
+        if (Page==10) return Sessions();
+        if (Page==11) return Frames();
+        if (Page==12)
         {
             var idle=new NumericUpDown { Minimum=15,Maximum=600,Value=vm.Safety.Idle,Width=150,HorizontalAlignment=HorizontalAlignment.Left };
             var tester=new TextBox {Text=vm.Settings.Tester ?? (string)vm.Data.Get("vehicles","sea")["doip"]!["tester_address"]!["value"]!,
@@ -203,9 +205,9 @@ public sealed partial class Shell : Window
                 Row(Column(Label(T("idle")),idle),Column(Label(T("tester")),tester)),Label(T("sessions")),folder,
                 ActionButton(T("save"),()=> { vm.Settings.Tester=tester.Text;vm.Settings.Idle=(int?)idle.Value;vm.Settings.Folder=folder.Text;vm.Save(); },true)));
         }
-        if (Page==12)
+        if (Page==13)
         {
-            var guide=Column(Label(T("brand")+"  1.0.0-rc.4",20,Accent,true),
+            var guide=Column(Label(T("brand")+"  1.0.0-rc.5",20,Accent,true),
                 Label(T("warning"),16,Sub),Label(T("readOnly")),Label(vm.Log.Folder));
             string locale=vm.Settings.Russian?"ru":"en";
             using var stream=typeof(Desktop).Assembly.GetManifestResourceStream($"Guide.GUIDE.{locale}.md")!;
@@ -256,10 +258,11 @@ public sealed partial class Shell : Window
             selection.Children.Add(Row(Label(T("profile")),Select(profiles.Select(ProfileName).ToArray(),Math.Max(0,Array.IndexOf(profiles,vm.Profile)),i=>vm.Profile=i==0?null:profiles[i])));
             main.Children.Add(Box(selection));
             string[] names=vm.Data.Rows("models").Select(m=>(string)m["id"]!).ToArray();
-            main.Children.Add(Box(Column(Label(T("demo"),16,Accent,true),Label(T("demoHelp"),15,Sub),
-                Row(Select(names.Select(ProfileName).ToArray(),Array.IndexOf(names,vm.Model),i=>vm.Model=names[i]),
-                    Select([T("parked"),"AC","DC"],Array.IndexOf(new[]{"rest","ac","dc"},vm.Simulation),i=>vm.Simulation=new[]{"rest","ac","dc"}[i],140),
-                    Command("connectDemo",vm.ConnectCommand,true,true)))));
+            if (Workspace.AllowDemo)
+                main.Children.Add(Box(Column(Label(T("demo"),16,Accent,true),Label(T("demoHelp"),15,Sub),
+                    Row(Select(names.Select(ProfileName).ToArray(),Array.IndexOf(names,vm.Model),i=>vm.Model=names[i]),
+                        Select([T("parked"),"AC","DC"],Array.IndexOf(new[]{"rest","ac","dc"},vm.Simulation),i=>vm.Simulation=new[]{"rest","ac","dc"}[i],140),
+                        Command("connectDemo",vm.ConnectCommand,true,true)))));
         }
         else if (vm.Link is {Connected:true} link)
         {

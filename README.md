@@ -8,7 +8,7 @@
 
 Z001 Diag — неофициальная программа диагностики Zeekr 001 по DoIP. В архив входят окно, CLI и отдельный симулятор для Windows 11. Для подключения по ENET предусмотрены проводная сетевая карта и пассивный кабель OBD-II → RJ45. Этот выпуск проверяется на локальной модели 2024 YOU. Чтение нагружает блоки. Гипотезы о батарее и адресах 2024 года имеют статус experimental.
 
-Распакуйте ZIP своей архитектуры. Запустите `App/Z001Diag.App.exe`, подтвердите предупреждение и нажмите «Подключиться к демо-автомобилю». Выберите «Поиск блоков» для краткой проверки или «Полная проверка» для полного опроса. Для автономного просмотра откройте «Сессии и отчёты». Трассы и базы содержат полные идентификаторы. Закройте демо перед запуском отдельного симулятора на том же порту.
+Распакуйте ZIP своей архитектуры. Запустите `App/Z001Diag.App.exe`, подтвердите предупреждение, подключите ENET-кабель и нажмите «Подключиться». Выберите «Поиск блоков» для краткой проверки или «Полная проверка» для полного опроса. Для автономного просмотра откройте «Сессии и отчёты». Трассы и базы содержат полные идентификаторы. Демо-режима в программе нет. Для разработки встроенный симулятор включается переменной окружения `Z001_DEMO=1`.
 
 В разделе «Ошибки» выберите код и нажмите «Считать подробности». Снимки и расширенные данные читаются по запросу. Сравнение доступно для проверок одного VIN. Стереть коды можно у дилера.
 
@@ -32,11 +32,11 @@ Z001 Diag — неофициальная программа диагностик
 
 Для сравнения задайте $sessionA и $sessionB по полям session двух запусков dtc --all. Симулятор слушает UDP и TCP 13400. В базовом сценарии он пропускает запрос идентификации UDP, и через две секунды CLI переходит на TCP. Для чтения 4801 ожидайте 61,262 %. Имя файла для новой трассы должно быть свободно. По умолчанию CLI создаёт каталог сессии. Параметр `--data` задаёт папку YAML-дополнений. Команда `info` показывает версию и число расшифровок.
 
-В демо откройте «Параметры», выберите набор и запустите наблюдение. Для экспорта CSV остановите запись. Исследование требует подтверждения стоянки. В движении доступны скорость и разрешённые параметры, прочитанные на стоянке в этом подключении. Для десятиминутного теста выполните `./build.sh e13`.
+Откройте «Параметры», выберите набор и запустите наблюдение. Для экспорта CSV остановите запись. Исследование требует подтверждения стоянки. В движении доступны скорость и разрешённые параметры, прочитанные на стоянке в этом подключении. Для десятиминутного теста выполните `./build.sh e13`.
 
-Для демонстрации выберите стоянку, AC или DC перед подключением. Откройте «Батарея» и запросите снимок. В «Зарядка и 12 В» начните запись и остановите её после роста SOC BMS минимум на 30 п. п. Сохраняйте измерения только при безопасном питании. Отдельный тест DC занимает около 11 минут и запускается командой `./build.sh e18`.
+Откройте «Батарея» и запросите снимок. В «Зарядка и 12 В» начните запись и остановите её после роста SOC BMS минимум на 30 п. п. Сохраняйте измерения только при безопасном питании. Отдельный тест DC занимает около 11 минут и запускается командой `./build.sh e18`.
 
-Сборка из корня репозитория требует .NET SDK по global.json. Запустите `./build.sh check` на Linux или `.\build.ps1 check` в PowerShell. Команда `./build.sh publish` создаёт самодостаточные каталоги трёх платформ и три ZIP в artifacts/stage-7-rc2. Исходники и данные имеют лицензию MIT и уведомления, указанные в THIRD_PARTY.md.
+Сборка из корня репозитория требует .NET SDK по global.json. Запустите `./build.sh check` на Linux или `.\build.ps1 check` в PowerShell. Команда `./build.sh publish` создаёт самодостаточные каталоги трёх платформ и три ZIP в artifacts/stage-7-rc3. Исходники и данные имеют лицензию MIT и уведомления, указанные в THIRD_PARTY.md.
 
 ## English
 
@@ -46,17 +46,17 @@ Use the portable ZIP for field tests. Verify SHA-256 against SHA256SUMS. Read th
 
 Z001 Diag is an unofficial read-only DoIP diagnostic tool for Zeekr 001. The archive includes a Windows 11 desktop application, CLI and a standalone simulator. The intended hardware is a wired Ethernet adapter and a passive OBD-II to RJ45 ENET cable. The 2024 YOU profile is experimental. Reading an ECU places load on it. Testing so far uses a local simulator.
 
-Extract the ZIP for your Windows architecture. Open `App/Z001Diag.App.exe`, accept the first-run warning and choose **Connect to demo vehicle**. Use **Find modules** or **Full check**. Open saved sessions offline from **Sessions & reports**. Traces and databases retain full identifiers. Disconnect the demo before running a separate simulator on the same port.
+Extract the ZIP for your Windows architecture. Open `App/Z001Diag.App.exe`, accept the first-run warning, plug in the ENET cable and choose **Connect**. Use **Find modules** or **Full check**. Open saved sessions offline from **Sessions & reports**. Traces and databases retain full identifiers. There is no demo mode; for development the built-in simulator is enabled with `Z001_DEMO=1`.
 
 In the faults view, select a code and choose **Read details** for snapshots and extended records. Compare checks for the same VIN offline. Contact a dealer to clear codes.
 
 For the CLI, run the PowerShell commands above from its root in two terminals. The simulator defaults to a silent UDP gateway on loopback port 13400. Discovery switches to TCP after two seconds. The sample BECM read returns 61.262 %. Each diagnostic run writes a new trace. Use a fresh output filename for each run. Use `--json` for machine-readable output, `--data DIR` for local data overlays, and `info` for version information.
 
-Select a live preset in demo mode and stop recording before exporting CSV. Research requires confirmation while parked. Driving permits speed and eligible signals already read while parked on this connection. Run `./build.sh e13` for the ten-minute recording test.
+Select a live preset and stop recording before exporting CSV. Research requires confirmation while parked. Driving permits speed and eligible signals already read while parked on this connection. Run `./build.sh e13` for the ten-minute recording test.
 
-Select parked, AC or DC before connecting to the demo. Read the battery snapshot or record charging until BMS SOC increases by at least 30 percentage points. Run `./build.sh e18` for the separate 11-minute DC test.
+Read the battery snapshot or record charging until BMS SOC increases by at least 30 percentage points. Run `./build.sh e18` for the separate 11-minute DC test.
 
-To build from source, install the .NET SDK specified in global.json and run `./build.sh check` or `.\build.ps1 check`. Use `./build.sh publish` for win-x64, win-arm64 and linux-x64. Build outputs live in artifacts/stage-7-rc2. The CLI and simulator work offline.
+To build from source, install the .NET SDK specified in global.json and run `./build.sh check` or `.\build.ps1 check`. Use `./build.sh publish` for win-x64, win-arm64 and linux-x64. Build outputs live in artifacts/stage-7-rc3. The CLI and simulator work offline.
 
 [Developer guide](docs/DEVELOPMENT.md) · [Safety](SECURITY.md) · [Release notes](RELEASE_NOTES.md) · [Third-party notices](THIRD_PARTY.md)
 

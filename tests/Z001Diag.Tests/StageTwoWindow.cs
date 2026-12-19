@@ -182,7 +182,7 @@ public class StageTwoWindow
                 vm.Settings.Russian=russian;
                 vm.Settings.Theme=theme;
                 vm.Save();
-                window.Navigate(9);
+                window.Navigate(10);
                 var popup=window.ReportDialog(id);
                 Assert.Equal(window.ActualThemeVariant,popup.RequestedThemeVariant);
                 popup.UpdateLayout();

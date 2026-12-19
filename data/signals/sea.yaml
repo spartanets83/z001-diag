@@ -1944,3 +1944,93 @@
   drive_safe: false
   len: 1
   status: "experimental"
+- id: "cell_soh"
+  modules:
+  - "1695"
+  did: "480E"
+  name_en: "Per-cell SOH candidate (unconfirmed)"
+  name_ru: "Кандидат SOH по ячейкам (не подтверждено)"
+  offset: 1
+  repeat:
+    count: 210
+    len: 2
+    type: "u"
+    scale: 0.01
+    unit: "%"
+    count_by_length: true
+    padding: "0000"
+  unit: "%"
+  examples:
+  - raw: "0126E726F326E20000"
+    value: [99.59, 99.71, 99.54]
+  source: "car-2024-12-19"
+  confidence_by_profile:
+    zeekr001_2021_2023: "unknown"
+    zeekr001_2024: "experimental"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
+- id: "cell_soh_floor"
+  modules:
+  - "1695"
+  did: "4837"
+  name_en: "SOH candidate, floor (unconfirmed)"
+  name_ru: "Кандидат SOH, нижняя граница (не подтверждено)"
+  offset: 1
+  repeat:
+    count: 210
+    len: 2
+    type: "u"
+    scale: 0.01
+    unit: "%"
+    count_by_length: true
+    padding: "0000"
+  unit: "%"
+  examples:
+  - raw: "0026CE26CE0000"
+    value: [99.34, 99.34]
+  source: "car-2024-12-19"
+  confidence_by_profile:
+    zeekr001_2021_2023: "unknown"
+    zeekr001_2024: "experimental"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
+- id: "cell_soc_min_index"
+  modules:
+  - "1695"
+  did: "DA18"
+  name_en: "Cell with the lowest SOC"
+  name_ru: "Номер ячейки с минимальным SOC"
+  offset: 0
+  len: 1
+  type: "u"
+  examples:
+  - raw: "860243E11C"
+    value: 134
+  source: "car-2024-12-19"
+  confidence_by_profile:
+    zeekr001_2021_2023: "unknown"
+    zeekr001_2024: "experimental"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
+- id: "cell_soc_max_index"
+  modules:
+  - "1695"
+  did: "DA17"
+  name_en: "Cell with the highest SOC"
+  name_ru: "Номер ячейки с максимальным SOC"
+  offset: 0
+  len: 1
+  type: "u"
+  examples:
+  - raw: "1D025F8480"
+    value: 29
+  source: "car-2024-12-19"
+  confidence_by_profile:
+    zeekr001_2021_2023: "unknown"
+    zeekr001_2024: "experimental"
+  session: "default"
+  drive_safe: false
+  status: "experimental"

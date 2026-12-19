@@ -1,8 +1,8 @@
 # Z001 Diag · Working with a vehicle
 
-## 1. Start with the demo
+## 1. Installation
 
-Extract the portable ZIP for your processor into a separate writable folder. Run App/Z001Diag.App.exe, read the warning and connect to the demo vehicle. Open Overview, then disconnect. The Demo label identifies simulated data. App/portable.flag enables portable mode. Back up App/sessions before replacing the folder.
+Extract the portable ZIP for your processor into a separate writable folder. Run App/Z001Diag.App.exe and read the warning. There is no demo mode: the program works with a vehicle only. App/portable.flag enables portable mode. Back up App/sessions before replacing the folder.
 
 The release is unsigned. Compare Get-FileHash .\z001-diag-win-x64.zip -Algorithm SHA256 with SHA256SUMS from a trusted source. Substitute the ARM64 filename if appropriate. Stop if they differ. If SmartScreen warns about an unknown publisher, check the source and hash. Use More info to proceed only if you trust the build and local policy allows it. Keep protection enabled.
 
@@ -48,7 +48,7 @@ If ADB cannot see the DHU, check Peripheral mode, cable, driver and authorisatio
 
 ## 8. Vehicle check · E.2
 
-1. Check demo operation, parking, 12 V supply, ENET and the 169.254.x.x address. Connect a charger if possible.
+1. Check parking, 12 V supply, ENET and the 169.254.x.x address. Connect a charger if possible.
 2. Photograph the car display showing SOC, mileage and range. Note the time.
 3. Connect, verify VIN and note elapsed seconds.
 4. Run a full check. Record module count, faults and the battery snapshot. Save the session and report.

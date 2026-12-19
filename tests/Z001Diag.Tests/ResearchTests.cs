@@ -74,7 +74,7 @@ public class ResearchTests
             vm.AcceptCommand.Execute(null);
             await vm.ConnectCommand.ExecuteAsync(false);
             Assert.True(vm.Online);
-            window.Navigate(8);
+            window.Navigate(9);
             var plan=new Survey {Target=car.Gateway,Items=[0xf190,0xab01,0xab02,0xab04]};
             vm.Plan=plan;
             await vm.ResearchCommand.ExecuteAsync(null);

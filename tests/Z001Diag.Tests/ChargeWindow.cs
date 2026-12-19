@@ -21,7 +21,7 @@ public sealed partial class BatteryTests
             await vm.ConnectCommand.ExecuteAsync(true);
             Assert.True(vm.Online);
             var id=vm.Session!.Id;
-            window.Navigate(6);
+            window.Navigate(7);
             var recording=vm.RecordChargeCommand.ExecuteAsync(null);
             using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);
             deadline.CancelAfter(TimeSpan.FromMinutes(2));

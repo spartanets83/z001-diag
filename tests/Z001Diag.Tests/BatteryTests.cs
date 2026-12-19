@@ -57,7 +57,7 @@ public sealed partial class BatteryTests
             Assert.Equal(12.75m,rating.Ratings.Single(r=>r.Key=="supply").Value);
             Assert.Equal("ambiguousLength",shot.Fields["cell_group_voltages"].Status);
             Assert.Equal(input=="groups"?776:input.Length,shot.Fields["cell_group_voltages"].Raw.Length);
-            Assert.Equal("noFormula",shot.Fields["hvil"].Status);
+            Assert.False(shot.Fields.ContainsKey("hvil")); // stage 7: demo-only formulas are not listed for a vehicle
             Assert.NotNull(shot.Temperatures);
             Assert.NotNull(shot.Power);
             Assert.Equal(61.262m,shot.Number("hv_soc"));

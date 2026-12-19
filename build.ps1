@@ -29,7 +29,7 @@ try {
         & dotnet run --project tools/Z001Diag.Build -- publish
         if ($LASTEXITCODE) { exit $LASTEXITCODE }
         $version = ([xml](Get-Content -Raw Directory.Build.props)).Project.PropertyGroup.Version
-        $folder = Join-Path $PSScriptRoot 'artifacts/stage-7-rc2'
+        $folder = Join-Path $PSScriptRoot 'artifacts/stage-7-rc3'
         foreach ($rid in 'win-x64','win-arm64') {
             & $iscc "/DRid=$rid" "/DReleaseVersion=$version" 'installer/setup.iss'
             if ($LASTEXITCODE) { exit $LASTEXITCODE }

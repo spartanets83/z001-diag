@@ -222,6 +222,74 @@ public sealed class CarReplayTests
         }
     }
 
+    [Fact]
+    public void CapacityFromCellSocAndCounters()
+    {
+        // Second trip, parked with climate on: cell SOC (DA19) against the discharge counter (EE13), charge counter flat.
+        var t = new DateTime(2026, 12, 19, 15, 53, 42, DateTimeKind.Utc);
+        CapacityPoint[] points = [new(t, 38.908576m, 11539.658m - 11468.13m, 2.3m), new(t.AddSeconds(101), 38.864704m, 11539.718m - 11468.13m, 2.3m),
+            new(t.AddSeconds(512), 38.690548m, 11539.988m - 11468.13m, 2.1m)];
+        var nominal = BatteryHealth.Nominal(100m, 186);
+        Assert.Equal((143.4m, 149.3m), nominal);
+        var estimate = BatteryHealth.Estimate(points, nominal)!;
+        Assert.InRange(estimate.Ah, 140m, 160m);
+        Assert.InRange(estimate.Health!.Value, 95m, 110m);
+        Assert.True(estimate.Error > 0);
+        Assert.Null(BatteryHealth.Estimate(points.Take(2).ToList(), nominal));
+        Assert.Null(BatteryHealth.Estimate([points[0], points[0] with { At = t.AddSeconds(5) }, points[0] with { At = t.AddSeconds(9) }], nominal));
+    }
+
+    private static BatterySnapshot HealthSnapshot()
+    {
+        var at = DateTime.UtcNow;
+        PackValue V(string id, string did, decimal? number = null, decimal[]? array = null) =>
+            new(id, "1695", did, "00", at, "car-2024-12-19", "Value", "", number, array);
+        var shot = new BatterySnapshot(at, []);
+        foreach (var v in new[] { V("pack_voltage", "497C", 686.5m), V("pack_current", "4802", 2.3m), V("hv_soc", "4801", 36.2m),
+            V("cell_soc_avg", "DA19", 38.908576m), V("cell_soc_min", "DA18", 38.002972m), V("cell_soc_max", "DA17", 39.814272m),
+            V("cell_soc_min_index", "DA18", 134), V("cell_soc_max_index", "DA17", 29), V("cell_min_v", "4908", 3.679m), V("cell_max_v", "4907", 3.687m),
+            V("cell_min_index", "4908", 134), V("cell_max_index", "4907", 1), V("cell_v_mean", "DA1D", 3.685m),
+            V("discharge_counter", "EE13", 11539658m), V("charge_counter", "EE14", 11468130m),
+            V("cell_group_voltages", "DA31", array: [.. Enumerable.Repeat(3.668m, 185), 3.660m]),
+            V("cell_soh", "480E", array: [.. Enumerable.Repeat(99.6m, 185), 99.34m]) })
+            shot.Fields[v.Id] = v;
+        return shot;
+    }
+
+    [Fact]
+    public void HealthFiguresFromSnapshot()
+    {
+        var shot = HealthSnapshot();
+        var candidate = BatteryHealth.Candidate(shot)!;
+        Assert.Equal((99.34m, 186, "480E"), (candidate.Min, candidate.Cells, candidate.Did));
+        var balance = BatteryHealth.Balance(shot);
+        Assert.Equal(8m, balance.SpreadMv);
+        Assert.Equal((134, 1, 134, 29), (balance.LowVoltageCell, balance.HighVoltageCell, balance.LowSocCell, balance.HighSocCell));
+        var load = BatteryHealth.Load(shot, 150m, 686.5m)!;
+        Assert.Equal(76.9m, load.Cycles);
+        Assert.Equal(7922m, load.EnergyKwh);
+    }
+
+    [AvaloniaFact]
+    public void HealthPageShowsCapacityAndBalance()
+    {
+        var root = Directory.CreateTempSubdirectory();
+        var vm = new Workspace(new(root.FullName, Path.Combine(root.FullName, "sessions"), true));
+        var window = new Shell(vm, null, false) { Width = 1280, Height = 720 };
+        window.Show();
+        vm.AcceptCommand.Execute(null);
+        vm.Settings.Russian = true;
+        vm.Battery = HealthSnapshot();
+        vm.Capacity = new(DateTime.UtcNow, 151.4m, 3.1m, 0.218m, 0.33m, 3, 143.4m, 149.5m);
+        window.Navigate(6);
+        window.UpdateLayout();
+        var text = string.Join("\n", window.GetVisualDescendants().OfType<TextBlock>().Select(b => b.Text));
+        Assert.Contains("151,4", text);
+        Assert.Contains("99,34", text);
+        Assert.Contains("#134", text);
+        window.Close();
+    }
+
     [AvaloniaFact]
     public async Task LongFaultListScrollsWithoutFailure()
     {

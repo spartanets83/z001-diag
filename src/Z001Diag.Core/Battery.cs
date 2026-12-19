@@ -21,7 +21,7 @@ public record BatterySnapshot(DateTime At,Dictionary<string,PackValue> Fields)
     public decimal? Power=>Number("pack_voltage")*Number("pack_current")/1000;
 }
 
-public sealed class BatteryReader(Catalog data,IDiagChannel channel,TimeProvider? clock=null)
+public sealed class BatteryReader(Catalog data,IDiagChannel channel,TimeProvider? clock=null,Func<ushort,bool?>? presence=null)
 {
     private readonly JsonObject spec=data.Get("fields","sea");
     private DateTime Now=>(clock??TimeProvider.System).GetUtcNow().UtcDateTime;
@@ -40,6 +40,8 @@ public sealed class BatteryReader(Catalog data,IDiagChannel channel,TimeProvider
             token.ThrowIfCancellationRequested();
             var id=row["id"]!.ToString();
             if (only!=null && !only.Contains(id)) continue;
+            // Demo-only formulas exist for the simulator alone; on a vehicle they are not listed at all.
+            if ((bool?)row["demo_only"]==true && !simulated) continue;
             if (channel is Connection connection && safety.ElapsedMilliseconds>=1500)
             {
                 await connection.Refresh(token);
@@ -60,6 +62,17 @@ public sealed class BatteryReader(Catalog data,IDiagChannel channel,TimeProvider
                 key=(await located.Locate(key.Item1,token),key.Item2);
                 absent=located.Present(key.Item1)==false;
                 address=key.Item1.ToString("X4");
+            }
+            else if (presence!=null && (bool?)row["demo_only"]!=true)
+            {
+                // A replayed inspection knows presence from its module survey, not from a live connection.
+                ushort target=key.Item1;
+                if (presence(target)==false && data.Rows("modules").FirstOrDefault(m=>(string?)m["address"] is {} a &&
+                        Connection.Hex(a)==target)?["alternate"] is {} other && presence(Connection.Hex(other.ToString()))==true)
+                    target=Connection.Hex(other.ToString());
+                key=(target,key.Item2);
+                absent=presence(target)==false;
+                address=target.ToString("X4");
             }
             var unit=(row["unit"]??row["repeat"]?["unit"])?.ToString().Trim()??"";
             var value=new PackValue(id,address,code,"",Now,row["source"]!.ToString(),"noFormula",unit);
@@ -101,7 +114,8 @@ public sealed class BatteryReader(Catalog data,IDiagChannel channel,TimeProvider
         field=field with {Raw=Convert.ToHexString(bytes)};
         if (id is "soce" or "socr" && bytes.Length!=3) return field with {Status="LengthMismatch"};
         // A value that shares its DID with others (4907/4908: index, then voltage) may be followed by more bytes.
-        bool shared=row["offset"]!=null && row["len"] is {} part && bytes.Length>(int)part+(int)row["offset"]! && id.StartsWith("cell_m",StringComparison.Ordinal);
+        bool shared=row["offset"]!=null && row["len"] is {} part && bytes.Length>(int)part+(int)row["offset"]! &&
+            (id.StartsWith("cell_m",StringComparison.Ordinal) || id.EndsWith("_index",StringComparison.Ordinal));
         if (!shared && row["variants"]==null && row["len"] is {} len && bytes.Length!= (int)len+((int?)row["offset"]??0) &&
             id is not ("soce" or "pilot_duty"))
             return field with {Status="LengthMismatch"};
@@ -116,7 +130,8 @@ public sealed class BatteryReader(Catalog data,IDiagChannel channel,TimeProvider
                 return field with {Status="ambiguousLength"};
             var items=list.Cast<decimal>().ToArray();
             var limits=id=="cell_group_voltages"?("cell_min_v","cell_max_v"):("temp_min","temp_max");
-            if (items.Any(x=>x<(decimal)spec[limits.Item1]! || x>(decimal)spec[limits.Item2]!))
+            if (id.StartsWith("cell_soh",StringComparison.Ordinal) ? items.Any(x=>x is < 50m or > 110m) :
+                items.Any(x=>x<(decimal)spec[limits.Item1]! || x>(decimal)spec[limits.Item2]!))
                 return field with {Status="ambiguousScale"};
             return field with {Status="Value",Array=items};
         }

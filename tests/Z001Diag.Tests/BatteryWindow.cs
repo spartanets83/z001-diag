@@ -54,7 +54,7 @@ public sealed partial class BatteryTests
             window.UpdateLayout();
             Assert.Contains(window.GetVisualDescendants().OfType<Border>(),b=>ToolTip.GetTip(b)?.ToString()?.StartsWith("#37 ",StringComparison.Ordinal)==true);
             await Capture(window,vm,"battery");
-            window.Navigate(6);
+            window.Navigate(7);
             await Capture(window,vm,"supply");
             vm.Points=await ChargeSeries(vm.Data,"dc");
             vm.ChargeId=Guid.NewGuid();
@@ -81,7 +81,7 @@ public sealed partial class BatteryTests
             vm.Plate=new(100,"kWh","full","user");
             vm.Chemistry="NCM";
             vm.Calculate();
-            window.Navigate(6);
+            window.Navigate(7);
             window.UpdateLayout();
             string Labels()=>string.Join(" ",window.GetVisualDescendants().OfType<TextBlock>().Select(b=>b.Text));
             Assert.Contains(vm.Text("ratedEstimate"),Labels());
@@ -90,7 +90,7 @@ public sealed partial class BatteryTests
             await Capture(window,vm,"estimated");
             vm.Plate=new(75,"kWh","full","user");
             vm.Calculate();
-            window.Navigate(6);
+            window.Navigate(7);
             window.UpdateLayout();
             Assert.Contains(vm.Text("ratingConflict"),Labels());
             Assert.Null(vm.Charge!.Health);

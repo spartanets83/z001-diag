@@ -43,7 +43,7 @@ public sealed partial class Shell
         {
             var supply=result.Ratings.Single(r=>r.Key=="supply");
             panel.Children.Add(Row(ActionButton(T("battery")+" · "+T(result.Overall.ToString()),()=>Navigate(5)),
-                ActionButton(T("section_supply")+" · "+F(supply.Value)+" "+Unit("V")+" · "+T(supply.Level.ToString()),()=>Navigate(6)),
+                ActionButton(T("section_supply")+" · "+F(supply.Value)+" "+Unit("V")+" · "+T(supply.Level.ToString()),()=>Navigate(7)),
                 Label(T("preliminary"),13,Sub)));
         }
         if (vm.SavedState is "partial" or "interrupted") panel.Children.Add(Label(T(vm.SavedState+"Reason"),14,Sub));

@@ -33,7 +33,7 @@ public class GuideTests
                 window.Width=width;
                 window.Height=width==1280?720:1080;
                 vm.Save();
-                window.Navigate(12);
+                window.Navigate(13);
                 window.UpdateLayout();
                 var labels=window.GetVisualDescendants().OfType<TextBlock>().Select(x=>x.Text).ToList();
                 foreach(var word in new[]{"169.254.10.10","SmartScreen","Peripheral","SOH",ru?"Приёмщику":"reviewer"})

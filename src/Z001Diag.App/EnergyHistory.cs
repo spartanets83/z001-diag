@@ -14,7 +14,7 @@ public sealed partial class Workspace
         if(Session is not {} db || Battery is not {} shot)return;
         var assessment=Core.Assessment.Evaluate(Data,shot,EffectiveChemistry,Charge?.Health);
         var thresholds=Data.Rows("thresholds").ToDictionary(row=>row["id"]!.ToString(),row=>row["definition"]!.ToJsonString());
-        Record=new(shot,assessment,EffectiveChemistry,Passport?.Odometer,Reference(),ChargeId,Charge,thresholds,partial);
+        Record=new(shot,assessment,EffectiveChemistry,Passport?.Odometer,Reference(),ChargeId,Charge,thresholds,partial,Capacity);
         db.SaveEnergy(Record);
         if(!partial) ReloadHistory(db.Header());
     }
@@ -75,6 +75,8 @@ public sealed partial class Workspace
         Plate=record?.Reference;
         Assessment=record?.Assessment;
         Charge=record?.Charge;
+        Capacity=record?.Capacity;
+        CapacityPoints=[];
         ChargeId=record?.Recording??Guid.Empty;
         Points=ChargeId==Guid.Empty?[]:db.ChargePoints<ChargePoint>(ChargeId);
         ReloadHistory(header);

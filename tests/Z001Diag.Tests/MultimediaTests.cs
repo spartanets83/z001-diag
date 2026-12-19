@@ -50,7 +50,7 @@ public sealed partial class BatteryTests
             await vm.ConnectCommand.ExecuteAsync(true);
             Assert.True(vm.Online);
             var id=vm.Session!.Id;
-            window.Navigate(7);
+            window.Navigate(8);
             vm.ConfigureAdb(true,fake.Exe);
             await vm.FindDevices();
             vm.ChooseDevice(1);
@@ -108,7 +108,7 @@ public sealed partial class BatteryTests
         {
             window.Show();
             vm.AcceptCommand.Execute(null);
-            window.Navigate(7);
+            window.Navigate(8);
             await vm.FindDevices();
             Assert.False(File.Exists(fake.PathTo("argv.jsonl")));
             vm.ConfigureAdb(true,fake.Exe);

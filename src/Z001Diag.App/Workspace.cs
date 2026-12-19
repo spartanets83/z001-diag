@@ -162,10 +162,14 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         if (step is Step.Busy or Step.Lost) retry = DateTime.UtcNow.AddSeconds(5);
     }
 
+    // Stage 7: the built-in demo is gone from the program. The simulator connection stays for automated tests
+    // and for development with Z001_DEMO=1.
+    internal static bool AllowDemo = Environment.GetEnvironmentVariable("Z001_DEMO") == "1";
+
     [RelayCommand]
     private async Task ConnectAsync(bool demo)
     {
-        if (!Settings.Accepted || Working || Link != null) return;
+        if (!Settings.Accepted || Working || Link != null || demo && !AllowDemo) return;
         if (DateTime.UtcNow < retry) { Warning = "Busy"; Changed?.Invoke(); return; }
         Working = true;
         Operation = "busy";

@@ -67,7 +67,7 @@ public sealed partial class BatteryTests
             vm.Open(ids[0],true);
             Assert.Equal(95,vm.BatteryDifference!.Value.Before.Health);
             Assert.Equal(93,vm.BatteryDifference!.Value.After.Health);
-            window.Navigate(9);
+            window.Navigate(10);
             await Capture(window,vm,"library");
             vm.Open(ids[3],true);
             Assert.Null(vm.BatteryDifference);

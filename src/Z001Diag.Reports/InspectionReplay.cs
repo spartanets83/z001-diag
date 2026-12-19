@@ -19,7 +19,30 @@ public static class InspectionReplay
             (string?)r["doip"]=="0x8001").Select(r=>DoipFrame.Decode(Convert.FromHexString((string)r["wire"]!))));
         private readonly HashSet<(ushort,ushort)> safety=new[]{"vddm_speed","power_mode","supply_v_dd02",
             "low_volt_rail","charge_state","park"}.Select(id=>data.Find("signals",id)).Where(s=>s!=null)
-            .Select(s=>(Connection.Hex(s!["modules"]![0]!.ToString()),Connection.Hex(s["did"]!.ToString()))).ToHashSet();
+            .SelectMany(s=>Targets(data,Connection.Hex(s!["modules"]![0]!.ToString())).Select(t=>(t,Connection.Hex(s["did"]!.ToString())))).ToHashSet();
+
+        // A silent module's signals may have been read at its alternate address (BECM 0x1635 → BMU 0x1695).
+        private static IEnumerable<ushort> Targets(Catalog data,ushort target)
+        {
+            yield return target;
+            if(data.Rows("modules").FirstOrDefault(m=>(string?)m["address"] is {} a && Connection.Hex(a)==target)?["alternate"] is {} other)
+                yield return Connection.Hex(other.ToString());
+        }
+
+        // Presence as the live connection learnt it: TesterPresent answers and any answer of a module.
+        private readonly Dictionary<ushort,bool> presence=[];
+        public bool? Present(ushort address)=>presence.TryGetValue(address,out bool seen)?seen:null;
+        private async Task<IReadOnlyList<DiagReply>> Play(ushort target,ReadRequest request,CancellationToken token)
+        {
+            var replies=await channel.ReadAsync(target,request,token);
+            if(target==ReadOnlyGuard.Functional)
+            {
+                if(request.Uds is [0x3e,..])foreach(var r in replies.Where(r=>r.Bytes is [0x7e,..]))presence[r.Source]=true;
+            }
+            else if(replies.Any(r=>r.Source==target && r.Bytes.Length>0))presence[target]=true;
+            else if(request.Uds is [0x3e,..])presence.TryAdd(target,false);
+            return replies;
+        }
 
         public async Task<(string Vin,ushort Gateway)> Start(CancellationToken token)
         {
@@ -36,7 +59,7 @@ public static class InspectionReplay
             while(requests.TryPeek(out var frame) && !(frame.Target==ReadOnlyGuard.Functional && frame.Uds is [0x3e,0]))
             {
                 requests.Dequeue();
-                var replies=await channel.ReadAsync(frame.Target,ReadRequest.FromTrace(frame.Uds),token);
+                var replies=await Play(frame.Target,ReadRequest.FromTrace(frame.Uds),token);
                 if(frame.Uds.SequenceEqual(ReadRequest.Identifiers(Connection.Hex(did)).Uds) &&
                     replies.FirstOrDefault()?.Bytes is [0x62,_,_,..] raw && raw.Length==20)
                 {
@@ -55,9 +78,9 @@ public static class InspectionReplay
             while(requests.TryDequeue(out var frame))
             {
                 if(frame.Target==target && frame.Uds.SequenceEqual(request.Uds))
-                    return await channel.ReadAsync(target,request,token);
+                    return await Play(target,request,token);
                 if(!Safety(frame))throw new InvalidDataException($"Unexpected {frame.Target:X4}/{Convert.ToHexString(frame.Uds)}");
-                await channel.ReadAsync(frame.Target,ReadRequest.FromTrace(frame.Uds),token);
+                await Play(frame.Target,ReadRequest.FromTrace(frame.Uds),token);
             }
             throw new EndOfStreamException();
         }
@@ -69,7 +92,7 @@ public static class InspectionReplay
                 if(Safety(frame))
                 {
                     requests.Dequeue();
-                    await channel.ReadAsync(frame.Target,ReadRequest.FromTrace(frame.Uds),token);
+                    await Play(frame.Target,ReadRequest.FromTrace(frame.Uds),token);
                     continue;
                 }
                 if(frame.Uds is not [0x19,3])break;
@@ -91,7 +114,7 @@ public static class InspectionReplay
         var reader=new FaultReader(data,recorded,demo || IPAddress.IsLoopback(IPAddress.Parse((string)trace.Header["adapter"]!)));
         var scan=new Inspection(data,recorded,vin,gateway,manual){Reader=reader,ProbeGroups=recorded.Grouped};
         var passport=await scan.Run(true,token);
-        var shot=await new BatteryReader(data,recorded).Capture(token,demo);
+        var shot=await new BatteryReader(data,recorded,presence:recorded.Present).Capture(token,demo);
         await recorded.Details(reader,scan.Check!,token);
         var assessment=Assessment.Evaluate(data,shot,passport.Chemistry??(demo?"NCM":null));
         return new(passport,scan.Modules,scan.Fields,scan.Check!,shot,assessment);
