@@ -14,5 +14,6 @@
     <ProjectReference Include="../Z001Diag.Storage/Z001Diag.Storage.csproj" />
     <ProjectReference Include="../Z001Diag.Simulator/Z001Diag.Simulator.csproj" />
     <EmbeddedResource Include="Strings/*.json"/>
+    <EmbeddedResource Include="../../docs/GUIDE.*.md" WithCulture="false" LogicalName="Guide.%(Filename).md"/>
   </ItemGroup>
 </Project>

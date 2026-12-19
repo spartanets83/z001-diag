@@ -200,7 +200,21 @@ public sealed partial class Shell : Window
                 Row(Column(Label(T("idle")),idle),Column(Label(T("tester")),tester)),Label(T("sessions")),folder,
                 ActionButton(T("save"),()=> { vm.Settings.Tester=tester.Text;vm.Settings.Idle=(int?)idle.Value;vm.Settings.Folder=folder.Text;vm.Save(); },true)));
         }
-        if (Page==12) return Box(Column(Label(T("brand")+"  0.6.0-rc.1",20,Accent,true),Label(T("warning"),16,Sub),Label(T("readOnly")),Label(vm.Log.Folder)));
+        if (Page==12)
+        {
+            var guide=Column(Label(T("brand")+"  0.6.0-rc.1",20,Accent,true),
+                Label(T("warning"),16,Sub),Label(T("readOnly")),Label(vm.Log.Folder));
+            string locale=vm.Settings.Russian?"ru":"en";
+            using var stream=typeof(Desktop).Assembly.GetManifestResourceStream($"Guide.GUIDE.{locale}.md")!;
+            using var reader=new StreamReader(stream);
+            while(reader.ReadLine() is {} line)
+            {
+                if(string.IsNullOrWhiteSpace(line))continue;
+                bool heading=line.StartsWith('#');
+                guide.Children.Add(Label(line.TrimStart('#',' '),heading?18:15,heading?Accent:Ink,heading));
+            }
+            return Box(guide);
+        }
         int stage=Page switch {3=>2,4 or 8=>3,5 or 6=>4,7=>5,_=>1};
         return Box(Label(string.Format(T("future"),stage),18,Sub));
     }

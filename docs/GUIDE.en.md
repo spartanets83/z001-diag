@@ -1,0 +1,59 @@
+# Z001 Diag · Working with a vehicle
+
+## 1. Start with the demo
+
+Extract the portable ZIP for your processor into a separate writable folder. Run App/Z001Diag.App.exe, read the warning and connect to the demo vehicle. Open Overview, then disconnect. The Demo label identifies simulated data. App/portable.flag enables portable mode. Back up App/sessions before replacing the folder.
+
+The release is unsigned. Compare Get-FileHash .\z001-diag-win-x64.zip -Algorithm SHA256 with SHA256SUMS from a trusted source. Substitute the ARM64 filename if appropriate. Stop if they differ. If SmartScreen warns about an unknown publisher, check the source and hash. Use More info to proceed only if you trust the build and local policy allows it. Keep protection enabled.
+
+## 2. Cable and Ethernet
+
+Buy a passive BMW ISTA/E-Sys ENET OBD-II to RJ45 cable and a gigabit USB 3.0 Ethernet adapter if needed. Compare the plug with the manufacturer’s diagram. With the cable disconnected, inspect Ethernet contacts 3, 11, 12 and 13. Ask the supplier about the factory activation resistor on pin 8. Its use depends on the vehicle. Never bridge pins. An ELM327 cannot carry DoIP.
+
+Park and connect ENET. In Windows 11 open Settings → Network & internet → Ethernet. Wait for 169.254.x.x on the wired adapter. If needed, record your existing settings, choose manual IP assignment and set an unused address such as 169.254.10.10 with mask 255.255.0.0 (/16). Leave gateway and DNS empty. Restore your previous settings afterwards.
+
+Select that adapter and connect. After two seconds of UDP silence the program tries direct TCP. The profile includes 169.254.19.1 and 169.254.1.1. Compare the VIN with the vehicle documents. Stop and check the adapter and profile if it differs.
+
+## 3. Safety and full check
+
+Work while parked. Reading places load on modules and can wake the car. Monitor the 12 V supply and stop long operations on a low voltage warning. Only permitted readings remain available in motion. Never operate the laptop while driving. Stop polling and record the time of any unusual warning.
+
+Start a full check in Overview. Wait for identification, faults and the battery snapshot to finish. No reply means a module did not respond in time. It may be asleep. NRC means a negative response. Unsupported (group probe) is inferred from a group response. Raw view shows the request and reply. Compare the sources of a mileage warning. A fault snapshot may be older than the current reading.
+
+In Faults select a code, read its status and request details while parked. Save the snapshot before service. A code alone cannot identify a failed part. Only available read-only SRS information is shown. It cannot establish crash history. The application cannot clear faults or repair the vehicle.
+
+## 4. Battery and charging
+
+SOC is the current state of charge. Capacity-based SOH compares usable capacity with rated capacity. Check the source, conditions and interval. Experimental interpretations need confirmation. A missing result indicates insufficient usable data. Compare cell spreads at similar current, temperature and SOC. Colour indicates a threshold and cannot establish a diagnosis.
+
+In Charging & 12 V enter the rated Ah from the label and start recording. Aim for at least a 30 percentage point rise in BMS SOC at 10–40 °C. Stop recording after charging. A pause over two minutes can invalidate the result. The estimate uses integrated charge and the SOC change. With a kWh rating, uncertain group voltage widens the interval. Treat an estimated rating as preliminary. Enter label data if the rating conflicts with the measurement.
+
+## 5. Optional checks
+
+Only after normal checks, while parked, select BECM and cautious research for previously unread ranges. Do not explore SRS or bypass a block after refusal. An extended session requires separate consent. Save raw bytes, time, conditions and profile version.
+
+Install Android SDK Platform-Tools separately and set the path to adb.exe. On supported versions, tapping the orange button near the top of the display about ten times opens the engineering menu. Select ADB Peripheral, connect the DHU with a USB data cable and authorise only your own computer. Read DHU and vehicle information, then disable debugging. Display SOC may differ from BMS SOC because of buffers. Compare units and sources.
+
+## 6. Sessions, reports and privacy
+
+In Sessions & reports select a VIN and date. Compare two checks of the same car. Choose a language, HTML or PDF and a privacy level. Full retains identifiers. Masked retains the first 11 VIN characters and technical bytes for analysis while hiding known serials. Unknown payloads may still be sensitive. Anonymous removes more detail. Review files, photos and multimedia logs before sharing.
+
+Use ZIP to transfer a session. Import creates a separate marked copy. Use CSV for spreadsheets, JSON for software and JSONL or pcapng for frames. An offline bug bundle includes OS and adapter information without MAC addresses. Keep the original session directory private.
+
+## 7. Troubleshooting
+
+Windows may classify a 169.254 network as unidentified and public. You can decline inbound firewall access. Wait for direct TCP since SEA gateways often stay silent on UDP. The app and installer leave firewall rules unchanged. If TCP fails, check link lights, adapter selection, IP address, cable and other connected testers.
+
+If ADB cannot see the DHU, check Peripheral mode, cable, driver and authorisation prompt. Truncated output is incomplete. After an interruption open the session in the library and check the last saved points before starting another poll.
+
+## 8. Vehicle check · E.2
+
+1. Check demo operation, parking, 12 V supply, ENET and the 169.254.x.x address. Connect a charger if possible.
+2. Photograph the car display showing SOC, mileage and range. Note the time.
+3. Connect, verify VIN and note elapsed seconds.
+4. Run a full check. Record module count, faults and the battery snapshot. Save the session and report.
+5. Repeat after 10 minutes. Compare codes and note any new faults.
+6. Record the Battery preset for five minutes while parked. Mark climate control on and off.
+7. If possible record the Charging preset during 30–60 minutes of AC charging.
+8. Optionally perform cautious BECM research and read DHU data over USB.
+9. Send the acceptance reviewer session ZIPs at the agreed privacy level, a bug bundle, screen photos and a description of unusual behaviour. Include times of warnings, failures and delays.

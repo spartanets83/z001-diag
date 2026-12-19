@@ -50,7 +50,7 @@
   "suspect": "Ambiguous attempt",
   "brand": "Z001 Diag",
   "tag": "READ ONLY",
-  "nav": "Connection;Overview;Modules;Faults;Parameters;Battery;Charging & 12 V;Multimedia;Research;Sessions & reports;Exchange log;Settings;About",
+  "nav": "Connection;Overview;Modules;Faults;Parameters;Battery;Charging & 12 V;Multimedia;Research;Sessions & reports;Exchange log;Settings;Help & about",
   "intro": "Before connecting",
   "warning": "Z001 Diag is unofficial and has no affiliation with ZEEKR or Geely. It only reads data, but even reading puts a load on vehicle modules. Explore parameters only while parked. You are responsible for using this program.",
   "accept": "I understand, continue",
