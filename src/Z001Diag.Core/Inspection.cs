@@ -131,7 +131,7 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
         bool Active()=>cache!=null && link?.CachedIdentity==cache && vin.Length==17 && link.Vin==vin;
         bool Cached(string did)=>Active() && cache!.Values.ContainsKey((address,did));
         var singleOnly=link?.SingleOnly??[];
-        bool Disabled()=>singleOnly.Contains(address) || (link!=null && link.CachedIdentity!=cache);
+        bool Disabled()=>!channel.CanProbe(address) || singleOnly.Contains(address) || (link!=null && link.CachedIdentity!=cache);
         void Advance(int count)
         {
             done+=count;
@@ -166,7 +166,7 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
                 continue;
             }
             var field=await Single(did);
-            if(anchor==null && Length(did)>0 && field.Raw.Length==2*Length(did) &&
+            if(anchor==null && !Disabled() && Length(did)>0 && field.Raw.Length==2*Length(did) &&
                 field.Nrc==null && field.Nack==null && !field.Missing)anchor=field;
         }
         int failures=0;

@@ -96,6 +96,7 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
         public Dictionary<(ushort,string),Field> Values { get; } = [];
     }
     internal IdentityCache? CachedIdentity { get; private set; }
+    public bool CanProbe(ushort target)=>channel?.CanProbe(target)==true && !SingleOnly.Contains(target);
     internal HashSet<ushort> SingleOnly { get; } = [];
     internal IdentityCache BeginIdentity(string key)
     {
@@ -278,6 +279,7 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
                 }
                 if(pendingIdentity && (target!=speedKey.Item1 || !request.Uds.SequenceEqual(ReadRequest.Identifiers(speedKey.Item2).Uds)))
                     throw new GuardViolation(nameof(Step.Moving));
+                if(attempt>0)SingleOnly.Add(target);
                 var replies = await channel.ReadAsync(target, request, token);
                 if (replies.FirstOrDefault()?.Bytes is [0x50, 3, ..]) extended.Add(target);
                 return replies;

@@ -9,6 +9,7 @@ namespace Z001Diag.Protocols;
 public sealed record DiagReply(ushort Source, byte[] Bytes, byte? Nack = null);
 public interface IDiagChannel
 {
+    bool CanProbe(ushort target)=>true;
     Task<IReadOnlyList<DiagReply>> ReadAsync(ushort target, ReadRequest request, CancellationToken token);
 }
 
@@ -103,9 +104,17 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
     private bool finalNrcQueued;
     public Action<ushort, ushort[], byte>? Ambiguous { get; set; }
 
+    private readonly HashSet<ushort> uncertain=[];
+    public bool CanProbe(ushort target) { lock(expired)return !uncertain.Contains(target); }
+    private void Uncertain(ushort target)
+    {
+        if(target!=ReadOnlyGuard.Functional)lock(expired)uncertain.Add(target);
+    }
+
     private void Remember(ushort target, ReadRequest request)
     {
         if (target == ReadOnlyGuard.Functional) return;
+        Uncertain(target);
         lock (expired)
             expired.Add(new(target, request, clock.ElapsedMilliseconds + 5000,
                 new(TaskCreationOptions.RunContinuationsAsynchronously)));
@@ -131,7 +140,8 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
         }
         lock (expired)
         {
-            while (inbox.Reader.TryRead(out _)) { }
+            while (inbox.Reader.TryRead(out var stale))
+                if(stale.Type==0x8001)Uncertain(stale.Source);
             finalNrcQueued = false;
             if (SingleDid(request)) readingDid = target;
         }
@@ -166,6 +176,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
             var item = expired.FirstOrDefault(x => x.Target == frame.Source && x.Until > clock.ElapsedMilliseconds &&
                 (negative ? x.Request.Uds[0] == frame.Uds[1] : Matches(x.Request.Uds, frame.Uds)));
             if (item == null) return false;
+            Uncertain(frame.Source);
             log.Late(frame, peer);
             if (!negative || frame.Uds is [0x7f, _, not 0x78])
             {
@@ -236,7 +247,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
                     (frame.Type == 7 && !frame.Payload.IsEmpty))
                     throw new InvalidDataException("Malformed DoIP response.");
                 if (Late(frame, out bool queuedLate)) continue;
-                if (queuedLate) log.Late(frame, peer);
+                if (queuedLate) { Uncertain(frame.Source); log.Late(frame, peer); }
                 else log.Frame(false, frame, peer, false);
                 if (frame.Type == 7 && frame.Payload.IsEmpty)
                 {
@@ -337,12 +348,17 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
                         if (!retry && await Overlap(target,request,frame.Uds[2],token))
                         {
                             log.Operation(false);
+                            Uncertain(target);
                             retry = true;
                             sent = false;
                             break;
                         }
                     }
-                    else if (!Matches(request.Uds, frame.Uds)) continue;
+                    else if (!Matches(request.Uds, frame.Uds))
+                    {
+                        Uncertain(frame.Source);
+                        continue;
+                    }
                     pending = 0;
                     replies.Add(new(frame.Source, frame.Uds.ToArray()));
                     if (target != ReadOnlyGuard.Functional) return replies;
@@ -357,7 +373,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
         catch (GuardViolation) { throw; }
         catch
         {
-            if (sent) Abort();
+            if (sent) { Uncertain(target); Abort(); }
             throw;
         }
         finally

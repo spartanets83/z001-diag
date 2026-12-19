@@ -191,3 +191,4 @@
 | RPT-03, TEST-03 | InspectionReplay, CLI replay --scope inspection | RoundTripTests.Verify, E11FullCheck, E24Export | Е-24, сравнение после импорта и повторное декодирование |
 | PERF-02 | Inspection.Identify, Connection.IdentityCache | BatchTests, PerformanceTests.E25Latency | Проверка бюджета 180 с отдельно в artifacts/stage-6/PERF-02 |
 | PERF-02, ID-02 | Inspection.Identify, DiagnosticChannel.Matches, TraceWriter.Unsupported | BatchTests.SameAsSingles, InconclusiveProbesFallBack, PerformanceTests.E25Latency | 55 блоков, 50 мс, 96,90 и 77,76 с, все DID |
+| PERF-02, ID-02 | DiagnosticChannel.CanProbe, Connection.CanProbe | LateProbeTests.Late3SuppressesOnlyAffectedAddress | Задержка 1,5 с каждого третьего ответа, сравнение с одиночным опросом |
