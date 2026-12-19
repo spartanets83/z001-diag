@@ -104,6 +104,7 @@ public sealed class Library(string root)
     {
         var id = Guid.NewGuid();
         Directory.CreateDirectory(Folder(id));
+        File.WriteAllText(Path.Combine(Folder(id),"z001.session"),id.ToString("N"));
         return new Session(Folder(id), id, profile, demo);
     }
     public Session Open(Guid id) => new(Folder(id), id);
@@ -131,7 +132,7 @@ public sealed class Library(string root)
     public void Delete(Guid id)
     {
         using (var session = Open(id)) session.Header();
-        foreach (string file in new[] { "records.sqlite", "records.sqlite-wal", "records.sqlite-shm", "trace.jsonl" })
+        foreach (string file in new[] { "records.sqlite", "records.sqlite-wal", "records.sqlite-shm", "trace.jsonl", "z001.session" })
             File.Delete(Path.Combine(Folder(id), file));
         Directory.Delete(Folder(id));
     }

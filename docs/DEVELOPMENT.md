@@ -67,3 +67,7 @@ if (listing.Status == Outcome.Ok && client.Select(chosenSerial))
 Reports строит SessionProjection до формирования документов и архива. Для нового поля проверьте три уровня раскрытия, метаданные PDF и вложения. ZIP импортируется только после проверки имён, ограничений, схем и манифеста. Таблицы строятся заново. Данные сессии не устанавливают YAML. Внутренние строки br содержат блоки Brotli, их разворачивает TraceFile. Публичный экспорт JSONL выдаёт строки кадров. Команда replay --scope inspection --file full.jsonl --json ожидает полную трассу.
 
 В тестах без реальной машины используйте 127.0.0.1. Для проверки PERF-04 укажите в Z001_LONG абсолютный путь к итоговому JSON и запустите dotnet test tests/Z001Diag.Tests -c Release --filter FullyQualifiedName~E25PowerLoss. Для PERF-01 и PERF-05 задайте Z001_PERF_DIR и фильтр FullyQualifiedName~StartupTests. Для PERF-02 укажите каталог Z001_PHASES и фильтр FullyQualifiedName~E25Latency.
+
+## Установщик Windows
+
+Установите SDK по global.json и Inno Setup 6.3+ с русским языком. Если ISCC.exe установлен нестандартно, добавьте его каталог в PATH. В PowerShell в корне выполните .\build.ps1 installer. В artifacts/stage-6 появятся переносные ZIP, два файла setup.exe и SHA256SUMS. На Windows проверьте установку и обновление в обычной учётной записи, настройки, старт без adb, удаление с отказом и с отдельным согласием на удаление тестовых сессий. Повторите на ARM64. Проверьте отсутствие новых правил брандмауэра. Используйте только вымышленные данные.

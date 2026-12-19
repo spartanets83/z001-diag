@@ -1,0 +1,45 @@
+name: Verify Z001 Diag
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: ./build.sh check
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet restore Z001Diag.slnx --locked-mode
+      - run: dotnet build Z001Diag.slnx -c Release --no-restore
+      - run: dotnet test tests/Z001Diag.Tests -c Release --no-build --filter "FullyQualifiedName~CatalogTests|FullyQualifiedName~InspectionTests|FullyQualifiedName~BatteryTests|FullyQualifiedName~BatchTests|FullyQualifiedName~GuardTests|FullyQualifiedName~DecoderTests|FullyQualifiedName~IntegrityTests|FullyQualifiedName~ResourceTests"
+      - name: Compile per-user installers
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          ./build.ps1 installer
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-offline
+          if-no-files-found: error
+          path: |
+            artifacts/stage-6/z001-diag-*-setup.exe
+            artifacts/stage-6/z001-diag-*.zip
+            artifacts/stage-6/SHA256SUMS
