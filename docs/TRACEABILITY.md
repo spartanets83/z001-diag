@@ -193,3 +193,4 @@
 | PERF-02, ID-02 | Inspection.Identify, DiagnosticChannel.Matches, TraceWriter.Unsupported | BatchTests.SameAsSingles, InconclusiveProbesFallBack, PerformanceTests.E25Latency | 55 блоков, 50 мс, 96,90 и 77,76 с, все DID |
 | PERF-02, ID-02 | DiagnosticChannel.CanProbe, Connection.CanProbe | LateProbeTests.Late3SuppressesOnlyAffectedAddress | Задержка 1,5 с каждого третьего ответа, сравнение с одиночным опросом |
 | PERF-04, REL-01 | Monitor, Recording, TraceWriter, TraceFile | E25PowerLoss, CompactTraceArchiveIsMaskedBeforeCompression | Ускоренная запись, прерывание транзакции, проверка позиции и аудит |
+| PERF-01, PERF-03, PERF-05, REL-04 | StartupTests, LiveTests, ExchangeTests, WindowTests | E03Silent, E25Startup, E13Recording, TransportAdvice, LateAckAlivePendingNackAndNrc | Linux headless, независимый Е-27 у Приёмщика |
