@@ -10,13 +10,24 @@ public sealed partial class Session
         CREATE TABLE IF NOT EXISTS samples (
           seq INTEGER PRIMARY KEY, utc TEXT NOT NULL, ms INTEGER NOT NULL,
           parameter TEXT NOT NULL, value TEXT NOT NULL, unit TEXT NOT NULL, raw TEXT NOT NULL, status TEXT NOT NULL);
-        CREATE INDEX IF NOT EXISTS by_channel ON samples(parameter,utc);
         """);
 
-    public void Record(IEnumerable<Sample> batch)
+    public long LastSample()
+    {
+        EnsureSamples();
+        using var cmd=Command("SELECT coalesce(max(seq),0) FROM samples");
+        return (long)cmd.ExecuteScalar()!;
+    }
+    public void Record(IEnumerable<Sample> batch,long? expectedLast=null)
     {
         EnsureSamples();
         using var tx=db.BeginTransaction();
+        if(expectedLast!=null)
+        {
+            using var last=Command("SELECT coalesce(max(seq),0) FROM samples");
+            last.Transaction=tx;
+            if((long)last.ExecuteScalar()! != expectedLast)throw new InvalidOperationException("Recording position changed");
+        }
         foreach (var item in batch)
         {
             using var cmd=Command("INSERT INTO samples(utc,ms,parameter,value,unit,raw,status) VALUES($p0,$p1,$p2,$p3,$p4,$p5,$p6)",

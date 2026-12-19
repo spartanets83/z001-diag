@@ -63,7 +63,11 @@ public sealed partial class SessionProjection
             using(var output=File.Create(FileAt("session.json")))WriteJson(output,catalog);
             PortableRecords.Write(FileAt("records.sqlite"),session.Samples().Select(Project));
             if(trace!=null)
-                using(var writer=File.CreateText(FileAt("trace.jsonl")))WriteTrace(writer);
+            {
+                var file=File.CreateText(FileAt("trace.jsonl"));
+                using TextWriter writer=trace.Streaming?new TraceBlocks(file):file;
+                WriteTrace(writer);
+            }
             if(Data.Media!=null)
             {
                 Directory.CreateDirectory(FileAt("adb"));

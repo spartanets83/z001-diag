@@ -192,3 +192,4 @@
 | PERF-02 | Inspection.Identify, Connection.IdentityCache | BatchTests, PerformanceTests.E25Latency | Проверка бюджета 180 с отдельно в artifacts/stage-6/PERF-02 |
 | PERF-02, ID-02 | Inspection.Identify, DiagnosticChannel.Matches, TraceWriter.Unsupported | BatchTests.SameAsSingles, InconclusiveProbesFallBack, PerformanceTests.E25Latency | 55 блоков, 50 мс, 96,90 и 77,76 с, все DID |
 | PERF-02, ID-02 | DiagnosticChannel.CanProbe, Connection.CanProbe | LateProbeTests.Late3SuppressesOnlyAffectedAddress | Задержка 1,5 с каждого третьего ответа, сравнение с одиночным опросом |
+| PERF-04, REL-01 | Monitor, Recording, TraceWriter, TraceFile | E25PowerLoss, CompactTraceArchiveIsMaskedBeforeCompression | Ускоренная запись, прерывание транзакции, проверка позиции и аудит |

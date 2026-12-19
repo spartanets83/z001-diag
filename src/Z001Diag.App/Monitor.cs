@@ -87,6 +87,7 @@ public sealed partial class Workspace
             var extended=chosen.Where(p=>p.Extended).Select(p=>p.Target).Distinct().ToList();
             if (!link.Moving && extended.Count>0) await link.BeginExtended(extended.Single(),ExtendedConsent,ConfirmPark,token);
             var poll=Monitor;
+            trace?.Compact(true);
             await Task.Run(async () =>
             {
                 var batch = new List<Sample>();
@@ -98,6 +99,7 @@ public sealed partial class Workspace
                     while (Updates.Count>4000) Updates.TryDequeue(out _);
                     if (RecordLive && flush.ElapsedMilliseconds>=1000)
                     {
+                        trace?.Flush();
                         db.Record(batch);
                         batch.Clear();
                         flush.Restart();
@@ -115,13 +117,15 @@ public sealed partial class Workspace
                         SaveSample(new(item.At,item.Milliseconds,item.Signal.Id,value,item.Signal.Unit,reading.Raw,reading.Status.ToString()));
                     },token);
                 }
-                finally { if (batch.Count>0) db.Record(batch); }
+                finally { trace?.Flush(); if (batch.Count>0) db.Record(batch); }
             },token);
         }
         catch (OperationCanceledException) when(token.IsCancellationRequested) { }
         catch (Exception ex) { Error(ex); }
         finally
         {
+            try { trace?.Compact(false); }
+            catch(Exception ex) { Error(ex); }
             Monitor=null;
             try { await link.EndExtended(); await After(before); }
             catch(Exception ex) { Error(ex); }
