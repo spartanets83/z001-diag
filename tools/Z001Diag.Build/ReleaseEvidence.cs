@@ -85,8 +85,11 @@ internal static class ReleaseEvidence
             (string?)n.Attribute("outcome")=="Passed").Select(n=>(string)n.Attribute("testName")!).Order().ToList();
         string[] groups = ["ArchitectureTests","GuardTests IlSafetyTests IsolationTests","CliTests ExchangeTests",
             "TraceTests TraceViolationTests","CatalogTests DataIntegrityTests","InspectionTests WindowTests",
-            "InspectionTests PeriodicLateReplies","E08","E09","WindowTests ResourceTests","E11 BookTests DtcTests ScenarioTests","E12","E13Recording","E14E16Motion E14Physical","E15","E14E16Motion","E17","E18Capacity","E19","E20","E21 AdbTests WheelComparison"];
-        using var report = File.CreateText(Path.Combine(folder,"E-01-E-21.md"));
+            "InspectionTests PeriodicLateReplies","E08","E09","WindowTests ResourceTests","E11 BookTests DtcTests ScenarioTests","E12","E13Recording","E14E16Motion E14Physical","E15","E14E16Motion","E17","E18Capacity","E19","E20","E21 AdbTests WheelComparison",
+            "E22Files E22Projection","IntegrityTests","E24 RoundTrip E11FullCheck",
+            "E03Silent E25PowerLoss BatchTests LateProbeTests E13Recording","E26Guide E26PerUser",
+            "ExchangeTests TransportAdvice RealServerDiscovery PeriodicLateReplies"];
+        using var report = File.CreateText(Path.Combine(folder,"E-01-E-27.md"));
         report.WriteLine($"# Этап 6 · пройдено тестов {tests.Count}");
         for (int i=0;i<groups.Length;i++)
         {
@@ -95,6 +98,9 @@ internal static class ReleaseEvidence
             if (matches.Count==0) throw new InvalidDataException(groups[i]);
             report.WriteLine($"\n## Е-{i+1:00}\n");
             foreach(string test in matches) report.WriteLine("- "+test);
+            if(i==24)report.WriteLine("\nПолные замеры см. в PERF-01.json, PERF-02, PERF-04.json, PERF-05.json и E-13-full.md.");
+            if(i==25)report.WriteLine("\nУстановщик и проверки Windows — ожидает Windows.");
+            if(i==26)report.WriteLine("\nУказаны проверки разработчика. Независимый симулятор Python — у Приёмщика.");
         }
     }
 }

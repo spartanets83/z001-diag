@@ -174,7 +174,7 @@ public sealed partial class BatteryTests
     public async Task E18Realtime()
     {
         if(Environment.GetEnvironmentVariable("Z001_E18") is not string folder) return;
-        await Task.WhenAll(RunCharge(folder,"dc",39187),RunCharge(folder,"estimated",39189));
+        await Task.WhenAll(RunCharge(folder,"dc",39166),RunCharge(folder,"estimated",39168));
     }
 
     private static async Task RunCharge(string folder,string mode,int port)

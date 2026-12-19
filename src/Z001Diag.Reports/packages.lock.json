@@ -177,7 +177,7 @@
         "dependencies": {
           "JsonSchema.Net": "[7.4.0, )",
           "YamlDotNet": "[16.3.0, )",
-          "Z001Diag.Protocols": "[0.6.0-rc.1, )"
+          "Z001Diag.Protocols": "[1.0.0-rc.1, )"
         }
       },
       "z001diag.protocols": {
@@ -189,7 +189,7 @@
           "Microsoft.Data.Sqlite": "[10.0.16, )",
           "Serilog.Extensions.Logging": "[10.0.0, )",
           "Serilog.Sinks.File": "[7.0.0, )",
-          "Z001Diag.Protocols": "[0.6.0-rc.1, )"
+          "Z001Diag.Protocols": "[1.0.0-rc.1, )"
         }
       }
     }
