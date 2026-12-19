@@ -65,7 +65,16 @@ public static class ChargeAnalysis
             if(start>=0 && end>start)
             {
                 // Pilot and state can be sampled on the other side of either current transition.
-                var evidence=points.Skip(start+1).Take(end-start-1).ToArray();
+                // The state and pilot may already show resumption in the last
+                // low-current sample. Keep the duration tied to current.
+                int until=end;
+                if(end-start>1 && -points[end].Current>=exit)
+                {
+                    var last=points[end-1];
+                    if(last.State=="charging" || (last.Pilot>0 && points[end].Pilot>0 &&
+                        points[end-2].Pilot==0))until--;
+                }
+                var evidence=points.Skip(start+1).Take(until-start-1).ToArray();
                 bool off=evidence.Any(p=>p.Pilot==0),on=evidence.Any(p=>p.Pilot>0);
                 bool car=evidence.Any(p=>p.State?.StartsWith("paused",StringComparison.Ordinal)==true);
                 bool conflict=off && on || evidence.Any(p=>p.State=="charging");

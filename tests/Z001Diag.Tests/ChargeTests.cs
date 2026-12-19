@@ -110,6 +110,13 @@ public sealed partial class BatteryTests
             var edge=Assert.Single(ChargeAnalysis.Calculate(data,points,Plate).Pauses);
             Assert.Equal(duration,edge.Seconds);
             Assert.Equal("pilotOff",edge.Cause);
+            var last=99+duration;
+            points[last]=points[last] with {Pilot=5,State="charging"};
+            var early=Assert.Single(ChargeAnalysis.Calculate(data,points,Plate).Pauses);
+            Assert.Equal("pilotOff",early.Cause);
+            Assert.Equal(duration,early.Seconds);
+            points[last]=points[last] with {State="paused"};
+            Assert.Equal("pilotOff",Assert.Single(ChargeAnalysis.Calculate(data,points,Plate).Pauses).Cause);
             points[112]=points[112] with {Pilot=5};
             Assert.Equal("unknown",Assert.Single(ChargeAnalysis.Calculate(data,points,Plate).Pauses).Cause);
             points[120]=points[120] with {Current=null};
@@ -214,6 +221,7 @@ public sealed partial class BatteryTests
             var runtime=(points[^1].At-points[0].At).TotalSeconds;
             File.WriteAllText(Path.Combine(folder,name+".json"),JsonSerializer.Serialize(new{runtime,result,points},new JsonSerializerOptions{WriteIndented=true}));
             Assert.InRange(runtime,600,720);
+            Assert.Equal("pilotOff",Assert.Single(result.Pauses).Cause);
             Assert.Null(result.Reason);
             if(mode=="dc")
             {

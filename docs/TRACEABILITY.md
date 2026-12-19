@@ -198,3 +198,4 @@
 | DEP-02 | installer/setup.iss, build.ps1 installer, verify.yml | InstallerTests.E26PerUser | Статическая проверка, компиляция и установка ожидают Windows |
 | DEP-04, DEP-05 | LICENSE, .github, tools/history.py, ReleaseEvidence | history.json, SHA256SUMS, E26PerUser | Локальная проверка, workflow не запускался |
 | TEST-03, DEP-01…05 | 1.0.0-rc.1, stage-6-rc1, RELEASE_NOTES.md | E-01-E-27.md, clean-1, clean-2, SHA256SUMS | Переносной выпуск для Е.2, независимый Е-27 и Windows отдельно |
+| З5-4, BAT-06 | ChargeAnalysis.FindPauses | NoisyPauses, E18Realtime | Рассинхронизация пилота и тока на последнем опросе |
