@@ -285,6 +285,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
             {
                 ReloadChecks();
                 await CaptureBattery(token);
+                RefreshAlerts();
             }
             if (Passport.Profile == "sea") Warning = "warningProfile";
         }
@@ -368,6 +369,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
             RestoreEnergy(db,header);
             Reveal = false; Changes = null;
             TracePath = Library.Trace(id);
+            RefreshAlerts();
         }
         catch (Exception error) { Log.Write(Event.FileError,error); Warning = "invalid"; }
         finally { Changed?.Invoke(); }

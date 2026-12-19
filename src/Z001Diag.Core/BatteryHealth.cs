@@ -78,3 +78,28 @@ public static class BatteryHealth
             capacityAh > 0 ? Math.Round(outAh / capacityAh.Value, 1) : null);
     }
 }
+
+// Charging summary for the charge page (stage 7): duration, energy taken, power, SOC speed and the power limit.
+public sealed record ChargeSummary(TimeSpan Duration, decimal? EnergyKwh, decimal? PeakKw, decimal? MeanKw, decimal? StartSoc,
+    decimal? EndSoc, decimal? SocPerMinute, decimal? LimitKw)
+{
+    public static ChargeSummary? From(IReadOnlyList<ChargePoint> points)
+    {
+        if (points.Count < 2) return null;
+        decimal energy = 0;
+        bool any = false;
+        for (int i = 1; i < points.Count; i++)
+            if (points[i - 1].Power is decimal a && points[i].Power is decimal b)
+            {
+                energy += (a + b) / 2 * (decimal)(points[i].At - points[i - 1].At).TotalHours;
+                any = true;
+            }
+        var powers = points.Where(p => p.Power != null).Select(p => p.Power!.Value).ToList();
+        var duration = points[^1].At - points[0].At;
+        decimal? start = points.FirstOrDefault(p => p.Soc != null)?.Soc, end = points.LastOrDefault(p => p.Soc != null)?.Soc;
+        return new(duration, any ? Math.Round(energy, 2) : null, powers.Count > 0 ? Math.Round(powers.Max(), 1) : null,
+            powers.Count > 0 ? Math.Round(powers.Average(), 1) : null, start, end,
+            start != null && end != null && duration.TotalMinutes > 0 ? Math.Round((end.Value - start.Value) / (decimal)duration.TotalMinutes, 3) : null,
+            points.LastOrDefault(p => p.Limit != null)?.Limit);
+    }
+}

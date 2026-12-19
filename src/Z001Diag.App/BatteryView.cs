@@ -34,6 +34,7 @@ public sealed partial class Workspace
         try
         {
             await CaptureBattery(token);
+            RefreshAlerts();
         }
         catch(OperationCanceledException) when(token.IsCancellationRequested){Warning="cancelled";}
         catch(Exception ex){Error(ex);}
@@ -128,6 +129,7 @@ public sealed partial class Shell
     {
         var main=Column();
         if(supply) main.Children.Add(ChargePanel());
+        if(supply) main.Children.Add(SupplyCard());
         var actions=Row();
         if(vm.Online&&!vm.Working) actions.Children.Add(Command("readBattery",vm.BatteryCommand,primary:true));
         if(vm.Operation=="readBattery") actions.Children.Add(Command("cancel",vm.BatteryCancelCommand));

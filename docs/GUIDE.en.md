@@ -40,6 +40,8 @@ In Sessions & reports select a VIN and date. Compare two checks of the same car.
 
 Use ZIP to transfer a session. Import creates a separate marked copy. Use CSV for spreadsheets, JSON for software and JSONL or pcapng for frames. An offline bug bundle includes OS and adapter information without MAC addresses. Keep the original session directory private.
 
+On Overview, Pre-purchase check runs a full check and saves a short report for seller or buyer: conclusion, VIN and odometer across modules, battery state, faults in plain words, airbags. Overview also lists changes since the previous check of the vehicle. In Battery health, Measure capacity estimates the BMS capacity in 10–20 minutes. Charging & 12 V shows a charging summary and the 12 V battery state.
+
 ## 7. Troubleshooting
 
 Windows may classify a 169.254 network as unidentified and public. You can decline inbound firewall access. Wait for direct TCP since SEA gateways often stay silent on UDP. The app and installer leave firewall rules unchanged. If TCP fails, check link lights, adapter selection, IP address, cable and other connected testers.

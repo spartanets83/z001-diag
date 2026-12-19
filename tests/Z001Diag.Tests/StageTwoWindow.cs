@@ -186,7 +186,10 @@ public class StageTwoWindow
                 var popup=window.ReportDialog(id);
                 Assert.Equal(window.ActualThemeVariant,popup.RequestedThemeVariant);
                 popup.UpdateLayout();
-                var choice=popup.GetVisualDescendants().OfType<ComboBox>().Single();
+                var boxes=popup.GetVisualDescendants().OfType<ComboBox>().ToList();
+                Assert.Equal(2,boxes.Count); // stage 7: report kind (full / pre-purchase), then privacy level
+                Assert.Equal(0,boxes[0].SelectedIndex);
+                var choice=boxes[1];
                 var logs=popup.GetVisualDescendants().OfType<CheckBox>().Single();
                 Assert.Equal(0,choice.SelectedIndex);
                 Assert.False(logs.IsChecked);

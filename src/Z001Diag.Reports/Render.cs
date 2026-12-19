@@ -12,7 +12,7 @@ public sealed partial class Report
     {
         static string E(string s)=>WebUtility.HtmlEncode(s);
         var html=new StringBuilder("<!doctype html><html lang=\"").Append(russian?"ru":"en").Append("\"><meta charset=utf-8>")
-            .Append("<meta name=viewport content=\"width=device-width,initial-scale=1\"><title>").Append(T("title")).Append("</title>");
+            .Append("<meta name=viewport content=\"width=device-width,initial-scale=1\"><title>").Append(T(titleKey)).Append("</title>");
         html.Append("""
             <style>
             *{box-sizing:border-box}body{margin:0 auto;padding:4vw;max-width:1080px;background:#f4f7f8;color:#193447;font:15px/1.55 system-ui,sans-serif}
@@ -24,7 +24,7 @@ public sealed partial class Report
             @media(max-width:620px){body{font-size:13px}section,header{padding:1em}th{width:36%}}
             @media print{body{background:white;padding:0;font-size:10pt}header{background:white;color:#123244}section{padding:0}}
             </style><body><header><b>Z001 / DIAG</b><h1>
-            """).Append(T("title")).Append("</h1>").Append(E(subtitle)).Append("</header>");
+            """).Append(T(titleKey)).Append("</h1>").Append(E(subtitle)).Append("</header>");
         foreach(var section in sections)
         {
             html.Append("<section><h2>").Append(E(section.Name)).Append("</h2><table>");
@@ -60,7 +60,7 @@ public sealed partial class Report
     private void Draw(Stream destination)
     {
         using var document=new PdfDocument();
-        document.Info.Title=T("title");
+        document.Info.Title=T(titleKey);
         document.Info.Author="Z001 Diag";
         document.Info.Keywords="";
         document.Info.Subject="";
@@ -111,7 +111,7 @@ public sealed partial class Report
         Page();
         try
         {
-            graphics!.DrawString(T("title"),title,ink,36,79);
+            graphics!.DrawString(T(titleKey),title,ink,36,79);
             graphics.DrawString(subtitle,normal,accent,36,101);
             y=116;
             foreach(var section in sections)

@@ -51,6 +51,9 @@ public sealed partial class Workspace
             if(ChargeAnalysis.Channels.All(id=>Battery.Fields.GetValueOrDefault(id)?.Status=="absent"))
                 throw new InvalidOperationException(LivePoll.Absent);
             int silent=0;
+            // Cell SOC and the Ah counters are read too: the BMS capacity comes out of a charge as well (stage 7).
+            var Channels=ChargeAnalysis.Channels.Union(BatteryHealth.Channels).ToHashSet();
+            CapacityPoints=[];
             Charge=null;
             Points=[];
             ChargeId=Guid.NewGuid();
@@ -59,8 +62,13 @@ public sealed partial class Workspace
             {
                 await link.Refresh(token);
                 await link.EnsureStationary(token);
-                var shot=await reader.Capture(token,Demo,only:ChargeAnalysis.Channels);
+                var shot=await reader.Capture(token,Demo,only:Channels);
                 await link.EnsureStationary(token);
+                if(BatteryHealth.Point(shot) is {} capacityPoint)
+                {
+                    CapacityPoints.Add(capacityPoint);
+                    Capacity=BatteryHealth.Estimate(CapacityPoints,NominalAh())??Capacity;
+                }
                 silent=Silent(shot)?silent+1:0;
                 if(silent>=LivePoll.SilentLimit) throw new InvalidOperationException(LivePoll.NoAnswer);
                 var point=ChargePoint.From(shot);
@@ -84,6 +92,7 @@ public sealed partial class Workspace
 public sealed partial class Shell
 {
     private int chargeAxis;
+    private bool chargeTime;
     private Control ChargePanel()
     {
         var area=Column();
@@ -130,18 +139,24 @@ public sealed partial class Shell
         var pilot=vm.Points.LastOrDefault(p=>p.Pilot>0)?.Pilot;
         area.Children.Add(Label($"{T("chargeMode")}  {(pilot==null?T("unknown"):pilot==(decimal)vm.Data.Get("thresholds","integration")["definition"]!["pilot_dc_percent"]!?"DC":"AC")}   ·   {T("pilotHint")}",13,Sub));
         area.Children.Add(Label($"{T("internalR")}   {F(result.Resistance)} {Unit("mΩ")}",13,Sub));
+        if(ChargeSummary.From(vm.Points) is {} sum)
+            area.Children.Add(Label($"{T("chargeDuration")} {sum.Duration:hh\\:mm\\:ss}   ·   {F(sum.EnergyKwh)} {Unit("kWh")}   ·   {T("chargePeak")} {F(sum.PeakKw,"0.#")} / {T("chargeMean")} {F(sum.MeanKw,"0.#")} {Unit("kW")}   ·   SOC {F(sum.StartSoc,"0.#")} → {F(sum.EndSoc,"0.#")} %   ·   {F(sum.SocPerMinute,"0.###")} %/{T("minute")}   ·   {T("chargeLimit")} {F(sum.LimitKw,"0.#")} {Unit("kW")}",15,Ink,true));
+        if(vm.Capacity is {} capacity && vm.CapacityPoints.Count>0)
+            area.Children.Add(Label($"{T("capacityBms")}   {F(capacity.Ah,"0.#")} ± {F(capacity.Error,"0.#")} {Unit("Ah")}   ·   SOH {F(capacity.Health,"0.#")} %   ·   ΔSOC {F(capacity.DeltaSoc,"0.###")} %",14,Accent,true));
         var titles=T("chargeAxes").Split(';');
-        area.Children.Add(Select(titles,chargeAxis,i=>{chargeAxis=i;RenderPage();},295));
+        area.Children.Add(Row(Select(titles,chargeAxis,i=>{chargeAxis=i;RenderPage();},295),
+            Select([T("socAxis"),T("timeAxis")],chargeTime?1:0,i=>{chargeTime=i==1;RenderPage();},180)));
         var plot=new AvaPlot{Height=210};
         var samples=vm.Points.ToArray();
-        double[] x=samples.Select(p=>p.Soc is {} soc?(double)soc:double.NaN).ToArray();
+        double[] x=chargeTime?samples.Select(p=>(p.At-samples[0].At).TotalMinutes).ToArray():
+            samples.Select(p=>p.Soc is {} soc?(double)soc:double.NaN).ToArray();
         double[] y=samples.Select(p=>(chargeAxis switch{1=>p.Current,2=>p.Volts,3=>p.High,4=>p.Limit,5=>p.Low,_=>p.Power}) is {} v?(double)v:double.NaN).ToArray();
         if(y.All(double.IsNaN)) {area.Children.Add(Label(T("packMissing")));return Box(area);}
         plot.Plot.Add.Scatter(x,y);
         string Tick(double value)=>value.ToString("0.##",Locale);
         plot.Plot.Axes.Bottom.TickGenerator=new ScottPlot.TickGenerators.NumericAutomatic{LabelFormatter=Tick};
         plot.Plot.Axes.Left.TickGenerator=new ScottPlot.TickGenerators.NumericAutomatic{LabelFormatter=Tick};
-        plot.Plot.Axes.Bottom.Label.Text=T("socAxis");
+        plot.Plot.Axes.Bottom.Label.Text=T(chargeTime?"timeAxis":"socAxis");
         plot.Plot.Axes.Left.Label.Text=titles[chargeAxis];
         area.Children.Add(plot);
         foreach(var gap in result.Pauses)

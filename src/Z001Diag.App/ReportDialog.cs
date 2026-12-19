@@ -64,12 +64,25 @@ public sealed partial class Shell
         catch(Exception ex){vm.Error(ex);}
     }
 
-    internal Window ReportDialog(Guid sessionId,string? only=null)
+    private async void PurchaseCheck()
+    {
+        try
+        {
+            if (vm.Online && !vm.Working && vm.Check==null) await vm.ScanCommand.ExecuteAsync(true);
+            if ((vm.Session?.Id??vm.Opened) is Guid id) ReportDialog(id,purchase:true);
+        }
+        catch(Exception ex){Failure(ex);}
+    }
+
+    internal Window ReportDialog(Guid sessionId,string? only=null,bool purchase=false)
     {
         var dialog=new Window {Title=T("report"),RequestedThemeVariant=ActualThemeVariant,Background=Surface,
             Width=570,Height=405,WindowStartupLocation=WindowStartupLocation.CenterOwner};
         var logs=new CheckBox{Content=T("reportLogs")};
         var level=Disclosure.Masked;
+        var kind=Select([T("reportFull"),T("purchaseCheck")],purchase?1:0,i=>purchase=i==1);
+        kind.IsVisible=only==null;
+        var alerts=sessionId==(vm.Session?.Id??vm.Opened)?vm.Alerts:null;
         var choice=Select(T("reportLevels").Split(';'),0,i=>{
             level=(Disclosure)i;
             logs.IsEnabled=level!=Disclosure.Anonymous;
@@ -85,7 +98,7 @@ public sealed partial class Shell
                 var selected=level;
                 var events=logs.IsChecked==true?MediaLogs.Confirmed:MediaLogs.Exclude;
                 var file=await dialog.StorageProvider.SaveFilePickerAsync(new(){
-                    Title=T("report"),SuggestedFileName=$"Z001-{selected}.{extension}",DefaultExtension=extension,
+                    Title=T("report"),SuggestedFileName=(purchase && extension is "pdf" or "html"?"Z001-purchase-":"Z001-")+$"{selected}.{extension}",DefaultExtension=extension,
                     FileTypeChoices=[new(extension.ToUpperInvariant()){Patterns=["*."+extension]}]});
                 if(file==null)return;
                 bool russian=vm.Settings.Russian;
@@ -97,7 +110,7 @@ public sealed partial class Shell
                         File.Exists(path)?new TraceFile(path):null,history.Count>0?history:null);
                     if(extension is "pdf" or "html")
                     {
-                        var report=new Report(projection.Data,vm.Data,russian);
+                        var report=purchase?Report.Purchase(projection.Data,vm.Data,russian,alerts):new Report(projection.Data,vm.Data,russian);
                         if(extension=="pdf")report.Pdf(output);
                         else output.Write(System.Text.Encoding.UTF8.GetBytes(report.Html()));
                     }
@@ -118,7 +131,8 @@ public sealed partial class Shell
         }
         buttons.Children.Add(ActionButton(T("cancel"),dialog.Close));
         logs.IsVisible=only==null;
-        dialog.Content=new Border{Padding=new Thickness(25),Child=Column(Label(T("report"),19,Ink,true),choice,Label(T("reportPrivacy"),15,Ink),
+        dialog.Height=455;
+        dialog.Content=new Border{Padding=new Thickness(25),Child=Column(Label(T("report"),19,Ink,true),kind,choice,Label(T("reportPrivacy"),15,Ink),
             Label(T("mediaPrivacy"),14,Sub),logs,buttons,exports)};
         dialog.ShowDialog(this);
         return dialog;

@@ -17,6 +17,7 @@ public sealed partial class Report
     private string Unit(string? symbol)=>Units.Format(symbol,russian);
     private string N(decimal? value)=>value?.ToString("0.###",culture)??"—";
     private readonly string subtitle;
+    private readonly string titleKey="title";
 
     public Report(SessionData data,Catalog catalog,bool russian)
     {

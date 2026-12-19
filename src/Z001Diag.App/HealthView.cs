@@ -53,7 +53,7 @@ public sealed partial class Workspace
         finally
         {
             if (BatteryHealth.Estimate(CapacityPoints, NominalAh()) is { } result) Capacity = result;
-            if (Battery != null && Capacity != null) EvaluateBattery();
+            if (Battery != null && Capacity != null) { EvaluateBattery(); RefreshAlerts(); }
             Finish();
         }
     }

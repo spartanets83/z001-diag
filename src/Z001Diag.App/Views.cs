@@ -37,8 +37,11 @@ public sealed partial class Shell
     private Control Overview()
     {
         var panel=Column(Operations());
+        if (!vm.Working && (vm.Online || (vm.Session?.Id??vm.Opened)!=null))
+            panel.Children.Add(Row(ActionButton(T("purchaseCheck"),PurchaseCheck,true),Label(T("purchaseHint"),13,Sub)));
         if (!vm.Online && vm.TracePath != null) panel.Children.Add(Label(T("previous"),15,Sub));
         if (vm.Check!=null) panel.Children.Add(Tiles(vm.Check));
+        if (AlertsBox() is {} alerts) panel.Children.Add(alerts);
         if (vm.Assessment is {} result)
         {
             var supply=result.Ratings.Single(r=>r.Key=="supply");
