@@ -7,6 +7,25 @@ internal static class ReleaseEvidence
     internal static void VerifyArchive(string path,string rid,string output)
     {
         using var zip=ZipFile.OpenRead(path);
+        var names=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach(var entry in zip.Entries)
+        {
+            string relative=entry.FullName.Replace((char)92,'/');
+            if(relative.StartsWith('/') || relative.Contains(':') || relative.Split('/').Any(part=>part is "." or "..") ||
+                !names.Add(relative) || ((entry.ExternalAttributes>>16)&0xf000)==0xa000)
+                throw new InvalidDataException(relative);
+        }
+        foreach(string file in new[]{"App/portable.flag","docs/GUIDE.en.md","docs/GUIDE.ru.md",
+            "README.md","LICENSE","THIRD_PARTY.md","RELEASE_NOTES.md","Inter.txt"})
+            if(zip.GetEntry(file)==null)throw new InvalidDataException(file);
+        var version=XDocument.Load("Directory.Build.props").Descendants("Version").Single().Value;
+        foreach(var project in new[]{"App","Simulator","Cli"})
+        {
+            using var input=zip.GetEntry($"{project}/Z001Diag.{project}.deps.json")!.Open();
+            using var deps=System.Text.Json.JsonDocument.Parse(input);
+            if(!deps.RootElement.GetProperty("libraries").TryGetProperty($"Z001Diag.{project}/{version}",out _))
+                throw new InvalidDataException(project+" version");
+        }
         List<string> elf=[];
         foreach(var entry in zip.Entries)
         {
@@ -68,7 +87,7 @@ internal static class ReleaseEvidence
             "TraceTests TraceViolationTests","CatalogTests DataIntegrityTests","InspectionTests WindowTests",
             "InspectionTests PeriodicLateReplies","E08","E09","WindowTests ResourceTests","E11 BookTests DtcTests ScenarioTests","E12","E13Recording","E14E16Motion E14Physical","E15","E14E16Motion","E17","E18Capacity","E19","E20","E21 AdbTests WheelComparison"];
         using var report = File.CreateText(Path.Combine(folder,"E-01-E-21.md"));
-        report.WriteLine($"# Этап 5 · пройдено тестов {tests.Count}");
+        report.WriteLine($"# Этап 6 · пройдено тестов {tests.Count}");
         for (int i=0;i<groups.Length;i++)
         {
             var names=groups[i].Split(' ');

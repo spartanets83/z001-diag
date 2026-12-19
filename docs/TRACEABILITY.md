@@ -196,3 +196,4 @@
 | PERF-01, PERF-03, PERF-05, REL-04 | StartupTests, LiveTests, ExchangeTests, WindowTests | E03Silent, E25Startup, E13Recording, TransportAdvice, LateAckAlivePendingNackAndNrc | Linux headless, независимый Е-27 у Приёмщика |
 | UI-09, DOC-01…04 | Shell, docs/GUIDE.ru.md, docs/GUIDE.en.md, README, DEVELOPMENT | E26Guide, ResourceTests | Справка встроена в приложение, два языка и две темы |
 | DEP-02 | installer/setup.iss, build.ps1 installer, verify.yml | InstallerTests.E26PerUser | Статическая проверка, компиляция и установка ожидают Windows |
+| DEP-04, DEP-05 | LICENSE, .github, tools/history.py, ReleaseEvidence | history.json, SHA256SUMS, E26PerUser | Локальная проверка, workflow не запускался |
