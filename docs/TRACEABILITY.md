@@ -203,3 +203,5 @@
 З6-1 / SAFE-05. Connection, Inspection, FaultReader, BatteryReader, Workspace. StageTwoWindow.E11FullCheck проверяет продолжение после паузы и повтор после запоздавшего E36E. StageOneTests.PeriodicLateRepliesDuringFullIdentification сверяет результаты с моделью.
 
 Е-24. ReplayChannel воспроизводит отказ от групповых проб при отсутствии итогового ответа блока. Проверка в StageTwoWindow.E11FullCheck через RoundTripTests.Verify.
+
+З6-2 / UI-04, RPT-01. Units.Format в Shell и Report. ReportTests.E22Files проверяет напряжение в двух языках на трёх уровнях.

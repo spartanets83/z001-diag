@@ -60,6 +60,9 @@ public class ReportTests
                 var html=report.Html();
                 File.WriteAllText(stem+".html",html);
                 Assert.Contains(russian?"Паспорт автомобиля":"Vehicle details",html);
+                Assert.Contains(russian?"800 В":"800 V",html);
+                Assert.DoesNotContain(russian?"800 V":"800 В",html);
+                Assert.Contains(russian?"12 В":"12 V",html);
                 Assert.Contains("P0AA6-1C",html);
                 Assert.Contains("SOC_DHU",html);
                 Assert.Contains("#192",html);

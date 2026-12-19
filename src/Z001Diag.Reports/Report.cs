@@ -14,6 +14,7 @@ public sealed partial class Report
     private sealed record Section(string Name,List<Line> Lines);
     private sealed record Line(string Label,string Content,bool Warning=false);
     private string T(string key)=>Words.TryGetValue(key,out var pair)?pair[russian?0:1]:key;
+    private string Unit(string? symbol)=>Units.Format(symbol,russian);
     private string N(decimal? value)=>value?.ToString("0.###",culture)??"—";
     private readonly string subtitle;
 
@@ -39,19 +40,19 @@ public sealed partial class Report
         Add(T("model"),$"{p?.Model}   {p?.Year}   {p?.Drive}   ·   {h.Profile}");
         if(p!=null)
         {
-            Add(T("battery"),$"{p.Chemistry}   {p.Capacity} {T("kWh")}   {p.Voltage} V   ·   {T("groups")} {p.Groups}");
+            Add(T("battery"),$"{p.Chemistry}   {p.Capacity} {Unit("kWh")}   {p.Voltage} {Unit("V")}   ·   {T("groups")} {p.Groups}");
             Add("SW",p.Software);
-            Add(T("distance"),p.Odometer==null?null:p.Odometer+" "+T("km"));
+            Add(T("distance"),p.Odometer==null?null:p.Odometer+" "+Unit("km"));
             Add(T("blocks"),$"{p.Blocks}   ·   {T("codes")} {p.Errors}");
         }
         Start("integrity");
         foreach(var issue in integrity.Issues)Add(issue.Address??T("warning"),T(issue.Reason),true);
         string Source(DistanceSource s)=>$"{s.Address} / {s.Did}"+(s.Code==null?"":$" / {s.Code} #{s.Record}");
         foreach(var gap in integrity.Gaps)
-            Add(T("gap"),$"{Source(gap.Left)} ↔ {Source(gap.Right)}   ·   {N(gap.Km)} {T("km")}   ({N(gap.Percent)} %)",true);
+            Add(T("gap"),$"{Source(gap.Left)} ↔ {Source(gap.Right)}   ·   {N(gap.Km)} {Unit("km")}   ({N(gap.Percent)} %)",true);
         Start("distance");
         foreach(var s in integrity.Sources)
-            Add(Source(s),$"{N(s.Km)} {T("km")}   ·   {T("read")} {Date(s.ReadAt)}   ·   {s.Confidence}"+
+            Add(Source(s),$"{N(s.Km)} {Unit("km")}   ·   {T("read")} {Date(s.ReadAt)}   ·   {s.Confidence}"+
                 (s.Code==null?"":"   ·   "+T("age")));
         if(integrity.Sources.Any(s=>s.Code!=null))Add("DTC",T("hint"));
 
@@ -78,7 +79,7 @@ public sealed partial class Report
             foreach(var detail in check.Details)
             {
                 foreach(var part in detail.Snapshots.Concat(detail.Extended))
-                    Add($"{detail.Address} / {detail.Code} #{part.Record}",$"{part.Did} {part.Name}   {part.Value??T("raw")} {part.Unit}   {part.Raw}   {part.Problem}");
+                    Add($"{detail.Address} / {detail.Code} #{part.Record}",$"{part.Did} {part.Name}   {part.Value??T("raw")} {Unit(part.Unit)}   {part.Raw}   {part.Problem}");
                 foreach(string issue in detail.Issues)Add(detail.Code,issue,true);
             }
         }
@@ -97,12 +98,12 @@ public sealed partial class Report
             if(energy.Partial)Add(T("status"),T("partial"),true);
             Add(Date(shot.At),$"{energy.Chemistry}   ·   {T(energy.Assessment.Overall.ToString())}");
             foreach(var item in energy.Assessment.Ratings)
-                Add(T(item.Key),$"{N(item.Value)} {item.Unit}   ·   {T(item.Level.ToString())}   {item.Context}",item.Level is Grade.Poor or Grade.Attention);
+                Add(T(item.Key),$"{N(item.Value)} {Unit(item.Unit)}   ·   {T(item.Level.ToString())}   {item.Context}",item.Level is Grade.Poor or Grade.Attention);
             foreach(var item in shot.Fields.Values.Where(v=>v.Array==null))
-                Add(catalog.Find("signals",item.Id)?[russian?"name_ru":"name_en"]?.ToString()??item.Id,$"{item.Text??N(item.Number)} {item.Unit}   ·   {item.Did}   {T(item.Status)}");
+                Add(catalog.Find("signals",item.Id)?[russian?"name_ru":"name_en"]?.ToString()??item.Id,$"{item.Text??N(item.Number)} {Unit(item.Unit)}   ·   {item.Did}   {T(item.Status)}");
             Start("cells");
             if(shot.Range is {} range)
-                Add(T("spread"),$"{N(range.Spread*1000)} mV   ·   min #{range.Lowest}   {N(range.Min)} V   ·   max #{range.Highest}   {N(range.Max)} V");
+                Add(T("spread"),$"{N(range.Spread*1000)} {Unit("mV")}   ·   min #{range.Lowest}   {N(range.Min)} {Unit("V")}   ·   max #{range.Highest}   {N(range.Max)} {Unit("V")}");
             int index=0;
             foreach(var row in (shot.Cells??[]).Chunk(6))
             {
@@ -113,32 +114,32 @@ public sealed partial class Report
             }
             Start("history");
             foreach(var w in data.History)
-                Add(Date(w.At),$"SOH {N(w.Health)} %   ·   {N(w.Estimate)} %   ·   {N(w.CapacityAh)} {T("Ah")}   ·   {N(w.EnergyKwh)} {T("kWh")}   ·   {N(w.SpreadMv)} mV   ·   {N(w.SupplyV)} V");
+                Add(Date(w.At),$"SOH {N(w.Health)} %   ·   {N(w.Estimate)} %   ·   {N(w.CapacityAh)} {Unit("Ah")}   ·   {N(w.EnergyKwh)} {Unit("kWh")}   ·   {N(w.SpreadMv)} {Unit("mV")}   ·   {N(w.SupplyV)} {Unit("V")}");
         }
         Start("supply");
         if(data.Battery is {} battery)
         {
-            Add("12 V",N(battery.Snapshot.Number("supply_v_dd02")??battery.Snapshot.Number("low_volt_rail"))+" V");
+            Add("12 "+Unit("V"),N(battery.Snapshot.Number("supply_v_dd02")??battery.Snapshot.Number("low_volt_rail"))+" "+Unit("V"));
             if(battery.Charge is {} charge)
             {
-                Add("ΔSOC BMS",$"{N(charge.Delta)} %   ·   {N(charge.EnergyKwh)} {T("kWh")}");
+                Add("ΔSOC BMS",$"{N(charge.Delta)} %   ·   {N(charge.EnergyKwh)} {Unit("kWh")}");
                 if(charge.Inconsistent)Add("SOH",T("invalid"),true);
                 else if(charge.Health!=null)
                 {
                     Add("SOH",$"{N(charge.Health)} %   ·   {T("interval")} [{N(charge.Lower)}–{N(charge.Upper)}] %");
-                    if(charge.Estimate is {} e)Add(e.Chemistry,$"{T("estimated")}   {N(e.MinV)}–{N(e.MaxV)} V   ·   {e.Source}",true);
+                    if(charge.Estimate is {} e)Add(e.Chemistry,$"{T("estimated")}   {N(e.MinV)}–{N(e.MaxV)} {Unit("V")}   ·   {e.Source}",true);
                 }
                 else Add("SOH",charge.Reason??T("none"));
-                Add(T("counter"),N(charge.CounterAh)+" "+T("Ah"));
-                Add(T("integral"),N(charge.IntegratedAh)+" "+T("Ah"));
-                foreach(var pause in charge.Pauses)Add(T("pause"),$"{Date(pause.At)}   {N(pause.Seconds)} s   ·   {T(pause.Cause)}");
+                Add(T("counter"),N(charge.CounterAh)+" "+Unit("Ah"));
+                Add(T("integral"),N(charge.IntegratedAh)+" "+Unit("Ah"));
+                foreach(var pause in charge.Pauses)Add(T("pause"),$"{Date(pause.At)}   {N(pause.Seconds)} {Unit("s")}   ·   {T(pause.Cause)}");
             }
         }
         if(data.Media is {} media)
         {
             Start("media");
             foreach(var item in media.Values)
-                Add(item.Key+" / "+item.Area,$"{N(item.Value)} {item.Unit}   {item.Reason}   ·   {item.Source}");
+                Add(item.Key+" / "+item.Area,$"{N(item.Value)} {Unit(item.Unit)}   {item.Reason}   ·   {item.Source}");
             foreach(var entry in media.Report.Fields)Add(entry.Key,entry.Value??entry.Reason);
             if(media.Report.Events.Length>0 || media.Values.Any(v=>v.Diagnostics?.Length>0))
             {
