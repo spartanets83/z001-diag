@@ -14,6 +14,7 @@ public static class InspectionReplay
     private sealed class Recorded(TraceFile trace,Catalog data):IDiagChannel
     {
         private readonly ReplayChannel channel=new(trace);
+        public bool CanProbe(ushort target)=>channel.CanProbe(target);
         private readonly Queue<DoipFrame> requests=new(trace.Records.Where(r=>(string?)r["dir"]=="tx" &&
             (string?)r["doip"]=="0x8001").Select(r=>DoipFrame.Decode(Convert.FromHexString((string)r["wire"]!))));
         private readonly HashSet<(ushort,ushort)> safety=new[]{"vddm_speed","power_mode","supply_v_dd02",

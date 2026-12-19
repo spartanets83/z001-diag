@@ -17,6 +17,7 @@ public sealed class Server
     private int requests, activations;
     public RecordedReplies? Recording { get; init; }
     public Action<ushort,byte[],byte[]>? Truth { get; set; }
+    public Func<byte[],bool>? DelayOnce { get; set; }
     public Action<ushort,byte[]>? Received { get; set; }
     public int Activations => Volatile.Read(ref activations);
     public Server(IPEndPoint endpoint, Vehicle model, Scenario scenario)
@@ -130,7 +131,7 @@ public sealed class Server
                     Received?.Invoke(frame.Target, frame.Uds.ToArray());
                     int index = Interlocked.Increment(ref requests);
                     if (index == settings.DisconnectAt) return;
-                    bool late = index == settings.LateAt || settings.LateEvery > 0 && index % settings.LateEvery == 0;
+                    bool late = DelayOnce?.Invoke(frame.Uds.ToArray())==true || index == settings.LateAt || settings.LateEvery > 0 && index % settings.LateEvery == 0;
                     await Task.Delay(Random.Shared.Next(settings.DelayMin, settings.DelayMax + 1), token);
                     if (settings.Drop) continue;
                     var vehicle = Volatile.Read(ref model);

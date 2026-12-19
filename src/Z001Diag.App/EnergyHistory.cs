@@ -84,7 +84,7 @@ public sealed partial class Workspace
     {
         var link=Link!;
         await link.Refresh(token);
-        if(link.Stop){Warning=link.Moving?"driveWarning":"Stopped";return;}
+        await link.EnsureStationary(token);
         BatterySnapshot? latest=null;
         try
         {

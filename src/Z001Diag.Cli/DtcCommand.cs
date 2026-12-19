@@ -7,6 +7,12 @@ namespace Z001Diag.Cli;
 
 public static partial class Commands
 {
+    private static async Task<bool> AskPark(CancellationToken token)
+    {
+        Console.Error.WriteLine("SpeedLost. Confirm stationary in Park to continue [P]");
+        return !Console.IsInputRedirected && await Console.In.ReadLineAsync(token)=="P";
+    }
+
     private static async Task<object> DtcCommand(Dictionary<string,string> options,Catalog data,CancellationToken token)
     {
         string? Opt(string key)=>options.GetValueOrDefault(key);
@@ -52,6 +58,7 @@ public static partial class Commands
         FaultCheck? check=null;
         try
         {
+            connection.RequestParkConfirmation=AskPark;
             await connection.Connect(token);
             db.Identify(connection.Vin,profile);
             List<Module> modules;

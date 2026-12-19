@@ -30,7 +30,7 @@ public sealed class FaultReader(Catalog data,IDiagChannel channel,bool demo=fals
                 await link.Refresh(token);
                 safety.Restart();
             }
-            if (link.Stop) throw new InvalidOperationException(nameof(Step.Stopped));
+            await link.EnsureStationary(token);
         }
         var result=await channel.ReadAsync(Connection.Hex(address),request,token);
         var reply=result.FirstOrDefault();

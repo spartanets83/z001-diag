@@ -87,6 +87,7 @@ public static partial class Commands
                         Safety.From(catalog,null,()=>error.WriteLine("SAFE-06")),port,tester);
                     try
                     {
+                        connection.RequestParkConfirmation=AskPark;
                         await connection.Connect(token);
                         session.Identify(connection.Vin,profile);
                         int position = 0;

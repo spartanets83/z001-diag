@@ -124,12 +124,34 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         {
             GuardViolation { Message: "Moving" } => "driveWarning",
             RoutingRefused { Code: 1 or 3 } => "Busy",
-            InvalidOperationException { Message: "Stopped" or "Changed" } => error.Message,
+            InvalidOperationException { Message: "SpeedLost" or "Stopped" or "Changed" } => error.Message,
             IOException { Message: "Failed" } => "Failed",
             _ => "failed"
         };
         Changed?.Invoke();
     }
+    private TaskCompletionSource<bool>? parked;
+    public bool WaitingForPark=>parked!=null;
+    public void ContinueParked()=>parked?.TrySetResult(true);
+
+    private async Task<bool> AskPark(CancellationToken token)
+    {
+        var confirmation=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        parked=confirmation;
+        try
+        {
+            Warning=nameof(Step.SpeedLost);
+            Changed?.Invoke();
+            return await confirmation.Task.WaitAsync(token);
+        }
+        finally
+        {
+            parked=null;
+            if(Warning==nameof(Step.SpeedLost)) Warning="";
+            Changed?.Invoke();
+        }
+    }
+
     private void StepChanged(Step step)
     {
         History.Add(step.ToString());
@@ -183,7 +205,7 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
             if (!ValidTester(tester)) throw new InvalidDataException();
             trace = new(TracePath,adapter.Address,ip ?? IPAddress.Parse((string)settings["gateway_ips"]![0]!["ip"]!),
                 Connection.Hex(tester),profile,demo);
-            Link = new(Data,profile,adapter,ip,trace,trace.Reject,Safety,port:IPAddress.IsLoopback(adapter.Address)?SimulatorPort:null,tester:Connection.Hex(tester)) { Notify = StepChanged, Fault = f => History.Add(f.ToString()) };
+            Link = new(Data,profile,adapter,ip,trace,trace.Reject,Safety,port:IPAddress.IsLoopback(adapter.Address)?SimulatorPort:null,tester:Connection.Hex(tester)) { Notify = StepChanged, RequestParkConfirmation=AskPark, Fault = f => History.Add(f.ToString()) };
             await Link.Connect(CancellationToken.None);
             Session.Identify(Link.Vin,profile);
             var activeSession=Session;

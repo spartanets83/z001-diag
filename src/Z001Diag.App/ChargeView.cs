@@ -42,7 +42,7 @@ public sealed partial class Workspace
         try
         {
             await link.Refresh(token);
-            if(link.Stop) {Warning=link.Moving?"driveWarning":"Stopped";return;}
+            await link.EnsureStationary(token);
             before=await Snapshot(token);
             var reader=new BatteryReader(Data,link);
             Battery=await reader.Capture(token,Demo);
@@ -53,9 +53,9 @@ public sealed partial class Workspace
             while(timer.Elapsed<TimeSpan.FromHours(8))
             {
                 await link.Refresh(token);
-                if(link.Stop){Warning=link.Moving?"driveWarning":"Stopped";break;}
+                await link.EnsureStationary(token);
                 var shot=await reader.Capture(token,Demo,only:ChargeAnalysis.Channels);
-                if(link.Stop){Warning=link.Moving?"driveWarning":"Stopped";break;}
+                await link.EnsureStationary(token);
                 var point=ChargePoint.From(shot);
                 Points.Add(point);
                 db.AppendCharge(ChargeId,point);

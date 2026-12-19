@@ -45,7 +45,11 @@ public sealed class BatteryReader(Catalog data,IDiagChannel channel,TimeProvider
                 await connection.Refresh(token);
                 safety.Restart();
             }
-            if (channel is Connection actual && actual.Stop) break;
+            if (channel is Connection actual && actual.Stop)
+            {
+                if (actual.Moving || actual.Status.Volts < actual.Safety.Stop) break;
+                await actual.EnsureStationary(token);
+            }
             var address=row["modules"]![0]!.ToString();
             var code=row["did"]!.ToString();
             var key=(Connection.Hex(address),Connection.Hex(code));

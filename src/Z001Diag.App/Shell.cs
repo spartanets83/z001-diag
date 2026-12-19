@@ -136,6 +136,7 @@ public sealed partial class Shell : Window
         DockPanel.SetDock(status,Dock.Top);
         var body = Column(Label(Sections[Page],27,Ink,true));
         body.Margin=new Thickness(30,22);
+        if(vm.WaitingForPark) body.Children.Add(ActionButton(T("continueParked"),vm.ContinueParked,true));
         if (vm.Warning.Length>0) body.Children.Add(Label(T(vm.Warning),15,Brush(Dark?"#FFCF82":"#924400"),true));
         if (vm.Progress != null || vm.Operation is "scan" or "full")
         {

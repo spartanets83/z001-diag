@@ -59,7 +59,7 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
                 await connection.Refresh(token);
                 lastCheck = timer.Elapsed.TotalSeconds;
             }
-            if (connection.Stop) throw new InvalidOperationException(nameof(Step.Stopped));
+            await connection.EnsureStationary(token);
         }
         var result = await channel.ReadAsync(address, request, token);
         done++;
@@ -140,7 +140,7 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
         async Task<Field> Single(string did)
         {
             token.ThrowIfCancellationRequested();
-            if(link is {Stop:true}) throw new InvalidOperationException(nameof(Step.Stopped));
+            if(link is {Stop:true}) await link.EnsureStationary(token);
             if(Cached(did))
             {
                 var old=cache!.Values[(address,did)];
@@ -211,7 +211,7 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
 
     public async Task<Passport> Run(bool full, CancellationToken token)
     {
-        if (channel is Connection { Stop: true }) throw new InvalidOperationException(nameof(Step.Stopped));
+        if (channel is Connection initial) await initial.EnsureStationary(token);
         timer.Start();
         string profile = Predicted();
         var vehicle = data.Get("vehicles",profile);

@@ -6,7 +6,7 @@ using Z001Diag.Protocols;
 
 namespace Z001Diag.Core;
 
-public enum Step { Udp, Announced, Silent, Tcp, Activated, Busy, Lost, Retrying, Failed, Changed, Idle, Low, Stopped, Moving, Closed }
+public enum Step { Udp, Announced, Silent, Tcp, Activated, Busy, Lost, Retrying, Failed, Changed, Idle, Low, Stopped, SpeedLost, Moving, Closed }
 public sealed record State(string? Power, decimal? Volts, decimal? Speed, bool? Park, bool Charging);
 
 public sealed partial class Connection : IDiagChannel, IAsyncDisposable
@@ -68,6 +68,25 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
     public bool SpeedLost => speedLost;
     public bool CanDrive(ushort target, ushort did) =>
         (target,did)==speedKey || !speedLost && stationary.ContainsKey((target,did));
+
+    public Func<CancellationToken,Task<bool>>? RequestParkConfirmation { get; set; }
+
+    public async Task EnsureStationary(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (Status.Volts < Safety.Stop) throw new InvalidOperationException(nameof(Step.Stopped));
+        if (Moving) throw new GuardViolation(nameof(Step.Moving));
+        if (speedLost && !pendingIdentity && Status is { Speed:0, Park:not false } &&
+            RequestParkConfirmation is {} ask && await ask(token))
+        {
+            token.ThrowIfCancellationRequested();
+            await Signal("vddm_speed",token);
+            if (ConfirmStopped()) await CheckPower(token);
+        }
+        if (Status.Volts < Safety.Stop) throw new InvalidOperationException(nameof(Step.Stopped));
+        if (Moving) throw new GuardViolation(nameof(Step.Moving));
+        if (speedLost || pendingIdentity) throw new InvalidOperationException(nameof(Step.SpeedLost));
+    }
 
     public bool ConfirmStopped()
     {
@@ -176,17 +195,26 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
         ushort target=Hex((string)row["modules"]![0]!);
         ushort did=Hex((string)row["did"]!);
         var request=ReadRequest.Identifiers(did);
-        var result = recovering==null ? await ReadAsync(target,request,token) : await recovering.ReadAsync(target,request,token);
-        var decoded=DecodeSignal(row, result.FirstOrDefault()?.Bytes is [0x62, _, _, ..] b ? b[3..] : null);
+        Reading decoded;
+        for (int attempt=0;;attempt++)
+        {
+            var result = recovering==null ? await ReadAsync(target,request,token) : await recovering.ReadAsync(target,request,token);
+            decoded=DecodeSignal(row, result.FirstOrDefault()?.Bytes is [0x62, _, _, ..] b ? b[3..] : null);
+            if ((target,did)!=speedKey || decoded is {Status:ReadingStatus.Value,Value:decimal} || attempt==1) break;
+            // Re-enter the channel so late replies drain and the normal rate limits apply.
+            token.ThrowIfCancellationRequested();
+        }
         await ObserveSafety(target,did,decoded);
         return decoded;
     }
 
     internal async Task ObserveSafety(ushort target,ushort did,Reading reading)
     {
-        if ((target,did)==speedKey && reading.Status!=ReadingStatus.Value)
+        if ((target,did)==speedKey && reading is not {Status:ReadingStatus.Value,Value:decimal})
         {
+            bool first=!speedLost;
             speedLost=true;
+            if(first) Notify(Step.SpeedLost);
             return;
         }
         if (reading is not {Status: ReadingStatus.Value,Value:decimal value}) return;
@@ -230,11 +258,16 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
             return;
         }
         await IdentifyStopped(channel!,token);
+        await CheckPower(token);
+    }
+
+    private async Task CheckPower(CancellationToken token)
+    {
         var power = (await Signal("power_mode", token)).Value as string;
         var volts = (await Signal("supply_v_dd02", token)).Value as decimal? ??
             (await Signal("low_volt_rail", token)).Value as decimal?;
         bool charging = volts < Safety.Warn && (await Signal("charge_state", token)).Value as string == "charging";
-        var speed=nextSpeed;
+        var speed=Status.Speed;
         bool? park = !Moving && data.Rows("signals").Any(x => (string?)x["id"] == "park")
             ? (await Signal("park", token)).Value?.ToString() == "P" : null;
         Status = new(power, volts, speed, park, charging);
@@ -273,6 +306,7 @@ public sealed partial class Connection : IDiagChannel, IAsyncDisposable
                     channel = await Open(token);
                     reconnecting=true;
                     await ReadSignal("vddm_speed",token,channel);
+                    if(speedLost)throw new InvalidOperationException(nameof(Step.SpeedLost));
                     await IdentifyStopped(channel,token);
                     if(pendingIdentity)throw new GuardViolation(nameof(Step.Moving));
                     Notify(Step.Activated);

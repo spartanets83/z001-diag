@@ -302,6 +302,8 @@ public sealed class TraceFile
 public sealed class ReplayChannel(TraceFile trace) : IDiagChannel
 {
     private readonly IEnumerator<JsonObject> cursor=trace.Records.GetEnumerator();
+    private readonly HashSet<ushort> uncertain=[];
+    public bool CanProbe(ushort target)=>!uncertain.Contains(target);
     public Task<IReadOnlyList<DiagReply>> ReadAsync(ushort target, ReadRequest request, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -317,7 +319,11 @@ public sealed class ReplayChannel(TraceFile trace) : IDiagChannel
                 op=(int)row["op"]!;
             }
             if ((int?)row["op"] != op) continue;
-            if ((string?)row["kind"] == "end" && matched) return Task.FromResult<IReadOnlyList<DiagReply>>(replies);
+            if ((string?)row["kind"] == "end" && matched)
+            {
+                if(replies.Count==0) uncertain.Add(target);
+                return Task.FromResult<IReadOnlyList<DiagReply>>(replies);
+            }
             if ((string?)row["kind"] != "frame") continue;
             var frame = TraceFile.Decode(row);
             if (frame.Type is not (0x8001 or 0x8003)) continue;
@@ -326,7 +332,7 @@ public sealed class ReplayChannel(TraceFile trace) : IDiagChannel
                 if (frame.Target != target || !frame.Uds.SequenceEqual(request.Uds)) throw new InvalidDataException("Replay request mismatch.");
                 matched = true;
             }
-            else if (matched && (frame.Source == target || target == ReadOnlyGuard.Functional) &&
+            else if (matched && (string?)row["note"]!="late response" && (frame.Source == target || target == ReadOnlyGuard.Functional) &&
                     !(frame.Uds.Length == 3 && frame.Uds[0] == 0x7f && frame.Uds[2] == 0x78))
                 replies.Add(frame.Type == 0x8003 ? new(frame.Source, [], frame.Uds[0]) : new(frame.Source, frame.Uds.ToArray()));
         }

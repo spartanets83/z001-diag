@@ -99,6 +99,8 @@
   "Changed": "VIN changed. Scan stopped.",
   "Idle": "Disconnected due to inactivity.",
   "Low": "Low 12 V supply.",
+  "SpeedLost": "Cannot read speed. Check that the vehicle is stationary and in Park.",
+  "continueParked": "Confirm parked and continue",
   "Stopped": "Long operation stopped due to low voltage.",
   "Moving": "Vehicle moving. Scan stopped.",
   "Closed": "Connection closed.",

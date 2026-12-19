@@ -49,7 +49,37 @@ public class StageTwoWindow
             vm.ChooseDevice(1);
             window.Navigate(1);
             var timer=Stopwatch.StartNew();
-            await vm.ScanCommand.ExecuteAsync(true);
+            if (!perf)
+            {
+                var vddm=data.Get("models","zeekr001-2024")["by_module"]!["VDDM"]!.AsObject();
+                vddm.Remove("E36E");
+                await vm.Link!.Refresh(lifetime.Token);
+                Assert.True(vm.Link.SpeedLost);
+                vddm["E36E"]="0000";
+            }
+            int speedReads=0, start=journal.Count;
+            if(!perf) server.DelayOnce=bytes=>Convert.ToHexString(bytes)=="22E36E" && ++speedReads==2;
+            var scan=vm.ScanCommand.ExecuteAsync(true);
+            if(!perf)
+            {
+                Assert.True(vm.WaitingForPark,vm.Warning);
+                Assert.False(scan.IsCompleted);
+                Assert.Equal("SpeedLost",vm.Warning);
+                window.UpdateLayout();
+                var button=window.GetVisualDescendants().OfType<Button>().Single(b=>Equals(b.Content,vm.Text("continueParked")));
+                button.Command!.Execute(null);
+            }
+            await scan;
+            if(!perf)
+            {
+                Assert.True(speedReads>=3);
+                var sent=journal.Select(x=>Convert.ToHexString(x.Request)).ToArray();
+                int delayed=Array.IndexOf(sent,"22E36E",Array.IndexOf(sent,"22E36E",start)+1);
+                Assert.Equal("22E36E",sent[delayed+1]);
+                Assert.False(vm.Link!.SpeedLost);
+                Assert.Single(vm.History,x=>x=="SpeedLost");
+                Assert.DoesNotContain("Stopped",vm.History);
+            }
             timer.Stop();
             Assert.NotNull(vm.Media);
             Assert.Contains(vm.Media.Values,v=>v.Key=="SOC_DHU");
@@ -58,7 +88,7 @@ public class StageTwoWindow
             Assert.Equal("complete",vm.Check.State);
             Assert.Equal(perf?324:124,vm.Check.Codes.Count);
             var trace=new TraceFile(vm.TracePath!);
-            Assert.Empty(trace.Audit(data.Hazards));
+            Assert.Empty(trace.Audit(data.Hazards,data.DriveSafe));
             Assert.DoesNotContain(trace.Records,r=>(string?)r["dir"]=="tx" && ((string?)r["uds"])?[..2]=="19"
                 && (string?)r["uds"] is not ("1902FF" or "190A" or "1915"));
             if (Environment.GetEnvironmentVariable("Z001_PERF") is string report)
