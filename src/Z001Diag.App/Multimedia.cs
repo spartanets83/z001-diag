@@ -36,6 +36,37 @@ public sealed partial class Workspace
         catch(Exception){AdbStatus="adbFailed";}
         finally {AdbWork=null;Changed?.Invoke();}
     }
+    // Stage 7: full read-only backup of the DHU into a folder next to the sessions; never part of an export or report.
+    internal BackupResult? Backup;
+    internal BackupProgress? BackupState;
+    internal bool BackupStorage=true;
+    internal string BackupRoot=>Path.Combine(Path.GetDirectoryName(Path.GetFullPath(Paths.Sessions).TrimEnd(Path.DirectorySeparatorChar,Path.AltDirectorySeparatorChar))!,"backups");
+
+    [RelayCommand]
+    internal async Task BackupMedia()
+    {
+        if(!Settings.AdbEnabled || SelectedDevice<0 || Dh is not {} client || AdbWork!=null)return;
+        using var stop=AdbWork=new();
+        AdbStatus="adbBusy";
+        Backup=null;
+        BackupState=new("backupInfo",0,1,0,null);
+        Changed?.Invoke();
+        var folder=Path.Combine(BackupRoot,AdbClient.BackupName(DateTime.UtcNow));
+        try
+        {
+            var progress=new Progress<BackupProgress>(p=>{if(client==Dh){BackupState=p;Changed?.Invoke();}});
+            Backup=await client.BackupAsync(folder,BackupStorage,progress,stop.Token);
+            AdbStatus=Backup.Partial?"backupPartial":"backupSaved";
+        }
+        catch(OperationCanceledException){AdbStatus="adbCancelled";}
+        catch(Exception e) when(e is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            Log.Write(Z001Diag.Storage.Event.FileError,e);
+            AdbStatus="backupFailed";
+        }
+        finally {AdbWork=null;BackupState=null;Changed?.Invoke();}
+    }
+
     internal Device[] Devices=[];
     internal int SelectedDevice=-1;
     internal string AdbStatus="adbOff";
@@ -129,6 +160,7 @@ public sealed partial class Shell
             root.Children.Add(Row(search,Select(T("adbPeriods").Split(';'),Array.IndexOf(hours,vm.MediaHours),
                 i=>vm.MediaHours=hours[i],150),Command("adbRead",vm.ReadMediaCommand,primary:true)));
         }
+        if(vm.SelectedDevice>=0 && vm.Opened==null) root.Children.Add(BackupPanel());
         if(vm.Media is {} media)
         {
             root.Children.Add(Label(T("adbSnapshot")+" · "+MediaDate(media.Report.At),19,Ink,true));
@@ -156,5 +188,27 @@ public sealed partial class Shell
                 root.Children.Add(Label($"{MediaDate(item.At)} · {item.Source}   {item.Value??T(item.Reason??"adbNoData")}",14,Ink));
         }
         return Box(root);
+    }
+
+    private Control BackupPanel()
+    {
+        var panel=Column(Label(T("backupTitle"),19,Ink,true),Label(T("backupHint"),14,Sub),Label(T("backupPrivacy"),13,Sub));
+        panel.Name="DhuBackup";
+        if(vm.AdbWork==null)
+        {
+            var storage=new CheckBox{Content=T("backupWithStorage"),IsChecked=vm.BackupStorage};
+            storage.IsCheckedChanged+=(_,_)=>vm.BackupStorage=storage.IsChecked==true;
+            panel.Children.Add(Row(Command("backupStart",vm.BackupMediaCommand,primary:true),storage));
+        }
+        if(vm.BackupState is {} state)
+            panel.Children.Add(Label($"{T(state.Stage)}   {state.Done} / {state.Total}   ·   {F(Math.Round(state.Bytes/1048576m,1),"0.#")} {Unit("MB")}   ·   {state.Current}",14,Accent,true));
+        if(vm.Backup is {} done)
+        {
+            panel.Children.Add(Label($"{T(done.Partial?"backupPartial":"backupSaved")}   ·   {done.Items.Count} {T("backupFiles")}   ·   " +
+                $"{F(Math.Round(done.Bytes/1073741824m,2),"0.##")} {Unit("GB")}" + (done.Errors>0?$"   ·   {T("backupErrors")} {done.Errors}":""),15,done.Partial?Sub:Ink,true));
+            panel.Children.Add(new TextBox{Text=done.Folder,IsReadOnly=true,Name="BackupFolder"});
+        }
+        panel.Margin=new Avalonia.Thickness(0,12,0,0);
+        return panel;
     }
 }

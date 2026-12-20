@@ -53,6 +53,20 @@ Console.WriteLine(key switch {
     "shell cmd car_service get-property-value 291504905 0"=>"value=60000",
     "shell cmd car_service get-property-value 291504390 0"=>"value=100000",
     "shell cmd car_service get-property-value 291504644 0"=>"value=12345",
+    "shell getprop"=>"[ro.product.model]: [DHU 001]\n[ro.build.version.release]: [12]",
+    "shell settings list system"=>"screen_brightness=100",
+    "shell settings list secure"=>"android_id=TESTID",
+    "shell settings list global"=>"adb_enabled=1",
+    "shell pm list features"=>"feature:android.hardware.type.automotive",
+    "shell pm list packages -f -u --show-versioncode"=>"package:/system/priv-app/CarService/CarService.apk=com.android.car versionCode:123\n"+
+        "package:/data/app/~~AbC+d==/com.zeekr.test-XyZ==/base.apk=com.zeekr.test versionCode:7\npackage:/data/app/bad;reboot/base.apk=com.bad.one versionCode:1",
+    "shell pm path com.android.car"=>"package:/system/priv-app/CarService/CarService.apk",
+    "shell pm path com.zeekr.test"=>"package:/data/app/~~AbC+d==/com.zeekr.test-XyZ==/base.apk\npackage:/data/app/~~AbC+d==/com.zeekr.test-XyZ==/split_config.ru.apk",
+    "shell dumpsys"=>"DUMP OF SERVICE activity:",
+    "shell cmd car_service get-carpropertyconfig"=>"CarPropertyConfig{mPropertyId=291504905}",
+    "shell cat /proc/cpuinfo"=>"processor : 0",
+    "exec-out tar -cf - /sdcard/"=>"sdcard/DCIM/ TAR",
+    _ when key.StartsWith("exec-out cat /",StringComparison.Ordinal)=>"PK APK "+key[13..],
     _ when key.StartsWith("shell logcat",StringComparison.Ordinal)=>DateTime.Now.ToString("MM-dd HH:mm:ss.fff")+"  432  789 E TestApp: synthetic error",
     _=>""
 });

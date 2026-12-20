@@ -30,7 +30,7 @@
       },
       "code": {
         "type": "string",
-        "minLength": 1
+        "pattern": "^[PCBU][0-3][0-9A-F]{3}(-[0-9A-F]{2})?$"
       },
       "en": {
         "type": "string",
@@ -39,7 +39,25 @@
       "ru": {
         "type": "string",
         "minLength": 1
+      },
+      "modules": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      },
+      "note_en": {
+        "type": "string",
+        "minLength": 1
+      },
+      "note_ru": {
+        "type": "string",
+        "minLength": 1
       }
-    }
+    },
+    "additionalProperties": false
   }
 }

@@ -7,7 +7,7 @@
   sum_tolerance: 0.025
   temp_min: -50
   temp_max: 100
-  fields: ["hv_soc", "pack_current", "pack_voltage", "cell_group_voltages", "pack_temperatures", "cell_soc_min", "cell_soc_max", "cell_soc_avg", "charge_power_limit_kw", "discharge_power_limit_kw", "charge_counter", "discharge_counter", "charge_energy_counter", "charging_flag", "charge_state", "pilot_duty", "last_charge_avg_power", "last_charge_energy", "supply_v_dd02", "low_volt_rail", "bscm_supply_v", "low_volt_rail_bms", "cell_v_mean", "cell_max_v", "cell_max_index", "cell_min_v", "cell_min_index", "cell_soc_min_index", "cell_soc_max_index", "cell_soh", "cell_soh_floor"]
+  fields: ["hv_soc", "pack_current", "pack_voltage", "cell_group_voltages", "pack_temperatures", "cell_soc_min", "cell_soc_max", "cell_soc_avg", "charge_power_limit_kw", "discharge_power_limit_kw", "charge_counter", "discharge_counter", "charge_energy_counter", "charging_flag", "charge_state", "pilot_duty", "last_charge_avg_power", "last_charge_energy", "supply_v_dd02", "low_volt_rail", "bscm_supply_v", "low_volt_rail_bms", "cell_v_mean", "cell_max_v", "cell_max_index", "cell_min_v", "cell_min_index", "cell_soc_min_index", "cell_soc_max_index", "cell_soh", "cell_soh_floor", "cell_capacities"]
   extra:
   - id: "soh_obd"
     source: "unece-eve-sae"
@@ -153,3 +153,87 @@
     scale: 1
     raw: "01"
     expected: 1
+  - id: "bms_soh"
+    source: "car-2024-12-19"
+    modules: ["1695"]
+    did: "489A"
+    demo_only: false
+    unit: "%"
+    type: "u"
+    len: 2
+    offset: 0
+    scale: 0.01
+    raw: "26CD"
+    expected: 99.33
+  - id: "cell_rated_ah"
+    source: "car-2024-12-19"
+    modules: ["1695"]
+    did: "DA04"
+    demo_only: false
+    unit: "Ah"
+    type: "u"
+    len: 2
+    offset: 0
+    scale: 0.01
+    raw: "3A02"
+    expected: 148.5
+  - id: "cell_capacity_mean"
+    source: "car-2024-12-19"
+    modules: ["1695"]
+    did: "DA06"
+    demo_only: false
+    unit: "Ah"
+    type: "u"
+    len: 2
+    offset: 0
+    scale: 0.01
+    raw: "39CF"
+    expected: 147.99
+  - id: "cell_capacity_min"
+    source: "car-2024-12-19"
+    modules: ["1695"]
+    did: "496A"
+    demo_only: false
+    unit: "Ah"
+    type: "u"
+    len: 3
+    offset: 1
+    scale: 0.01
+    raw: "7F00399F"
+    expected: 147.51
+  - id: "cell_capacity_min_index"
+    source: "car-2024-12-19"
+    modules: ["1695"]
+    did: "496A"
+    demo_only: false
+    unit: ""
+    type: "u"
+    len: 1
+    offset: 0
+    scale: 1
+    raw: "7F00399F"
+    expected: 127
+  - id: "cell_capacity_max"
+    source: "car-2024-12-19"
+    modules: ["1695"]
+    did: "4969"
+    demo_only: false
+    unit: "Ah"
+    type: "u"
+    len: 3
+    offset: 1
+    scale: 0.01
+    raw: "A90039F5"
+    expected: 148.37
+  - id: "cell_capacity_max_index"
+    source: "car-2024-12-19"
+    modules: ["1695"]
+    did: "4969"
+    demo_only: false
+    unit: ""
+    type: "u"
+    len: 1
+    offset: 0
+    scale: 1
+    raw: "A90039F5"
+    expected: 169

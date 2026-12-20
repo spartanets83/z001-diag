@@ -95,7 +95,7 @@ public static partial class Commands
             return new { session=db.Id,trace=path,state=check.State,ecu=all?null:modules[0].Address,
                 statusMask=all?null:check.Modules[0].Available,modules=check.Modules, codes=check.Codes.Select(c=>
                 new {code=c.Code,c.Sae,c.Address,c.Module,status=c.Status,c.Available,c.Bits,c.Categories,c.Permanent,
-                    c.PermanentStatus,c.PermanentMask,description=book.Describe(c.Code,ru)}), details=check.Details,
+                    c.PermanentStatus,c.PermanentMask,description=book.Describe(c.Code,ru,c.Module)}), details=check.Details,
                 responses=responses.Select(r=>new {r.Address,r.Request,r.At,raw=Convert.ToHexString(r.Raw),r.Nrc,r.Nack,r.Issue}) };
         }
         catch { if (check!=null) check.State="partial"; throw; }

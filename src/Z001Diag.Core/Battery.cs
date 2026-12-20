@@ -131,6 +131,7 @@ public sealed class BatteryReader(Catalog data,IDiagChannel channel,TimeProvider
             var items=list.Cast<decimal>().ToArray();
             var limits=id=="cell_group_voltages"?("cell_min_v","cell_max_v"):("temp_min","temp_max");
             if (id.StartsWith("cell_soh",StringComparison.Ordinal) ? items.Any(x=>x is < 50m or > 110m) :
+                id=="cell_capacities" ? items.Any(x=>x is < 50m or > 400m) :
                 items.Any(x=>x<(decimal)spec[limits.Item1]! || x>(decimal)spec[limits.Item2]!))
                 return field with {Status="ambiguousScale"};
             return field with {Status="Value",Array=items};

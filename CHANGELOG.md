@@ -1,5 +1,15 @@
 # История изменений
 
+## 1.0.0-rc.7 — выводы по батареям, SOH от BMS, расшифровка ошибок, бэкап DHU
+
+- Краткие выводы по высоковольтной батарее и АКБ 12 В: «Обзор», «Состояние батареи», «Проверка перед покупкой» (Core/BatterySummary.cs, App/SummaryView.cs).
+- BMU 0x1695: bms_soh 489A, cell_rated_ah DA04, cell_capacity_mean DA06, cell_capacity_min/max 496A/4969 с номером ячейки, сигнал cell_capacities 4982; SOH BMS — первый источник (Watch.Health), номинал из DA04 (NominalAh).
+- data/dtc/zeekr.yaml: 96 значений выше 90 % (tools/build-zeekr-dtc.py), поля modules и note_ru/note_en; DtcBook.Describe(код, язык, блок), Meaning, Maker; типы отказа отмечены ссылкой на SAE J2012 (reference), для 00/9A/A1 — описание группы; категория maker.
+- Список ошибок показывает значение кода; отчёты — значения и пояснения.
+- Полный бэкап DHU по ADB (Adb/Backup.cs): белый список дополнен только командами чтения (getprop, settings list, pm list/path, dumpsys, logcat -b all, exec-out cat *.apk, exec-out tar /sdcard/).
+- Поиск DID 12 В у CEM 0x1A01 (SupplyView.CemRanges).
+- Исправлено: TraceFile читает трассу с FileShare.ReadWrite (отчёт и набор при подключении на Windows); Connection.Locate один раз проверяет TesterPresent блок с запасным адресом (ёмкость без полной проверки).
+
 ## 1.0.0-rc.6 — проверка перед покупкой, изменения, зарядка, 12 В
 - RPT. Отчёт «Проверка перед покупкой» (Report.Purchase) и выбор вида отчёта.
 - WATCH. Сравнение с прошлой проверкой той же машины (Watch.Compare): неисправности, SOH, ёмкость, ячейки, 12 В, пробег.

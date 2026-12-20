@@ -31,7 +31,7 @@ public sealed class TraceWriter : IExchangeLog, IDisposable
         {
             v = 1,
             kind = "session",
-            version = "1.0.0-rc.6",
+            version = "1.0.0-rc.7",
             data_version = "1",
             profile, demo,
             adapter = local.ToString(),
@@ -180,8 +180,9 @@ public sealed class TraceFile
         private static IEnumerable<JsonObject> Read(string path)
         {
             long expanded=0;
-            foreach(string line in File.ReadLines(path).Skip(1))
+            foreach(string line in Lines(path).Skip(1))
             {
+                if(Partial(line))yield break;
                 var row=JsonNode.Parse(line)?.AsObject()??throw new InvalidDataException();
                 if((string?)row["kind"]!="br"){yield return row;continue;}
                 int size=(int?)row["size"]??0;
@@ -203,9 +204,44 @@ public sealed class TraceFile
     }
     public JsonObject Header { get; }
     public IReadOnlyList<JsonObject> Records { get; }
+
+    // Trip 3: a report or support bundle made while connected read the trace the writer still holds open.
+    // Windows refuses File.ReadLines then (sharing violation), so the trace is opened with read/write sharing.
+    // A line is returned with its '\n' when complete; the writer's last, still unterminated line is returned
+    // without it and skipped by the readers when it is not valid JSON yet.
+    private static IEnumerable<string> Lines(string path)
+    {
+        using var stream=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete);
+        using var reader=new StreamReader(stream,new UTF8Encoding(false));
+        var line=new StringBuilder();
+        char[] block=new char[8192];
+        int count;
+        while((count=reader.Read(block,0,block.Length))>0)
+        {
+            int start=0;
+            for(int i=0;i<count;i++)
+            {
+                if(block[i]!='\n')continue;
+                line.Append(block,start,i-start+1);
+                start=i+1;
+                var text=line.ToString();
+                line.Clear();
+                yield return text;
+            }
+            line.Append(block,start,count-start);
+        }
+        if(line.Length>0)yield return line.ToString();
+    }
+
+    private static bool Partial(string line)
+    {
+        if(line.EndsWith('\n'))return false;
+        try {JsonNode.Parse(line);return false;}
+        catch(JsonException){return true;}
+    }
     public TraceFile(string path)
     {
-        Header=JsonNode.Parse(File.ReadLines(path).FirstOrDefault()??"null")?.AsObject()
+        Header=JsonNode.Parse(Lines(path).FirstOrDefault()?.TrimEnd('\n')??"null")?.AsObject()
             ?? throw new InvalidDataException("Missing session header.");
         if((string?)Header["kind"]!="session" || (int?)Header["v"]!=1)throw new InvalidDataException();
         if ((int?)Header["tester"] is not (>= 0xe00 and <= 0xfff) ||
@@ -215,8 +251,9 @@ public sealed class TraceFile
         Records=new StreamRows(path);
         if(new FileInfo(path).Length>4*1024*1024)return;
         List<JsonObject> small=[];
-        foreach(var line in File.ReadLines(path).Skip(1))
+        foreach(var line in Lines(path).Skip(1))
         {
+            if(Partial(line))break;
             var row=JsonNode.Parse(line)?.AsObject()??throw new InvalidDataException();
             if((string?)row["kind"]=="br")return;
             small.Add(row);

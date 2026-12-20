@@ -11,7 +11,8 @@ public sealed partial class Workspace
     internal CapacityEstimate? Capacity;
     internal static readonly TimeSpan CapacityPeriod = TimeSpan.FromSeconds(10), CapacityLimit = TimeSpan.FromMinutes(20);
 
-    internal (decimal Low, decimal High)? NominalAh() =>
+    // Trip 3: the BMS reports the rated cell capacity (DA04, 148.50 Ah); the range from kWh and groups is the fallback.
+    internal (decimal Low, decimal High)? NominalAh() => BatterySummary.RatedAh(Battery) ??
         BatteryHealth.Nominal((decimal?)Passport?.Capacity ?? (decimal?)Data.Rows("packs").FirstOrDefault(p => p["id"]?.ToString() == "zeekr001-2024-qilin-100")?["nominal_kwh"],
             Battery?.Cells?.Length ?? Passport?.Groups);
 
@@ -78,12 +79,13 @@ public sealed partial class Shell
             main.Children.Add(Label(T("batteryEmpty"), 16, Sub));
             return main;
         }
+        if (ConclusionsBox() is { } conclusions) main.Children.Add(conclusions);
         var nominal = vm.NominalAh();
         var capacity = vm.Capacity;
         var candidate = BatteryHealth.Candidate(shot);
         var balance = BatteryHealth.Balance(shot);
         decimal? spread = balance.SpreadMv;
-        decimal? health = capacity?.Health ?? vm.Charge?.Health ?? shot.Number("soh_obd") ?? candidate?.Min;
+        decimal? health = BatterySummary.Soh(shot, capacity) ?? vm.Charge?.Health;
         Grade Level(decimal? value, decimal good, decimal fair, bool lower) => value is not decimal v ? Grade.Unknown :
             lower ? v <= good ? Grade.Normal : v <= fair ? Grade.Attention : Grade.Poor
                   : v >= good ? Grade.Normal : v >= fair ? Grade.Attention : Grade.Poor;
@@ -93,6 +95,11 @@ public sealed partial class Shell
             Label(T("preliminary") + " · " + shot.At.ToLocalTime().ToString("g", Locale), 14, Sub)));
 
         var soh = Column(Label(T("capacityTitle"), 18, Ink, true));
+        if (shot.Number("bms_soh") is decimal bms)
+            soh.Children.Add(Label($"{T("sohBms")}   {F(bms, "0.##")} %   ·   489A   ·   {T("sohBmsNote")}", 19, Tone(Level(bms, 90, 80, false)), true));
+        if (shot.Fields.GetValueOrDefault("cell_capacities")?.Array?.Where(v => v > 0).ToArray() is { Length: > 0 } ah)
+            soh.Children.Add(Label($"{T("cellCapacities")}   {F(ah.Min(), "0.00")}–{F(ah.Max(), "0.00")} {Unit("Ah")}   ·   μ {F(Math.Round(ah.Average(), 2), "0.00")}   ·   " +
+                $"↓ #{F(shot.Number("cell_capacity_min_index"), "0")}   ↑ #{F(shot.Number("cell_capacity_max_index"), "0")}   ·   {ah.Length}   ·   4982", 15, Ink));
         if (capacity != null)
         {
             soh.Children.Add(Label($"{T("sohCapacity")}   {F(capacity.Health)} %   [{F(capacity.HealthLow)}–{F(capacity.HealthHigh)}]",
@@ -106,7 +113,9 @@ public sealed partial class Shell
             decimal delta = points.Count < 2 ? 0 : points.Max(p => p.Soc) - points.Min(p => p.Soc);
             soh.Children.Add(Label($"{T("capacityProgress")}   {points.Count}   ·   ΔSOC {F(delta, "0.###")} %   ·   {T(delta < BatteryHealth.MinimumDeltaSoc ? "capacityWait" : "capacityReady")}", 14, Accent, true));
         }
-        if (nominal is { } n)
+        if (shot.Number("cell_rated_ah") is decimal rated)
+            soh.Children.Add(Label($"{T("capacityRated")}   {F(rated, "0.00")} {Unit("Ah")}   ·   DA04", 14, Ink));
+        else if (nominal is { } n)
             soh.Children.Add(Label($"{T("capacityNominal")}   {F(n.Low)}–{F(n.High)} {Unit("Ah")}   ·   {T("nominalNote")}", 13, Sub));
         if (vm.Charge?.Health is decimal charged)
             soh.Children.Add(Label($"{T("sohCharge")}   {F(charged)} %   [{F(vm.Charge.Lower)}–{F(vm.Charge.Upper)}]", 15, Ink));

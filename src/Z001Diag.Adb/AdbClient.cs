@@ -14,6 +14,7 @@ public sealed record Output(Outcome Status,string Text="",string Error="",int Ex
 public sealed partial class AdbClient(string? executable=null)
 {
     private readonly SemaphoreSlim gate=new(1,1);
+    private string? Executable=>executable;
     private HashSet<string> available=[];
     private string? selected;
     public static string? Resolve(string? path)

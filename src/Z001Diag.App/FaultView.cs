@@ -99,7 +99,10 @@ public sealed partial class Shell
             {
                 // Stage 7 note 1: a recycled container is cleared with null content when a long list scrolls.
                 if (f==null) return new TextBlock();
+                // Trip 3: the meaning is shown in the list itself, not only in the card.
+                var meaning=book.Describe(f.Code,vm.Settings.Russian,f.Module);
                 var cell=Column(Row(Label(Number(f),16,Accent,true),Label(f.Module,14,Ink,true),Label(f.Address,12,Sub)),
+                    Label(meaning.Meaning,13,meaning.Confidence=="verified"?Ink:Sub),
                     Label(string.Join(" · ",f.Categories.Select(Category)),12,Sub));
                 cell.Spacing=3;
                 return cell;
@@ -123,13 +126,14 @@ public sealed partial class Shell
 
     private Control FaultCard(DtcBook book,Fault fault,FaultCheck check)
     {
-        var desc=book.Describe(fault.Code,vm.Settings.Russian);
+        var desc=book.Describe(fault.Code,vm.Settings.Russian,fault.Module);
         string source=desc.Source=="project"?T("categorySource"):desc.Source;
         bool originalOnly=desc.Original!=null && desc.Text==null;
         var card=Column(Row(Label(Number(fault),22,Accent,true),Label(fault.Module+" · "+fault.Address,15,Sub)),
             Label(desc.Text??desc.Original??T("noDescription"),17,Ink,true),
             Label(source+" · "+T(desc.Confidence)+(originalOnly?" · "+T("unreviewed"):desc.Machine && vm.Settings.Russian?" · "+T("machine"):""),12,Sub),
             Label("FTB "+fault.Code[4..]+" · "+(desc.Failure??T("noDescription")),14,Ink));
+        if (desc.Note is string hint) card.Children.Insert(2,Label(hint,14,Accent));
         if (!originalOnly && desc.Original is string original) card.Children.Insert(fault.Sae[0]=='P' ? 1 : 2, Label(original, 14, Sub));
         card.Spacing=8;
         var record=check.Details.Find(d=>d.Address==fault.Address && d.Code==fault.Code);

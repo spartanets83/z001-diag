@@ -185,7 +185,8 @@ public sealed partial class Shell
             // Stage 7 note 2: on a 2024 001 the battery answers at BMU 0x1695; its DIDs are not known yet.
             pane.Children.Add(Row(ActionButton(T("batteryKnown"),()=>{address="1695";neighbor="1635";ranges="";RenderPage();}),
                 ActionButton(T("batteryScan"),()=>{address="1695";neighbor="";ranges=BatteryRanges;RenderPage();}),
-                ActionButton(T("supplyScan"),()=>{address="1B61";neighbor="";ranges=SupplyRanges;RenderPage();})));
+                ActionButton(T("supplyScan"),()=>{address="1B61";neighbor="";ranges=SupplyRanges;RenderPage();}),
+                ActionButton(T("supplyCemScan"),()=>{address="1A01";neighbor="";ranges=CemRanges();RenderPage();})));
             pane.Children.Add(Label(T("batteryHint"),13,Sub));
             pane.Children.Add(Label(T("timeEstimate"),13,Sub));
             if (candidate is { Did:ushort did } found && found.State=="responded")

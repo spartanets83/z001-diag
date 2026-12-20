@@ -18,3 +18,8 @@
   en: "Network and communication"
   status: "experimental"
   source: "project"
+- id: "maker"
+  ru: "код производителя, публичной расшифровки нет"
+  en: "manufacturer code, no public definition"
+  status: "verified"
+  source: "sae-j2012"

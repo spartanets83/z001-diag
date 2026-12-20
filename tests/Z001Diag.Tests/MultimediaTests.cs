@@ -99,6 +99,56 @@ public sealed partial class BatteryTests
     }
 
     [AvaloniaFact]
+    public async Task E21FullBackup()
+    {
+        using var fake=new FakeDevice();
+        var vm=new Workspace(new(fake.Root.FullName,fake.PathTo("sessions"),true));
+        var window=new Shell(vm,new Cards(),false);
+        try
+        {
+            window.Show();
+            vm.AcceptCommand.Execute(null);
+            window.Navigate(8);
+            vm.ConfigureAdb(true,fake.Exe);
+            await vm.FindDevices();
+            vm.ChooseDevice(1);
+            Assert.Equal(1,vm.SelectedDevice);
+            vm.BackupStorage=true;
+            await vm.BackupMedia();
+            var done=Assert.IsType<BackupResult>(vm.Backup);
+            Assert.Equal("backupSaved",vm.AdbStatus);
+            Assert.False(done.Partial);
+            Assert.StartsWith(Path.Combine(fake.Root.FullName,"backups"),done.Folder);
+            string At(string name)=>Path.Combine(done.Folder,name.Replace('/',Path.DirectorySeparatorChar));
+            foreach(string name in new[]{"info/getprop.txt","info/settings-secure.txt","info/dumpsys.txt","info/logcat.txt",
+                "apk/com.android.car/CarService.apk","apk/com.zeekr.test/base.apk","apk/com.zeekr.test/split_config.ru.apk",
+                "storage/sdcard.tar","manifest.json","README.txt"})
+                Assert.True(File.Exists(At(name)),name);
+            Assert.False(Directory.Exists(At("apk/com.bad.one")));
+            Assert.Contains("[ro.product.model]",File.ReadAllText(At("info/getprop.txt")));
+            foreach(var item in done.Items.Where(i=>i.Size>0))
+                Assert.Equal(item.Sha256,Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(At(item.Path)))));
+            Assert.Empty(Directory.GetFiles(done.Folder,"*.part",SearchOption.AllDirectories));
+            // Only allowed, read-only commands reached adb; nothing writes to the device.
+            foreach(string line in fake.Journal)
+            {
+                var args=System.Text.Json.JsonSerializer.Deserialize<string[]>(line)!;
+                Assert.True(AdbPolicy.Allowed(args,args.Length>1 && args[0]=="-s"?args[1]:null),line);
+                Assert.DoesNotContain(args,a=>a is "install" or "push" or "rm" or "reboot" or "put" or "uninstall" or "restore" or "root" or "remount");
+            }
+            await Capture(window,vm,"dhu-backup");
+            vm.BackupStorage=false;
+            await vm.BackupMedia();
+            Assert.False(vm.Backup!.Storage);
+            Assert.DoesNotContain(vm.Backup.Items,i=>i.Path.StartsWith("storage/",StringComparison.Ordinal));
+            fake.Scenario("lost");
+            await vm.BackupMedia();
+            Assert.Equal("backupPartial",vm.AdbStatus);
+        }
+        finally {window.Close();}
+    }
+
+    [AvaloniaFact]
     public async Task E21Select()
     {
         using var fake=new FakeDevice();

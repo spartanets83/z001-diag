@@ -30,7 +30,7 @@ public sealed class CatalogTests
     public void EveryResearchExampleMatches()
     {
         Catalog catalog = new();
-        Assert.Equal(75, catalog.Rows("signals").Count());
+        Assert.Equal(76, catalog.Rows("signals").Count());
         Assert.Equal(23, catalog.Hazards.Count);
         foreach (var signal in catalog.Rows("signals"))
         {

@@ -14,7 +14,7 @@
       "id": {
         "type": "string",
         "minLength": 1,
-        "pattern": "^[PCBU]$"
+        "pattern": "^([PCBU]|maker)$"
       },
       "source": {
         "type": "string",

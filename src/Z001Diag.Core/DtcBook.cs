@@ -9,6 +9,12 @@ public record Description(string? Text,string? Failure,string Source,string Conf
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     [System.Text.Json.Serialization.JsonPropertyOrder(-1)]
     public string? Original { get; init; }
+    /// <summary>What the code usually means for the owner (zeekr.yaml), when known.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Note { get; init; }
+    /// <summary>Code and meaning in one line: base meaning, then the failure type.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string Meaning => string.Join(" — ", new[] { Text ?? Original, Failure }.Where(s => !string.IsNullOrEmpty(s)));
 }
 public record DomainSummary(string Domain,string[] Responded,string[] Silent,string[] Lost);
 
@@ -32,20 +38,52 @@ public sealed class DtcBook(Catalog data)
         return $"{first:X}{code[2..5]}{code[6..]}";
     }
 
-    public Description Describe(string hex,bool russian)
+    /// <summary>SAE J2012 ranges a manufacturer defines itself: P1, P3 outside P34–P39, B1, B2, C1, C2, U1, U2 (as notes per module).</summary>
+    public static bool Maker(string sae)=>sae switch
+    {
+        ['P','1',..] or ['P','3',<'4' or >'9',..] => true,
+        ['B' or 'C' or 'U','1' or '2',..] => true,
+        _ => false
+    };
+
+    /// <summary>The SAE J2012 group of a failure type byte without its own entry (00, 9A, A1 …).</summary>
+    private static string FailureRange(byte value)=>value switch
+    {
+        0=>"range-0x00",
+        <=0x0f=>"range-0x01-0x0F",
+        >=0xa0 and <=0xef=>"range-0xA0-0xEF",
+        >=0xf0=>"range-0xF0-0xFF",
+        _=>$"range-0x{value&0xf0:X2}-0x{value|0x0f:X2}"
+    };
+
+    // Stage 7, trip 3: zeekr.yaml holds meanings checked above 90 % confidence; an entry may name the modules
+    // it applies to (the parking sensor family is known for WAM only).
+    private JsonObject? Zeekr(string id,string? module)
+    {
+        var row=data.Find("zeekr",id);
+        if(row?["modules"] is JsonArray modules && (module==null || !modules.Any(m=>(string?)m==module)))return null;
+        return row;
+    }
+
+    public Description Describe(string hex,bool russian,string? module=null)
     {
         var sae=Sae(hex);
         string lang=russian?"ru":"en";
-        var row=data.Find("zeekr",sae)??data.Find("zeekr",sae[..5])??data.Find("generic",sae[..5])
-            ??data.Find("categories",sae[..1]);
-        var failure=data.Find("ftb","code-"+sae[6..]);
+        var known=Zeekr(sae,module)??Zeekr(sae[..5],module);
+        var generic=known==null?data.Find("generic",sae[..5]):null;
+        var row=known??generic??data.Find("categories",sae[..1]);
+        var failure=data.Find("ftb","code-"+sae[6..])??data.Find("ftb",FailureRange(Convert.ToByte(sae[6..],16)));
         bool? reviewed=(bool?)row?["manual_review"];
         bool originalOnly=russian && sae[0]=='P' && reviewed==false;
-        return new(originalOnly?null:(string?)row?[lang],(string?)failure?[lang],(string?)row?["source"]??"",
+        string? text=originalOnly?null:(string?)row?[lang];
+        if(known==null && generic==null && Maker(sae) && data.Find("categories","maker") is {} maker)
+            text=$"{(string?)data.Find("categories",sae[..1])?[lang]}: {(string?)maker[lang]}";
+        return new(text,(string?)failure?[lang],(string?)row?["source"]??"",
             (string?)row?["status"]??"unknown",(bool?)row?["machine_translated"]==true)
         {
             ManualReview=reviewed,
-            Original = russian && (bool?)row?["manual_review"] == false ? (string?)row["en"] : null
+            Original = russian && (bool?)row?["manual_review"] == false ? (string?)row["en"] : null,
+            Note = (string?)known?["note_"+lang]
         };
     }
 

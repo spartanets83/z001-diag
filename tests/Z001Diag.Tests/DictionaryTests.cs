@@ -49,6 +49,13 @@ public class DictionaryTests
             var id=row["id"]!.ToString();
             var hex=DtcBook.Hex(id+"-00");
             var desc=book.Describe(hex,true);
+            // Stage 7: a code with a checked meaning in zeekr.yaml is shown with the hand-written text instead.
+            if(data.Find("zeekr",id)!=null)
+            {
+                Assert.Equal("verified",desc.Confidence);
+                if(!(bool)row["manual_review"]!)uncheckedCodes.Add(id);
+                continue;
+            }
             Assert.Equal((bool)row["manual_review"]!,desc.ManualReview);
             Assert.Equal(row["en"]!.ToString(),book.Describe(hex,false).Text);
             if(desc.ManualReview==false)

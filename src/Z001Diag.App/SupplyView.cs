@@ -15,6 +15,29 @@ public sealed partial class Shell
         Navigate(9);
     }
 
+    // Trip 3: the sensor 0x1B61 reports only its voltage; in Volvo/Geely cars the 12 V battery state lives in the CEM.
+    // The search covers the DIDs the CEM of the Polestar 4 (same SEA platform) answers, plus DD00–DD1F: about 360 DIDs.
+    internal string CemRanges()
+    {
+        var ids=vm.Data.Rows("p4-lengths").Where(r=>(string?)r["module"]=="0x1A01").Select(r=>Connection.Hex(r["did"]!.ToString()))
+            .Concat(Enumerable.Range(0xDD00,32).Select(i=>(ushort)i)).Distinct().Order().ToList();
+        var parts=new List<string>();
+        for(int i=0;i<ids.Count;)
+        {
+            int j=i;
+            while(j+1<ids.Count && ids[j+1]==ids[j]+1)j++;
+            parts.Add(i==j?$"{ids[i]:X4}":$"{ids[i]:X4}-{ids[j]:X4}");
+            i=j+1;
+        }
+        return string.Join(", ",parts);
+    }
+
+    private void SupplyCemResearch()
+    {
+        address="1A01";neighbor="";ranges=CemRanges();
+        Navigate(9);
+    }
+
     private Control SupplyCard()
     {
         var card=Column(Label(T("supplyTitle"),18,Ink,true));
@@ -38,7 +61,7 @@ public sealed partial class Shell
         if(history.Count>1)
             card.Children.Add(Label($"{T("supplyHistory")}   "+string.Join("   ",history.TakeLast(8).Select(w=>$"{w.At.ToLocalTime().ToString("d",Locale)} {F(w.SupplyV)}")),13,Sub));
         card.Children.Add(Label(T("supplyUnknown"),13,Sub));
-        if(vm.Online && !vm.Working) card.Children.Add(ActionButton(T("supplyScan"),SupplyResearch));
+        if(vm.Online && !vm.Working) card.Children.Add(Row(ActionButton(T("supplyCemScan"),SupplyCemResearch,true),ActionButton(T("supplyScan"),SupplyResearch)));
         return Box(card);
     }
 }

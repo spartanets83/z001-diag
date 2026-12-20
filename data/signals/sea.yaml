@@ -1948,8 +1948,8 @@
   modules:
   - "1695"
   did: "480E"
-  name_en: "Per-cell SOH candidate (unconfirmed)"
-  name_ru: "Кандидат SOH по ячейкам (не подтверждено)"
+  name_en: "SOH of every cell (BMS; trip 3: capacity / rated 148.50 Ah)"
+  name_ru: "SOH каждой ячейки (BMS)"
   offset: 1
   repeat:
     count: 210
@@ -1970,12 +1970,39 @@
   session: "default"
   drive_safe: false
   status: "experimental"
+- id: "cell_capacities"
+  modules:
+  - "1695"
+  did: "4982"
+  name_en: "Capacity of every cell (BMS)"
+  name_ru: "Ёмкость каждой ячейки (BMS)"
+  note: "Trip 3: 186 of 210 slots used; min 147.51 Ah = 496A (cell 127), max 148.37 Ah = 4969 (cell 169), mean 147.99 Ah = DA06; capacity / per-cell SOH (480E) = rated 148.50 Ah (DA04)"
+  offset: 0
+  repeat:
+    count: 210
+    len: 2
+    type: "u"
+    scale: 0.01
+    unit: " Ah"
+    count_by_length: true
+    padding: "0000"
+  unit: " Ah"
+  examples:
+  - raw: "39C539D739BE0000"
+    value: [147.89, 148.07, 147.82]
+  source: "car-2024-12-19"
+  confidence_by_profile:
+    zeekr001_2021_2023: "unknown"
+    zeekr001_2024: "experimental"
+  session: "default"
+  drive_safe: false
+  status: "experimental"
 - id: "cell_soh_floor"
   modules:
   - "1695"
   did: "4837"
-  name_en: "SOH candidate, floor (unconfirmed)"
-  name_ru: "Кандидат SOH, нижняя граница (не подтверждено)"
+  name_en: "Pack SOH repeated per slot (BMS; equals 489A and the weakest cell)"
+  name_ru: "SOH батареи по местам ячеек (BMS)"
   offset: 1
   repeat:
     count: 210

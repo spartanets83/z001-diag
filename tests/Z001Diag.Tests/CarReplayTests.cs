@@ -1,5 +1,6 @@
 using System.Net;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
 using Z001Diag.App;
@@ -146,6 +147,24 @@ public sealed class CarReplayTests
             Assert.Equal("NRC 31", shot.Fields["pack_temperatures"].Status);
             Assert.Equal(14.3m, shot.Number("cem_voltage"));
             Assert.Equal(14.25m, shot.Number("lv_sensor"));
+            // Trip 3: the BMS reports SOH, the rated cell capacity and the capacity of every cell.
+            Assert.Equal(99.33m, shot.Number("bms_soh"));
+            Assert.Equal(148.5m, shot.Number("cell_rated_ah"));
+            Assert.Equal(147.99m, shot.Number("cell_capacity_mean"));
+            Assert.Equal((147.51m, 127m), (shot.Number("cell_capacity_min"), shot.Number("cell_capacity_min_index")));
+            Assert.Equal((148.37m, 169m), (shot.Number("cell_capacity_max"), shot.Number("cell_capacity_max_index")));
+            Assert.Equal(186, shot.Fields["cell_capacities"].Array!.Length);
+            Assert.Equal(147.51m, shot.Fields["cell_capacities"].Array!.Min());
+            var text = new SummaryText(k => k, (v, f) => v?.ToString(f, System.Globalization.CultureInfo.InvariantCulture) ?? "-", u => u);
+            var hv = BatterySummary.HighVoltage(shot, null, 100, check.Codes, text)!;
+            Assert.Equal("sumVerdictNew", hv.Verdict);
+            Assert.Equal(Grade.Normal, hv.Level);
+            Assert.Equal(("99.33 %", Grade.Normal, "sumSourceBms"), hv.Rows.Where(r => r.Label == "sumSoh").Select(r => (r.Value, r.Level, r.Note)).Single());
+            Assert.StartsWith("#127", hv.Rows.Single(r => r.Label == "sumWeakest").Value);
+            Assert.Contains("99.3 kWh", hv.Rows.Single(r => r.Label == "sumCapacity").Value);
+            Assert.Equal("sumNoFaults", hv.Rows.Single(r => r.Label == "sumFaults").Value);
+            var lv = BatterySummary.LowVoltage(shot, check.Codes, text)!;
+            Assert.Equal("sumLvVerdictCharging", lv.Verdict);
             var frames = new TraceFile(file).Records.Where(r => (string?)r["kind"] == "frame" && (string?)r["dir"] == "tx").ToList();
             // Only the drive-safe signals are tried at 0x1635 on connect, before the module survey shows it silent.
             var silent = frames.Where(r => ((string?)r["uds"])?.StartsWith("22", StringComparison.Ordinal) == true &&
@@ -160,6 +179,66 @@ public sealed class CarReplayTests
             lifetime.Cancel();
             await running;
         }
+    }
+
+    [Fact]
+    public async Task BatteryRightAfterConnect()
+    {
+        // Trip 3: "measure capacity" pressed right after connecting read the absent BECM 0x1635 until ten silent cycles.
+        // Now the module with an alternate is asked once with TesterPresent and the BMU 0x1695 is read at once.
+        var data = new Catalog();
+        var local = IPAddress.Loopback;
+        using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var server = new Server(new(local, 39134), new Vehicle(data, "zeekr001-2024"), new(DelayMin: 0, DelayMax: 0)) { Replay = new CarReplay(Fixture) };
+        var running = server.RunAsync(lifetime.Token);
+        string file = TraceName();
+        try
+        {
+            var token = lifetime.Token;
+            using (var trace = new TraceWriter(file, local, local, 0xe80, "zeekr001-2024"))
+            {
+                await using var link = new Connection(data, "zeekr001-2024", SelectedAdapter.Find(local), local, trace, trace.Reject,
+                    new(12, 11.8m, 60), server.Port);
+                await link.Connect(token);
+                var timer = System.Diagnostics.Stopwatch.StartNew();
+                var shot = await new BatteryReader(data, link).Capture(token, only: BatteryHealth.Channels);
+                Assert.True(timer.Elapsed < TimeSpan.FromSeconds(20), timer.Elapsed.ToString());
+                Assert.False(link.Present(0x1635));
+                Assert.True(link.Present(0x1695));
+                Assert.NotNull(BatteryHealth.Point(shot));
+                Assert.Equal("1695", shot.Fields["cell_soc_avg"].Address);
+            }
+            var frames = new TraceFile(file).Records.Where(r => (string?)r["kind"] == "frame" && (string?)r["dir"] == "tx").ToList();
+            Assert.Single(frames, r => (string?)r["uds"] == "3E00" && (string?)r["ta"] == "0x1635");
+            Assert.DoesNotContain(frames, r => (string?)r["uds"] is "22DA19" or "22EE13" && (string?)r["ta"] == "0x1635");
+        }
+        finally
+        {
+            lifetime.Cancel();
+            await running;
+        }
+    }
+
+    [Fact]
+    public void TraceReadWhileWritten()
+    {
+        // Trip 3: a report made while connected opened the trace the writer still holds. The trace is read with
+        // read/write sharing, and the writer's last, unterminated line is left out until it is complete.
+        string file = TraceName();
+        var local = IPAddress.Loopback;
+        using (var trace = new TraceWriter(file, local, local, 0xe80, "zeekr001-2024"))
+        {
+            trace.Operation(true);
+            trace.Frame(true, ReadRequest.TesterPresent().ToFrame(0xe80, 0x1001), new(local, 13400), false);
+            trace.Operation(false);
+        }
+        // The same sharing as TraceWriter: others may only read. On Windows File.ReadLines failed here.
+        using var writer = new FileStream(file, FileMode.Append, FileAccess.Write, FileShare.Read);
+        writer.Write("{\"v\":1,\"kind\":\"fra"u8);
+        writer.Flush();
+        var open = new TraceFile(file);
+        Assert.Equal("session", (string?)open.Header["kind"]);
+        Assert.Single(open.Records, r => (string?)r["kind"] == "frame");
     }
 
     [Fact]
@@ -288,6 +367,65 @@ public sealed class CarReplayTests
         Assert.Contains("99,34", text);
         Assert.Contains("#134", text);
         window.Close();
+    }
+
+    [AvaloniaFact]
+    public void ConclusionsAndMeaningsAreShown()
+    {
+        // Trip 3: conclusions for both batteries right after a check, and the meaning of every code in the list.
+        var root = Directory.CreateTempSubdirectory();
+        var vm = new Workspace(new(root.FullName, Path.Combine(root.FullName, "sessions"), true));
+        var window = new Shell(vm, null, false) { Width = 1280, Height = 900 };
+        window.Show();
+        vm.AcceptCommand.Execute(null);
+        vm.Settings.Russian = true;
+        var shot = HealthSnapshot();
+        var at = shot.At;
+        PackValue V(string id, string did, decimal number, string address = "1695") => new(id, address, did, "00", at, "car-2024-12-19", "Value", "", number);
+        foreach (var v in new[] { V("bms_soh", "489A", 99.33m), V("cell_rated_ah", "DA04", 148.5m), V("cell_capacity_mean", "DA06", 147.99m),
+            V("cell_capacity_min", "496A", 147.51m), V("cell_capacity_min_index", "496A", 127), V("cell_capacity_max", "4969", 148.37m),
+            V("cell_capacity_max_index", "4969", 169), V("cem_voltage", "DD02", 12.5m, "1A01") })
+            shot.Fields[v.Id] = v;
+        shot.Fields["cell_capacities"] = new("cell_capacities", "1695", "4982", "00", at, "car-2024-12-19", "Value", " Ah", null,
+            [.. Enumerable.Repeat(147.99m, 184), 147.51m, 148.37m]);
+        vm.Battery = shot;
+        var check = new FaultCheck(1, "L6T79ZCE2RP000001", "zeekr001-2024", DateTime.UtcNow);
+        check.Codes.Add(new("0x1015", "WAM", DtcBook.Hex("B1B36-92"), 0x28, 0xFF, null, null, ["confirmed"]));
+        check.Codes.Add(new("0x1301", "ADCU", DtcBook.Hex("U1107-83"), 0x2F, 0xFF, null, null, ["active", "confirmed"]));
+        check.Codes.Add(new("0x1601", "VDDM", DtcBook.Hex("P0D27-01"), 0x20, 0xFF, null, null, ["history"]));
+        vm.Check = check;
+        string Text() => string.Join("\n", window.GetVisualDescendants().OfType<TextBlock>().Select(b => b.Text));
+        foreach (int page in new[] { 1, 6 })
+        {
+            window.Navigate(page);
+            window.UpdateLayout();
+            var box = window.GetVisualDescendants().OfType<StackPanel>().Single(b => b.Name == "BatteryConclusions");
+            Assert.NotNull(box);
+            var text = Text();
+            Assert.Contains("Батарея почти как новая: износ около 0,7 %.", text);
+            Assert.Contains("99,33 %", text);
+            Assert.Contains("#127", text);
+            Assert.Contains("148,50", text);
+            Assert.Contains("АКБ 12 В частично разряжена", text);
+            Save(window, $"conclusions-{page}");
+        }
+        window.Navigate(3);
+        window.UpdateLayout();
+        var list = Text();
+        Assert.Contains("Ультразвуковой датчик парковки (передний угловой правый — по таблице Ford/Mazda) — Неверная работа или характеристики", list);
+        Assert.Contains("Сеть и связь: код производителя, публичной расшифровки нет — Неверная защитная сумма сигнала", list);
+        Assert.Contains("Бортовое зарядное устройство: слишком низкое входное напряжение — Электрическая неисправность", list);
+        Save(window, "fault-meanings");
+        window.Close();
+        root.Delete(true);
+    }
+
+    private static void Save(Window window, string name)
+    {
+        if (Environment.GetEnvironmentVariable("Z001_SCREENSHOTS") is not string dir) return;
+        Directory.CreateDirectory(dir);
+        using var frame = window.CaptureRenderedFrame();
+        frame?.Save(Path.Combine(dir, name + ".png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
     }
 
     [AvaloniaFact]

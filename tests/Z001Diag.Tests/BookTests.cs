@@ -34,6 +34,52 @@ public class BookTests
     }
 
     [Fact]
+    public void CheckedMeaningsForTheZeekr()
+    {
+        // Stage 7, trip 3: meanings above 90 % confidence, the failure type for every code, the module filter.
+        var book=new DtcBook(new Catalog());
+        var config=book.Describe(DtcBook.Hex("U2300-55"),true,"TCAM2_5G");
+        Assert.Equal("verified",config.Confidence);
+        Assert.Equal("volvo-tj-u2300",config.Source);
+        Assert.Contains("конфигурац",config.Text,StringComparison.OrdinalIgnoreCase);
+        Assert.Equal("Не сконфигурирован",config.Failure);
+        Assert.NotNull(config.Note);
+        var parking=book.Describe(DtcBook.Hex("B1B36-92"),true,"WAM");
+        Assert.Contains("датчик парковки",parking.Text);
+        Assert.Equal("Неверная работа или характеристики",parking.Failure);
+        Assert.StartsWith(parking.Text+" — ",parking.Meaning);
+        Assert.Equal("Parking aid ultrasonic sensor (side sensor, position not published)",book.Describe(DtcBook.Hex("B129C-92"),false,"WAM").Text);
+        foreach(string? module in new[]{null,"ADCU"})
+        {
+            var other=book.Describe(DtcBook.Hex("B1B36-92"),false,module);
+            Assert.Equal("Body: manufacturer code, no public definition",other.Text);
+            Assert.Null(other.Note);
+        }
+        var maker=book.Describe(DtcBook.Hex("U1107-83"),true,"ADCU");
+        Assert.Contains("код производителя",maker.Text);
+        Assert.Equal("Неверная защитная сумма сигнала",maker.Failure);
+        var charger=book.Describe(DtcBook.Hex("P0D27-01"),true,"VDDM");
+        Assert.Equal("verified",charger.Confidence);
+        Assert.Equal("Бортовое зарядное устройство: слишком низкое входное напряжение",charger.Text);
+        Assert.NotNull(charger.Note);
+        Assert.Equal("verified",book.Describe(DtcBook.Hex("U0121-87"),false).Confidence);
+        Assert.Equal("Missing message",book.Describe(DtcBook.Hex("U0121-87"),false).Failure);
+        Assert.False(DtcBook.Maker("P0D27"));
+        Assert.False(DtcBook.Maker("P2D27"));
+        Assert.True(DtcBook.Maker("P1D27"));
+        Assert.True(DtcBook.Maker("P3300"));
+        Assert.False(DtcBook.Maker("P3400"));
+        Assert.True(DtcBook.Maker("C2006"));
+        Assert.False(DtcBook.Maker("U3003"));
+        var rows=new Catalog().Rows("zeekr").ToList();
+        Assert.True(rows.Count>=90);
+        Assert.All(rows,r=>Assert.Equal("verified",(string?)r["status"]));
+        Assert.All(new Catalog().Rows("ftb"),r=>Assert.Equal("sae-j2012",(string?)r["reference"]));
+        Assert.Equal("Без уточнения",book.Describe(DtcBook.Hex("B12BD-00"),true,"ADCU").Failure);
+        Assert.Equal("Неисправность компонента",book.Describe(DtcBook.Hex("C055F-9A"),true,"BBM").Failure);
+    }
+
+    [Fact]
     public void CodeDescriptionAndNotes()
     {
         for(int i=0;i<65536;i++)

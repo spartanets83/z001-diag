@@ -75,9 +75,9 @@ public sealed partial class Report
             if(untested.Count>0)Add(T("untested"),string.Join("   ",untested));
             foreach(var fault in check.Codes.Where(c=>!c.NotTested))
             {
-                var d=book.Describe(fault.Code,russian);
+                var d=book.Describe(fault.Code,russian,fault.Module);
                 Add(fault.Module+"   "+fault.Sae,$"{fault.Address}   ·   0x{fault.Status:X2}   {d.Text??d.Original??T("raw")}   {d.Failure}   {d.Confidence}"+
-                    (d.ManualReview==false?"   ·   "+T("unchecked"):""));
+                    (d.ManualReview==false?"   ·   "+T("unchecked"):"")+(d.Note!=null?"\n"+d.Note:""));
             }
             foreach(var detail in check.Details)
             {

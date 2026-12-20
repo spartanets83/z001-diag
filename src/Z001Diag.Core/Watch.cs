@@ -9,7 +9,9 @@ public static class Watch
 {
     public const decimal RestVolts = 13.2m;
 
+    // Trip 3: the BMS SOH (489A) is confirmed on the 2024 car and comes first; the measured estimates follow.
     public static decimal? Health(EnergyRecord? e) => e == null ? null :
+        (e.Snapshot.Number("bms_soh") is decimal bms and > 50 and <= 110 ? bms : (decimal?)null) ??
         e.Capacity?.Health ?? e.Charge?.Health ?? e.Snapshot.Number("soh_obd") ?? BatteryHealth.Candidate(e.Snapshot)?.Min;
     public static decimal? CapacityAh(EnergyRecord? e) => e?.Capacity?.Ah ?? e?.Charge?.CounterAh;
     public static decimal? Supply(BatterySnapshot? s) => s == null ? null :

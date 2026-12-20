@@ -11,7 +11,9 @@ public class AdbTests
             new(Query.Uptime),new(Query.Disk),new(Query.File,"/proc/version"),new(Query.ExecFile,"/sys/class/thermal/thermal_zone99/temp"),
             new(Query.Packages,Detailed:true,Versions:true),new(Query.Package,"com.android.car"),new(Query.Dropbox),
             new(Query.Log,"crash",Count:2000,Detailed:true),new(Query.CarDump),new(Query.CarConfig,"291504905"),
-            new(Query.CarValue,"392168201",4),new(Query.CarValue,"291504390")];
+            new(Query.CarValue,"392168201",4),new(Query.CarValue,"291504390"),new(Query.AllProperties),new(Query.Settings,"secure"),
+            new(Query.Features),new(Query.PackagePath,"com.zeekr.launcher"),new(Query.AllDumps),new(Query.CarConfigs),new(Query.AllLogs),
+            new(Query.AllPackages),new(Query.Apk,"/system/priv-app/CarService/CarService.apk"),new(Query.Storage),new(Query.File,"/proc/cpuinfo")];
         foreach(var request in valid)
         {
             var args=request.Build("TEST");
@@ -25,6 +27,17 @@ public class AdbTests
             }
         }
         Assert.Throws<ArgumentException>(()=>new Request(Query.State,"x").Build("TEST"));
+        // Full backup: APK paths may carry ~ = + @, but never shell syntax, a parent step or a path outside the APK folders.
+        Assert.True(AdbPolicy.Allowed(new Request(Query.Apk,"/data/app/~~AbC+d==/com.zeekr.test-XyZ==/base.apk").Build("TEST"),"TEST"));
+        Assert.True(AdbPolicy.Allowed(new Request(Query.Apk,"/apex/com.android.permission/priv-app/Permission@1/Permission.apk").Build("TEST"),"TEST"));
+        foreach(string bad in new[]{"/data/app/x;reboot/base.apk","/data/app/../x.apk","/sdcard/x.apk","/data/app/x y.apk","/data/app/$(id).apk",
+            "/data/app/x`id`.apk","/data/app/x|y.apk","/data/app/x.apk.txt","/data/data/com.x/base.apk","/system//x.apk","system/app/x.apk"})
+            Assert.False(AdbPolicy.Allowed(new Request(Query.Apk,bad).Build("TEST"),"TEST"),bad);
+        Assert.False(AdbPolicy.Allowed(new Request(Query.Apk,"/system/app/x.apk").Build("TEST"),"OTHER"));
+        foreach(string[] tail in new[]{new[]{"exec-out","tar","-cf","-","/data/"},new[]{"exec-out","tar","-xf","-","/sdcard/"},
+            new[]{"shell","settings","put","global","adb_enabled","0"},new[]{"shell","pm","path","com.x;reboot"},new[]{"backup","-all"},
+            new[]{"shell","pm","list","packages","-u"},new[]{"pull","/sdcard/","x"}})
+            Assert.False(AdbPolicy.Allowed(["-s","TEST",..tail],"TEST"),string.Join(" ",tail));
         Assert.False(AdbPolicy.Allowed(new Request(Query.Log,Count:2001).Build("TEST"),"TEST"));
         Assert.False(AdbPolicy.Allowed(new Request(Query.CarValue,"291504905",1).Build("TEST"),"TEST"));
     }

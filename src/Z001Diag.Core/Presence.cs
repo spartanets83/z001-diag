@@ -40,6 +40,25 @@ public sealed partial class Connection
         return Alternate(target) is { } other && Present(other) == true ? other : target;
     }
 
-    /// <summary>The address to read now: presence is learnt passively from the module survey of this connection, no extra requests.</summary>
-    public Task<ushort> Locate(ushort target, CancellationToken token) => Task.FromResult(Resolve(target));
+    /// <summary>The address to read now. Presence is learnt passively from the module survey of this connection;
+    /// only a module with a declared alternate (BECM 0x1635 → BMU 0x1695) whose presence is still unknown
+    /// is asked once with TesterPresent, so that a battery read before the first full check does not
+    /// time out on a module the car does not have (trip 3, capacity measurement).</summary>
+    public async Task<ushort> Locate(ushort target, CancellationToken token)
+    {
+        if (!Moving && Present(target) == null && Alternate(target) is { } other)
+        {
+            await Probe(target, token);
+            if (Present(target) != true && Present(other) == null) await Probe(other, token);
+        }
+        return Resolve(target);
+    }
+
+    private async Task Probe(ushort address, CancellationToken token)
+    {
+        try { await ReadAsync(address, ReadRequest.TesterPresent(), token); }
+        catch (Exception e) when (e is TimeoutException or IOException or InvalidDataException) { }
+        // A probe that ended without any reply leaves the module unknown; treat that as silent for this connection.
+        presence.TryAdd(address, false);
+    }
 }

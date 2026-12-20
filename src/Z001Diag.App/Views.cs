@@ -49,6 +49,8 @@ public sealed partial class Shell
                 ActionButton(T("section_supply")+" · "+F(supply.Value)+" "+Unit("V")+" · "+T(supply.Level.ToString()),()=>Navigate(7)),
                 Label(T("preliminary"),13,Sub)));
         }
+        // Trip 3: the battery conclusions appear right after a check, before the passport.
+        if (!vm.Working && ConclusionsBox() is {} conclusions) panel.Children.Add(conclusions);
         if (vm.SavedState is "partial" or "interrupted") panel.Children.Add(Label(T(vm.SavedState+"Reason"),14,Sub));
         if (vm.Passport is not { } p)
         {

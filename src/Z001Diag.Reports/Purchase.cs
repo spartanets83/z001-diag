@@ -69,9 +69,24 @@ public sealed partial class Report
                 integrity.Gaps.Count > 0);
         }
         Add(T("batteryState"), health == null ? T("batteryUnknown") :
-            $"SOH ≈ {N(health, "0.#")} %   ·   {(capacity != null ? T("sohByCapacity") : candidate != null ? T("sohByBms") : "SOH")}", health is < 85);
+            $"SOH ≈ {N(health, "0.#")} %   ·   {(shot?.Number("bms_soh") != null ? T("sumSourceBms") : capacity != null ? T("sohByCapacity") : candidate != null ? T("sohByBms") : "SOH")}", health is < 85);
         Add(T("faultsState"), $"{T("active")} {active}   ·   {T("faults")} {faults.Count}   ·   {T("historyOnly")} {check?.HistoryOnly ?? 0}", active > 0);
         Add("SRS", srs.Count == 0 ? T("srsClean") : $"{T("faults")} {srs.Count}: {string.Join(", ", srs.Select(c => c.Fault.Sae))}", srs.Count > 0);
+
+        // Trip 3: short conclusions for both batteries, the same rows as on the overview.
+        var text = new SummaryText(T, (value, format) => N(value, format), U);
+        var conclusions = new[] { BatterySummary.HighVoltage(shot, capacity, (decimal?)p?.Capacity, check?.Codes, text),
+            BatterySummary.LowVoltage(shot, check?.Codes, text) }.OfType<BatteryConclusion>().ToList();
+        if (conclusions.Count > 0)
+        {
+            Start("sumTitle");
+            foreach (var item in conclusions)
+            {
+                Add(T("sumBattery_" + item.Battery), item.Verdict, item.Level is Grade.Attention or Grade.Poor);
+                foreach (var row in item.Rows)
+                    Add(row.Label, row.Note == null ? row.Value : row.Value + "   ·   " + row.Note, row.Level is Grade.Attention or Grade.Poor);
+            }
+        }
 
         // Battery details.
         Start("purchaseBattery");
@@ -81,7 +96,9 @@ public sealed partial class Report
             if (capacity != null)
                 Add(T("capacityBms"), $"{N(capacity.Ah, "0.#")} ± {N(capacity.Error, "0.#")} {U("Ah")}   ·   SOH {N(capacity.Health, "0.#")} % [{N(capacity.HealthLow, "0.#")}–{N(capacity.HealthHigh, "0.#")}]   ·   {T("nominalCalc")} {N(capacity.NominalLow, "0.#")}–{N(capacity.NominalHigh, "0.#")} {U("Ah")}");
             if (energy?.Charge?.Health is decimal charged) Add(T("sohCharge"), $"{N(charged, "0.#")} %");
-            if (candidate != null) Add(T("sohCandidate"), $"{N(candidate.Min)} %   ·   {N(candidate.Mean)} / {N(candidate.Max)} %   ·   {candidate.Did}");
+            if (shot.Number("bms_soh") is decimal bms) Add(T("sohBms"), $"{N(bms)} %   ·   489A");
+            if (shot.Number("cell_rated_ah") is decimal rated) Add(T("capacityRated"), $"{N(rated, "0.00")} {U("Ah")}   ·   DA04");
+            if (candidate != null && shot.Number("bms_soh") == null) Add(T("sohCandidate"), $"{N(candidate.Min)} %   ·   {N(candidate.Mean)} / {N(candidate.Max)} %   ·   {candidate.Did}");
             var load = BatteryHealth.Load(shot, capacity?.Ah ?? energy?.Charge?.CounterAh, shot.Number("pack_voltage"));
             if (load != null) Add(T("throughput"), $"{N(load.DischargeAh, "0")} / {N(load.ChargeAh, "0")} {U("Ah")}   ·   {T("cycles")} {N(load.Cycles, "0")}");
             if (balance?.SpreadMv != null)
@@ -100,10 +117,16 @@ public sealed partial class Report
             var row = catalog.Find("modules", first.Module);
             string domain = (string?)row?["domain"] ?? "unknown";
             int act = module.Count(f => f.Categories.Contains("active"));
-            var kinds = module.Select(f => book.Describe(f.Code, russian).Failure).Where(x => x != null).GroupBy(x => x)
+            var kinds = module.Select(f => book.Describe(f.Code, russian, f.Module).Failure).Where(x => x != null).GroupBy(x => x)
                 .OrderByDescending(g => g.Count()).Take(3).Select(g => g.Key);
+            // Trip 3: codes with a checked meaning are spelled out; the rest stay a list of codes.
+            var described = module.Select(f => (Fault: f, Text: book.Describe(f.Code, russian, f.Module)))
+                .Where(x => x.Text.Confidence == "verified").ToList();
+            var plain = module.Where(f => described.All(x => x.Fault != f)).Select(f => f.Sae).ToList();
             Add(ModuleNames.Title(catalog, first.Module, first.Address, russian),
-                $"{T("active")} {act}   ·   {T("faults")} {module.Count()}   ·   {string.Join("; ", kinds)}\n{T("hint_" + domain)}\n{string.Join(", ", module.Select(f => f.Sae))}",
+                $"{T("active")} {act}   ·   {T("faults")} {module.Count()}   ·   {string.Join("; ", kinds)}\n{T("hint_" + domain)}" +
+                string.Concat(described.Select(x => $"\n{x.Fault.Sae} — {x.Text.Meaning}" + (x.Text.Note != null ? $" ({x.Text.Note})" : ""))) +
+                (plain.Count > 0 ? $"\n{string.Join(", ", plain)}" : ""),
                 act > 0);
         }
         if (faults.Count == 0) Add(T("faultsState"), T("noFaults"));
