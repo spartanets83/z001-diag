@@ -65,11 +65,25 @@ public sealed class DtcBook(Catalog data)
         return row;
     }
 
-    public Description Describe(string hex,bool russian,string? module=null)
+    // Stage 7: the Zeekr 001 2021-2023 table (zeekr-2023.yaml) names the codes of each module; a row lists the vehicle
+    // profiles it holds for, and "ANY:<code>" rows hold the code numbers every module shares (all but U2F00-U2FFF).
+    private JsonObject? Table(string code,string? module,string? profile)
+    {
+        if(profile==null)return null;
+        bool Fits(JsonObject? row)=>row?["profiles"] is JsonArray list && list.Any(p=>(string?)p==profile);
+        var own=module==null?null:data.Find("zeekr-2023",$"{module}:{code}");
+        if(own!=null)return Fits(own)?own:null;
+        var any=data.Find("zeekr-2023",$"ANY:{code}");
+        return Fits(any)?any:null;
+    }
+
+    public Description Describe(string hex,bool russian,string? module=null,string? profile=null)
     {
         var sae=Sae(hex);
         string lang=russian?"ru":"en";
-        var known=Zeekr(sae,module)??Zeekr(sae[..5],module);
+        var hand=Zeekr(sae,module)??Zeekr(sae[..5],module);
+        var table=hand==null?Table(sae[..5],module,profile):null;
+        var known=hand??table;
         var generic=known==null?data.Find("generic",sae[..5]):null;
         var row=known??generic??data.Find("categories",sae[..1]);
         var failure=data.Find("ftb","code-"+sae[6..])??data.Find("ftb",FailureRange(Convert.ToByte(sae[6..],16)));
@@ -82,7 +96,7 @@ public sealed class DtcBook(Catalog data)
             (string?)row?["status"]??"unknown",(bool?)row?["machine_translated"]==true)
         {
             ManualReview=reviewed,
-            Original = russian && (bool?)row?["manual_review"] == false ? (string?)row["en"] : null,
+            Original = russian && ((bool?)row?["manual_review"] == false || table!=null) ? (string?)row!["en"] : null,
             Note = (string?)known?["note_"+lang]
         };
     }

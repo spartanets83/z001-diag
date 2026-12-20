@@ -48,7 +48,8 @@ public class BookTests
         Assert.Contains("датчик парковки",parking.Text);
         Assert.Equal("Неверная работа или характеристики",parking.Failure);
         Assert.StartsWith(parking.Text+" — ",parking.Meaning);
-        Assert.Equal("Parking aid ultrasonic sensor (side sensor, position not published)",book.Describe(DtcBook.Hex("B129C-92"),false,"WAM").Text);
+        Assert.Equal("Parking aid ultrasonic sensor: front side, left",book.Describe(DtcBook.Hex("B129C-92"),false,"WAM").Text);
+        Assert.Equal("Нет связи с блоком активной безопасности (ASDM)",book.Describe(DtcBook.Hex("U0168-87"),true,"VDDM").Text);
         foreach(string? module in new[]{null,"ADCU"})
         {
             var other=book.Describe(DtcBook.Hex("B1B36-92"),false,module);
@@ -77,6 +78,63 @@ public class BookTests
         Assert.All(new Catalog().Rows("ftb"),r=>Assert.Equal("sae-j2012",(string?)r["reference"]));
         Assert.Equal("Без уточнения",book.Describe(DtcBook.Hex("B12BD-00"),true,"ADCU").Failure);
         Assert.Equal("Неисправность компонента",book.Describe(DtcBook.Hex("C055F-9A"),true,"BBM").Failure);
+    }
+
+    [Fact]
+    public void ZeekrTableOf2023()
+    {
+        // Stage 7: the whole Zeekr 001 2021-2023 table is in the catalog; a 2024 car uses all of it but the U2F range of
+        // modules whose code list changed.
+        var data=new Catalog();
+        var book=new DtcBook(data);
+        var dir=new DirectoryInfo(AppContext.BaseDirectory);
+        while(!File.Exists(Path.Combine(dir.FullName,"Z001Diag.slnx")))dir=dir.Parent!;
+        var lines=File.ReadAllLines(Path.Combine(dir.FullName,"tools","data","zeekr001-2023-dtc.csv")).Skip(1).ToList();
+        Assert.Equal(4601,lines.Count);
+        foreach(var line in lines)
+        {
+            var parts=line.Split(',',3);
+            string module=System.Text.RegularExpressions.Regex.Replace(parts[0],@"^(PSCM\d{4})_.*$","$1");
+            var row=data.Find("zeekr-2023",$"{module}:{parts[1][..5]}");
+            Assert.NotNull(row);
+            Assert.Contains(parts[1][5..],row["ftb"]!.AsArray().Select(x=>(string?)x));
+            Assert.Contains("zeekr001-2021",row["profiles"]!.AsArray().Select(x=>(string?)x));
+        }
+        var rows=data.Rows("zeekr-2023").ToList();
+        Assert.Equal(4223,rows.Count);
+        Assert.All(rows,r=>
+        {
+            Assert.Equal("verified",(string?)r["status"]);
+            Assert.Equal("zeekr001-2023-table",(string?)r["source"]);
+            Assert.Matches("[А-Яа-яЁё]",(string)r["ru"]!);
+            bool own=((string)r["code"]!).StartsWith("U2F",StringComparison.Ordinal);
+            Assert.False(own && (string?)r["module"]=="ANY");
+        });
+        string? Text(string code,string module,string? profile,bool russian=true)=>
+            book.Describe(DtcBook.Hex(code),russian,module,profile).Text;
+        const string y21="zeekr001-2021", y24="zeekr001-2024";
+        var quiet=book.Describe(DtcBook.Hex("U1022-68"),true,"CEM",y24);
+        Assert.Equal("Ток покоя блока слишком высокий, хотя сетевая связь не запрошена",quiet.Text);
+        Assert.Equal("ECU Quiescent Current Too High, No Network Communication Requested",quiet.Original);
+        Assert.Equal("Информация о событии",quiet.Failure);
+        Assert.Equal("verified",quiet.Confidence);
+        Assert.Equal("ECU Quiescent Current Too High, No Network Communication Requested",Text("U1022-68","CEM",y24,false));
+        Assert.Equal("Прерывание связи с головным устройством (IHU)",Text("U112A-00","ADCU",y24));
+        // Shared numbers hold for any module: the 2024 ADCU names the cameras the 2023 WAM had.
+        Assert.Equal("Задняя камера",Text("B12BD-00","ADCU",y24));
+        Assert.Equal("Передняя камера (FLC)",Text("U144E-87","M1676",y24));
+        // U2F00-U2FFF is each module's own: on 2024 only where the module kept the 2023 code list (CEM, not WAM or ADCU).
+        Assert.Equal("Питание складывания среднего сиденья второго ряда",Text("U2F13-13","CEM",y24));
+        Assert.Equal("Перегрев левой камеры",Text("U2F13-4B","WAM",y21));
+        Assert.Contains("код производителя",Text("U2F13-4B","WAM",y24));
+        Assert.Equal("Сбой внешнего сторожевого таймера",Text("U2F43-47","ADCU",y21));
+        Assert.Contains("код производителя",Text("U2F43-47","ADCU",y24));
+        Assert.Contains("код производителя",Text("U2F43-47","CEM",y21));
+        // Without a Zeekr profile the table is not used; checked meanings (zeekr.yaml) come first.
+        Assert.Contains("код производителя",Text("U1022-68","CEM",null));
+        Assert.Contains("код производителя",Text("U1022-68","CEM","sea"));
+        Assert.Equal("Нет связи с блоком активной безопасности (ASDM)",Text("U0168-87","VDDM",y24));
+        Assert.Equal("Ультразвуковой датчик парковки: передний угловой правый",Text("B1B36-92","WAM",y24));
     }
 
     [Fact]

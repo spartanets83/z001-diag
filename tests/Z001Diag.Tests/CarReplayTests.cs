@@ -392,6 +392,8 @@ public sealed class CarReplayTests
         var check = new FaultCheck(1, "L6T79ZCE2RP000001", "zeekr001-2024", DateTime.UtcNow);
         check.Codes.Add(new("0x1015", "WAM", DtcBook.Hex("B1B36-92"), 0x28, 0xFF, null, null, ["confirmed"]));
         check.Codes.Add(new("0x1301", "ADCU", DtcBook.Hex("U1107-83"), 0x2F, 0xFF, null, null, ["active", "confirmed"]));
+        check.Codes.Add(new("0x1301", "ADCU", DtcBook.Hex("U144D-83"), 0x2F, 0xFF, null, null, ["active", "confirmed"]));
+        check.Codes.Add(new("0x1A01", "CEM", DtcBook.Hex("U1022-68"), 0x2F, 0xFF, null, null, ["active", "confirmed"]));
         check.Codes.Add(new("0x1601", "VDDM", DtcBook.Hex("P0D27-01"), 0x20, 0xFF, null, null, ["history"]));
         vm.Check = check;
         string Text() => string.Join("\n", window.GetVisualDescendants().OfType<TextBlock>().Select(b => b.Text));
@@ -412,7 +414,10 @@ public sealed class CarReplayTests
         window.Navigate(3);
         window.UpdateLayout();
         var list = Text();
-        Assert.Contains("Ультразвуковой датчик парковки (передний угловой правый — по таблице Ford/Mazda) — Неверная работа или характеристики", list);
+        Assert.Contains("Ультразвуковой датчик парковки: передний угловой правый — Неверная работа или характеристики", list);
+        // The Zeekr 001 2021-2023 table: the same module, and a code the 2024 table does not name.
+        Assert.Contains("Прерывание связи с передним радаром (FLR) — Неверная защитная сумма сигнала", list);
+        Assert.Contains("Ток покоя блока слишком высокий, хотя сетевая связь не запрошена — Информация о событии", list);
         Assert.Contains("Сеть и связь: код производителя, публичной расшифровки нет — Неверная защитная сумма сигнала", list);
         Assert.Contains("Бортовое зарядное устройство: слишком низкое входное напряжение — Электрическая неисправность", list);
         Save(window, "fault-meanings");

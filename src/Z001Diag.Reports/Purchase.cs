@@ -117,10 +117,10 @@ public sealed partial class Report
             var row = catalog.Find("modules", first.Module);
             string domain = (string?)row?["domain"] ?? "unknown";
             int act = module.Count(f => f.Categories.Contains("active"));
-            var kinds = module.Select(f => book.Describe(f.Code, russian, f.Module).Failure).Where(x => x != null).GroupBy(x => x)
+            var kinds = module.Select(f => book.Describe(f.Code, russian, f.Module, check?.Profile).Failure).Where(x => x != null).GroupBy(x => x)
                 .OrderByDescending(g => g.Count()).Take(3).Select(g => g.Key);
             // Trip 3: codes with a checked meaning are spelled out; the rest stay a list of codes.
-            var described = module.Select(f => (Fault: f, Text: book.Describe(f.Code, russian, f.Module)))
+            var described = module.Select(f => (Fault: f, Text: book.Describe(f.Code, russian, f.Module, check?.Profile)))
                 .Where(x => x.Text.Confidence == "verified").ToList();
             var plain = module.Where(f => described.All(x => x.Fault != f)).Select(f => f.Sae).ToList();
             Add(ModuleNames.Title(catalog, first.Module, first.Address, russian),

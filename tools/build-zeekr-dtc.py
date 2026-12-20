@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Builds data/dtc/zeekr.yaml: DTC meanings for the Zeekr 001 that passed the >90 % confidence bar (stage 7, trip 3).
+"""Builds data/dtc/zeekr.yaml: DTC meanings for the Zeekr 001 that passed the >90 % confidence bar (stage 7, trip 3;
+wording checked against the Zeekr 001 2021-2023 table, see tools/build-zeekr-2023-dtc.py).
 
 SAE codes: the title of each code was checked in obdex (reviewed 2026-10..11, at least two code lists and
 two sources, most with manufacturer documents) and the module that set it on the car must fit the code.
@@ -66,31 +67,31 @@ SAE = {
  "P0D83": ("Battery charger input circuit high", "Бортовое зарядное устройство: высокий уровень во входной цепи"),
  "P0D9E": ("Battery charger A coupler lock position sensor circuit", "Цепь датчика положения замка зарядного разъёма"),
  "P267F": ("Control module internal temperature sensor A circuit intermittent/erratic", "Внутренний датчик температуры блока A: нестабильный сигнал"),
- "U0028": ("Vehicle communication bus A", "Шина связи автомобиля A"),
- "U0037": ("Vehicle communication bus B", "Шина связи автомобиля B"),
+ "U0028": ("Vehicle communication bus A (Chassis CAN)", "Шина связи автомобиля A (шасси-шина CAN)"),
+ "U0037": ("Vehicle communication bus B (Body CAN)", "Шина связи автомобиля B (кузовная шина CAN)"),
  "U0055": ("Vehicle communication bus D", "Шина связи автомобиля D"),
- "U0064": ("Vehicle communication bus E", "Шина связи автомобиля E"),
+ "U0064": ("Vehicle communication bus E (Propulsion CAN)", "Шина связи автомобиля E (шина CAN силовой установки)"),
  "U0074": ("Control module communication bus B off", "Шина связи блоков B отключена"),
  "U0080": ("Vehicle communication bus F", "Шина связи автомобиля F"),
- "U0100": ("Lost communication with ECM/PCM A (propulsion control)", "Нет связи с блоком управления тягой (ECM/PCM A)"),
+ "U0100": ("Lost communication with engine control module (ECM)", "Нет связи с блоком управления силовой установкой (ECM)"),
  "U0103": ("Lost communication with gear shift control module A", "Нет связи с блоком селектора передач A"),
  "U0110": ("Lost communication with drive motor control module A", "Нет связи с блоком управления тяговым мотором A"),
- "U0121": ("Lost communication with ABS control module A", "Нет связи с блоком ABS A"),
- "U0128": ("Lost communication with park brake control module", "Нет связи с блоком стояночного тормоза"),
+ "U0121": ("Lost communication with brake control module (BCM)", "Нет связи с блоком управления тормозами (BCM, ABS)"),
+ "U0128": ("Lost communication with park brake module (PBM)", "Нет связи с блоком стояночного тормоза (PBM)"),
  "U0129": ("Lost communication with brake system control module A", "Нет связи с блоком тормозной системы A"),
- "U012A": ("Lost communication with chassis control module A", "Нет связи с блоком шасси A"),
+ "U012A": ("Lost communication with vehicle dynamics domain master (VDDM)", "Нет связи с блоком динамики автомобиля (VDDM)"),
  "U0131": ("Lost communication with power steering control module A", "Нет связи с блоком электроусилителя руля A"),
- "U0137": ("Lost communication with trailer brake control module", "Нет связи с блоком тормозов прицепа"),
- "U0140": ("Lost communication with body control module", "Нет связи с блоком кузова"),
- "U0151": ("Lost communication with restraints control module", "Нет связи с блоком подушек безопасности"),
- "U0155": ("Lost communication with instrument panel cluster", "Нет связи с комбинацией приборов"),
+ "U0137": ("Lost communication with trailer module (TRM)", "Нет связи с блоком прицепа (TRM)"),
+ "U0140": ("Lost communication with central electronic module (CEM)", "Нет связи с центральным электронным блоком (CEM)"),
+ "U0151": ("Lost communication with supplementary restraint system (SRS)", "Нет связи с блоком подушек безопасности (SRS)"),
+ "U0155": ("Lost communication with driver information module (DIM)", "Нет связи с комбинацией приборов (DIM)"),
  "U015C": ("Lost communication with automated driving system control module A", "Нет связи с блоком автоматизированного вождения A"),
- "U0168": ("Lost communication with vehicle security control module", "Нет связи с блоком охраны"),
+ "U0168": ("Lost communication with active safety domain master (ASDM)", "Нет связи с блоком активной безопасности (ASDM)"),
  "U0422": ("Invalid data received from body control module", "Неверные данные от блока кузова"),
  "U3000": ("Control module", "Блок управления (сам блок)"),
  "U3003": ("Battery voltage (module supply)", "Напряжение питания блока (12 В)"),
- "U3006": ("Control module input power A circuit/open", "Питание блока, вход A: неисправность цепи или обрыв"),
- "U3007": ("Control module input power B circuit/open", "Питание блока, вход B: неисправность цепи или обрыв"),
+ "U3006": ("Control module input power +30A", "Питание блока, вход +30A (постоянный плюс АКБ)"),
+ "U3007": ("Control module input power +30B", "Питание блока, вход +30B (постоянный плюс АКБ)"),
  "U3510": ("Control module missing calibration", "У блока нет калибровки"),
 }
 NOTES = {
@@ -100,17 +101,21 @@ NOTES = {
            "Ставится при зарядке от переменного тока из-за сбоя сети или станции. Если код только в памяти, а зарядка работает — делать ничего не нужно."),
 }
 # Manufacturer families confirmed by public manufacturer documents and by this car's own codes.
+# Positions in the Zeekr 001 2021-2023 table (Right Front Outer Sensor …); the same as the Ford/Mazda table.
 PARKING_POS = {
- "B1B36": ("front corner, right", "передний угловой правый"),
- "B1B38": ("front centre, right", "передний центральный правый"),
- "B1B40": ("front corner, left", "передний угловой левый"),
- "B1B42": ("front centre, left", "передний центральный левый"),
- "B1B44": ("rear corner, right", "задний угловой правый"),
- "B1B46": ("rear centre, right", "задний центральный правый"),
- "B1B48": ("rear corner, left", "задний угловой левый"),
- "B1B50": ("rear centre, left", "задний центральный левый"),
+ "B1B36": ("front outer (corner), right", "передний угловой правый"),
+ "B1B38": ("front inner (centre), right", "передний центральный правый"),
+ "B1B40": ("front outer (corner), left", "передний угловой левый"),
+ "B1B42": ("front inner (centre), left", "передний центральный левый"),
+ "B1B44": ("rear outer (corner), right", "задний угловой правый"),
+ "B1B46": ("rear inner (centre), right", "задний центральный правый"),
+ "B1B48": ("rear outer (corner), left", "задний угловой левый"),
+ "B1B50": ("rear inner (centre), left", "задний центральный левый"),
+ "B129C": ("front side, left", "передний боковой левый"),
+ "B129D": ("front side, right", "передний боковой правый"),
+ "B13F3": ("rear side, left", "задний боковой левый"),
+ "B13F4": ("rear side, right", "задний боковой правый"),
 }
-PARKING_SIDE = ["B13F3", "B13F4", "B129C", "B129D"]
 PARKING_NOTE = ("Often dirt, snow or ice on the sensor. If the code is not active now the sensor works: cleaning is enough.",
                 "Часто причина — грязь, снег или лёд на датчике. Если код сейчас не активен, датчик работает: достаточно очистить датчики.")
 
@@ -120,17 +125,17 @@ def row(code, en, ru, source, note=None, modules=None):
     if note: r["note_en"], r["note_ru"] = note
     return r
 
-rows = [row(c, en, ru, "obdex", NOTES.get(c)) for c, (en, ru) in sorted(SAE.items())]
+# Stage 7: the Zeekr 001 2021-2023 table (tools/data/zeekr001-2023-dtc.csv) gives these titles in Zeekr's words.
+ZEEKR_WORDING = {"U0028", "U0037", "U0064", "U0100", "U0121", "U012A", "U0128", "U0137", "U0140", "U0151", "U0155", "U0168",
+                 "U3006", "U3007"}
+rows = [row(c, en, ru, "zeekr001-2023-table" if c in ZEEKR_WORDING else "obdex", NOTES.get(c)) for c, (en, ru) in sorted(SAE.items())]
 rows.append(row("U2300", "Central configuration (vehicle configuration data in this module)",
                 "Центральная конфигурация (данные комплектации автомобиля в этом блоке)", "volvo-tj-u2300",
                 ("Volvo: U2300-55/56 often appear after a software update and have no effect on operation.",
                  "У Volvo коды U2300-55/56 часто появляются после обновления ПО и не влияют на работу.")))
 for code, (en, ru) in PARKING_POS.items():
-    rows.append(row(code, f"Parking aid ultrasonic sensor ({en} in the Ford/Mazda table)",
-                    f"Ультразвуковой датчик парковки ({ru} — по таблице Ford/Mazda)", "polestar-tj-36987", PARKING_NOTE, ["WAM"]))
-for code in PARKING_SIDE:
-    rows.append(row(code, "Parking aid ultrasonic sensor (side sensor, position not published)",
-                    "Ультразвуковой датчик парковки (боковой, положение не опубликовано)", "polestar-tj-36987", PARKING_NOTE, ["WAM"]))
+    rows.append(row(code, f"Parking aid ultrasonic sensor: {en}", f"Ультразвуковой датчик парковки: {ru}",
+                    "zeekr001-2023-table", PARKING_NOTE, ["WAM"]))
 
 out = sys.argv[1]
 with open(out, "w", encoding="utf-8") as f:

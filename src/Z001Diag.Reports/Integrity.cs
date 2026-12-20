@@ -71,7 +71,7 @@ public record Integrity(List<DistanceSource> Sources,List<DistanceGap> Gaps,
                 continue;
             }
             foreach(var fault in check.Codes.Where(f=>f.Address==srs.Address))
-                srs.Codes.Add(new(check.Id,fault,book.Describe(fault.Code,russian,fault.Module)));
+                srs.Codes.Add(new(check.Id,fault,book.Describe(fault.Code,russian,fault.Module,check.Profile)));
             srs.Responses.AddRange(session.Responses(check.Id,srs.Address)
                 .Where(r=>r.Request.StartsWith("19",StringComparison.Ordinal)));
             var details=session.Details<FaultDetails>(check.Id).Concat(check.Details)

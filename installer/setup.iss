@@ -4,7 +4,7 @@
 #ifndef ReleaseVersion
   #error ReleaseVersion required
 #endif
-#define Input "..\artifacts\stage-7-rc5\" + Rid
+#define Input "..\artifacts\stage-7-rc6\" + Rid
 [Setup]
 AppId=Z001Diag
 AppName=Z001 Diag
@@ -19,7 +19,7 @@ ArchitecturesAllowed=arm64
 #else
 ArchitecturesAllowed=x64compatible
 #endif
-OutputDir=..\artifacts\stage-7-rc5
+OutputDir=..\artifacts\stage-7-rc6
 OutputBaseFilename=z001-diag-{#Rid}-setup
 UninstallDisplayIcon={app}\App\Z001Diag.App.exe
 Compression=lzma2

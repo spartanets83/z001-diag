@@ -100,7 +100,7 @@ public sealed partial class Shell
                 // Stage 7 note 1: a recycled container is cleared with null content when a long list scrolls.
                 if (f==null) return new TextBlock();
                 // Trip 3: the meaning is shown in the list itself, not only in the card.
-                var meaning=book.Describe(f.Code,vm.Settings.Russian,f.Module);
+                var meaning=book.Describe(f.Code,vm.Settings.Russian,f.Module,check.Profile);
                 var cell=Column(Row(Label(Number(f),16,Accent,true),Label(f.Module,14,Ink,true),Label(f.Address,12,Sub)),
                     Label(meaning.Meaning,13,meaning.Confidence=="verified"?Ink:Sub),
                     Label(string.Join(" · ",f.Categories.Select(Category)),12,Sub));
@@ -126,7 +126,7 @@ public sealed partial class Shell
 
     private Control FaultCard(DtcBook book,Fault fault,FaultCheck check)
     {
-        var desc=book.Describe(fault.Code,vm.Settings.Russian,fault.Module);
+        var desc=book.Describe(fault.Code,vm.Settings.Russian,fault.Module,check.Profile);
         string source=desc.Source=="project"?T("categorySource"):desc.Source;
         bool originalOnly=desc.Original!=null && desc.Text==null;
         var card=Column(Row(Label(Number(fault),22,Accent,true),Label(fault.Module+" · "+fault.Address,15,Sub)),

@@ -1,0 +1,1767 @@
+# Russian titles for tools/data/zeekr001-2023-dtc.csv (English title<TAB>Russian), written by hand, stage 7.
+1V0_ETH_DIAG Voltage Too High	Напряжение 1V0_ETH_DIAG (питание Ethernet 1,0 В) слишком высокое
+1V0_ETH_DIAG Voltage Too Low	Напряжение 1V0_ETH_DIAG (питание Ethernet 1,0 В) слишком низкое
+1V8_ETH_DIAG Voltage Too High	Напряжение 1V8_ETH_DIAG (питание Ethernet 1,8 В) слишком высокое
+1V8_ETH_DIAGVoltage Too Low	Напряжение 1V8_ETH_DIAG (питание Ethernet 1,8 В) слишком низкое
+2nd Mid Rear Foldable Seat Supply	Питание складывания среднего сиденья второго ряда
+3V3_FLR_CAN Voltage Too High	Напряжение 3V3_FLR_CAN (3,3 В, CAN переднего радара) слишком высокое
+3V3_FLR_CAN_DIAG Too Low	Напряжение 3V3_FLR_CAN_DIAG (3,3 В, CAN переднего радара) слишком низкое
+3rd Left Rear Foldable Seat Supply	Питание складывания левого сиденья третьего ряда
+3rd Right Rear Foldable Seat Supply	Питание складывания правого сиденья третьего ряда
+3rd Row Rear Foldable Seat Input	Вход складывания сидений третьего ряда
+5V0 Voltage Too Low Algorithm	Напряжение 5V0 (5 В) слишком низкое
+5V0_DIAG Voltage Too High	Напряжение 5V0_DIAG (5 В) слишком высокое
+A/C Refrigerant Pressure	Давление хладагента кондиционера
+A/C Refrigerant Pressure Sensor Compressor In Circuit Range/Performance	Датчик давления хладагента на входе компрессора: выход за диапазон или нарушение работы
+A/C Refrigerant Pressure Sensor Compressor Out Circuit Range/Performance	Датчик давления хладагента на выходе компрессора: выход за диапазон или нарушение работы
+A/C Refrigerant Shut Off Valve Evaporator Circuit	Цепь запорного клапана хладагента испарителя
+A/C Refrigerant Temperature Sensor Outer Heat Exchanger Circuit Range/Performance	Датчик температуры хладагента наружного теплообменника: выход за диапазон или нарушение работы
+A2B Digital Microphone Host	Цифровой микрофон A2B: ведущий
+A2B Digital Microphone slave #1	Цифровой микрофон A2B: ведомый №1
+A2B Digital Microphone slave #2	Цифровой микрофон A2B: ведомый №2
+A2B Digital Microphone slave #3	Цифровой микрофон A2B: ведомый №3
+A2B Digital Microphone slave #4	Цифровой микрофон A2B: ведомый №4
+ABS Control Module System Voltage High	Блок ABS: высокое напряжение питания
+ABS Control Module System Voltage Low	Блок ABS: низкое напряжение питания
+ABS Malfunction Indicator	Индикатор неисправности ABS
+ABS Pump Motor Control	Управление электродвигателем насоса ABS
+ABS Pump Motor Control Circuit/Open	Управление электродвигателем насоса ABS: неисправность цепи или обрыв
+ABS Pump Motor Control Range/Performance	Управление электродвигателем насоса ABS: выход за диапазон или нарушение работы
+ABS Pump Motor Supply Voltage Circuit "A" Range/Performance	Цепь питания электродвигателя насоса ABS A: выход за диапазон или нарушение работы
+ABS Valves Range/Performance	Клапаны ABS: выход за диапазон или нарушение работы
+ABS Valves Supply Voltage Circuit/Open	Питание клапанов ABS: неисправность цепи или обрыв
+AC Power Cable Phase U	Силовой кабель переменного тока, фаза U
+AC Power Cable Phase V	Силовой кабель переменного тока, фаза V
+AC Power Cable Phase W	Силовой кабель переменного тока, фаза W
+ADAS ECU Temperature Too High	Температура блока помощи водителю (ADAS) слишком высокая
+ADAS ECU Temperature Too Low	Температура блока помощи водителю (ADAS) слишком низкая
+ASDM Not Connected On Ethernet	Блок активной безопасности (ASDM): нет подключения по Ethernet
+ASDM-PHY1 SQI value too low	ASDM, порт Ethernet PHY1: низкое качество сигнала (SQI)
+AURIX TEMP Too Low (from register)	Температура процессора AURIX слишком низкая (по регистру)
+AURIX TEMP too high (from register)	Температура процессора AURIX слишком высокая (по регистру)
+Accelerator Pedal sensor "A" / "B" Correlation	Датчики педали акселератора A и B: расхождение
+Accessory Illumination Supply	Питание подсветки аксессуаров
+Accessory Long Distance Relay Control	Управление реле аксессуаров (дальняя линия)
+Active Discharge	Активный разряд (высоковольтной цепи)
+Active Grill Shutter Module (AGM)	Блок активных жалюзи радиатора (AGM)
+Active Safety Domain Master (ASDM)	Блок активной безопасности (ASDM)
+Actuator Supply Voltage "A" Circuit Low	Питание исполнительных механизмов A: низкий уровень в цепи
+Adjustable Steering Wheel Module (ASWM)	Блок регулируемого рулевого колеса (ASWM)
+Air Condition Control Module (ACCM)	Блок управления кондиционером (ACCM)
+Air Distribution Damper Motor	Электромотор заслонки распределения воздуха
+Air Fragance Unit (AFU)	Блок ароматизации воздуха (AFU)
+Air Ionizing Unit(AIU)	Ионизатор воздуха (AIU)
+Air Quality Sensor	Датчик качества воздуха
+Air Quality Sensor Power Supply	Питание датчика качества воздуха
+Air Suspension Compressor Relay	Реле компрессора пневмоподвески
+Air Suspension Pressure Sensor	Датчик давления пневмоподвески
+Airbag Hardware Wire	Аппаратная линия подушек безопасности
+Airborne Particulate Matter Sensor Indoor (PMSI)	Датчик взвешенных частиц в салоне (PMSI)
+Ambient Light Module Cluster A	Модуль контурной подсветки, группа A
+Ambient Light Module Cluster B	Модуль контурной подсветки, группа B
+Ambient Light Sensor	Датчик освещённости
+Ambient Lighting Zone 1 Output Blue LED	Контурная подсветка, зона 1: синий светодиод
+Ambient Lighting Zone 1 Output Green LED	Контурная подсветка, зона 1: зелёный светодиод
+Ambient Lighting Zone 1 Output Red LED	Контурная подсветка, зона 1: красный светодиод
+Ambient Lights Control 1 (ALM1)	Управление контурной подсветкой 1 (ALM1)
+Ambient Lights Control 2 (ALM2)	Управление контурной подсветкой 2 (ALM2)
+Ambient Temperature Sensor	Датчик наружной температуры
+Ambient Temperature Too High	Наружная температура слишком высокая
+Ambient Temperature Too Low	Наружная температура слишком низкая
+Antenna AM/FM #1	Антенна AM/FM №1
+Antenna AM/FM #2	Антенна AM/FM №2
+Application SW	Прикладное ПО
+Around View Monitor system failure	Сбой системы кругового обзора
+Aurix Internal Temperature sensor	Внутренний датчик температуры процессора Aurix
+Aurix Not Connected On Ethernet	Процессор Aurix: нет подключения по Ethernet
+Autonomous Comfort Braking	Автоматическое комфортное торможение
+Autonomous Driving Redundancy CAN	Резервная шина CAN автопилота
+Auxiliary Heater Water Pump	Водяной насос дополнительного отопителя
+BSCM/EBBC Hydraulic Unit Performance	Гидроблок тормозной системы (BSCM/EBBC): нарушение работы
+Back-up battery	Резервная батарея
+Backup Speaker	Резервный динамик
+Battery Backed-up Sounder (BBS)	Сирена с автономным питанием (BBS)
+Battery Backed-up Sounder BBS	Сирена с автономным питанием (BBS)
+Battery Cell Voltage High	Высокое напряжение ячейки батареи
+Battery Cell Voltage Low	Низкое напряжение ячейки батареи
+Battery Charger 14 Volt Output Voltage Sensor Circuit High	Датчик выходного напряжения 14 В зарядного устройства: высокий уровень в цепи
+Battery Charger Control Module Performance	Блок зарядного устройства: нарушение работы
+Battery Charger Control Module Unit A - Output Voltage Too High #1	Зарядное устройство, узел A: выходное напряжение слишком высокое (№1)
+Battery Charger Control Module Unit A - Output Voltage Too Low #1	Зарядное устройство, узел A: выходное напряжение слишком низкое (№1)
+Battery Charger Control Module Unit A - Temperature Too High #1	Зарядное устройство, узел A: температура слишком высокая (№1)
+Battery Charger Control Module Unit B - Temperature Too High #1	Зарядное устройство, узел B: температура слишком высокая (№1)
+Battery Charger Control Unit "A" - Internal Communication #1 Error	Зарядное устройство, узел A: ошибка внутренней связи №1
+Battery Charger Control Unit "A" - Internal Self Check #1 Error	Зарядное устройство, узел A: ошибка самопроверки №1
+Battery Charger Control Unit "A" - Internal Self Check #2 Error	Зарядное устройство, узел A: ошибка самопроверки №2
+Battery Charger Control Unit "A" - Internal Self Check #3 Error	Зарядное устройство, узел A: ошибка самопроверки №3
+Battery Charger Control Unit "A" - Internal Temperature Sensor #1 Error	Зарядное устройство, узел A: ошибка внутреннего датчика температуры №1
+Battery Charger Control Unit "A" - Internal Temperature Sensor #1 Rationality	Зарядное устройство, узел A: недостоверные показания внутреннего датчика температуры №1
+Battery Charger Control Unit "B" - Internal Communication #1 Error	Зарядное устройство, узел B: ошибка внутренней связи №1
+Battery Charger Control Unit "B" - Internal Current Sensor #1 Rationality	Зарядное устройство, узел B: недостоверные показания внутреннего датчика тока №1
+Battery Charger Control Unit "B" - Internal Current Sensor #2 Error	Зарядное устройство, узел B: ошибка внутреннего датчика тока №2
+Battery Charger Control Unit "B" - Internal Self Check #1 Error	Зарядное устройство, узел B: ошибка самопроверки №1
+Battery Charger Control Unit "B" - Internal Temperature Sensor #1 Error	Зарядное устройство, узел B: ошибка внутреннего датчика температуры №1
+Battery Charger Control Unit "B" - Internal Voltage Sensor #2 Error	Зарядное устройство, узел B: ошибка внутреннего датчика напряжения №2
+Battery Charger Coupler Lock Control Circuit Performance	Цепь управления замком зарядного разъёма: нарушение работы
+Battery Charger Coupler Lock Control Circuit/Open	Цепь управления замком зарядного разъёма: неисправность цепи или обрыв
+Battery Charger Coupler Lock Position Sensor Circuit	Цепь датчика положения замка зарядного разъёма
+Battery Charger Coupler Temperature "A" Too High	Температура зарядного разъёма A слишком высокая
+Battery Charger Coupler Temperature Sensor "B" Circuit	Цепь датчика температуры зарядного разъёма B
+Battery Charger Coupler Temperature Sensor "B" Circuit High	Датчик температуры зарядного разъёма B: высокий уровень в цепи
+Battery Charger Coupler Temperature Sensor "B" Circuit Low	Датчик температуры зарядного разъёма B: низкий уровень в цепи
+Battery Charger Coupler Temperature Sensor Circuit	Цепь датчика температуры зарядного разъёма
+Battery Charger Coupler Temperature Sensor Circuit High	Датчик температуры зарядного разъёма: высокий уровень в цепи
+Battery Charger Coupler Temperature Sensor Circuit Low	Датчик температуры зарядного разъёма: низкий уровень в цепи
+Battery Charger Coupler Temperature Sensor Circuit Range/Performance	Датчик температуры зарядного разъёма: выход за диапазон или нарушение работы
+Battery Charger Coupler Unlock Control Circuit Performance	Цепь управления отпиранием зарядного разъёма: нарушение работы
+Battery Charger Enable Circuit Range/Performance	Цепь включения зарядного устройства: выход за диапазон или нарушение работы
+Battery Charger Hybrid/EV Battery Output Power Performance	Зарядное устройство: нарушение выходной мощности на высоковольтную батарею
+Battery Charger Hybrid/EV System Precharge Time Too Long	Зарядное устройство: предзаряд высоковольтной системы слишком долгий
+Battery Charger Hybrid/EV System Precharge Time Too Short	Зарядное устройство: предзаряд высоковольтной системы слишком короткий
+Battery Charger Input Current Too High	Зарядное устройство: входной ток слишком высокий
+Battery Charger Input Frequency Incorrect	Зарядное устройство: неверная частота входной сети
+Battery Charger Input Voltage Sensor Circuit	Цепь датчика входного напряжения зарядного устройства
+Battery Charger Output Current Performance	Зарядное устройство: нарушение выходного тока
+Battery Charger Output Shorted	Зарядное устройство: короткое замыкание на выходе
+Battery Charger Output Voltage Performance	Зарядное устройство: нарушение выходного напряжения
+Battery Charger-DC Charging, Failed GB/T Charging	Зарядка постоянным током: сбой зарядки по стандарту GB/T
+Battery Charging System High Voltage Interlock Circuit High	Цепь блокировки высокого напряжения (HVIL) системы зарядки: высокий уровень
+Battery Charging System High Voltage Interlock Circuit Low	Цепь блокировки высокого напряжения (HVIL) системы зарядки: низкий уровень
+Battery Charging System High Voltage Interlock Circuit/Open	Цепь блокировки высокого напряжения (HVIL) системы зарядки: неисправность цепи или обрыв
+Battery Charging System Negative Contactor Control Circuit High	Цепь управления отрицательным контактором зарядки: высокий уровень
+Battery Charging System Negative Contactor Control Circuit Low	Цепь управления отрицательным контактором зарядки: низкий уровень
+Battery Charging System Negative Contactor Control Circuit Range/Performance	Цепь управления отрицательным контактором зарядки: выход за диапазон или нарушение работы
+Battery Charging System Negative Contactor Stuck Closed	Отрицательный контактор зарядки залип в замкнутом состоянии
+Battery Charging System Negative Contactor Stuck Open	Отрицательный контактор зарядки не замыкается
+Battery Charging System Positive Contactor Control Circuit High	Цепь управления положительным контактором зарядки: высокий уровень
+Battery Charging System Positive Contactor Control Circuit Low	Цепь управления положительным контактором зарядки: низкий уровень
+Battery Charging System Positive Contactor Control Circuit Range/Performance	Цепь управления положительным контактором зарядки: выход за диапазон или нарушение работы
+Battery Charging System Positive Contactor Control Circuit/Open	Цепь управления положительным контактором зарядки: неисправность цепи или обрыв
+Battery Charging System Positive Contactor Stuck Closed	Положительный контактор зарядки залип в замкнутом состоянии
+Battery Charging System Positive Contactor Stuck Open	Положительный контактор зарядки не замыкается
+Battery Charging System Precharge Contactor Circuit	Цепь контактора предзаряда системы зарядки
+Battery Charging System Precharge Contactor Control Circuit High	Цепь управления контактором предзаряда зарядки: высокий уровень
+Battery Charging System Precharge Contactor Control Circuit Low	Цепь управления контактором предзаряда зарядки: низкий уровень
+Battery Circuit Four Way Valve Module (BCFV)	Четырёхходовой клапан контура батареи (BCFV)
+Battery Circuit Three Way Valve Module (BCTV)	Трёхходовой клапан контура батареи (BCTV)
+Battery Discharge Current High	Высокий ток разряда батареи
+Battery Electric Expansion Valve Module (BEXV)	Электронный расширительный клапан контура батареи (BEXV)
+Battery Energy Control Module	Блок управления высоковольтной батареей
+Battery Monitor Module Current Monitoring Performance	Модуль контроля батареи: нарушение контроля тока
+Battery Monitor Module Temperature Monitoring Performance	Модуль контроля батареи: нарушение контроля температуры
+Battery Monitor Module Voltage Monitoring Performance	Модуль контроля батареи: нарушение контроля напряжения
+Battery Monitoring Module "A"	Модуль контроля батареи A
+Battery Monitoring Sensor (BMS)	Датчик АКБ 12 В (BMS)
+Battery Power Saver Relay Control	Управление реле энергосбережения АКБ
+Battery State of Charge Performance	Нарушение расчёта степени заряда батареи
+Battery Temperature Sensor Circuit	Цепь датчика температуры батареи
+Battery Temperature Sensor Circuit High	Датчик температуры батареи: высокий уровень в цепи
+Battery Voltage	Напряжение батареи
+Battery charge current high	Высокий ток заряда батареи
+Belt Tension Sensor	Датчик натяжения ремня безопасности
+Binning Resistor #1 General Failure due to electrical failure or invalid value	Кодирующий резистор №1: неисправность цепи или недопустимое значение
+Binning Resistor #2 General Failure due to electrical failure or invalid value	Кодирующий резистор №2: неисправность цепи или недопустимое значение
+Blind Spot Warning Indicator	Индикатор контроля слепых зон
+Blower Control	Управление вентилятором отопителя
+Bluetooth Antenna 1	Антенна Bluetooth 1
+Bluetooth Antenna 2	Антенна Bluetooth 2
+Bluetooth Antenna 3	Антенна Bluetooth 3
+Bluetooth Antenna 4	Антенна Bluetooth 4
+Bluetooth Antenna 5	Антенна Bluetooth 5
+Bluetooth Antenna 6	Антенна Bluetooth 6
+Bluetooth Antenna 7	Антенна Bluetooth 7
+Bluetooth Antenna 8	Антенна Bluetooth 8
+Bluetooth Antenna 9	Антенна Bluetooth 9
+Body CAN	Кузовная шина CAN
+Body CAN Exposed	Кузовная шина CAN: внешний доступ
+Boot/Trunk Lamps	Освещение багажника
+Boot/Trunk Motor Close	Электропривод закрывания багажника
+Boot/Trunk Motor Close switch	Кнопка электропривода закрывания багажника
+Boot/Trunk Primary Switch	Основная кнопка багажника
+Boot/Trunk Secondary Switch	Дополнительная кнопка багажника
+Boss Switch 1	Кнопка «босс» 1 (управление сиденьем пассажира)
+Brake Actuator	Тормозной исполнительный механизм
+Brake Autohold Indication	Индикация функции Autohold
+Brake Booster Control Module Missing Calibration	Блок электроусилителя тормозов: нет калибровки
+Brake Booster Internal Power Driver Range/Performance	Электроусилитель тормозов, внутренний силовой драйвер: выход за диапазон или нарушение работы
+Brake Booster Module (BBM)	Блок усилителя тормозов (BBM)
+Brake Booster Motor "A"	Электромотор усилителя тормозов A
+Brake Booster Motor "A" Performance	Электромотор усилителя тормозов A: нарушение работы
+Brake Booster Motor "A" Phase U-V-W Current High	Электромотор усилителя тормозов A, фазы U-V-W: высокий ток
+Brake Booster Motor "A" Phase U-V-W Current Low	Электромотор усилителя тормозов A, фазы U-V-W: низкий ток
+Brake Booster Motor "A" Position Sensor Circuit High	Датчик положения мотора усилителя тормозов A: высокий уровень в цепи
+Brake Booster Motor "A" Position Sensor Circuit Low	Датчик положения мотора усилителя тормозов A: низкий уровень в цепи
+Brake Booster Motor "A" Position Sensor Circuit Range/Performance	Датчик положения мотора усилителя тормозов A: выход за диапазон или нарушение работы
+Brake Booster Motor "B" Phase U-V-W Current High	Электромотор усилителя тормозов B, фазы U-V-W: высокий ток
+Brake Booster Motor "B" Phase U-V-W Current Low	Электромотор усилителя тормозов B, фазы U-V-W: низкий ток
+Brake Booster Performance	Усилитель тормозов: нарушение работы
+Brake Booster Pressure Sensor	Датчик давления усилителя тормозов
+Brake Booster Temperature Sensor "A/B" Correlation	Датчики температуры усилителя тормозов A и B: расхождение
+Brake Booster Temperature Sensor "B" Circuit High	Датчик температуры усилителя тормозов B: высокий уровень в цепи
+Brake Booster Temperature Sensor "B" Circuit Low	Датчик температуры усилителя тормозов B: низкий уровень в цепи
+Brake Booster Temperature Sensor Circuit High	Датчик температуры усилителя тормозов: высокий уровень в цепи
+Brake Booster Temperature Sensor Circuit Low	Датчик температуры усилителя тормозов: низкий уровень в цепи
+Brake Booster Travel Sensor	Датчик хода усилителя тормозов
+Brake Booster Travel Sensor Circuit Low	Датчик хода усилителя тормозов: низкий уровень в цепи
+Brake Fluid	Тормозная жидкость
+Brake Pedal Position Input	Вход сигнала положения педали тормоза
+Brake Pedal Position Sensor "A"/"B" Correlation	Датчики положения педали тормоза A и B: расхождение
+Brake Pedal Position Sensor "B" Circuit High	Датчик положения педали тормоза B: высокий уровень в цепи
+Brake Pedal Position Sensor "B" Circuit Intermittent/Erratic	Датчик положения педали тормоза B: нестабильный сигнал
+Brake Pedal Position Sensor "B" Circuit Low	Датчик положения педали тормоза B: низкий уровень в цепи
+Brake Pedal Position Sensor "B" Circuit Range/Performance	Датчик положения педали тормоза B: выход за диапазон или нарушение работы
+Brake Pedal Position Sensor Circuit High	Датчик положения педали тормоза: высокий уровень в цепи
+Brake Pedal Position Sensor Circuit Intermittent/Erratic	Датчик положения педали тормоза: нестабильный сигнал
+Brake Pedal Position Sensor Circuit Low	Датчик положения педали тормоза: низкий уровень в цепи
+Brake Pedal Position Sensor Circuit Range/Performance	Датчик положения педали тормоза: выход за диапазон или нарушение работы
+Brake Pedal Position/Accelerator Pedal Position Incompatible	Положение педалей тормоза и акселератора несовместимо (нажаты одновременно)
+Brake Pedal Supply	Питание датчика педали тормоза
+Brake Pedal Switch "A"	Выключатель педали тормоза A
+Brake Pressure Sensor "A"	Датчик давления в тормозной системе A
+Brake Pressure Sensor "A" Circuit High	Датчик давления в тормозной системе A: высокий уровень в цепи
+Brake Pressure Sensor "A" Circuit Low	Датчик давления в тормозной системе A: низкий уровень в цепи
+Brake Pressure Sensor "A" Intermittent/Erratic	Датчик давления в тормозной системе A: нестабильный сигнал
+Brake Pressure Sensor "A" Range/Performance	Датчик давления в тормозной системе A: выход за диапазон или нарушение работы
+Brake Pressure Sensor / Brake Pedal Position Sensor Correlation	Расхождение датчика давления тормозов и датчика положения педали
+Brake Temperature Too High	Перегрев тормозов
+Built In Self Test	Встроенная самопроверка
+Button 0	Кнопка 0
+CAN Bus #1	Шина CAN №1
+CAN Bus #2	Шина CAN №2
+CAN Bus #3	Шина CAN №3
+CAN Bus #4	Шина CAN №4
+CAN Bus #5	Шина CAN №5
+CAN Bus #7	Шина CAN №7
+CAN FD #1	Шина CAN FD №1
+CAN FD #2	Шина CAN FD №2
+CAN FD #6	Шина CAN FD №6
+CAN Link Circuit	Цепь линии CAN
+CEM System Internal Failure	Внутренняя неисправность CEM
+CSU Fault	Неисправность CSU
+Cabin Temperature Sensor Fan	Вентилятор датчика температуры салона
+Camera Deserializer Initialize fault	Сбой инициализации десериализатора камер
+Camera LED	Светодиод камеры
+Cannot Detect SD Card	SD-карта не обнаружена
+Cannot Initialize SD Card	Не удаётся инициализировать SD-карту
+Car Configuration Logic	Логика конфигурации автомобиля
+Carbon Dioxide Sensor (CDS)	Датчик углекислого газа (CDS)
+Cell Voltage High Due to Exceeded Powerlimit	Высокое напряжение ячейки из-за превышения допустимой мощности
+Cell Voltage Low Due to Exceeded Powerlimit	Низкое напряжение ячейки из-за превышения допустимой мощности
+Center Console Switch Module (CCSM)	Блок кнопок центральной консоли (CCSM)
+Center Frontal Restraints Sensor	Центральный датчик фронтального удара
+Center Stack Display (CSD) Backlight 1	Подсветка центрального дисплея (CSD) 1
+Center Stack Display (CSD) Backlight 2	Подсветка центрального дисплея (CSD) 2
+Center Stack Display (CSD) LVDS	Видеолиния LVDS центрального дисплея (CSD)
+Central Configuration	Центральная конфигурация (данные комплектации автомобиля в этом блоке)
+Central Electronic Module (CEM)	Центральный электронный блок (CEM)
+Central Electronic Module (CEM) error	Ошибка центрального электронного блока (CEM)
+Certificate	Сертификат
+Charge Lid Front Lock Magnet Relay	Реле магнита замка переднего лючка зарядки
+Charge Lid Front Lock Supply	Питание запирания переднего лючка зарядки
+Charge Lid Front Unlock Supply	Питание отпирания переднего лючка зарядки
+Charger And DCDC Module (CDD)	Блок зарядного устройства и DC/DC (CDD)
+Chassis CAN	Шасси-шина CAN
+Childlock Feedback	Обратная связь детского замка
+Climate Heat Pump Solenoid Operated Valve 1	Электромагнитный клапан теплового насоса 1
+Climate Heat Pump Solenoid Operated Valve 2	Электромагнитный клапан теплового насоса 2
+Climate Heat Pump Solenoid Operated Valve 3	Электромагнитный клапан теплового насоса 3
+Climate Heat Pump Solenoid Operated Valve 4	Электромагнитный клапан теплового насоса 4
+Climate Relay Control	Управление реле климатической системы
+Clutch "A" Motor Position Sensor Circuit Range/Performance	Датчик положения мотора муфты A: выход за диапазон или нарушение работы
+Clutch "A" Pressure Disengagement Performance/Too Low	Давление размыкания муфты A: нарушение работы или слишком низкое
+Clutch "A" Pressure Engagement Performance/Too Low	Давление замыкания муфты A: нарушение работы или слишком низкое
+Clutch "A" Pump Motor Performance	Мотор насоса муфты A: нарушение работы
+Clutch Actuator Range/Performance	Привод муфты: выход за диапазон или нарушение работы
+Clutch Position Control Error	Ошибка управления положением муфты
+Clutch Power Supply	Питание муфты
+Collision Mitigation By Braking	Снижение последствий столкновения торможением
+Comfort Relay Control	Управление реле комфорта
+Common CAN electrical fault	Общая электрическая неисправность шины CAN
+Common FlexRay electrical fault	Общая электрическая неисправность шины FlexRay
+Communication with Direction Indicator	Связь с указателем поворота
+Condenser Electric Expansion Valve Module (CEXV)	Электронный расширительный клапан конденсатора (CEXV)
+Configuration Data Storage	Хранение данных конфигурации
+Connectivity CAN Bus Signal	Сигнал шины CAN подключённых сервисов
+Control Module	Блок управления (сам блок)
+Control Module Communication Bus "A" Off	Шина связи блоков A отключена
+Control Module Communication Bus "B" Off	Шина связи блоков B отключена
+Control Module Configuration Incompatible	Несовместимая конфигурация блока
+Control Module Hardware	Аппаратная часть блока
+Control Module Hardware (HW)	Аппаратная часть блока (HW)
+Control Module Improper Shutdown Performance	Блок: неправильное отключение
+Control Module Improper Wake-up Performance	Блок: неправильное пробуждение
+Control Module Input Power +30A	Питание блока, вход +30A
+Control Module Input Power +30B	Питание блока, вход +30B
+Control Module Internal Power A	Внутреннее питание блока A
+Control Module Internal Power B	Внутреннее питание блока B
+Control Module Internal Temperature Too High	Внутренняя температура блока слишком высокая
+Control Module Internal Temperature Too Low	Внутренняя температура блока слишком низкая
+Control Module Main Software	Основное ПО блока
+Control Module Output Power A	Выходное питание блока A
+Control Module Performance	Блок: нарушение работы
+Control Module Processor	Процессор блока
+Control Module Programming Error	Ошибка программирования блока
+Control Module Timer/Clock Performance	Таймер или часы блока: нарушение работы
+Control Pilot Circuit High	Цепь сигнала Control Pilot (зарядный кабель): высокий уровень
+Control Pilot Circuit Low	Цепь сигнала Control Pilot (зарядный кабель): низкий уровень
+Control Pilot Indicator Control Circuit	Цепь управления индикатором Control Pilot
+Control Unit Overtemperature	Перегрев блока
+Control Unit Temperature Measurement	Измерение температуры блока
+Control module processor	Процессор блока
+Cooling System Performance	Система охлаждения: нарушение работы
+Corrupted Data Received In ADL3LatCtrlSts	Искажённые данные в сигнале ADL3LatCtrlSts
+Corrupted Data Received In ADL3LgtCtrlSts	Искажённые данные в сигнале ADL3LgtCtrlSts
+Corrupted Data Received In CamSts	Искажённые данные в сигнале CamSts
+Corrupted Data Received In DrvrDecelReq	Искажённые данные в сигнале DrvrDecelReq
+Corrupted Data Received In EyeOnRoad	Искажённые данные в сигнале EyeOnRoad
+Corrupted Data Received In FrntRdrSts	Искажённые данные в сигнале FrntRdrSts
+Corrupted Data Received In FrntSideRdrLeSts	Искажённые данные в сигнале FrntSideRdrLeSts
+Corrupted Data Received In FrntSideRdrRiSts	Искажённые данные в сигнале FrntSideRdrRiSts
+Corrupted Data Received In HdlampRiReq/HdlampLeReq	Искажённые данные в сигнале HdlampRiReq/HdlampLeReq
+Corrupted Data Received In IndcrOutSafe	Искажённые данные в сигнале IndcrOutSafe
+Corrupted Data Received In OvrdDecelByDrvr	Искажённые данные в сигнале OvrdDecelByDrvr
+Corrupted Data Received In PinionSteerAgGroup	Искажённые данные в сигнале PinionSteerAgGroup
+Corrupted Data Received In ReSideRdrLeSts	Искажённые данные в сигнале ReSideRdrLeSts
+Corrupted Data Received In ReSideRdrRiSts	Искажённые данные в сигнале ReSideRdrRiSts
+Corrupted Data Received in ADataRawSafe	Искажённые данные в сигнале ADataRawSafe
+Corrupted Data Received in ALgtStdFromWhlSpdSafe	Искажённые данные в сигнале ALgtStdFromWhlSpdSafe
+Corrupted Data Received in AbsctrlActvSafe	Искажённые данные в сигнале AbsctrlActvSafe
+Corrupted Data Received in AccrPedlPsd Group	Искажённые данные в сигнале AccrPedlPsd
+Corrupted Data Received in AccrPedlRat	Искажённые данные в сигнале AccrPedlRat
+Corrupted Data Received in AgDataRawSafe	Искажённые данные в сигнале AgDataRawSafe
+Corrupted Data Received in AsyALgtReqForCmftForBkp	Искажённые данные в сигнале AsyALgtReqForCmftForBkp
+Corrupted Data Received in AsyALgtReqRngForSafeForBkp	Искажённые данные в сигнале AsyALgtReqRngForSafeForBkp
+Corrupted Data Received in AsyDataWithCmpSafe	Искажённые данные в сигнале AsyDataWithCmpSafe
+Corrupted Data Received in AsyLatCtrlModReqGroup	Искажённые данные в сигнале AsyLatCtrlModReqGroup
+Corrupted Data Received in AsySftyEnaDecelByDBS	Искажённые данные в сигнале AsySftyEnaDecelByDBS
+Corrupted Data Received in Brake Pedal Position Sensor signal	Искажённые данные в сигнале датчика положения педали тормоза
+Corrupted Data Received in BrkBoostVolFlowReqGroup	Искажённые данные в сигнале BrkBoostVolFlowReqGroup
+Corrupted Data Received in BrkFAct	Искажённые данные в сигнале BrkFAct
+Corrupted Data Received in BrkFAct2	Искажённые данные в сигнале BrkFAct2
+Corrupted Data Received in BrkPedlPsd	Искажённые данные в сигнале BrkPedlPsd
+Corrupted Data Received in BrkPedlTrvl	Искажённые данные в сигнале BrkPedlTrvl
+Corrupted Data Received in BrkSysCylPMstGroup	Искажённые данные в сигнале BrkSysCylPMstGroup
+Corrupted Data Received in BrkTqReqSafe	Искажённые данные в сигнале BrkTqReqSafe
+Corrupted Data Received in DeactiveTJPReq	Искажённые данные в сигнале DeactiveTJPReq
+Corrupted Data Received in DispMsgByVehHld	Искажённые данные в сигнале DispMsgByVehHld
+Corrupted Data Received in DrvrPrsntSts/DrvrPrsnt	Искажённые данные в сигнале DrvrPrsntSts/DrvrPrsnt
+Corrupted Data Received in DtEngdStGroup	Искажённые данные в сигнале DtEngdStGroup
+Corrupted Data Received in EngNSafe	Искажённые данные в сигнале EngNSafe
+Corrupted Data Received in EpbActvnReqSts	Искажённые данные в сигнале EpbActvnReqSts
+Corrupted Data Received in EpbReq	Искажённые данные в сигнале EpbReq
+Corrupted Data Received in EpbSts signal	Искажённые данные в сигнале EpbSts
+Corrupted Data Received in EscSt	Искажённые данные в сигнале EscSt
+Corrupted Data Received in GearLvrIndcn	Искажённые данные в сигнале GearLvrIndcn
+Corrupted Data Received in JBkpSig2Orig	Искажённые данные в сигнале JBkpSig2Orig
+Corrupted Data Received in LampReqByVehHld	Искажённые данные в сигнале LampReqByVehHld
+Corrupted Data Received in LgtCtrlModReqSafe	Искажённые данные в сигнале LgtCtrlModReqSafe
+Corrupted Data Received in MngtOfPostImpctBrkgSafe	Искажённые данные в сигнале MngtOfPostImpctBrkgSafe
+Corrupted Data Received in ObjThreat	Искажённые данные в сигнале ObjThreat
+Corrupted Data Received in ParkByDrvrWhlsFrntSafe	Искажённые данные в сигнале ParkByDrvrWhlsFrntSafe
+Corrupted Data Received in PinionSteerAgGroupForBkp	Искажённые данные в сигнале PinionSteerAgGroupForBkp
+Corrupted Data Received in PostImpctBrkgCfmdSafe1	Искажённые данные в сигнале PostImpctBrkgCfmdSafe1
+Corrupted Data Received in PrimADL3FuncCtrlSts	Искажённые данные в сигнале PrimADL3FuncCtrlSts
+Corrupted Data Received in PrimADL3LgtCtrlSts	Искажённые данные в сигнале PrimADL3LgtCtrlSts
+Corrupted Data Received in PrimBrkSysSt	Искажённые данные в сигнале PrimBrkSysSt
+Corrupted Data Received in PrimBrkSysSt2	Искажённые данные в сигнале PrimBrkSysSt2
+Corrupted Data Received in PtJTotGroup	Искажённые данные в сигнале PtJTotGroup
+Corrupted Data Received in RbuCtrlModReqSafe	Искажённые данные в сигнале RbuCtrlModReqSafe
+Corrupted Data Received in RbuCtrlModReqSafe2	Искажённые данные в сигнале RbuCtrlModReqSafe2
+Corrupted Data Received in RctaBrkReq	Искажённые данные в сигнале RctaBrkReq
+Corrupted Data Received in Rear Collision Warning Mitigation Request	Искажённые данные в запросе предупреждения о столкновении сзади
+Corrupted Data Received in SecADModeReq	Искажённые данные в сигнале SecADModeReq
+Corrupted Data Received in SecBrkSysSt	Искажённые данные в сигнале SecBrkSysSt
+Corrupted Data Received in SecBrkSysSt2	Искажённые данные в сигнале SecBrkSysSt2
+Corrupted Data Received in SteerWhlSnsr	Искажённые данные в сигнале SteerWhlSnsr
+Corrupted Data Received in Steering Wheel Sensor Signal	Искажённые данные в сигнале датчика рулевого колеса
+Corrupted Data Received in Steering Wheel Sensor Signal (SteerWhlSnsrSafe) group	Искажённые данные в сигнале датчика рулевого колеса (группа SteerWhlSnsrSafe)
+Corrupted Data Received in SuspPosnVertLvl	Искажённые данные в сигнале SuspPosnVertLvl
+Corrupted Data Received in VehModMngtGlbSafe1	Искажённые данные в сигнале VehModMngtGlbSafe1
+Corrupted Data Received in VehMtnSt	Искажённые данные в сигнале VehMtnSt
+Corrupted Data Received in VehMtnStSafe	Искажённые данные в сигнале VehMtnStSafe
+Corrupted Data Received in VehSpdLgt	Искажённые данные в сигнале VehSpdLgt
+Corrupted Data Received in VehSpdLgtForBkp	Искажённые данные в сигнале VehSpdLgtForBkp
+Corrupted Data Received in VehSpdLgtSafe	Искажённые данные в сигнале VehSpdLgtSafe
+Corrupted Data Received in Vehicle Speed Signal	Искажённые данные в сигнале скорости автомобиля
+Corrupted Data Received in WhlDirRotlRe	Искажённые данные в сигнале WhlDirRotlRe
+Corrupted Data Received in WhlSpdCircumlFrnt	Искажённые данные в сигнале WhlSpdCircumlFrnt
+Corrupted Data Received in WhlSpdCircumlRe	Искажённые данные в сигнале WhlSpdCircumlRe
+Corrupted Data Received in WhlVAgrFrnt	Искажённые данные в сигнале WhlVAgrFrnt
+Corrupted Data Received in WhlVAgrRe	Искажённые данные в сигнале WhlVAgrRe
+Corrupted Data Received in WinPosnReqSafe	Искажённые данные в сигнале WinPosnReqSafe
+Corrupted Data received in AsyDataWithCmpSafe	Искажённые данные в сигнале AsyDataWithCmpSafe
+Corrupted Data received in VehSpdLgtSafeGroup	Искажённые данные в сигнале VehSpdLgtSafeGroup
+Corrupted Received in ADL3LgtCtrlSts2Rbu	Искажённые данные в сигнале ADL3LgtCtrlSts2Rbu
+Corrupted signal received from another control module	Искажённый сигнал от другого блока
+Crash Event Storage Full and Locked	Память аварийных событий заполнена и заблокирована
+Crash Input	Вход сигнала столкновения
+Crash Occurred	Произошло столкновение
+Crash Record Output	Выход сигнала столкновения
+Crash detected	Обнаружено столкновение
+Crash occurred	Произошло столкновение
+Cruise Control Monitor Fault	Неисправность контроля круиз-контроля
+Current Sensor Offset Phase U Check	Проверка смещения нуля датчика тока, фаза U
+Current Sensor Offset Phase V Check	Проверка смещения нуля датчика тока, фаза V
+Current Sensor Offset Phase W Check	Проверка смещения нуля датчика тока, фаза W
+Current Sum Check	Проверка суммы токов
+DC Link Voltage Measurement	Измерение напряжения звена постоянного тока
+DC-DC Converter	Преобразователь DC/DC
+DC-DC Converter Temperature Sensor "A" Circuit High	Датчик температуры преобразователя DC/DC A: высокий уровень в цепи
+DC/DC Converter Current High	Высокий ток преобразователя DC/DC
+DC/DC Converter Current Sensor "C" Circuit High	Датчик тока преобразователя DC/DC C: высокий уровень в цепи
+DC/DC Converter Performance	Преобразователь DC/DC: нарушение работы
+DC/DC Converter Temperature Sensor "A" Circuit	Цепь датчика температуры преобразователя DC/DC A
+DC/DC Converter Temperature Sensor "A" Circuit Range/Performance	Датчик температуры преобразователя DC/DC A: выход за диапазон или нарушение работы
+DC/DC Converter Voltage Sensor "A" Circuit	Цепь датчика напряжения преобразователя DC/DC A
+DC/DC Converter Voltage Sensor "A" High	Датчик напряжения преобразователя DC/DC A: высокий уровень
+DC/DC Converter Voltage Sensor "A" Low	Датчик напряжения преобразователя DC/DC A: низкий уровень
+DC/DC Converter Voltage Sensor "A" Range/Performance	Датчик напряжения преобразователя DC/DC A: выход за диапазон или нарушение работы
+DC/DC Converter Voltage Sensor "B" Range/Performance	Датчик напряжения преобразователя DC/DC B: выход за диапазон или нарушение работы
+DC/DC Converter Voltage Sensor "B"Circuit	Цепь датчика напряжения преобразователя DC/DC B
+DC/DC Converter Voltage Sensor "C" Circuit High	Датчик напряжения преобразователя DC/DC C: высокий уровень в цепи
+DC/DC Converter Voltage Sensor "C" Circuit Low	Датчик напряжения преобразователя DC/DC C: низкий уровень в цепи
+DDR Temperature Too High	Температура памяти DDR слишком высокая
+DDR Temperature Too Low	Температура памяти DDR слишком низкая
+DDS Switch Pack Supply Vpltage	Напряжение питания блока кнопок двери водителя (DDS)
+DIM Not Connected On Ethernet	Комбинация приборов (DIM): нет подключения по Ethernet
+DMDF/DMPF Clutch Motor Hall Sensor	Датчик Холла мотора муфты DMDF/DMPF
+DMM IP message CRC error.	Блок контроля водителя (DMM): ошибка CRC в IP-сообщении
+DMM Not Connected On Ethernet	Блок контроля водителя (DMM): нет подключения по Ethernet
+DMM SQI value too low	DMM: низкое качество сигнала Ethernet (SQI)
+DVR Not Connected On Ethernet	Видеорегистратор (DVR): нет подключения по Ethernet
+DVR-PHY2 CRC Error	DVR, порт Ethernet PHY2: ошибки контрольной суммы (CRC)
+DVR-PHY2 SQI value too low	DVR, порт Ethernet PHY2: низкое качество сигнала (SQI)
+DVR-PHY3 CRC Error	DVR, порт Ethernet PHY3: ошибки контрольной суммы (CRC)
+DVR-PHY3 SQI value too low	DVR, порт Ethernet PHY3: низкое качество сигнала (SQI)
+Data Integrity Fault in NVM	Нарушение целостности данных в энергонезависимой памяти (NVM)
+Data Integrity Fault in Non Volatile Memory	Нарушение целостности данных в энергонезависимой памяти
+Data Integrity fault in NVM	Нарушение целостности данных в энергонезависимой памяти (NVM)
+Data Integrity fault in RAM	Нарушение целостности данных в оперативной памяти (RAM)
+Data integrity fault in Volatile Memory (VM)	Нарушение целостности данных в оперативной памяти (VM)
+DayTime Running Light Left (DRL)	Левый дневной ходовой огонь (DRL)
+DayTime Running Light Right (DRL)	Правый дневной ходовой огонь (DRL)
+Defrost Motor Flap Position Feedback Circuit	Цепь обратной связи положения заслонки обдува стекла
+Defroster Damper Motor	Электромотор заслонки обдува стекла
+Dependability Message Request, Hybrid System Performance, Battery Monitoring, Stop Safely	Запрос сообщения о надёжности: силовая установка, контроль батареи — безопасно остановиться
+Dependability Message Request, Hybrid System Performance, Drive Motor, Reduced Performance	Запрос сообщения о надёжности: силовая установка, тяговый мотор — снижена мощность
+Dependability Message Request, Hybrid System Performance, Restart Not Possible, Service required	Запрос сообщения о надёжности: силовая установка — повторный запуск невозможен, нужен сервис
+Dependability Message Request, Hybrid System Performance, Service required	Запрос сообщения о надёжности: силовая установка — нужен сервис
+Dependability Message Request, Hybrid System Performance, Service urgent	Запрос сообщения о надёжности: силовая установка — срочно в сервис
+Deployable Door Handle - Deploy switch	Выдвижная ручка двери: выключатель выдвижения
+Deployable Door Handle - Retract switch	Выдвижная ручка двери: выключатель втягивания
+Desaturation Phase A Lower	Выход из насыщения силового ключа, фаза A, нижний
+Desaturation Phase A Upper	Выход из насыщения силового ключа, фаза A, верхний
+Desaturation Phase B Lower	Выход из насыщения силового ключа, фаза B, нижний
+Desaturation Phase B Upper	Выход из насыщения силового ключа, фаза B, верхний
+Desaturation Phase C Lower	Выход из насыщения силового ключа, фаза C, нижний
+Desaturation Phase C Upper	Выход из насыщения силового ключа, фаза C, верхний
+Diagnostic CAN	Диагностическая шина CAN
+Diagnostics CAN Bus Signal	Сигнал диагностической шины CAN
+Digital Video Recorder (DVR)	Видеорегистратор (DVR)
+Digital Video Recorder (DVR) LVDS	Видеолиния LVDS видеорегистратора (DVR)
+DigitalKey P12 not programmed	Цифровой ключ P12 не запрограммирован
+Display	Дисплей
+Drive Motor "A" Control Module	Блок управления тяговым мотором A
+Drive Motor "A" Coolant Pump Control Circuit Range/Performance	Цепь управления насосом охлаждения тягового мотора A: выход за диапазон или нарушение работы
+Drive Motor "A" Current High	Высокий ток тягового мотора A
+Drive Motor "A" Current Sensor Circuit Range/Performance	Цепь датчика тока тягового мотора A: выход за диапазон или нарушение работы
+Drive Motor "A" Inverter Voltage Sensor Circuit	Цепь датчика напряжения инвертора тягового мотора A
+Drive Motor "A" Inverter Voltage Too High	Напряжение инвертора тягового мотора A слишком высокое
+Drive Motor "A" Performance	Тяговый электромотор A: нарушение работы
+Drive Motor "A" Phase U Current	Ток фазы U тягового мотора A
+Drive Motor "A" Phase U Current Sensor Circuit	Цепь датчика тока фазы U тягового мотора A
+Drive Motor "A" Phase U-V-W Circuit/Open	Фазы U-V-W тягового мотора A: неисправность цепи или обрыв
+Drive Motor "A" Phase V Current	Ток фазы V тягового мотора A
+Drive Motor "A" Phase V Current Sensor Circuit	Цепь датчика тока фазы V тягового мотора A
+Drive Motor "A" Phase W Current	Ток фазы W тягового мотора A
+Drive Motor "A" Phase W Current Sensor Circuit	Цепь датчика тока фазы W тягового мотора A
+Drive Motor "A" Position Sensor Circuit "A"	Датчик положения тягового мотора A, цепь A
+Drive Motor "A" Position Sensor Circuit "B"	Датчик положения тягового мотора A, цепь B
+Drive Motor "A" Position Sensor Circuit "C"	Датчик положения тягового мотора A, цепь C
+Drive Motor "A" Temperature Sensor Circuit	Цепь датчика температуры тягового мотора A
+Drive Motor "A" Torque Delivered Performance	Тяговый электромотор A: фактический момент не соответствует
+Drive Motor "B" Control Module	Блок управления тяговым мотором B
+Drive Motor "B" Current High	Высокий ток тягового мотора B
+Drive Motor "B" Inverter Voltage Sensor Circuit	Цепь датчика напряжения инвертора тягового мотора B
+Drive Motor "B" Performance	Тяговый электромотор B: нарушение работы
+Drive Motor "B" Temperature Sensor Circuit	Цепь датчика температуры тягового мотора B
+Drive Motor "B" Torque Delivered Performance	Тяговый электромотор B: фактический момент не соответствует
+Drive Motor Coolant Loop	Контур охлаждения тягового мотора
+Drive Motor Inverter Temperature Sensor "B" Circuit	Цепь датчика температуры инвертора тягового мотора B
+Driver Door Handle	Ручка двери водителя
+Driver Door Lock Status	Состояние замка двери водителя
+Driver Door Switch	Выключатель двери водителя
+Driver Door Switches (DDS)	Блок кнопок двери водителя (DDS)
+Driver Folding Mirror Motor	Электромотор складывания зеркала водителя
+Driver Frontal Stage 1 Deployment Control	Управление срабатыванием фронтальной подушки водителя, ступень 1
+Driver Frontal Stage 2 Deployment Control	Управление срабатыванием фронтальной подушки водителя, ступень 2
+Driver Frontal Stage 3 Deployment Control	Управление срабатыванием фронтальной подушки водителя, ступень 3
+Driver Information Screen Module (DIS)	Дисплей водителя (DIS)
+Driver Information Screen Module(DIS) screen	Экран дисплея водителя (DIS)
+Driver Information Screen module (DIS) LVDS	Видеолиния LVDS дисплея водителя (DIS)
+Driver Knee Bolster Stage 1 Deployment Control	Управление срабатыванием коленной подушки водителя, ступень 1
+Driver Left/Right Mirror Motor	Электромотор регулировки зеркала водителя влево-вправо
+Driver Monitoring Camera	Камера контроля водителя
+Driver Monitoring Module (DMM)	Блок контроля водителя (DMM)
+Driver Occupant Detection Sensor	Датчик присутствия водителя
+Driver Seat Massage Module Pump Assembly	Насос массажа сиденья водителя
+Driver Seat Sensor	Датчик сиденья водителя
+Driver Seat Track Height Position Restraints Sensor	Датчик высоты сиденья водителя (для систем безопасности)
+Driver Seat Track Position Restraints Sensor	Датчик продольного положения сиденья водителя (для систем безопасности)
+Driver Seatbelt Load Limiter Deployment Control	Управление срабатыванием ограничителя усилия ремня водителя
+Driver Seatbelt Pretensioner "A" Deployment Control	Управление срабатыванием преднатяжителя ремня водителя A
+Driver Seatbelt Pretensioner "B" Deployment Control	Управление срабатыванием преднатяжителя ремня водителя B
+Driver Seatbelt Sensor	Датчик ремня безопасности водителя
+Driver Up/Down Mirror Motor	Электромотор регулировки зеркала водителя вверх-вниз
+Driver door central locking motor	Электромотор центрального замка двери водителя
+Driver door double locking motor	Электромотор двойного запирания двери водителя
+Drivers door ajar switch	Выключатель открытой двери водителя
+E-Call Button	Кнопка экстренного вызова (E-Call)
+ECM Wake Up	Пробуждение ECM
+ECU Internal Power Supply Out Of Range	Внутреннее питание блока вне диапазона
+ECU Quiescent Current Too High, No Network Communication Requested	Ток покоя блока слишком высокий, хотя сетевая связь не запрошена
+ECU Software	ПО блока
+ECU Supply Voltage B Too High	Напряжение питания блока B слишком высокое
+ECU Supply Voltage B Too Low	Напряжение питания блока B слишком низкое
+ECU Supply Voltage Too High	Напряжение питания блока слишком высокое
+ECU Supply Voltage Too Low	Напряжение питания блока слишком низкое
+ECU Supply Voltage for EHW Too High	Питание EHW от блока: напряжение слишком высокое
+ECU Supply Voltage for EHW Too Low	Питание EHW от блока: напряжение слишком низкое
+ECU Supply Voltage for Front Camera Too High	Питание передней камеры от блока: напряжение слишком высокое
+ECU Supply Voltage for Front Camera Too Low	Питание передней камеры от блока: напряжение слишком низкое
+ECU Supply Voltage for Front radar sys Too Low	Питание переднего радара от блока: напряжение слишком низкое
+ECU Supply Voltage for Left Camera Too High	Питание левой камеры от блока: напряжение слишком высокое
+ECU Supply Voltage for Left Camera Too Low	Питание левой камеры от блока: напряжение слишком низкое
+ECU Supply Voltage for Rear Camera Too High	Питание задней камеры от блока: напряжение слишком высокое
+ECU Supply Voltage for Rear Camera Too Low	Питание задней камеры от блока: напряжение слишком низкое
+ECU Supply Voltage for Rear radar sys Too Low	Питание заднего радара от блока: напряжение слишком низкое
+ECU Supply Voltage for Right Camera Too High	Питание правой камеры от блока: напряжение слишком высокое
+ECU Supply Voltage for Right Camera Too Low	Питание правой камеры от блока: напряжение слишком низкое
+ECU TEMPERATURE PCB SENSORS	Датчики температуры платы блока
+ECU internal power supply out of range	Внутреннее питание блока вне диапазона
+EEPROM Malfunction	Неисправность памяти EEPROM
+EOLC calibration Failures	Ошибки заводской калибровки (EOLC)
+Electric Motor	Электромотор
+Electric Motor Angle Offset	Смещение угла электромотора
+Electric Motor Overspeed	Превышение оборотов электромотора
+Electric Motor Overtemperature	Перегрев электромотора
+Electric Motor Resolver	Резольвер (датчик положения) электромотора
+Electric Park Brake Enable	Разрешение электрического стояночного тормоза
+Electric Parking Brake (EPB) Indication	Индикация электрического стояночного тормоза (EPB)
+Electric Parking Brake Soft Switch	Сенсорная кнопка электрического стояночного тормоза
+Electrical Motor Cooling Regulator Valve Module (ECRV)	Регулирующий клапан охлаждения электромотора (ECRV)
+Electrochromatic Door Mirror Output	Выход электрохромного затемнения наружного зеркала
+Electronic Gear Selector Module (EGSM)	Блок селектора передач (EGSM)
+Engine Control Module (ECM)	Блок управления силовой установкой (ECM)
+Ethernet Chip	Микросхема Ethernet
+Evaporator Electric Expansion Valve Module (EEXV)	Электронный расширительный клапан испарителя (EEXV)
+Evaporator Electric eXpansion Valve module (REXV)	Электронный расширительный клапан испарителя (REXV)
+Evaporator Temperature Sensor	Датчик температуры испарителя
+Exhaust valve	Выпускной клапан
+Extended Brake Pedal Travel, output to PCM	Увеличенный ход педали тормоза: сигнал для блока силовой установки
+Exterior Light Relay	Реле наружного освещения
+External Flash	Внешняя флеш-память
+External Memory Communication Failure	Сбой связи с внешней памятью
+External Receiver	Внешний приёмник
+External Watchdog Failures	Сбой внешнего сторожевого таймера
+External voltage monitoring Temperature Too High	Температура внешнего контроля напряжения слишком высокая
+External voltage monitoring Temperature Too Low	Температура внешнего контроля напряжения слишком низкая
+Fan	Вентилятор
+Fan High Side Driver Fuse Strategy	Стратегия защиты силового ключа вентилятора
+Fan Module	Модуль вентилятора
+Fan Power/Ground Circuit	Цепь питания или массы вентилятора
+Fan Supply	Питание вентилятора
+Fast Charger Socket Indicator Module (FCSI)	Индикатор разъёма быстрой зарядки (FCSI)
+FlexRay Backbone	Магистраль FlexRay
+FlexRay Cluster startup error	Ошибка запуска кластера FlexRay
+Foot Movement Detection Module (FMDM)	Датчик движения ноги для открытия багажника (FMDM)
+Foot Movement Detection Module (FMDM) Bottom Sensor	Датчик движения ноги (FMDM): нижний сенсор
+Foot Movement Detection Module (FMDM) Top Sensor	Датчик движения ноги (FMDM): верхний сенсор
+Foreign Component Detection	Обнаружен посторонний (неоригинальный) компонент
+Forward Looking Radar (FLR)	Передний радар (FLR)
+Forward Looking Sensor	Передний датчик
+Frame configuration error	Ошибка конфигурации кадров
+Front Camera	Передняя камера
+Front Camera serializer Initialize fault.	Сбой инициализации сериализатора передней камеры
+Front Central Lock Switch + Passenger Door Switch LED	Передняя кнопка центрального замка и светодиод кнопки двери пассажира
+Front Cinch Motor	Передний доводчик двери
+Front Door Ambient Light Front Left (FDFL)	Контурная подсветка передней левой двери (FDFL)
+Front Door Ambient light Front Right (FDFR)	Контурная подсветка передней правой двери (FDFR)
+Front Door Control Unit	Блок передней двери
+Front Door Handle Feedback	Обратная связь ручки передней двери
+Front Door Handle Motor	Электромотор ручки передней двери
+Front Door Handles LED	Светодиоды ручек передних дверей
+Front Door Lock Switch - Interior	Внутренняя кнопка замка передней двери
+Front Door Pocket Illumination	Подсветка кармана передней двери
+Front Door Power Release Switch	Кнопка электрооткрывания передней двери
+Front Door Presenter Motor	Мотор выдвижения передней двери
+Front Door Secondary Latch Switch	Выключатель второго положения замка передней двери
+Front Door Unlock Feedback	Обратная связь отпирания передней двери
+Front Driver Seat Heater	Подогрев сиденья водителя
+Front Driver Seat Heater Sensor	Датчик подогрева сиденья водителя
+Front Exterior Antenna	Передняя наружная антенна
+Front Inboard Left Side Airbag Deployment Control	Управление срабатыванием передней центральной боковой подушки слева
+Front Inboard Right Side Airbag Deployment Control	Управление срабатыванием передней центральной боковой подушки справа
+Front Interior Antenna	Передняя салонная антенна
+Front Left Digital Sensor Driver Circuit	Цепь драйвера переднего левого цифрового датчика
+Front Left Temperature Damper Motor	Электромотор заслонки температуры, спереди слева
+Front Looking Camera (FLC)	Передняя камера (FLC)
+Front Passenger Seat Heater	Подогрев сиденья переднего пассажира
+Front Passenger Seat Heater Sensor	Датчик подогрева сиденья переднего пассажира
+Front Passenger Seatbelt Reminder Sensor	Датчик напоминания о ремне переднего пассажира
+Front Power Outlet Control	Управление передней розеткой
+Front Power Release Motor	Мотор электрооткрывания передней двери
+Front Power Window Motor	Электромотор переднего стеклоподъёмника
+Front Power Window Up	Подъём переднего стекла
+Front Right Digital Sensor Driver Circuit	Цепь драйвера переднего правого цифрового датчика
+Front Right Temperature Damper Motor	Электромотор заслонки температуры, спереди справа
+Front Sensors Power Circuit	Цепь питания передних датчиков
+Front Side Step Illumination	Подсветка передней подножки
+Front Sun Curtain	Передняя солнцезащитная шторка
+Front Window Position Sensor	Датчик положения переднего стекла
+Front Windscreen Washing Control	Управление омывателем лобового стекла
+Front Wiper Motor	Электромотор переднего стеклоочистителя
+Front camera	Передняя камера
+Front camera Over temperature fault	Перегрев передней камеры
+Frozen Video Output	Видеосигнал застыл
+Fuel Eject Level Sensor	Датчик уровня топлива (сброс)
+Fuel Flap Lock Supply	Питание запирания лючка топливного бака
+Fuel Flap Unlock Supply	Питание отпирания лючка топливного бака
+Fuel Pump Control	Управление топливным насосом
+Fuel Pump Level Sensor	Датчик уровня топлива в насосе
+GPS Antenna	Антенна GPS
+Gear Lever Position Sensor 1	Датчик положения рычага селектора 1
+Gear Lever Position Sensor 1 and 2	Датчики положения рычага селектора 1 и 2
+Gear Shift Control Module "B" Communication Circuit	Цепь связи с блоком селектора передач B
+Generator Inverter Power Supply Circuit High	Цепь питания инвертора генератора: высокий уровень
+Generator Inverter Power Supply Circuit Low	Цепь питания инвертора генератора: низкий уровень
+Generator Inverter Power Supply Circuit/Open	Цепь питания инвертора генератора: неисправность цепи или обрыв
+Generator Mode Signal	Сигнал режима генератора
+Generator System Performance	Система генератора: нарушение работы
+Gravity Sensor	Датчик ускорения (гравитационный)
+Green LED	Зелёный светодиод
+Grille Shutter Control Module "A" Supply Voltage Circuit Low	Питание блока жалюзи радиатора A: низкий уровень в цепи
+HVAC Blower Module Front (HBMF)	Передний модуль вентилятора климатической установки (HBMF)
+HVAC Coolant Valve	Клапан охлаждающей жидкости климатической установки
+HVAC Flap Actuator1 (HFA1)	Привод заслонки климатической установки 1 (HFA1)
+HVAC Flap Actuator10 (HFA10)	Привод заслонки климатической установки 10 (HFA10)
+HVAC Flap Actuator11 (HFA11)	Привод заслонки климатической установки 11 (HFA11)
+HVAC Flap Actuator2 (HFA2)	Привод заслонки климатической установки 2 (HFA2)
+HVAC Flap Actuator3 (HFA3)	Привод заслонки климатической установки 3 (HFA3)
+HVAC Flap Actuator4(HFA4)	Привод заслонки климатической установки 4 (HFA4)
+HVAC Flap Actuator5 (HFA5)	Привод заслонки климатической установки 5 (HFA5)
+HVAC Flap Actuator6 (HFA6)	Привод заслонки климатической установки 6 (HFA6)
+HVAC Flap Actuator7 (HFA7)	Привод заслонки климатической установки 7 (HFA7)
+HVAC Flap Actuator8 (HFA8)	Привод заслонки климатической установки 8 (HFA8)
+HVAC Flap Actuator9 (HFA9)	Привод заслонки климатической установки 9 (HFA9)
+Hands Off Detection (HOD)	Датчик рук на руле (HOD)
+Hazard Switch	Кнопка аварийной сигнализации
+Hazard switch illumination	Подсветка кнопки аварийной сигнализации
+Head Up Display (HUD)	Проекционный дисплей (HUD)
+Head Up Display (HUD) LVDS	Видеолиния LVDS проекционного дисплея (HUD)
+Head Up Display - Display Backlight	Проекционный дисплей: подсветка
+Head Up Display – Mirror Motor	Проекционный дисплей: мотор зеркала
+Headlamp Control Module Fan Diag Spin Speed Error (Stall)	Блок фары: ошибка скорости вентилятора (вентилятор остановлен)
+Headlamp Control Module High Side Driver Channel 1	Блок фары: силовой канал 1
+Headlamp Control Module High Side Driver Channel 2	Блок фары: силовой канал 2
+Headlamp Control Module High Side Driver Channel 3	Блок фары: силовой канал 3
+Headlamp Control Module LED Channel 1	Блок фары: светодиодный канал 1
+Headlamp Control Module LED Channel 1 Signal Amplitude	Блок фары: амплитуда сигнала светодиодного канала 1
+Headlamp Control Module LED Channel 10	Блок фары: светодиодный канал 10
+Headlamp Control Module LED Channel 11	Блок фары: светодиодный канал 11
+Headlamp Control Module LED Channel 12	Блок фары: светодиодный канал 12
+Headlamp Control Module LED Channel 2	Блок фары: светодиодный канал 2
+Headlamp Control Module LED Channel 3	Блок фары: светодиодный канал 3
+Headlamp Control Module LED Channel 4	Блок фары: светодиодный канал 4
+Headlamp Control Module LED Channel 5	Блок фары: светодиодный канал 5
+Headlamp Control Module LED Channel 6	Блок фары: светодиодный канал 6
+Headlamp Control Module LED Channel 7	Блок фары: светодиодный канал 7
+Headlamp Control Module LED Channel 8	Блок фары: светодиодный канал 8
+Headlamp Control Module LED Channel 9	Блок фары: светодиодный канал 9
+Headlamp Control Module Left/Right Detection	Блок фары: определение левой или правой стороны
+Headlamp Control Module Stepper Motor Leveling	Блок фары: шаговый мотор корректора
+Headlamp Control Module Stepper Motor Swiveling	Блок фары: шаговый мотор поворота
+Headlamp Control Module Supply Voltage	Напряжение питания блока фары
+Headlamp Control Module swivelling motor	Блок фары: мотор поворота
+Headlamp FAN Control Line	Линия управления вентилятором фары
+Headlamp Swivelling Feedback Sensor	Датчик обратной связи поворота фары
+Headlamp Washing Control	Управление омывателем фар
+HeadlampThermal Resistor #1	Терморезистор фары №1
+HeadlampThermal Resistor #2	Терморезистор фары №2
+HeadlampThermal Resistor #3	Терморезистор фары №3
+HeadlampThermal Resistor #4	Терморезистор фары №4
+HeadlampThermal Resistor #5	Терморезистор фары №5
+Heated Nozzle/Heated Aquablades Front Supply	Питание подогрева форсунок и щёток
+Heating Steering Wheel	Подогрев рулевого колеса
+Height Sensor(s)	Датчики высоты кузова
+High Mounted Stop Lamp control	Управление дополнительным стоп-сигналом
+High Side Driver 1 Fuse Strategy	Стратегия защиты силового ключа 1
+High Side Driver 2 Fuse Strategy	Стратегия защиты силового ключа 2
+High Side Driver 3 Fuse Strategy	Стратегия защиты силового ключа 3
+High Voltage Air Heater Module (HVAH)	Высоковольтный воздушный отопитель (HVAH)
+High Voltage Coolant Heater (HVCH)	Высоковольтный отопитель охлаждающей жидкости (HVCH)
+High Voltage Fuse	Высоковольтный предохранитель
+High Voltage Service Disconnect Circuit	Цепь сервисного разъединителя высокого напряжения
+High Voltage System Interlock Circuit	Цепь блокировки высоковольтной системы (HVIL)
+High Voltage System Interlock Circuit High	Цепь блокировки высоковольтной системы (HVIL): высокий уровень
+High Voltage System Interlock Circuit Low	Цепь блокировки высоковольтной системы (HVIL): низкий уровень
+High voltage battery 2 power supply disconnect deployment loop control	Управление пиропатроном отключения питания высоковольтной батареи 2
+High voltage battery 3 power supply disconnect deployment loop control	Управление пиропатроном отключения питания высоковольтной батареи 3
+High voltage battery power supply disconnect deployment loop control	Управление пиропатроном отключения питания высоковольтной батареи
+Hill Descent Control (HDC) Function	Функция помощи при спуске (HDC)
+Hood Release Motor Open Supply	Питание мотора открывания капота
+Hood Sensor	Датчик капота
+Horn Relay Control	Управление реле звукового сигнала
+Horn Switch	Кнопка звукового сигнала
+Humidity Sensor (HUS)	Датчик влажности (HUS)
+Hybrid System Performance Power Down	Силовая установка: нарушение отключения
+Hybrid System Performance Power Up	Силовая установка: нарушение включения
+Hybrid System Performance Ready State	Силовая установка: нарушение перехода в состояние «готов»
+Hybrid/EV Battery "A" Voltage High	Напряжение высоковольтной батареи A высокое
+Hybrid/EV Battery "A" Voltage Low	Напряжение высоковольтной батареи A низкое
+Hybrid/EV Battery "A" Voltage Unstable	Напряжение высоковольтной батареи A нестабильно
+Hybrid/EV Battery Cell Balancing Circuit "A" Stuck On	Цепь балансировки ячеек высоковольтной батареи A: не отключается
+Hybrid/EV Battery Cell Balancing Circuit "B" Stuck On	Цепь балансировки ячеек высоковольтной батареи B: не отключается
+Hybrid/EV Battery Cell Balancing Circuit "C" Stuck On	Цепь балансировки ячеек высоковольтной батареи C: не отключается
+Hybrid/EV Battery Cell Balancing Circuit "D" Stuck On	Цепь балансировки ячеек высоковольтной батареи D: не отключается
+Hybrid/EV Battery Cell Balancing Circuit "E" Stuck On	Цепь балансировки ячеек высоковольтной батареи E: не отключается
+Hybrid/EV Battery Cell Balancing Circuit "F" Stuck On	Цепь балансировки ячеек высоковольтной батареи F: не отключается
+Hybrid/EV Battery Cell Balancing Circuit "G" Stuck On	Цепь балансировки ячеек высоковольтной батареи G: не отключается
+Hybrid/EV Battery Cell Balancing Performance	Балансировка ячеек высоковольтной батареи: нарушение работы
+Hybrid/EV Battery Charging Current High	Высокий ток заряда высоковольтной батареи
+Hybrid/EV Battery Cooling System "A" Performance	Система охлаждения высоковольтной батареи A: нарушение работы
+Hybrid/EV Battery Discharging Current High	Высокий ток разряда высоковольтной батареи
+Hybrid/EV Battery External Isolation Resistance Test	Проверка сопротивления изоляции снаружи высоковольтной батареи
+Hybrid/EV Battery Interpack Contactor "A" Stuck Closed	Межмодульный контактор высоковольтной батареи A залип в замкнутом состоянии
+Hybrid/EV Battery Negative Contactor Circuit	Цепь отрицательного контактора высоковольтной батареи
+Hybrid/EV Battery Negative Contactor Circuit Stuck Closed	Отрицательный контактор высоковольтной батареи залип в замкнутом состоянии
+Hybrid/EV Battery Negative Contactor Circuit Stuck Open	Отрицательный контактор высоковольтной батареи не замыкается
+Hybrid/EV Battery Negative Contactor Control Circuit High	Цепь управления отрицательным контактором высоковольтной батареи: высокий уровень
+Hybrid/EV Battery Negative Contactor Control Circuit Low	Цепь управления отрицательным контактором высоковольтной батареи: низкий уровень
+Hybrid/EV Battery Negative Contactor Control Circuit/Open	Цепь управления отрицательным контактором высоковольтной батареи: неисправность цепи или обрыв
+Hybrid/EV Battery Pack Cell Voltage High	Высокое напряжение ячейки высоковольтной батареи
+Hybrid/EV Battery Pack Cell Voltage Low	Низкое напряжение ячейки высоковольтной батареи
+Hybrid/EV Battery Pack Coolant Control Valve "A" Control Circuit/Open	Цепь управления клапаном охлаждения высоковольтной батареи A: неисправность цепи или обрыв
+Hybrid/EV Battery Pack Coolant Level Low	Низкий уровень охлаждающей жидкости высоковольтной батареи
+Hybrid/EV Battery Pack Coolant Pump Control Circuit High	Цепь управления насосом охлаждения высоковольтной батареи: высокий уровень
+Hybrid/EV Battery Pack Coolant Pump Control Performance	Управление насосом охлаждения высоковольтной батареи: нарушение работы
+Hybrid/EV Battery Pack Coolant Temperature Sensor "A" Circuit	Цепь датчика температуры охлаждающей жидкости высоковольтной батареи A
+Hybrid/EV Battery Pack Coolant Temperature Sensor "A" Circuit High	Датчик температуры охлаждающей жидкости высоковольтной батареи A: высокий уровень в цепи
+Hybrid/EV Battery Pack Coolant Temperature Sensor "A" Circuit Low	Датчик температуры охлаждающей жидкости высоковольтной батареи A: низкий уровень в цепи
+Hybrid/EV Battery Pack Coolant Temperature Sensor "A" Circuit Range/Performance	Датчик температуры охлаждающей жидкости высоковольтной батареи A: выход за диапазон или нарушение работы
+Hybrid/EV Battery Pack Coolant Temperature Sensor "B" Circuit High	Датчик температуры охлаждающей жидкости высоковольтной батареи B: высокий уровень в цепи
+Hybrid/EV Battery Pack Coolant Temperature Sensor "B" Circuit Low	Датчик температуры охлаждающей жидкости высоковольтной батареи B: низкий уровень в цепи
+Hybrid/EV Battery Pack Coolant Temperature Sensor "B" Circuit Range/Performance	Датчик температуры охлаждающей жидкости высоковольтной батареи B: выход за диапазон или нарушение работы
+Hybrid/EV Battery Pack Current Sensor "A" Circuit	Цепь датчика тока высоковольтной батареи A
+Hybrid/EV Battery Pack Current Sensor "A" Circuit High	Датчик тока высоковольтной батареи A: высокий уровень в цепи
+Hybrid/EV Battery Pack Current Sensor "A" Circuit Low	Датчик тока высоковольтной батареи A: низкий уровень в цепи
+Hybrid/EV Battery Pack Current Sensor "A"/"B" Correlation	Датчики тока высоковольтной батареи A и B: расхождение
+Hybrid/EV Battery Pack Current Sensor "B" Circuit High	Датчик тока высоковольтной батареи B: высокий уровень в цепи
+Hybrid/EV Battery Pack Current Sensor "B" Circuit Low	Датчик тока высоковольтной батареи B: низкий уровень в цепи
+Hybrid/EV Battery Pack Current Sensor "B" Circuit Range/Performance	Датчик тока высоковольтной батареи B: выход за диапазон или нарушение работы
+Hybrid/EV Battery Pack Over Temperature	Перегрев высоковольтной батареи
+Hybrid/EV Battery Pack Sensor Module	Модуль датчиков высоковольтной батареи
+Hybrid/EV Battery Pack Temperature Too Low	Температура высоковольтной батареи слишком низкая
+Hybrid/EV Battery Pack Voltage Sense "A" Circuit Range/Performance	Цепь измерения напряжения высоковольтной батареи A: выход за диапазон или нарушение работы
+Hybrid/EV Battery Pack Voltage Sense "B" Circuit Range/Performance	Цепь измерения напряжения высоковольтной батареи B: выход за диапазон или нарушение работы
+Hybrid/EV Battery Pack Voltage Sense "C" Circuit Range/Performance	Цепь измерения напряжения высоковольтной батареи C: выход за диапазон или нарушение работы
+Hybrid/EV Battery Pack Voltage Sense "D" Circuit Range/Performance	Цепь измерения напряжения высоковольтной батареи D: выход за диапазон или нарушение работы
+Hybrid/EV Battery Pack Voltage Sense "E" Circuit High	Цепь измерения напряжения высоковольтной батареи E: высокий уровень
+Hybrid/EV Battery Pack Voltage Sense "E" Circuit Range/Performance	Цепь измерения напряжения высоковольтной батареи E: выход за диапазон или нарушение работы
+Hybrid/EV Battery Pack Voltage Sense "F" Circuit High	Цепь измерения напряжения высоковольтной батареи F: высокий уровень
+Hybrid/EV Battery Pack Voltage Sense "F" Circuit Range/Performance	Цепь измерения напряжения высоковольтной батареи F: выход за диапазон или нарушение работы
+Hybrid/EV Battery Pack Voltage Sensing "A" Circuit High	Цепь измерения напряжения высоковольтной батареи A: высокий уровень
+Hybrid/EV Battery Pack Voltage Sensing "B" Circuit High	Цепь измерения напряжения высоковольтной батареи B: высокий уровень
+Hybrid/EV Battery Pack Voltage Sensing "C" Circuit High	Цепь измерения напряжения высоковольтной батареи C: высокий уровень
+Hybrid/EV Battery Pack Voltage Sensing "D" Circuit High	Цепь измерения напряжения высоковольтной батареи D: высокий уровень
+Hybrid/EV Battery Pack Voltage Variation	Разброс напряжений высоковольтной батареи
+Hybrid/EV Battery Pack Voltage Variation Exceeded Limit	Разброс напряжений высоковольтной батареи превысил предел
+Hybrid/EV Battery Positive Contactor Circuit Stuck Closed	Положительный контактор высоковольтной батареи залип в замкнутом состоянии
+Hybrid/EV Battery Positive Contactor Circuit Stuck Open	Положительный контактор высоковольтной батареи не замыкается
+Hybrid/EV Battery Positive Contactor Control Circuit High	Цепь управления положительным контактором высоковольтной батареи: высокий уровень
+Hybrid/EV Battery Positive Contactor Control Circuit Low	Цепь управления положительным контактором высоковольтной батареи: низкий уровень
+Hybrid/EV Battery Positive Contactor Control Circuit/Open GM	Цепь управления положительным контактором высоковольтной батареи: неисправность цепи или обрыв
+Hybrid/EV Battery Power Off Circuit High	Цепь отключения высоковольтной батареи: высокий уровень
+Hybrid/EV Battery Precharge Contactor Circuit	Цепь контактора предзаряда высоковольтной батареи
+Hybrid/EV Battery Precharge Contactor Circuit Stuck Open	Контактор предзаряда высоковольтной батареи не замыкается
+Hybrid/EV Battery Precharge Contactor Control Circuit High	Цепь управления контактором предзаряда высоковольтной батареи: высокий уровень
+Hybrid/EV Battery Precharge Contactor Control Circuit Low	Цепь управления контактором предзаряда высоковольтной батареи: низкий уровень
+Hybrid/EV Battery System Current High	Высокий ток высоковольтной системы
+Hybrid/EV Battery System Discharge Time Too Long	Разряд высоковольтной системы слишком долгий
+Hybrid/EV Battery System Precharge Time Too Long	Предзаряд высоковольтной системы слишком долгий
+Hybrid/EV Battery System Precharge Time Too Short	Предзаряд высоковольтной системы слишком короткий
+Hybrid/EV Battery System Voltage High	Высокое напряжение высоковольтной системы
+Hybrid/EV Battery System Voltage Low	Низкое напряжение высоковольтной системы
+Hybrid/EV Battery System Voltage Unstable	Напряжение высоковольтной системы нестабильно
+Hybrid/EV Battery Temperature Sensor "A" Circuit High	Датчик температуры высоковольтной батареи A: высокий уровень в цепи
+Hybrid/EV Battery Temperature Sensor "A" Circuit Intermittent/Erratic	Датчик температуры высоковольтной батареи A: нестабильный сигнал
+Hybrid/EV Battery Temperature Sensor "A" Circuit Low	Датчик температуры высоковольтной батареи A: низкий уровень в цепи
+Hybrid/EV Battery Temperature Sensor "B" Circuit High	Датчик температуры высоковольтной батареи B: высокий уровень в цепи
+Hybrid/EV Battery Temperature Sensor "B" Circuit Low	Датчик температуры высоковольтной батареи B: низкий уровень в цепи
+Hybrid/EV Battery Temperature Sensor "B" Circuit Range/Performance	Датчик температуры высоковольтной батареи B: выход за диапазон или нарушение работы
+Hybrid/EV Battery Voltage Isolation Sensor Circuit	Цепь датчика контроля изоляции высоковольтной батареи
+Hybrid/EV Battery Voltage Isolation Sensor Circuit Intermittent/Erratic	Датчик контроля изоляции высоковольтной батареи: нестабильный сигнал
+Hybrid/EV Battery Voltage Isolation Sensor Circuit Range/Performance	Датчик контроля изоляции высоковольтной батареи: выход за диапазон или нарушение работы
+Hybrid/EV Battery Voltage Sense "A" Circuit	Цепь измерения напряжения высоковольтной батареи A
+Hybrid/EV Battery Voltage Sense "B" Circuit	Цепь измерения напряжения высоковольтной батареи B
+Hybrid/EV Battery Voltage Sense "C" Circuit	Цепь измерения напряжения высоковольтной батареи C
+Hybrid/EV Battery Voltage Sense "D" Circuit	Цепь измерения напряжения высоковольтной батареи D
+Hybrid/EV Battery Voltage Sense "E" Circuit	Цепь измерения напряжения высоковольтной батареи E
+Hybrid/EV Battery Voltage Sense "F" Circuit	Цепь измерения напряжения высоковольтной батареи F
+Hybrid/EV Battery Voltage Sense "G" Circuit	Цепь измерения напряжения высоковольтной батареи G
+Hybrid/EV Battery Voltage System Isolation DC Charger	Изоляция высоковольтной системы: зарядка постоянным током
+Hybrid/EV Battery Voltage System Isolation Front Electrical Machine	Изоляция высоковольтной системы: передний электромотор
+Hybrid/EV Battery Voltage System Isolation Internal	Изоляция высоковольтной системы: внутри батареи
+Hybrid/EV Battery Voltage System Isolation On Board Charger	Изоляция высоковольтной системы: бортовое зарядное устройство
+Hybrid/EV Electronics Coolant Temperature Sensor Circuit	Цепь датчика температуры охлаждающей жидкости силовой электроники
+Hybrid/EV Electronics Coolant Temperature Sensor Circuit High	Датчик температуры охлаждающей жидкости силовой электроники: высокий уровень в цепи
+Hybrid/EV Electronics Coolant Temperature Sensor Circuit Low	Датчик температуры охлаждающей жидкости силовой электроники: низкий уровень в цепи
+Hybrid/EV Quiescent Current High	Высокий ток покоя высоковольтной системы
+Hydraulic Pressure Unit	Гидроблок давления
+IGBT Temperature Sensor "A" Circuit	Цепь датчика температуры силовых транзисторов (IGBT) A
+IGBT Temperature Sensor "B" Circuit	Цепь датчика температуры силовых транзисторов (IGBT) B
+IGBT Temperature Sensor "C" Circuit	Цепь датчика температуры силовых транзисторов (IGBT) C
+IHU CRC Error	IHU: ошибки контрольной суммы Ethernet (CRC)
+IHU Infotainment	Головное устройство (IHU)
+IHU Not Connected On Ethernet	Головное устройство (IHU): нет подключения по Ethernet
+IHU SQI value too low	IHU: низкое качество сигнала Ethernet (SQI)
+Ignition Extended Relay Control	Управление реле продлённого зажигания
+Ignition On Relay	Реле включения зажигания
+Ignition Power Relay Control	Управление реле питания зажигания
+Ignition Power Relay Feedback	Обратная связь реле питания зажигания
+Immobilizer Key	Ключ иммобилайзера
+Incompatible IP Bus Signal Received From VGM	Несовместимый сигнал IP-шины от шлюза (VGM)
+Incompatible IP bus Signal Received From TCAM	Несовместимый сигнал IP-шины от блока телематики (TCAM)
+Incompatible IP bus signal received from IHU	Несовместимый сигнал IP-шины от головного устройства (IHU)
+Incorrect Response from Immobilizer Control Module	Неверный ответ блока иммобилайзера
+Incorrect Response from Secondary Immobilizer Module	Неверный ответ дополнительного блока иммобилайзера
+Inertia Monitor Unit (IMU)	Инерциальный измерительный блок (IMU)
+Infotainment CAN	Шина CAN мультимедиа
+Instrument Panel Multicolor Illumination Diver Side Left (IPDL)	Многоцветная подсветка панели приборов, сторона водителя слева (IPDL)
+Instrument Panel Multicolor Illumination Passenger Side Left (IPPL)	Многоцветная подсветка панели приборов, сторона пассажира слева (IPPL)
+Instrument Panel Multicolor Illumination Passenger Side Right (IPPR)	Многоцветная подсветка панели приборов, сторона пассажира справа (IPPR)
+Insulated Gate Bipolar Transistor	Силовой транзистор (IGBT)
+Integrated Multifunction Selector Switch	Встроенный многофункциональный переключатель
+Interior Footwell Light Supply	Питание подсветки ниш для ног
+Interior Lights Circuit "A"	Цепь салонного освещения A
+Interior Mood Light Supply	Питание атмосферной подсветки салона
+Interior Motion Sensor (IMS)	Датчик движения в салоне (IMS)
+Interior Rear view Mirror Module (IRMM)	Модуль салонного зеркала заднего вида (IRMM)
+Intermittent Communication Problem with Chassis CAN Domain Master	Перебои связи с блоком шасси по шине CAN
+Internal ADC Voltage Reference/Measurement Failure	Сбой опорного напряжения или измерения внутреннего АЦП
+Internal CAN	Внутренняя шина CAN
+Internal CAN 2	Внутренняя шина CAN 2
+Internal Camera Communication bus	Внутренняя шина связи камер
+Internal Control Module (RAM) Error	Ошибка оперативной памяти блока (RAM)
+Internal Control Module (ROM) Error	Ошибка постоянной памяти блока (ROM)
+Internal Control Module A/D Processing Performance	Блок: нарушение аналого-цифрового преобразования
+Internal Control Module EEPROM Error	Ошибка памяти EEPROM блока
+Internal Control Module Memory Checksum Error	Ошибка контрольной суммы памяти блока
+Internal Control Module Monitoring Processor Performance	Блок: нарушение работы контролирующего процессора
+Internal Control Module Non-Volatile Random Access Memory (NVRAM) Error	Ошибка энергонезависимой памяти блока (NVRAM)
+Internal Control Module Random Access Memory (RAM) Error	Ошибка оперативной памяти блока (RAM)
+Internal Control Module Read Only Memory (ROM) Error	Ошибка постоянной памяти блока (ROM)
+Internal Control Module Software Incompatibility	Несовместимость ПО блока
+Internal Control Module Vehicle Speed Performance	Блок: нарушение расчёта скорости автомобиля
+Internal Over Temperature	Внутренний перегрев
+Internal Sensor	Внутренний датчик
+Internal communication error	Ошибка внутренней связи
+Internal device communication error - Private CAN bus off Side Obstacle Detection Left (SODL)	Ошибка внутренней связи: отключена собственная шина CAN левого датчика боковых препятствий (SODL)
+Internal device communication error - Private CAN bus off Side Obstacle Detection Right (SODR)	Ошибка внутренней связи: отключена собственная шина CAN правого датчика боковых препятствий (SODR)
+Interrupted Communication With Bluetooth NFC Communication Module (BNCM)	Прерывание связи с блоком Bluetooth/NFC (BNCM)
+Interrupted Communication With Digital Video Recorder (DVR)	Прерывание связи с видеорегистратором (DVR)
+Interrupted Communication With Integrated Starter Generate Module (ISGM)	Прерывание связи с блоком стартер-генератора (ISGM)
+Interrupted Communication With Interior Light Control Module (ILCM)	Прерывание связи с блоком салонного освещения (ILCM)
+Interrupted Communication With Middle Voltage Electrical Motor (MVEM)	Прерывание связи с электромотором среднего напряжения (MVEM)
+Interrupted Communication With Motor Generator Module (MGM)	Прерывание связи с блоком мотор-генератора (MGM)
+Interrupted Communication With On Board Charger (OBC)	Прерывание связи с бортовым зарядным устройством (OBC)
+Interrupted Communication With Parking Assist System (PAS)	Прерывание связи с системой помощи при парковке (PAS)
+Interrupted Communication With Rear Light Control Middle Module (RCMM)	Прерывание связи с блоком центрального заднего фонаря (RCMM)
+Interrupted Communication With Trailer Module (TRM)	Прерывание связи с блоком прицепа (TRM)
+Interrupted Communication with Active Safety Domain Master (ASDM)	Прерывание связи с блоком активной безопасности (ASDM)
+Interrupted Communication with Audio Module (AUD)	Прерывание связи с аудиоблоком (AUD)
+Interrupted Communication with Battery Energy Control Module (BECM)	Прерывание связи с блоком управления высоковольтной батареей (BECM)
+Interrupted Communication with Brake Booster Module (BBM)	Прерывание связи с блоком усилителя тормозов (BBM)
+Interrupted Communication with Brake Control Module (BCM)	Прерывание связи с блоком управления тормозами (BCM)
+Interrupted Communication with Central Electronic Module (CEM)	Прерывание связи с центральным электронным блоком (CEM)
+Interrupted Communication with Climate Control Module (CCM)	Прерывание связи с блоком климат-контроля (CCM)
+Interrupted Communication with Differential Electronic Module (DEM)	Прерывание связи с блоком электронного дифференциала (DEM)
+Interrupted Communication with Driver Door Module (DDM)	Прерывание связи с блоком двери водителя (DDM)
+Interrupted Communication with Driver Information Module (DIM)	Прерывание связи с комбинацией приборов (DIM)
+Interrupted Communication with Driver Monitor Module (DMM)	Прерывание связи с блоком контроля водителя (DMM)
+Interrupted Communication with Driver Monitoring Module (DMM)	Прерывание связи с блоком контроля водителя (DMM)
+Interrupted Communication with Driver Power Operated Door (DPOD)	Прерывание связи с электроприводом двери водителя (DPOD)
+Interrupted Communication with Driver Radar Module (DRM)	Прерывание связи с радаром со стороны водителя (DRM)
+Interrupted Communication with Electronic Gear Selector Module (EGSM	Прерывание связи с блоком селектора передач (EGSM)
+Interrupted Communication with Engine Control Module (ECM)	Прерывание связи с блоком управления силовой установкой (ECM)
+Interrupted Communication with Exterior Sound Module (ESM)	Прерывание связи с блоком внешнего звука (ESM)
+Interrupted Communication with Forward Looking Radar (FLR)	Прерывание связи с передним радаром (FLR)
+Interrupted Communication with Gear Shift Module (GSM)	Прерывание связи с блоком переключения передач (GSM)
+Interrupted Communication with Headlight Control Module Left (HCML)	Прерывание связи с блоком левой фары (HCML)
+Interrupted Communication with Headlight Control Module Right (HCMR)	Прерывание связи с блоком правой фары (HCMR)
+Interrupted Communication with Infotainment Head Unit (IHU)	Прерывание связи с головным устройством (IHU)
+Interrupted Communication with Inverter Electric rear axle drive Module (IEM)	Прерывание связи с инвертором заднего электропривода (IEM)
+Interrupted Communication with Inverter Generator Module (IGM)	Прерывание связи с инвертором генератора (IGM)
+Interrupted Communication with Left Power Operated Door (LPOD)	Прерывание связи с электроприводом левой двери (LPOD)
+Interrupted Communication with Medium Voltage Battery Module (MVBM)	Прерывание связи с батареей среднего напряжения (MVBM)
+Interrupted Communication with Medium Voltage Converter Module (MVCM)	Прерывание связи с преобразователем среднего напряжения (MVCM)
+Interrupted Communication with Passenger Door Module (PDM)	Прерывание связи с блоком двери пассажира (PDM)
+Interrupted Communication with Passenger Power Operated Door(PPOD)	Прерывание связи с электроприводом двери пассажира (PPOD)
+Interrupted Communication with Power Operated Tailgate (POT)	Прерывание связи с электроприводом двери багажника (POT)
+Interrupted Communication with Power Sliding Door Module Left (SDL)	Прерывание связи с блоком левой сдвижной двери (SDL)
+Interrupted Communication with Power Sliding Door Module Right (SDR)	Прерывание связи с блоком правой сдвижной двери (SDR)
+Interrupted Communication with Rear Left Door Module (RLDM)	Прерывание связи с блоком задней левой двери (RLDM)
+Interrupted Communication with Rear Left Seat Module (SMBL)	Прерывание связи с блоком заднего левого сиденья (SMBL)
+Interrupted Communication with Rear Light Control Module Left (RCML)	Прерывание связи с блоком левого заднего фонаря (RCML)
+Interrupted Communication with Rear Light Control Module Right (RCMR)	Прерывание связи с блоком правого заднего фонаря (RCMR)
+Interrupted Communication with Rear Power Operated Door (RPOD)	Прерывание связи с электроприводом задней двери (RPOD)
+Interrupted Communication with Rear Right Door Module (RRDM)	Прерывание связи с блоком задней правой двери (RRDM)
+Interrupted Communication with Rear Right Seat Module (SMBR)	Прерывание связи с блоком заднего правого сиденья (SMBR)
+Interrupted Communication with Redundant Brake Control Module (RBCM)	Прерывание связи с резервным блоком тормозов (RBCM)
+Interrupted Communication with Restraint Module Left (RML)	Прерывание связи с левым блоком пассивной безопасности (RML)
+Interrupted Communication with Restraint Module Right (RMR)	Прерывание связи с правым блоком пассивной безопасности (RMR)
+Interrupted Communication with Safe Stop Module (SSM) on Mid 2 CAN	Прерывание связи с блоком безопасной остановки (SSM) по шине Mid 2 CAN
+Interrupted Communication with Seat Module Back (SMB)	Прерывание связи с блоком задних сидений (SMB)
+Interrupted Communication with Seat Module Driver (SMD)	Прерывание связи с блоком сиденья водителя (SMD)
+Interrupted Communication with Seat Module Passenger (SMP)	Прерывание связи с блоком сиденья пассажира (SMP)
+Interrupted Communication with Steering Angle Sensor (SAS)	Прерывание связи с датчиком угла поворота руля (SAS)
+Interrupted Communication with Steering Column Lock (SCL)	Прерывание связи с блокировкой рулевой колонки (SCL)
+Interrupted Communication with Supplementary Restraint System (SRS)	Прерывание связи с блоком подушек безопасности (SRS)
+Interrupted Communication with Suspension Module (SUM)	Прерывание связи с блоком подвески (SUM)
+Interrupted Communication with Telematics and Connectivity Antenna Module (TCAM)	Прерывание связи с блоком телематики (TCAM)
+Interrupted Communication with Transmission Actuator Control Module (TACM)	Прерывание связи с блоком привода трансмиссии (TACM)
+Interrupted Communication with Transmission Control Module (TCM)	Прерывание связи с блоком управления трансмиссией (TCM)
+Interrupted Communication with Vehicle Computational Unit 1 (VCU1)	Прерывание связи с вычислительным блоком автомобиля 1 (VCU1)
+Interrupted Communication with Vehicle Dynamics Domain Master (VDDM)	Прерывание связи с блоком динамики автомобиля (VDDM)
+Interrupted communication with Power Steering Control Module (PSCM)	Прерывание связи с блоком электроусилителя руля (PSCM)
+Invalid Data Received From Body Control Module	Неверные данные от блока кузова
+Invalid Data Received From Brake System Control Module "A"	Неверные данные от блока тормозной системы A
+Invalid Data Received From DC/AC Converter Control Module "B"	Неверные данные от блока преобразователя DC/AC B
+Invalid Data Received From Drive Motor Control Module "A"	Неверные данные от блока управления тяговым мотором A
+Invalid Data Received From Drive Motor Control Module "B"	Неверные данные от блока управления тяговым мотором B
+Invalid Data Received From Electronic Brake Booster Control Module "A"	Неверные данные от блока электроусилителя тормозов A
+Invalid Data Received From Engine Control Module	Неверные данные от блока управления силовой установкой
+Invalid Data Received From Engine Control Module (ECM)	Неверные данные от блока управления силовой установкой (ECM)
+Invalid Data Received From Gear Shift Module	Неверные данные от блока переключения передач
+Invalid Data Received From Powertrain Control Monitor Module	Неверные данные от блока контроля силовой установки
+Invalid Data Received From Serial Data Gateway Module "A"	Неверные данные от шлюза последовательных данных A
+Invalid Data Received In Active Safety Longitudal Mode Request	Недостоверные данные в запросе продольного режима активной безопасности
+Invalid Data Received In Parking Speed Control Safe	Недостоверные данные в сигнале контроля скорости при парковке
+Invalid Data Received in ADL3LatCtrlStsSts	Недостоверные данные в сигнале ADL3LatCtrlStsSts
+Invalid Data Received in ADL3LgtCtrlStsSts	Недостоверные данные в сигнале ADL3LgtCtrlStsSts
+Invalid Data Received in ADModCtrlInhbn	Недостоверные данные в сигнале ADModCtrlInhbn
+Invalid Data Received in ADataRawSafe/ALat	Недостоверные данные в сигнале ADataRawSafe/ALat
+Invalid Data Received in ADataRawSafe/ALgt	Недостоверные данные в сигнале ADataRawSafe/ALgt
+Invalid Data Received in ADataRawSafe/AVert	Недостоверные данные в сигнале ADataRawSafe/AVert
+Invalid Data Received in ALgtStdFromWhlSpdSafe/ALgtStdFromWhlSpd	Недостоверные данные в сигнале ALgtStdFromWhlSpdSafe/ALgtStdFromWhlSpd
+Invalid Data Received in AbsCtrlActv	Недостоверные данные в сигнале AbsCtrlActv
+Invalid Data Received in AgDataRawSafe/RollRate	Недостоверные данные в сигнале AgDataRawSafe/RollRate
+Invalid Data Received in AgDataRawSafe/YawRate	Недостоверные данные в сигнале AgDataRawSafe/YawRate
+Invalid Data Received in AmbTRaw/AmbTVal	Недостоверные данные в сигнале AmbTRaw/AmbTVal
+Invalid Data Received in AsyALgtReqRngForSafe	Недостоверные данные в сигнале AsyALgtReqRngForSafe
+Invalid Data Received in AsyALgtSts	Недостоверные данные в сигнале AsyALgtSts
+Invalid Data Received in AsyDataWithCmpSafe/ALatWithCmp	Недостоверные данные в сигнале AsyDataWithCmpSafe/ALatWithCmp
+Invalid Data Received in AsyDataWithCmpSafe/GrdtOfALgt	Недостоверные данные в сигнале AsyDataWithCmpSafe/GrdtOfALgt
+Invalid Data Received in AsyDataWithCmpSafe/YawRateWithCmp	Недостоверные данные в сигнале AsyDataWithCmpSafe/YawRateWithCmp
+Invalid Data Received in AsySftyDecelEnadByVehDyn	Недостоверные данные в сигнале AsySftyDecelEnadByVehDyn
+Invalid Data Received in AsyStandStillReqForCmft	Недостоверные данные в сигнале AsyStandStillReqForCmft
+Invalid Data Received in Brake Pedal Position Sensor signal	Недостоверные данные в сигнале датчика положения педали тормоза
+Invalid Data Received in Break Pedal Pressed Signal	Недостоверные данные в сигнале нажатия педали тормоза
+Invalid Data Received in BrkPedlPsd/BrkPedlPsd	Недостоверные данные в сигнале BrkPedlPsd/BrkPedlPsd
+Invalid Data Received in BrkSysCylPMstAct	Недостоверные данные в сигнале BrkSysCylPMstAct
+Invalid Data Received in BrkSysSts	Недостоверные данные в сигнале BrkSysSts
+Invalid Data Received in Driver Belt Status Signal	Недостоверные данные в сигнале состояния ремня водителя
+Invalid Data Received in DrvrBrkTqAtWhlsReqdQf	Недостоверные данные в сигнале DrvrBrkTqAtWhlsReqdQf
+Invalid Data Received in DrvrDesDir	Недостоверные данные в сигнале DrvrDesDir
+Invalid Data Received in DrvrPrsntSts/DrvrPrsnt	Недостоверные данные в сигнале DrvrPrsntSts/DrvrPrsnt
+Invalid Data Received in EpbActnReqToBrk	Недостоверные данные в сигнале EpbActnReqToBrk
+Invalid Data Received in EpbRelsReqToBrk	Недостоверные данные в сигнале EpbRelsReqToBrk
+Invalid Data Received in EscSt	Недостоверные данные в сигнале EscSt
+Invalid Data Received in FrntRdrStsRdrStsEna	Недостоверные данные в сигнале FrntRdrStsRdrStsEna
+Invalid Data Received in HznSplyElectcSts	Недостоверные данные в сигнале HznSplyElectcSts
+Invalid Data Received in InhbForEscSptMod	Недостоверные данные в сигнале InhbForEscSptMod
+Invalid Data Received in JBkpSig1	Недостоверные данные в сигнале JBkpSig1
+Invalid Data Received in JBkpSig2	Недостоверные данные в сигнале JBkpSig2
+Invalid Data Received in LatCtrlModCfmd	Недостоверные данные в сигнале LatCtrlModCfmd
+Invalid Data Received in Lateral Acceleration Signal	Недостоверные данные в сигнале поперечного ускорения
+Invalid Data Received in Longitudinal Acceleration Signal	Недостоверные данные в сигнале продольного ускорения
+Invalid Data Received in PinionSteerAg1/PinionSteerAg1	Недостоверные данные в сигнале PinionSteerAg1/PinionSteerAg1
+Invalid Data Received in PinionSteerAgSpd1/PinionSteerAgSpd1	Недостоверные данные в сигнале PinionSteerAgSpd1/PinionSteerAgSpd1
+Invalid Data Received in PrimADModeReq	Недостоверные данные в сигнале PrimADModeReq
+Invalid Data Received in PrkLatLgtFailr	Недостоверные данные в сигнале PrkLatLgtFailr
+Invalid Data Received in PrkgAssiElectcStabyProgCtrlModReqGroup	Недостоверные данные в сигнале PrkgAssiElectcStabyProgCtrlModReqGroup
+Invalid Data Received in PrkgBrkElectcCtrlReq	Недостоверные данные в сигнале PrkgBrkElectcCtrlReq
+Invalid Data Received in PropLgtCtrlModCfmd	Недостоверные данные в сигнале PropLgtCtrlModCfmd
+Invalid Data Received in Propulsion Torque Signal	Недостоверные данные в сигнале тягового момента
+Invalid Data Received in RdyPostImpctBrkg	Недостоверные данные в сигнале RdyPostImpctBrkg
+Invalid Data Received in RoadInclnGroup/RoadIncln	Недостоверные данные в сигнале RoadInclnGroup/RoadIncln
+Invalid Data Received in SftySigGroupFromHmiSafe/StfyHmiDend	Недостоверные данные в сигнале SftySigGroupFromHmiSafe/StfyHmiDend
+Invalid Data Received in StandStillReqForCmftToBrk	Недостоверные данные в сигнале StandStillReqForCmftToBrk
+Invalid Data Received in SteerServoSts	Недостоверные данные в сигнале SteerServoSts
+Invalid Data Received in SteerStsToParkAssi	Недостоверные данные в сигнале SteerStsToParkAssi
+Invalid Data Received in SteerWhlSnsrSafe/SteerWhlAg	Недостоверные данные в сигнале SteerWhlSnsrSafe/SteerWhlAg
+Invalid Data Received in SteerWhlTq/SteerWhlTq	Недостоверные данные в сигнале SteerWhlTq/SteerWhlTq
+Invalid Data Received in SwtIndcrIndcrTypExtReqToUpdQf	Недостоверные данные в сигнале SwtIndcrIndcrTypExtReqToUpdQf
+Invalid Data Received in VehDynCtrlStsForALgtCmft/VehDynCtrlStsDend	Недостоверные данные в сигнале VehDynCtrlStsForALgtCmft/VehDynCtrlStsDend
+Invalid Data Received in VehSpdLgtSafe/VehSpdLgt	Недостоверные данные в сигнале VehSpdLgtSafe/VehSpdLgt
+Invalid Data Received in Vehicle Acceleration Signal	Недостоверные данные в сигнале ускорения автомобиля
+Invalid Data Received in Vehicle Battery Voltage signal (VehBattUSysU)	Недостоверные данные в сигнале напряжения бортовой сети (VehBattUSysU)
+Invalid Data Received in Vehicle Speed Signal	Недостоверные данные в сигнале скорости автомобиля
+Invalid Data Received in WhlSpdCircumlFrntLe	Недостоверные данные в сигнале WhlSpdCircumlFrntLe
+Invalid Data Received in WhlSpdCircumlFrntLeQf	Недостоверные данные в сигнале WhlSpdCircumlFrntLeQf
+Invalid Data Received in WhlSpdCircumlFrntRiQf	Недостоверные данные в сигнале WhlSpdCircumlFrntRiQf
+Invalid Data Received in WhlSpdCircumlReLe	Недостоверные данные в сигнале WhlSpdCircumlReLe
+Invalid Data Received in WhlSpdCircumlReLeQf	Недостоверные данные в сигнале WhlSpdCircumlReLeQf
+Invalid Data Received in WhlSpdCircumlReRiQf	Недостоверные данные в сигнале WhlSpdCircumlReRiQf
+Invalid Data Received in WhlVAgrFrntForBkp.WhlVAgrFrntForBkpW_hlVAgrFrntLeQf	Недостоверные данные в сигнале WhlVAgrFrntForBkp.WhlVAgrFrntForBkpW_hlVAgrFrntLeQf
+Invalid Data Received in WhlVAgrFrntLeQf	Недостоверные данные в сигнале WhlVAgrFrntLeQf
+Invalid Data Received in WhlVAgrFrntRiQf	Недостоверные данные в сигнале WhlVAgrFrntRiQf
+Invalid Data Received in WhlVAgrReLeQf	Недостоверные данные в сигнале WhlVAgrReLeQf
+Invalid Data Received in WhlVAgrReRiQf	Недостоверные данные в сигнале WhlVAgrReRiQf
+Invalid Data Received in Yaw Rate Signal	Недостоверные данные в сигнале скорости рысканья
+Invalid Data received in SteerActReGroup	Недостоверные данные в сигнале SteerActReGroup
+Invalid configuration data - local configuration	Неверные данные конфигурации (локальная конфигурация)
+Invalid signal received from another control module	Недостоверный сигнал от другого блока
+Inverter "A" Cooling System Performance	Система охлаждения инвертора A: нарушение работы
+Inverter ERAD Module (IEM)	Инвертор заднего электропривода (IEM)
+K-LINE lost communication	Потеря связи по линии K-Line
+Key	Ключ
+LCD Panel	ЖК-панель
+LED	Светодиод
+LED Driver Failure	Сбой драйвера светодиодов
+LED Matrix Manager	Управление светодиодной матрицей
+LIN Bus "A"	Шина LIN A
+LIN Bus #0 Multi Antenna Module	Шина LIN №0: многофункциональный модуль антенн
+LIN Bus #1	Шина LIN №1
+LIN Bus #1 Power Supply Circuit	Цепь питания шины LIN №1
+LIN Bus #10	Шина LIN №10
+LIN Bus #12	Шина LIN №12
+LIN Bus #13	Шина LIN №13
+LIN Bus #14	Шина LIN №14
+LIN Bus #2	Шина LIN №2
+LIN Bus #2 Power Supply Circuit	Цепь питания шины LIN №2
+LIN Bus #3	Шина LIN №3
+LIN Bus #4	Шина LIN №4
+LIN Bus #5	Шина LIN №5
+LIN Bus #6	Шина LIN №6
+LIN Bus #7	Шина LIN №7
+LIN Bus #8	Шина LIN №8
+LIN Bus #9	Шина LIN №9
+LIN bus #4	Шина LIN №4
+LSA(local static ARP) table is not matched in VuC and NAD	Таблица статических ARP (LSA) не совпадает в VuC и NAD (модем)
+LTE Sub Antenna	Дополнительная антенна LTE
+LTE main antenna	Основная антенна LTE
+Lateral Acceleration Sensor	Датчик поперечного ускорения
+Left Actuator	Левый привод
+Left Antenna	Левая антенна
+Left Camera Module	Левая камера
+Left Camera serializer Initialize fault	Сбой инициализации сериализатора левой камеры
+Left Curtain Deployment Control 1	Управление срабатыванием левой шторки безопасности 1
+Left Curtain Deployment Control 2	Управление срабатыванием левой шторки безопасности 2
+Left Front Airspring Valve	Клапан пневмобаллона, передний левый
+Left Front Body Acceleration Sensor	Датчик ускорения кузова, передний левый
+Left Front Camera	Левая передняя камера
+Left Front Damper Solenoid	Электромагнитный клапан амортизатора, передний левый
+Left Front Door Handle Proximity Sensor	Ручка передней левой двери: датчик приближения
+Left Front Door Handle Supply	Ручка передней левой двери: питание
+Left Front Door Outside OpenClose Switch	Наружная кнопка открывания передней левой двери
+Left Front Fog Lamp Supply Voltage	Напряжение питания левой передней противотуманной фары
+Left Front Height Sensor	Датчик высоты кузова, передний левый
+Left Front Inlet Control	Впускной клапан пневмоподвески, передний левый
+Left Front Inner Sensor	Ультразвуковой датчик парковки: передний центральный левый
+Left Front Outer Sensor	Ультразвуковой датчик парковки: передний угловой левый
+Left Front Outlet Control	Выпускной клапан пневмоподвески, передний левый
+Left Front Side Sensor	Ультразвуковой датчик парковки: передний боковой левый
+Left Front Tire Pressure Sensor and Transmitter Assembly	Датчик давления в шине левого переднего колеса
+Left Front Turn Indicator	Левый передний указатель поворота
+Left Front Wheel Speed Sensor	Датчик скорости левого переднего колеса
+Left Front Wheel Speed Sensor "A" Incorrect Component Installed	Датчик скорости левого переднего колеса A: установлен неподходящий датчик
+Left Front Wheel Speed Sensor - Mechanical	Датчик скорости левого переднего колеса: механическая неисправность (зубчатый венец, зазор)
+Left Front Wheel Speed Sensor Circuit High	Датчик скорости левого переднего колеса: высокий уровень в цепи
+Left Front Wheel Speed Sensor Circuit Low	Датчик скорости левого переднего колеса: низкий уровень в цепи
+Left Front Wheel Speed Sensor Circuit/Open	Датчик скорости левого переднего колеса: неисправность цепи или обрыв
+Left Front Wheel Speed Sensor Correlation	Датчик скорости левого переднего колеса: расхождение с другими колёсами
+Left Front Wheel Speed Sensor Intermittent/Erratic	Датчик скорости левого переднего колеса: нестабильный сигнал
+Left Front Wheel Speed Sensor Range/Performance	Датчик скорости левого переднего колеса: выход за диапазон или нарушение работы
+Left Front Wheel Speed Sensor Supply	Датчик скорости левого переднего колеса: питание
+Left Frontal Restraints Sensor	Левый датчик фронтального удара
+Left High Beam Supply Voltage	Напряжение питания левого дальнего света
+Left Hood Hinge Rear Deployment Control	Управление срабатыванием левого заднего шарнира капота (защита пешеходов)
+Left Low Beam Supply Voltage	Напряжение питания левого ближнего света
+Left Motor	Левый электромотор
+Left Motor Driver	Драйвер левого электромотора
+Left Rear Airspring Valve	Клапан пневмобаллона, задний левый
+Left Rear Damper Solenoid	Электромагнитный клапан амортизатора, задний левый
+Left Rear Door Ajar Switch	Выключатель открытой задней левой двери
+Left Rear Door Handle Proximity Sensor	Ручка задней левой двери: датчик приближения
+Left Rear Door Handle Supply	Ручка задней левой двери: питание
+Left Rear Door Outside Open/Close Switch	Наружная кнопка открывания задней левой двери
+Left Rear Fog Lamp	Левый задний противотуманный фонарь
+Left Rear Foldable Seat Supply	Питание складывания левого заднего сиденья
+Left Rear Height Sensor	Датчик высоты кузова, задний левый
+Left Rear Inlet Control	Впускной клапан пневмоподвески, задний левый
+Left Rear Inner Sensor	Ультразвуковой датчик парковки: задний центральный левый
+Left Rear Outer Sensor	Ультразвуковой датчик парковки: задний угловой левый
+Left Rear Outlet Control	Выпускной клапан пневмоподвески, задний левый
+Left Rear Position Lamp / Side Marker Lamp - Supply Voltage	Левый задний габаритный фонарь: напряжение питания
+Left Rear Seat Heater	Подогрев заднего левого сиденья
+Left Rear Seat Heater Sensor	Датчик подогрева заднего левого сиденья
+Left Rear Side Sensor	Ультразвуковой датчик парковки: задний боковой левый
+Left Rear Tire Pressure Sensor and Transmitter Assembly	Датчик давления в шине левого заднего колеса
+Left Rear Turn Indicator	Левый задний указатель поворота
+Left Rear Turn Lamp	Левый задний фонарь указателя поворота
+Left Rear Wheel Speed Sensor	Датчик скорости левого заднего колеса
+Left Rear Wheel Speed Sensor "A" Incorrect Component Installed	Датчик скорости левого заднего колеса A: установлен неподходящий датчик
+Left Rear Wheel Speed Sensor - Mechanical	Датчик скорости левого заднего колеса: механическая неисправность (зубчатый венец, зазор)
+Left Rear Wheel Speed Sensor Circuit High	Датчик скорости левого заднего колеса: высокий уровень в цепи
+Left Rear Wheel Speed Sensor Circuit Low	Датчик скорости левого заднего колеса: низкий уровень в цепи
+Left Rear Wheel Speed Sensor Circuit/Open	Датчик скорости левого заднего колеса: неисправность цепи или обрыв
+Left Rear Wheel Speed Sensor Correlation	Датчик скорости левого заднего колеса: расхождение с другими колёсами
+Left Rear Wheel Speed Sensor Intermittent/Erratic	Датчик скорости левого заднего колеса: нестабильный сигнал
+Left Rear Wheel Speed Sensor Range/Performance	Датчик скорости левого заднего колеса: выход за диапазон или нарушение работы
+Left Rear Wheel Speed Sensor Supply	Датчик скорости левого заднего колеса: питание
+Left Reversing Lamp	Левый фонарь заднего хода
+Left Side Airbag Deployment Control	Управление срабатыванием левой боковой подушки
+Left Side Restraints Sensor 2	Левый датчик бокового удара 2
+Left Side Restraints Sensor 3	Левый датчик бокового удара 3
+Left Stop Lamp	Левый стоп-сигнал
+Left camera	Левая камера
+Left camera Over temperature fault	Перегрев левой камеры
+Left front position light	Левый передний габаритный огонь
+Left front puddle lamp output	Левая подсветка зоны у двери
+Left rear anti-pinch sensor	Левый задний датчик защиты от защемления
+Left side restraints pressure sensor	Левый датчик давления бокового удара
+Leveling Switch	Кнопка корректора фар
+Levelling Control	Управление корректором фар
+License Plate Lamp Supply Voltage	Напряжение питания подсветки номерного знака
+Light switch module	Блок переключателя света
+Lock Status LED - Front	Светодиод состояния замка, спереди
+Lock Status LED - Rear	Светодиод состояния замка, сзади
+Longitudinal Acceleration Sensor	Датчик продольного ускорения
+Loss of redundancy in NVM System	Потеря резервирования в системе энергонезависимой памяти
+Lost CANFD communication with ADCU	Потеря связи CAN FD с блоком автопилота (ADCU)
+Lost Communication With Active Safety Domain Master (ASDM)	Нет связи с блоком активной безопасности (ASDM)
+Lost Communication With Active Safety Domain Master ASDM	Нет связи с блоком активной безопасности (ASDM)
+Lost Communication With Battery Energy Control Module (BECM)	Нет связи с блоком управления высоковольтной батареей (BECM)
+Lost Communication With Battery Energy Control Module BECM	Нет связи с блоком управления высоковольтной батареей (BECM)
+Lost Communication With Brake Control Module (BCM)	Нет связи с блоком управления тормозами (BCM)
+Lost Communication With Brake Control Module BCM	Нет связи с блоком управления тормозами (BCM)
+Lost Communication With Brake System Control Module "A"	Нет связи с блоком тормозной системы A
+Lost Communication With Central Electronic Module CEM	Нет связи с центральным электронным блоком (CEM)
+Lost Communication With Drive Motor Control Module "B"	Нет связи с блоком управления тяговым мотором B
+Lost Communication With Drive Motor Control Module A	Нет связи с блоком управления тяговым мотором A
+Lost Communication With Driver Information Module (DIM)	Нет связи с комбинацией приборов (DIM)
+Lost Communication With Electronic Brake Booster Control Module "A"	Нет связи с блоком электроусилителя тормозов A
+Lost Communication With Engine Control Module (ECM)	Нет связи с блоком управления силовой установкой (ECM)
+Lost Communication With Engine Control Module ECM	Нет связи с блоком управления силовой установкой (ECM)
+Lost Communication With Infotainment Head Unit (IHU)	Нет связи с головным устройством (IHU)
+Lost Communication With Inverter Generator Module IGM	Нет связи с инвертором генератора (IGM)
+Lost Communication With On Board Charger (OBC)	Нет связи с бортовым зарядным устройством (OBC)
+Lost Communication With Park Brake Module PBM	Нет связи с блоком стояночного тормоза (PBM)
+Lost Communication With Supplement Restraint System (SRS)	Нет связи с блоком подушек безопасности (SRS)
+Lost Communication With Trailer Module TRM	Нет связи с блоком прицепа (TRM)
+Lost Communication With Vehicle Dynamics Domain Master (VDDM)	Нет связи с блоком динамики автомобиля (VDDM)
+Lost Communication With Vehicle Dynamics Domain Master VDDM	Нет связи с блоком динамики автомобиля (VDDM)
+Lost Communication with Electronic Gear Selector Module (EGSM)	Нет связи с блоком селектора передач (EGSM)
+Lost Communication with Hybrid/EV Battery Pack Current Sensor "A"	Нет связи с датчиком тока высоковольтной батареи A
+Lost Communication with Hybrid/EV Battery Pack Sensor Module	Нет связи с модулем датчиков высоковольтной батареи
+Lost UDP Communication with DVR	Потеря UDP-связи с видеорегистратором (DVR)
+Lost UDP Communication with IHU	Потеря UDP-связи с головным устройством (IHU)
+Lost UDP Communication with TCAM	Потеря UDP-связи с блоком телематики (TCAM)
+Lost UDP Communication with VGM	Потеря UDP-связи с шлюзом (VGM)
+Low Beam Flat Derating Prevented	Ограничение мощности ближнего света предотвращено
+Lumbar Extend/Horizontal Multifunction Adjustment Switch	Переключатель поясничной опоры: вперёд-назад (многофункциональный)
+Lumbar Height/Vertical Multifunction Adjustment Switch	Переключатель поясничной опоры: вверх-вниз (многофункциональный)
+Lumbar Pump	Насос поясничной опоры
+Lumbar Solenoid A Valve 1	Электромагнитный клапан A поясничной опоры 1
+MTC calibration Failures	Ошибки калибровки камер (MTC)
+Main Power Supply	Основное питание
+Main Relay (power hold)	Главное реле (удержание питания)
+Massage Module Driver (MMD)	Блок массажа сиденья водителя (MMD)
+Massage Module Passenger (MMP)	Блок массажа сиденья пассажира (MMP)
+Material Temperature Sensor	Датчик температуры материала
+Matrix NTC General Electrical failure Open circuit/Short to Gnd)	Термистор матрицы фары (NTC): обрыв или замыкание на массу
+Memory #1 Switch	Кнопка памяти №1
+Memory #2 Switch	Кнопка памяти №2
+Memory #3 Switch	Кнопка памяти №3
+Memory Function LED	Светодиод функции памяти
+Memory Store Switch	Кнопка записи в память
+Memory Switch Illumination	Подсветка кнопок памяти
+Memory error	Ошибка памяти
+Microphone Input	Вход микрофона
+Middle Interior Antenna	Средняя салонная антенна
+Mirror Heater Output	Выход подогрева зеркала
+Mirror Horizontal Position Sensor	Датчик горизонтального положения зеркала
+Mirror Supply Voltage	Напряжение питания зеркала
+Mirror Turn Indicator	Указатель поворота в зеркале
+Mirror Vertical Position Sensor	Датчик вертикального положения зеркала
+Missing Calibration	Нет калибровки
+Mode Motor1 Flap Position Feedback Circuit	Цепь обратной связи положения заслонки режима 1
+Mode Motor2 Flap Position Feedback Circuit	Цепь обратной связи положения заслонки режима 2
+Module Ignition Supply Input	Вход питания блока от зажигания
+Module Temperature Sensor 13	Датчик температуры модуля 13
+Module Temperature Sensor 14	Датчик температуры модуля 14
+Module Temperature Sensor 15	Датчик температуры модуля 15
+Module Temperature Sensor 16	Датчик температуры модуля 16
+Motor	Электромотор
+Motor Control "A" Range/Performance	Управление мотором A: выход за диапазон или нарушение работы
+Motor Control "B" Range/Performance	Управление мотором B: выход за диапазон или нарушение работы
+Motor Electronics Coolant Temperature Sensor Circuit	Цепь датчика температуры охлаждающей жидкости электроники мотора
+Motor Generator Module (MGM)	Блок мотор-генератора (MGM)
+Motor Rotation Angle Sensor	Датчик угла поворота мотора
+Motor Supply	Питание мотора
+Motor Temperature	Температура мотора
+Multi-axis Acceleration Sensor	Многоосевой датчик ускорения
+My Car Switch Input	Вход кнопки My Car
+NAD error	Ошибка модема (NAD)
+NFC fob key pairing failure	Сбой привязки NFC-ключа
+Navigation Map	Навигационная карта
+Navigation Map Data Mismatch With Market	Данные навигационной карты не соответствуют рынку
+Near Field Communication (NFC) Reader	Считыватель NFC
+No temperature increase when compressor requested	Нет роста температуры при запросе компрессора
+Non Volatile Memory Double Bit Fault "A"	Двухбитовая ошибка энергонезависимой памяти A
+Non Volatile Memory Double Bit Fault "B"	Двухбитовая ошибка энергонезависимой памяти B
+Non Volatile Memory Double Bit Fault A	Двухбитовая ошибка энергонезависимой памяти A
+Non Volatile Memory Worn Out A	Износ энергонезависимой памяти A
+Non Volatile Memory Worn Out B	Износ энергонезависимой памяти B
+Obstacle Detection Unit Driver Door Sensor Front	Датчик препятствий двери водителя, передний
+Obstacle Detection Unit Driver Door Sensor Rear	Датчик препятствий двери водителя, задний
+Obstacle Detection Unit Left Rear Door Sensor Front	Датчик препятствий задней левой двери, передний
+Obstacle Detection Unit Left Rear Door Sensor Rear	Датчик препятствий задней левой двери, задний
+Obstacle Detection Unit Passanger Door Sensor Front	Датчик препятствий двери пассажира, передний
+Obstacle Detection Unit Passanger Door Sensor Rear	Датчик препятствий двери пассажира, задний
+Obstacle Detection Unit Power Voltage	Напряжение питания блока датчиков препятствий дверей
+Obstacle Detection Unit Right Rear Door Sensor Front	Датчик препятствий задней правой двери, передний
+Obstacle Detection Unit Right Rear Door Sensor Rear	Датчик препятствий задней правой двери, задний
+Obstacle Detection Unit Sensor Power	Питание датчиков препятствий дверей
+Occupant Classification System	Система классификации пассажира
+Occupant Weight Sensor	Датчик веса пассажира
+Occupant Weight Sensor (OWS)	Датчик веса пассажира (OWS)
+Odometer Backup Data	Резервные данные одометра
+Odometer tampered	Обнаружено вмешательство в одометр
+Oil Pump	Масляный насос
+Output Shaft Speed Sensor Circuit	Цепь датчика скорости выходного вала
+Overhead Console (OHC)	Потолочная консоль (OHC)
+Overhead Console Button Status	Состояние кнопок потолочной консоли
+Overhead Console Rear Button Status	Состояние задних кнопок потолочной консоли
+PAS Ethernet Wire	Провод Ethernet системы помощи при парковке (PAS)
+PAS Not Connected On Ethernet	Система помощи при парковке (PAS): нет подключения по Ethernet
+PAS SQI value too low	PAS: низкое качество сигнала Ethernet (SQI)
+PMIC Temperature Too High	Температура микросхемы питания (PMIC) слишком высокая
+PMIC Temperature Too Low	Температура микросхемы питания (PMIC) слишком низкая
+PMIC power on failure	Сбой включения микросхемы питания (PMIC)
+PWM Input Circuit	Цепь входа ШИМ
+Parameter Block Invalid Checksum	Неверная контрольная сумма блока параметров
+Parameter Software Front Door Module	Параметры ПО блока передней двери
+Parameter Software Rear Door Module	Параметры ПО блока задней двери
+Park / Neutral Switch Output Circuit	Выходная цепь сигнала «P/N» селектора
+Park Assist Camera Video	Видео камеры помощи при парковке
+Park Brake	Стояночный тормоз
+Parking Assist System (PAS)	Система помощи при парковке (PAS)
+Parking Assist System (PAS) LVDS	Видеолиния LVDS системы помощи при парковке (PAS)
+Parking DIstance Control Failure state system	Состояние отказа системы парковочных датчиков
+Parking Monitor Function Failed	Сбой функции контроля на стоянке
+Passenger Airbag Cutoff Disable Switch	Выключатель отключения подушки пассажира: положение «выключено»
+Passenger Airbag Cutoff Enable Switch	Выключатель отключения подушки пассажира: положение «включено»
+Passenger Door Ajar Switch	Выключатель открытой двери пассажира
+Passenger Door Handle	Ручка двери пассажира
+Passenger Folding Mirror Motor	Электромотор складывания зеркала пассажира
+Passenger Frontal Stage 1 Deployment Control	Управление срабатыванием фронтальной подушки пассажира, ступень 1
+Passenger Frontal Stage 2 Deployment Control	Управление срабатыванием фронтальной подушки пассажира, ступень 2
+Passenger Frontal Stage 3 Deployment Control	Управление срабатыванием фронтальной подушки пассажира, ступень 3
+Passenger Knee Bolster Deployment Control	Управление срабатыванием коленной подушки пассажира
+Passenger Left/Right Mirror Motor	Электромотор регулировки зеркала пассажира влево-вправо
+Passenger Restraints Disable Switch	Выключатель отключения систем безопасности пассажира
+Passenger Seat Massage Module Pump Assembly	Насос массажа сиденья пассажира
+Passenger Seat Track Height Position Restraints Sensor	Датчик высоты сиденья пассажира (для систем безопасности)
+Passenger Seat Track Position Restraints Sensor	Датчик продольного положения сиденья пассажира (для систем безопасности)
+Passenger Seatbelt Load Limiter Deployment Control	Управление срабатыванием ограничителя усилия ремня пассажира
+Passenger Seatbelt Pretensioner "A" Deployment Control	Управление срабатыванием преднатяжителя ремня пассажира A
+Passenger Seatbelt Pretensioner "B" Deployment Control	Управление срабатыванием преднатяжителя ремня пассажира B
+Passenger Seatbelt Sensor	Датчик ремня безопасности пассажира
+Passenger Up/Down Mirror Motor	Электромотор регулировки зеркала пассажира вверх-вниз
+Passenger Window Lifter Switch	Кнопка стеклоподъёмника пассажира
+Passenger door central locking motor	Электромотор центрального замка двери пассажира
+Passenger door double locking motor	Электромотор двойного запирания двери пассажира
+Passive Safety CAN	Шина CAN пассивной безопасности
+Pedestrian Protection Pressure Tube Sensor	Датчик давления в трубке защиты пешеходов
+Pedestrian Protection Pressure Tube Sensor Left	Датчик давления в трубке защиты пешеходов, левый
+Pedestrian Protection Pressure Tube Sensor Right	Датчик давления в трубке защиты пешеходов, правый
+Pedestrian Protection Sensor #1	Датчик защиты пешеходов №1
+Pedestrian Protection Sensor #2	Датчик защиты пешеходов №2
+Phase Current Measurement	Измерение фазного тока
+Phase Current sensor	Датчик фазного тока
+Phase Current sensor - Correction factor	Датчик фазного тока: поправочный коэффициент
+Pitch Rate Sensor	Датчик скорости тангажа
+Popout Tailgate Window Control (SMART)	Управление выдвижным стеклом двери багажника (SMART)
+Position Sensor(s), Wheel Suspension	Датчики положения подвески
+Position Sensor, Wheel Suspension, Front Left	Датчик положения подвески, передний левый
+Position Sensor, Wheel Suspension, Front Right	Датчик положения подвески, передний правый
+Position Sensor, Wheel Suspension, Rear Left	Датчик положения подвески, задний левый
+Position Sensor, Wheel Suspension, Rear Right	Датчик положения подвески, задний правый
+Position sensor, wheel suspension, front left	Датчик положения подвески, передний левый
+Position sensor, wheel suspension, front right	Датчик положения подвески, передний правый
+Position sensor, wheel suspension, rear left	Датчик положения подвески, задний левый
+Position sensor, wheel suspension, rear right	Датчик положения подвески, задний правый
+Power Module Power Supply	Питание силового модуля
+Power Operated Door Switch	Кнопка электропривода двери
+Power Operated Tailgate (POT) Left Position Sensor 1	Электропривод двери багажника (POT): левый датчик положения 1
+Power Operated Tailgate (POT) Left Position Sensor 2	Электропривод двери багажника (POT): левый датчик положения 2
+Power Operated Tailgate (POT) Position Sensor	Электропривод двери багажника (POT): датчик положения
+Power Operated Tailgate (POT) Right Position Sensor 1	Электропривод двери багажника (POT): правый датчик положения 1
+Power Operated Tailgate (POT) Right Position Sensor 2	Электропривод двери багажника (POT): правый датчик положения 2
+Power Steering Control Module (PSCM)	Блок электроусилителя руля (PSCM)
+Power Steering Control Module (PSCM) error	Ошибка блока электроусилителя руля (PSCM)
+Power Sustain Relay (PSR)	Реле удержания питания (PSR)
+Power Unit Overtemperature	Перегрев силового блока
+Power Unit Temperature Measurement	Измерение температуры силового блока
+Power steering Calibration Data	Калибровочные данные электроусилителя руля
+Powertrain Control Module Programming Error	Ошибка программирования блока силовой установки
+Pressure Sensor	Датчик давления
+Private Safety CANFD	Собственная шина CAN FD систем безопасности
+Private Unlock Supply	Питание индивидуального отпирания
+Private Unlock Switch	Кнопка индивидуального отпирания
+Production SW Download Security Constant	Заводская загрузка ПО: константа безопасности
+Production SW Download Signature Public Key	Заводская загрузка ПО: открытый ключ подписи
+Program execution faults	Ошибки выполнения программы
+Propulsion CAN	Шина CAN силовой установки
+Proximity Detection Circuit	Цепь определения приближения
+Proximity Detection Circuit Range/Performance	Цепь определения приближения: выход за диапазон или нарушение работы
+Pulse Width Modulation	Широтно-импульсная модуляция (ШИМ)
+Pyrotechnic End of Life Activation Performed	Выполнено плановое срабатывание пиропатронов по окончании срока службы
+Queue overflow in NVM System	Переполнение очереди в системе энергонезависимой памяти
+Quiescent Current Too High In Any ECU	Слишком высокий ток покоя у одного из блоков
+Radar - Vehicle Dynamic Data	Радар: данные динамики автомобиля
+Radio Frequency (RF) Receiver	Радиоприёмник (RF)
+Rain and Light Sensor Module (RLSM)	Датчик дождя и света (RLSM)
+Read Error in NAND Flash	Ошибка чтения флеш-памяти NAND
+Real Time Clock	Часы реального времени
+Rear Air Distribution Actuator	Привод распределения воздуха сзади
+Rear Air Distribution Damper Motor	Электромотор заслонки распределения воздуха сзади
+Rear Cabin Temperature Sensor	Датчик температуры в задней части салона
+Rear Camera	Задняя камера
+Rear Camera serializer Initialize fault	Сбой инициализации сериализатора задней камеры
+Rear Central Lock Switch + Passenger Door Switch LED	Задняя кнопка центрального замка и светодиод кнопки двери пассажира
+Rear Cinch Motor	Задний доводчик двери
+Rear Control Module Control Relay	Реле управления заднего блока
+Rear Door Ambient Light Rear Left (RDRL)	Контурная подсветка задней левой двери (RDRL)
+Rear Door Ambient Light Rear Right (RDRR)	Контурная подсветка задней правой двери (RDRR)
+Rear Door Control Unit	Блок задней двери
+Rear Door Handle Feedback	Обратная связь ручки задней двери
+Rear Door Handle Motor	Электромотор ручки задней двери
+Rear Door Handles LED	Светодиоды ручек задних дверей
+Rear Door Lock Switch - Interior	Внутренняя кнопка замка задней двери
+Rear Door Pocket Illumination	Подсветка кармана задней двери
+Rear Door Power Release Switch	Кнопка электрооткрывания задней двери
+Rear Door Presenter Motor	Мотор выдвижения задней двери
+Rear Door Secondary Latch Switch	Выключатель второго положения замка задней двери
+Rear Door Unlock Feedback	Обратная связь отпирания задней двери
+Rear Driver Door Handle	Ручка задней двери со стороны водителя
+Rear Foldable Seat Input	Вход складывания задних сидений
+Rear Interior Antenna	Задняя салонная антенна
+Rear Left Digital Sensor Driver Circuit	Цепь драйвера заднего левого цифрового датчика
+Rear Left Temperature Damper Motor	Электромотор заслонки температуры, сзади слева
+Rear Leveling Switch	Задняя кнопка корректора
+Rear Passenger Door Handle	Ручка задней двери со стороны пассажира
+Rear Power Release Motor	Мотор электрооткрывания задней двери
+Rear Power Window Motor	Электромотор заднего стеклоподъёмника
+Rear Power Window Up	Подъём заднего стекла
+Rear Right Digital Sensor Driver Circuit	Цепь драйвера заднего правого цифрового датчика
+Rear Seat Entertainment Module (RSEM)	Блок развлечений для задних пассажиров (RSEM)
+Rear Sensors Power Circuit	Цепь питания задних датчиков
+Rear Side Step illumination	Подсветка задней подножки
+Rear Sun Curtain	Задняя солнцезащитная шторка
+Rear Thermal Expansion Valve	Задний терморасширительный клапан
+Rear Vertical Acceleration Sensor	Задний датчик вертикального ускорения
+Rear Window Defroster Control	Управление обогревом заднего стекла
+Rear Window Lifter Switch	Кнопка заднего стеклоподъёмника
+Rear Window Position Sensor	Датчик положения заднего стекла
+Rear Windscreen Washing Control	Управление омывателем заднего стекла
+Rear Wiper Relay Control	Управление реле заднего стеклоочистителя
+Rear camera	Задняя камера
+Rear camera Over temperature fault	Перегрев задней камеры
+Rear camera installed wrong	Задняя камера установлена неправильно
+Rear door driver side central locking motor	Электромотор центрального замка задней двери со стороны водителя
+Rear door driver side power child locking motor	Электромотор детского замка задней двери со стороны водителя
+Rear door passenger side central locking motor	Электромотор центрального замка задней двери со стороны пассажира
+Rear door passenger side power child locking motor	Электромотор детского замка задней двери со стороны пассажира
+Recirc Motor Flap Position Feedback Circuit	Цепь обратной связи положения заслонки рециркуляции
+Recirculation Damper Motor	Электромотор заслонки рециркуляции
+Red LED	Красный светодиод
+Remote Vehicle Immobiliser Incorrect encryption	Удалённый иммобилайзер: неверное шифрование
+Replace Hybrid/EV Battery Pack	Требуется замена высоковольтной батареи
+Request failed in NVM System	Сбой запроса в системе энергонезависимой памяти
+Requested Driving Torque	Запрошенный тяговый момент
+Reservoir valve	Клапан бачка
+Restraint System Passenger Disable Indicator	Индикатор отключения подушки пассажира
+Reversing lamp	Фонарь заднего хода
+Rheostat Input	Вход реостата (яркость подсветки)
+Right Actuator	Правый привод
+Right Antenna	Правая антенна
+Right Camera Module	Правая камера
+Right Camera serializer Initialize fault	Сбой инициализации сериализатора правой камеры
+Right Curtain Deployment Control 1	Управление срабатыванием правой шторки безопасности 1
+Right Curtain Deployment Control 2	Управление срабатыванием правой шторки безопасности 2
+Right Front Airspring Valve	Клапан пневмобаллона, передний правый
+Right Front Body Acceleration Sensor	Датчик ускорения кузова, передний правый
+Right Front Camera	Правая передняя камера
+Right Front Damper Solenoid	Электромагнитный клапан амортизатора, передний правый
+Right Front Door Handle Proximity Sensor	Ручка передней правой двери: датчик приближения
+Right Front Door Handle Supply	Ручка передней правой двери: питание
+Right Front Door Outside OpenClose Switch	Наружная кнопка открывания передней правой двери
+Right Front Fog Lamp Supply Voltage	Напряжение питания правой передней противотуманной фары
+Right Front Height Sensor	Датчик высоты кузова, передний правый
+Right Front Inlet Control	Впускной клапан пневмоподвески, передний правый
+Right Front Inner Sensor	Ультразвуковой датчик парковки: передний центральный правый
+Right Front Outer Sensor	Ультразвуковой датчик парковки: передний угловой правый
+Right Front Outlet Control	Выпускной клапан пневмоподвески, передний правый
+Right Front Side Sensor	Ультразвуковой датчик парковки: передний боковой правый
+Right Front Tire Pressure Sensor and Transmitter Assembly	Датчик давления в шине правого переднего колеса
+Right Front Turn Indicator	Правый передний указатель поворота
+Right Front Wheel Speed Sensor	Датчик скорости правого переднего колеса
+Right Front Wheel Speed Sensor "A" Incorrect Component Installed	Датчик скорости правого переднего колеса A: установлен неподходящий датчик
+Right Front Wheel Speed Sensor - Mechanical	Датчик скорости правого переднего колеса: механическая неисправность (зубчатый венец, зазор)
+Right Front Wheel Speed Sensor Circuit High	Датчик скорости правого переднего колеса: высокий уровень в цепи
+Right Front Wheel Speed Sensor Circuit Low	Датчик скорости правого переднего колеса: низкий уровень в цепи
+Right Front Wheel Speed Sensor Circuit/Open	Датчик скорости правого переднего колеса: неисправность цепи или обрыв
+Right Front Wheel Speed Sensor Correlation	Датчик скорости правого переднего колеса: расхождение с другими колёсами
+Right Front Wheel Speed Sensor Intermittent/Erratic	Датчик скорости правого переднего колеса: нестабильный сигнал
+Right Front Wheel Speed Sensor Range/Performance	Датчик скорости правого переднего колеса: выход за диапазон или нарушение работы
+Right Front Wheel Speed Sensor Supply	Датчик скорости правого переднего колеса: питание
+Right Frontal Restraints Sensor	Правый датчик фронтального удара
+Right High Beam Supply Voltage	Напряжение питания правого дальнего света
+Right Hood Hinge Rear Deployment Control	Управление срабатыванием правого заднего шарнира капота (защита пешеходов)
+Right Low Beam Supply Voltage	Напряжение питания правого ближнего света
+Right Motor	Правый электромотор
+Right Motor Driver	Драйвер правого электромотора
+Right Rear Airspring Valve	Клапан пневмобаллона, задний правый
+Right Rear Damper Solenoid	Электромагнитный клапан амортизатора, задний правый
+Right Rear Door Handle Proximity Sensor	Ручка задней правой двери: датчик приближения
+Right Rear Door Handle Supply	Ручка задней правой двери: питание
+Right Rear Door Outside Open/Close Switch	Наружная кнопка открывания задней правой двери
+Right Rear Fog Lamp	Правый задний противотуманный фонарь
+Right Rear Height Sensor	Датчик высоты кузова, задний правый
+Right Rear Inlet Control	Впускной клапан пневмоподвески, задний правый
+Right Rear Inner Sensor	Ультразвуковой датчик парковки: задний центральный правый
+Right Rear Outer Sensor	Ультразвуковой датчик парковки: задний угловой правый
+Right Rear Outlet Control	Выпускной клапан пневмоподвески, задний правый
+Right Rear Position Lamp / Side Marker Lamp - Supply Voltage	Правый задний габаритный фонарь: напряжение питания
+Right Rear Seat Heater	Подогрев заднего правого сиденья
+Right Rear Seat Heater Sensor	Датчик подогрева заднего правого сиденья
+Right Rear Side Sensor	Ультразвуковой датчик парковки: задний боковой правый
+Right Rear Tire Pressure Sensor and Transmitter Assembly	Датчик давления в шине правого заднего колеса
+Right Rear Turn Indicator	Правый задний указатель поворота
+Right Rear Turn Lamp	Правый задний фонарь указателя поворота
+Right Rear Wheel Speed Sensor	Датчик скорости правого заднего колеса
+Right Rear Wheel Speed Sensor "A" Incorrect Component Installed	Датчик скорости правого заднего колеса A: установлен неподходящий датчик
+Right Rear Wheel Speed Sensor - Mechanical	Датчик скорости правого заднего колеса: механическая неисправность (зубчатый венец, зазор)
+Right Rear Wheel Speed Sensor Circuit High	Датчик скорости правого заднего колеса: высокий уровень в цепи
+Right Rear Wheel Speed Sensor Circuit Low	Датчик скорости правого заднего колеса: низкий уровень в цепи
+Right Rear Wheel Speed Sensor Circuit/Open	Датчик скорости правого заднего колеса: неисправность цепи или обрыв
+Right Rear Wheel Speed Sensor Correlation	Датчик скорости правого заднего колеса: расхождение с другими колёсами
+Right Rear Wheel Speed Sensor Intermittent/Erratic	Датчик скорости правого заднего колеса: нестабильный сигнал
+Right Rear Wheel Speed Sensor Range/Performance	Датчик скорости правого заднего колеса: выход за диапазон или нарушение работы
+Right Rear Wheel Speed Sensor Supply	Датчик скорости правого заднего колеса: питание
+Right Reversing Lamp	Правый фонарь заднего хода
+Right Side Airbag Deployment Control	Управление срабатыванием правой боковой подушки
+Right Side Restraints Sensor 2	Правый датчик бокового удара 2
+Right Side Restraints Sensor 3	Правый датчик бокового удара 3
+Right Stop Lamp	Правый стоп-сигнал
+Right camera	Правая камера
+Right camera Over temperature fault	Перегрев правой камеры
+Right front position light	Правый передний габаритный огонь
+Right front puddle lamp output	Правая подсветка зоны у двери
+Right rear anti-pinch sensor	Правый задний датчик защиты от защемления
+Right side restraints pressure sensor	Правый датчик давления бокового удара
+Roll Rate Sensor	Датчик скорости крена
+Rotor Speed	Частота вращения ротора
+SD Card	SD-карта
+SD Card File System Fragmented	Файловая система SD-карты фрагментирована
+SD Card Not Formatted	SD-карта не отформатирована
+SD Card is Full	SD-карта заполнена
+SD-card Slow Performance	SD-карта работает медленно
+SOC Over temperature fault	Перегрев процессора (SoC)
+SOC accuracy	Точность расчёта степени заряда (SOC)
+SWM Light Stalk	Блок руля (SWM): подрулевой переключатель света
+SWM Mainboard	Блок руля (SWM): основная плата
+SWM Wiper Stalk	Блок руля (SWM): подрулевой переключатель стеклоочистителя
+Safety Belt Reminder Over Head Console Telltale	Индикатор напоминания о ремнях на потолочной консоли
+Safety Hardware	Аппаратная часть безопасности
+Safety Processor	Процессор безопасности
+Seat Back Inclination Motor	Электромотор наклона спинки сиденья
+Seat Back Inclination Motor Hall Sensor	Датчик Холла мотора наклона спинки сиденья
+Seat Back Inclination Switch	Переключатель наклона спинки сиденья
+Seat Backrest Ventilation Fan	Вентилятор вентиляции спинки сиденья
+Seat Belt Reminder Sensor Second Row Left	Датчик напоминания о ремне, второй ряд слева
+Seat Belt Reminder Sensor Second Row Middle	Датчик напоминания о ремне, второй ряд посередине
+Seat Belt Reminder Sensor Second Row Right	Датчик напоминания о ремне, второй ряд справа
+Seat Belt Reminder Sensor Third Row Left	Датчик напоминания о ремне, третий ряд слева
+Seat Belt Reminder Sensor Third Row Right	Датчик напоминания о ремне, третий ряд справа
+Seat Boss Inclination Switch	Кнопка «босс»: наклон спинки
+Seat Boss Slide Switch	Кнопка «босс»: продольное перемещение
+Seat Cushion Extend Motor	Электромотор удлинения подушки сиденья
+Seat Cushion Extend Motor Hall Sensor	Датчик Холла мотора удлинения подушки сиденья
+Seat Cushion Ventilation Fan	Вентилятор вентиляции подушки сиденья
+Seat Front Height Motor	Электромотор высоты передней части сиденья
+Seat Front Height Motor Hall Sensor	Датчик Холла мотора высоты передней части сиденья
+Seat Front Height Switch	Переключатель высоты передней части сиденья
+Seat Headrest Height Switch	Переключатель высоты подголовника
+Seat Headrest Horizon Motor	Электромотор продольной регулировки подголовника
+Seat Headrest Horizon Motor Hall Sensor	Датчик Холла мотора продольной регулировки подголовника
+Seat Headrest Length Switch	Переключатель продольной регулировки подголовника
+Seat Headrest Vertical Motor	Электромотор вертикальной регулировки подголовника
+Seat Headrest Vertical Motor Hall Sensor	Датчик Холла мотора вертикальной регулировки подголовника
+Seat Height Motor	Электромотор высоты сиденья
+Seat Height Motor Hall Sensor	Датчик Холла мотора высоты сиденья
+Seat Height Switch	Переключатель высоты сиденья
+Seat Lumbar Down Output	Выход поясничной опоры: вниз
+Seat Lumbar Forward Output	Выход поясничной опоры: вперёд
+Seat Lumbar Rearward Output	Выход поясничной опоры: назад
+Seat Lumbar Up Output	Выход поясничной опоры: вверх
+Seat Module Driver (SMD)	Блок сиденья водителя (SMD)
+Seat Module Passenger (SMP)	Блок сиденья пассажира (SMP)
+Seat Side Support Backrest Bolster	Боковая поддержка спинки сиденья
+Seat Side Support Cushion Bolster	Боковая поддержка подушки сиденья
+Seat Slide Motor	Электромотор продольного перемещения сиденья
+Seat Slide Motor Hall Sensor	Датчик Холла мотора продольного перемещения сиденья
+Seat Slide Switch	Переключатель продольного перемещения сиденья
+Second Row Center Seatbelt Pretensioner Deployment Control	Управление срабатыванием преднатяжителя ремня, второй ряд посередине
+Second Row Center Seatbelt Sensor	Датчик ремня безопасности, второй ряд посередине
+Second Row Left Seat Fold/Raise Trunk Switch	Кнопка в багажнике для складывания и подъёма левого сиденья второго ряда
+Second Row Left Seat Inclination Hall Sensor	Датчик Холла наклона левого сиденья второго ряда
+Second Row Left Seat Inclination Motor	Электромотор наклона левого сиденья второго ряда
+Second Row Left Seat Inclination Switch	Переключатель наклона левого сиденья второго ряда
+Second Row Left Seat Slide Hall Sensor	Датчик Холла продольного перемещения левого сиденья второго ряда
+Second Row Left Seat Slide Motor	Электромотор продольного перемещения левого сиденья второго ряда
+Second Row Left Seat Slide Switch	Переключатель продольного перемещения левого сиденья второго ряда
+Second Row Left Seatbelt Pretensioner Deployment Control	Управление срабатыванием преднатяжителя ремня, второй ряд слева
+Second Row Left Seatbelt Sensor	Датчик ремня безопасности, второй ряд слева
+Second Row Left Side Airbag Deployment Control	Управление срабатыванием боковой подушки, второй ряд слева
+Second Row Right Seat Fold/Raise Trunk Switch	Кнопка в багажнике для складывания и подъёма правого сиденья второго ряда
+Second Row Right Seat Inclination Hall Sensor	Датчик Холла наклона правого сиденья второго ряда
+Second Row Right Seat Inclination Motor	Электромотор наклона правого сиденья второго ряда
+Second Row Right Seat Inclination Switch	Переключатель наклона правого сиденья второго ряда
+Second Row Right Seat Slide Hall Sensor	Датчик Холла продольного перемещения правого сиденья второго ряда
+Second Row Right Seat Slide Motor	Электромотор продольного перемещения правого сиденья второго ряда
+Second Row Right Seat Slide Switch	Переключатель продольного перемещения правого сиденья второго ряда
+Second Row Right Seatbelt Pretensioner Deployment Control	Управление срабатыванием преднатяжителя ремня, второй ряд справа
+Second Row Right Seatbelt Sensor	Датчик ремня безопасности, второй ряд справа
+Second Row Right Side Airbag Deployment Control	Управление срабатыванием боковой подушки, второй ряд справа
+Secret OTA Key	Секретный ключ OTA
+Sensor Power Supply	Питание датчиков
+Sensor Power Supply "A" Circuit/Open	Питание датчиков A: неисправность цепи или обрыв
+Sensor Power Supply "B" Circuit Open	Питание датчиков B: обрыв цепи
+Sensor Power Supply 1	Питание датчиков 1
+Sensor Power Supply 2	Питание датчиков 2
+Sensor Reference Voltage "A" Circuit Range/Performance	Опорное напряжение датчиков A: выход за диапазон или нарушение работы
+Sensor Reference Voltage "B" Circuit Range/Performance	Опорное напряжение датчиков B: выход за диапазон или нарушение работы
+Sensor Reference Voltage "C" Circuit Range/Performance	Опорное напряжение датчиков C: выход за диапазон или нарушение работы
+Sensor Reference Voltage "D" Circuit Range/Performance	Опорное напряжение датчиков D: выход за диапазон или нарушение работы
+Sensor Supply Voltage A	Напряжение питания датчиков A
+Serial Communication Link	Линия последовательной связи
+Shutdown Circuit	Цепь отключения
+Shutface Close Button	Кнопка закрывания
+Side Detection Inconsistency	Несогласованность определения стороны
+Side Object Detection Identical Configuration	Одинаковая конфигурация датчиков боковых объектов
+Software Incompatibility With Brake Booster Control	Несовместимость ПО с управлением усилителем тормозов
+Solar Sensor	Датчик солнечного излучения
+Spare - Impact Status output	Резерв: выход сигнала удара
+Spare - Start Button Ring Illumination	Резерв: подсветка кольца кнопки запуска
+Spare AI#5 Sensor	Резервный аналоговый вход №5: датчик
+Spare AI#5 Sensor Supply	Резервный аналоговый вход №5: питание датчика
+Spare HSD#6	Резервный силовой выход (плюс) №6
+Spare LSD#3	Резервный силовой выход (масса) №3
+Spare LSD#4	Резервный силовой выход (масса) №4
+Speaker #1	Динамик №1
+Speaker #2	Динамик №2
+Speaker #3	Динамик №3
+Speaker #4	Динамик №4
+Speaker #5	Динамик №5
+Speaker #6	Динамик №6
+Speaker #7	Динамик №7
+Speaker #8	Динамик №8
+Speaker Amplifier	Усилитель динамиков
+Speaker Amplifier Defect	Неисправность усилителя динамиков
+Stability System Active Too Long	Система стабилизации работает слишком долго
+Start Button Symbol Illumination	Подсветка символа кнопки запуска
+Steering Angle Sensor	Датчик угла поворота руля
+Steering Angle Sensor Module Missing Calibration	Блок датчика угла поворота руля: нет калибровки
+Steering Shaft Torque Sensor 1	Датчик крутящего момента рулевого вала 1
+Steering Wheel Module (SWM)	Блок рулевого колеса (SWM)
+Steering Wheel Position Sensor	Датчик положения рулевого колеса
+Steering Wheel Touch Panel Left (SWTL)	Левая сенсорная панель руля (SWTL)
+Steering Wheel Touch Panel Right (SWTR)	Правая сенсорная панель руля (SWTR)
+Steering wheel module	Блок рулевого колеса
+Steering wheel module error	Ошибка блока рулевого колеса
+Stepper Motor Levelling Driver	Драйвер шагового мотора корректора фар
+Stepper Motor Swivelling Driver	Драйвер шагового мотора поворота фар
+Stop Button	Кнопка остановки
+Stop Switch 3 High	Выключатель стоп-сигнала 3: высокий уровень
+Stop Switch 3 Low	Выключатель стоп-сигнала 3: низкий уровень
+Stop Switch 4 High	Выключатель стоп-сигнала 4: высокий уровень
+Stop Switch 4 Low	Выключатель стоп-сигнала 4: низкий уровень
+Sun Curtain Initialization Check	Проверка инициализации солнцезащитной шторки
+Sun Roof Initialization Check	Проверка инициализации люка
+Sun Roof Module (SRM)	Блок люка (SRM)
+Sun Roof Module Button Status	Состояние кнопок блока люка
+Sun Shine Sensor	Датчик солнечного света
+Sunroof Curtain Motor Hall Sensor	Датчик Холла мотора шторки люка
+Sunroof Intelligent Glass (SIG)	Стекло люка с регулируемой прозрачностью (SIG)
+Sunroof Motor Curtain	Мотор шторки люка
+Sunroof Motors Panel	Мотор панели люка
+Sunroof Roof Motor Hall Sensor	Датчик Холла мотора панели люка
+Supercapacitor Hardware Fault	Аппаратная неисправность суперконденсатора
+Supercapacitor Voltage During Crank	Напряжение суперконденсатора при запуске
+Supplementary Restrain System (SRS) Deployment	Срабатывание системы пассивной безопасности (SRS)
+Supplementary Restraint System (SRS)	Блок подушек безопасности (SRS)
+Supply Voltage	Напряжение питания
+Supply voltage sensor UB12 UBS deviation	Датчик напряжения питания: расхождение UB12 и UBS
+Support Battery Power Input	Вход питания от резервной батареи
+Suspension Module (SUM)	Блок подвески (SUM)
+Swiping Direction Indicator Rear Enabler	Включение «бегущего» заднего указателя поворота
+Switch	Переключатель
+Switch Illumination Supply	Питание подсветки кнопок
+Switch Pack	Блок кнопок
+System Internal HW Failure	Внутренняя аппаратная неисправность
+System Voltage	Напряжение бортовой сети
+System Voltage High	Высокое напряжение бортовой сети
+System Voltage Low	Низкое напряжение бортовой сети
+System Voltage Too Low for Voltage Step Down Conversion	Напряжение бортовой сети слишком низкое для понижающего преобразования
+TCAM Not Connected On Ethernet	Блок телематики (TCAM): нет подключения по Ethernet
+TCAM SQI value too low	TCAM: низкое качество сигнала Ethernet (SQI)
+TCS Control Channel "A" Valve 1	Противобуксовочная система, канал A: клапан 1
+TCS Control Channel "A" Valve 2	Противобуксовочная система, канал A: клапан 2
+TCS Control Channel "B" Valve 1	Противобуксовочная система, канал B: клапан 1
+TCS Control Channel "B" Valve 2	Противобуксовочная система, канал B: клапан 2
+TCS Disable Switch	Кнопка отключения противобуксовочной системы
+TLF TEMP too Low (from register)	Температура микросхемы питания TLF слишком низкая (по регистру)
+TLF TEMP too high (from register)	Температура микросхемы питания TLF слишком высокая (по регистру)
+TLF internal failure	Внутренняя неисправность микросхемы питания TLF
+TLF_PreReg_UV fault	Микросхема питания TLF: пониженное напряжение предрегулятора
+TPMS Information From VDDM	Данные о давлении в шинах от VDDM
+Tailgate/Liftgate/Boot/Trunk Latch Release Actuator	Привод открывания замка двери багажника
+Telematics And Connectivity Antenna Module (TCAM)	Блок телематики (TCAM)
+Telematics SIM card	SIM-карта телематики
+Temmperature Sensor - Rear Right Floor	Датчик температуры: пол сзади справа
+Temp Sensor	Датчик температуры
+Temperature Hex sensor	Датчик температуры теплообменника
+Temperature Sensor - Left Rear Floor	Датчик температуры: пол сзади слева
+Temperature Sensor - Right Front Ventilation	Датчик температуры: вентиляция спереди справа
+Temperature Sensor Front Floor Left	Датчик температуры: пол спереди слева
+Temperature Sensor Front Floor Right	Датчик температуры: пол спереди справа
+Temperature Sensor Rear Left Ventilation	Датчик температуры: вентиляция сзади слева
+Temperature Sensor Rear Right Ventilation	Датчик температуры: вентиляция сзади справа
+Temperature Sensor- Left Front Ventilation	Датчик температуры: вентиляция спереди слева
+Temperature sensor	Датчик температуры
+Temperature sensor plausibility	Достоверность датчика температуры
+Temperature sensors third row vent left	Датчики температуры: левый дефлектор третьего ряда
+Third Left Seat Fold/Raise Switch	Переключатель складывания и подъёма левого сиденья третьего ряда
+Third Right Seat Fold/Raise Switch	Переключатель складывания и подъёма правого сиденья третьего ряда
+Third Row Left Seat Fold/Raise Trunk Switch	Кнопка в багажнике для складывания и подъёма левого сиденья третьего ряда
+Third Row Left Seat Inclination Hall Sensor	Датчик Холла наклона левого сиденья третьего ряда
+Third Row Left Seat Inclination Motor	Электромотор наклона левого сиденья третьего ряда
+Third Row Left Seatbelt Sensor	Датчик ремня безопасности, третий ряд слева
+Third Row Right Seat Fold/Raise Trunk Switch	Кнопка в багажнике для складывания и подъёма правого сиденья третьего ряда
+Third Row Right Seat Inclination Hall Sensor	Датчик Холла наклона правого сиденья третьего ряда
+Third Row Right Seat Inclination Motor	Электромотор наклона правого сиденья третьего ряда
+Third Row Right Seatbelt Sensor	Датчик ремня безопасности, третий ряд справа
+Thread Plates	Накладки порогов
+Throttle/Pedal Position Sensor/Switch "D"/" E" Voltage Correlation	Датчики положения педали D и E: расхождение напряжений
+Tire Pressure Sensor	Датчик давления в шине
+Touch Panel	Сенсорная панель
+Transmission Control Module (TCM)	Блок управления трансмиссией (TCM)
+Transmission Lock Default Security Key	Ключ безопасности блокировки трансмиссии по умолчанию
+Trunk Liftgate Close Lock Switch Indicator	Индикатор кнопки закрывания и запирания двери багажника
+Trunk Liftgate Release Supply	Питание открывания двери багажника
+Trunk Motor	Электромотор багажника
+Trunk Motor 2	Электромотор багажника 2
+Trunk unlock pull switch	Ручка отпирания багажника
+Turn Indicator Derating Prevented	Ограничение мощности указателя поворота предотвращено
+Twilight Sensor	Датчик сумерек
+USB Wake-up	Пробуждение по USB
+Unauthorized Software/Calibration Detected	Обнаружено неразрешённое ПО или калибровка
+Unrecognized SD Card Type	Неизвестный тип SD-карты
+VAC Blower Module Rear (VBMR)	Задний модуль вентилятора климатической установки (VBMR)
+VDD_CORE_ARXVoltage Too High	Напряжение ядра VDD_CORE_ARX слишком высокое
+VDD_CORE_ARX_DIAGVoltage Too Low	Напряжение ядра VDD_CORE_ARX_DIAG слишком низкое
+VGM Ethernet Wire	Провод Ethernet шлюза (VGM)
+VGM Not Connected On Ethernet	Шлюз (VGM): нет подключения по Ethernet
+VGM-PHY1 CRC Error	VGM, порт Ethernet PHY1: ошибки контрольной суммы (CRC)
+VGM-PHY1 SQI value too low	VGM, порт Ethernet PHY1: низкое качество сигнала (SQI)
+VGM-PHY2 CRC Error	VGM, порт Ethernet PHY2: ошибки контрольной суммы (CRC)
+VGM-PHY2 SQI value too low	VGM, порт Ethernet PHY2: низкое качество сигнала (SQI)
+VGM-PHY3 CRC Error	VGM, порт Ethernet PHY3: ошибки контрольной суммы (CRC)
+VGM-PHY3 SQI value too low	VGM, порт Ethernet PHY3: низкое качество сигнала (SQI)
+VGM-PHY4 CRC Error	VGM, порт Ethernet PHY4: ошибки контрольной суммы (CRC)
+VGM-PHY4 SQI value too low	VGM, порт Ethernet PHY4: низкое качество сигнала (SQI)
+VGM-PHY5 CRC Error	VGM, порт Ethernet PHY5: ошибки контрольной суммы (CRC)
+VGM-PHY5 SQI value too low	VGM, порт Ethernet PHY5: низкое качество сигнала (SQI)
+VGM-PHY7 CRC Error	VGM, порт Ethernet PHY7: ошибки контрольной суммы (CRC)
+VGM-PHY7 SQI value too low	VGM, порт Ethernet PHY7: низкое качество сигнала (SQI)
+VIN Not Programmed or Incompatible	VIN не записан или не совпадает
+VIN Not Programmed or Incompatible - ECM/PCM	VIN не записан или не совпадает — блок силовой установки
+VIN Not Programmed or Incompatible - TCM	VIN не записан или не совпадает — блок трансмиссии
+V_BOOST Voltage Too High	Напряжение V_BOOST слишком высокое
+V_BOOST_1 Voltage Too High	Напряжение V_BOOST_1 слишком высокое
+V_BOOST_1_DIAG Voltage Too Low	Напряжение V_BOOST_1_DIAG слишком низкое
+V_BOOST_DIAG Voltage Too Low	Напряжение V_BOOST_DIAG слишком низкое
+Vacuum Pressure Sensor	Датчик разрежения
+Vacuum Supply	Подача разрежения
+Valve(s)	Клапаны
+Vehicle CPU Flash Memory	Флеш-память центрального процессора автомобиля
+Vehicle Communication Bus A	Шина связи автомобиля A
+Vehicle Communication Bus A (Chassis CAN)	Шина связи автомобиля A (шасси-шина CAN)
+Vehicle Communication Bus B	Шина связи автомобиля B
+Vehicle Communication Bus B (Body CAN)	Шина связи автомобиля B (кузовная шина CAN)
+Vehicle Communication Bus E	Шина связи автомобиля E
+Vehicle Communication Bus E (Propulsion CAN)	Шина связи автомобиля E (шина CAN силовой установки)
+Vehicle Communication Bus F	Шина связи автомобиля F
+Vehicle Configuration Data	Данные конфигурации автомобиля
+Vehicle Dynamics Domain Master (VDDM)	Блок динамики автомобиля (VDDM)
+Vehicle Dynamics Domain Master (VDDM) error	Ошибка блока динамики автомобиля (VDDM)
+Vehicle Mode Signal	Сигнал режима автомобиля
+Vent Grill Actuator1 (VGA1)	Привод дефлектора воздуховода 1 (VGA1)
+Vent Grill Actuator10 (VGA10)	Привод дефлектора воздуховода 10 (VGA10)
+Vent Grill Actuator11 (VGA11)	Привод дефлектора воздуховода 11 (VGA11)
+Vent Grill Actuator12 (VGA12)	Привод дефлектора воздуховода 12 (VGA12)
+Vent Grill Actuator13 (VGA13)	Привод дефлектора воздуховода 13 (VGA13)
+Vent Grill Actuator14 (VGA14)	Привод дефлектора воздуховода 14 (VGA14)
+Vent Grill Actuator15 (VGA15)	Привод дефлектора воздуховода 15 (VGA15)
+Vent Grill Actuator16 (VGA16)	Привод дефлектора воздуховода 16 (VGA16)
+Vent Grill Actuator17 (VGA17)	Привод дефлектора воздуховода 17 (VGA17)
+Vent Grill Actuator18 (VGA18)	Привод дефлектора воздуховода 18 (VGA18)
+Vent Grill Actuator19 (VGA19)	Привод дефлектора воздуховода 19 (VGA19)
+Vent Grill Actuator2 (VGA2)	Привод дефлектора воздуховода 2 (VGA2)
+Vent Grill Actuator20 (VGA20)	Привод дефлектора воздуховода 20 (VGA20)
+Vent Grill Actuator3 (VGA3)	Привод дефлектора воздуховода 3 (VGA3)
+Vent Grill Actuator4 (VGA4)	Привод дефлектора воздуховода 4 (VGA4)
+Vent Grill Actuator5 (VGA5)	Привод дефлектора воздуховода 5 (VGA5)
+Vent Grill Actuator6 (VGA6)	Привод дефлектора воздуховода 6 (VGA6)
+Vent Grill Actuator7 (VGA7)	Привод дефлектора воздуховода 7 (VGA7)
+Vent Grill Actuator8 (VGA8)	Привод дефлектора воздуховода 8 (VGA8)
+Vent Grill Actuator9 (VGA9)	Привод дефлектора воздуховода 9 (VGA9)
+Vertical Acceleration Sensor	Датчик вертикального ускорения
+Video Chat Camera	Камера для видеозвонков
+WLAN Module	Модуль Wi-Fi (WLAN)
+Watchdog Malfunction	Неисправность сторожевого таймера
+Wheel Speed Sensor	Датчик скорости колеса
+Wheel Speed Sensor Generic Range/Performance	Датчики скорости колёс: общий выход за диапазон или нарушение работы
+Wheel Speed Sensor Supply	Питание датчиков скорости колёс
+Wheel Speed Sensors Rotation Direction Correlation	Датчики скорости колёс: расхождение направления вращения
+Windscreen Heater Control #1	Управление обогревом лобового стекла №1
+Windscreen Heater Control #2	Управление обогревом лобового стекла №2
+Wiper Motor High Speed	Электромотор стеклоочистителя: высокая скорость
+Wiper Motor Low Speed	Электромотор стеклоочистителя: низкая скорость
+Wiper Motor Module (WMM)	Блок мотора стеклоочистителя (WMM)
+Wiper Stalk Switch Pack	Подрулевой переключатель стеклоочистителя
+Wiper Washer Manager	Управление очистителем и омывателем
+Wireless Phone Charger (WPC)	Беспроводная зарядка телефона (WPC)
+Write Error in NAND Flash	Ошибка записи во флеш-память NAND
+Write Error on SD Card	Ошибка записи на SD-карту
+Write protected in NVM System	Защита от записи в системе энергонезависимой памяти
+Wrong Front camera installed	Установлена неподходящая передняя камера
+Wrong Left camera installed	Установлена неподходящая левая камера
+Wrong Right camera installed	Установлена неподходящая правая камера
+Yaw Rate Sensor	Датчик скорости рысканья
+eMMC Lifetime Info	Данные о ресурсе памяти eMMC
+private ECU PIN faults	Ошибки PIN-кода блока

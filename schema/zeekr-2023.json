@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "module",
+      "code",
+      "en",
+      "ru",
+      "profiles",
+      "source",
+      "status"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Z0-9_]+:[PCBU][0-3][0-9A-F]{3}$"
+      },
+      "module": {
+        "type": "string",
+        "pattern": "^[A-Z0-9_]+$"
+      },
+      "code": {
+        "type": "string",
+        "pattern": "^[PCBU][0-3][0-9A-F]{3}$"
+      },
+      "en": {
+        "type": "string",
+        "minLength": 1
+      },
+      "ru": {
+        "type": "string",
+        "minLength": 1
+      },
+      "ftb": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-F]{2}$"
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      },
+      "profiles": {
+        "type": "array",
+        "items": {
+          "enum": [
+            "zeekr001-2021",
+            "zeekr001-2024"
+          ]
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "status": {
+        "enum": [
+          "verified",
+          "provisional",
+          "experimental",
+          "unknown"
+        ]
+      }
+    },
+    "additionalProperties": false
+  }
+}
