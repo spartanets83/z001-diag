@@ -9,6 +9,8 @@ public sealed partial class Workspace
 {
     internal List<Alert>? Alerts;
     internal DateTime? AlertsSince;
+    internal List<Change>? SoftwareChanges;
+    internal DateTime? SoftwareSince;
 
     internal CheckState? CurrentState() => Check == null && Record == null ? null :
         new(Passport?.Date ?? DateTime.UtcNow, Passport?.Odometer, Check, Record);
@@ -17,6 +19,7 @@ public sealed partial class Workspace
     {
         Alerts = null;
         AlertsSince = null;
+        SoftwareChanges = null;
         try
         {
             if (CurrentState() is not { } now || (Session?.Id ?? Opened) is not Guid id) return;
@@ -29,8 +32,17 @@ public sealed partial class Workspace
                 using var db = Library.Open(summary.Id);
                 var check = CheckStorage.Load(db).FirstOrDefault();
                 var energy = db.LatestEnergy<EnergyRecord>();
-                if (check == null && energy == null) continue;
                 var passport = db.Passport<Passport>();
+                // rc.9: software and part numbers against the latest earlier session of the same car ("copy of state").
+                if (SoftwareChanges == null && passport != null && Passport != null && FaultCheck.SameVehicle(passport.Vin, Passport.Vin) &&
+                    passport.Vin == Passport.Vin)
+                {
+                    var fields = db.Readings<Field>().AsEnumerable().Reverse().DistinctBy(f => (f.Address, f.Did)).ToList();
+                    SoftwareChanges = Inspection.Compare(Data, passport, Passport, db.Modules<Module>(), Modules, fields, Fields)
+                        .Where(c => c.Kind is "updated" or "replaced" or "appeared" or "disappeared").ToList();
+                    SoftwareSince = summary.Started;
+                }
+                if (check == null && energy == null) continue;
                 Alerts = Watch.Compare(now, new(summary.Started, passport?.Odometer, check, energy));
                 AlertsSince = summary.Started;
                 return;

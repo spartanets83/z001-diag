@@ -1,5 +1,15 @@
 # История изменений
 
+## 1.0.0-rc.9 — диагностическая карта, возраст ошибок, связи, копия состояния, поиск значения
+
+- FaultReader.Snapshots: снимки и счётчики всех кодов IsFault/IsHistory после полной проверки (19 03 и 19 14 — один раз на блок, DD00/DD01 блока); FaultDetails.ClockNow/OdometerNow; Inspection.ReadSnapshots/SaveDetails.
+- Core/Triage.cs: FaultAge (км и дни по DD01/DD00, 12 В, счётчик), Triage (Stop/Plan/Watch, причина, подсказка, NeedsSetup), Topology (жалобы «нет связи с …»), SoftwareState (CSV версий).
+- FaultCheck.Compare: FaultDiff.Changed (смена статуса).
+- App: TriageView.cs (карта, возраст, жалобы, копия состояния, поиск значения), пресеты поиска VDDM/SRS/0x1692/0x1693 (P4Ranges).
+- Reports: разделы «Диагностическая карта», «Кто на кого жалуется», «Сравнение с предыдущей проверкой»; карта в «Проверке перед покупкой».
+- zeekr.yaml: U1020, U1022, B1185 с пояснениями (99 записей).
+- Core/Findings.cs: ValueSearch (давление, напряжение, проценты, температура, число).
+
 ## 1.0.0-rc.8 — таблица кодов Zeekr 001 2021–2023
 
 - data/dtc/zeekr-2023.yaml (схема zeekr-2023.json): 2 618 строк «блок:код» и 1 605 строк «ANY:код» из таблицы 2021–2023 (tools/build-zeekr-2023-dtc.py, русские названия — tools/data/zeekr001-2023-ru.tsv); поле profiles — для каких профилей строка верна (правило для 2024 — по tools/data/zeekr001-2024-codes.json).

@@ -17,9 +17,12 @@ public sealed partial class Shell
 
     // Trip 3: the sensor 0x1B61 reports only its voltage; in Volvo/Geely cars the 12 V battery state lives in the CEM.
     // The search covers the DIDs the CEM of the Polestar 4 (same SEA platform) answers, plus DD00–DD1F: about 360 DIDs.
-    internal string CemRanges()
+    internal string CemRanges()=>P4Ranges("0x1A01");
+
+    // rc.9: the DIDs a Polestar 4 module of the same kind answers (p4-lengths), plus DD00–DD1F, as search ranges.
+    internal string P4Ranges(params string[] modules)
     {
-        var ids=vm.Data.Rows("p4-lengths").Where(r=>(string?)r["module"]=="0x1A01").Select(r=>Connection.Hex(r["did"]!.ToString()))
+        var ids=vm.Data.Rows("p4-lengths").Where(r=>modules.Contains((string?)r["module"])).Select(r=>Connection.Hex(r["did"]!.ToString()))
             .Concat(Enumerable.Range(0xDD00,32).Select(i=>(ushort)i)).Distinct().Order().ToList();
         var parts=new List<string>();
         for(int i=0;i<ids.Count;)

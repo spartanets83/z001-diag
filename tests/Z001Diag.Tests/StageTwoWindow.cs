@@ -89,8 +89,13 @@ public class StageTwoWindow
             Assert.Equal(perf?324:124,vm.Check.Codes.Count);
             var trace=new TraceFile(vm.TracePath!);
             Assert.Empty(trace.Audit(data.Hazards,data.DriveSafe));
+            // rc.9: after the lists, the full check reads the snapshot and counters of the real codes only (19 03/04/06/14).
             Assert.DoesNotContain(trace.Records,r=>(string?)r["dir"]=="tx" && ((string?)r["uds"])?[..2]=="19"
-                && (string?)r["uds"] is not ("1902FF" or "190A" or "1915"));
+                && (string?)r["uds"] is not ("1902FF" or "190A" or "1915" or "1903" or "1914")
+                && ((string?)r["uds"])![..4] is not ("1904" or "1906"));
+            var real=vm.Check.Codes.Where(c=>c.IsFault || c.IsHistory).Select(c=>c.Code).ToHashSet();
+            Assert.All(trace.Records.Where(r=>(string?)r["dir"]=="tx" && ((string?)r["uds"])?[..4] is "1904" or "1906"),
+                r=>Assert.Contains(((string)r["uds"]!)[4..10],real));
             if (Environment.GetEnvironmentVariable("Z001_PERF") is string report)
             {
                 var counts=vm.Check.Codes.GroupBy(c=>c.Module).Where(g=>g.Count()>=20).Select(g=>$"{g.Key} {g.Count()}").ToArray();
@@ -100,8 +105,10 @@ public class StageTwoWindow
             var fault=vm.Check.Codes.Single(c=>c.Sae=="P0AA6-1C");
             Assert.True(fault.Permanent);
             window.Navigate(3);
+            // rc.9: the full check already read the snapshot of every real code; "details" reads this one again.
+            Assert.Equal(vm.Check.Codes.Count(c=>c.IsFault || c.IsHistory),vm.Check.Details.Count);
             await vm.DetailCommand.ExecuteAsync(fault);
-            Assert.Equal("16980",Assert.Single(vm.Check.Details).Snapshots[0].Value);
+            Assert.Equal("16980",vm.Check.Details.Single(d=>d.Address==fault.Address && d.Code==fault.Code).Snapshots[0].Value);
             var count=journal.Count;
             var integrity=Z001Diag.Reports.Integrity.Read(vm.Session!,data,true);
             Assert.Equal(count,journal.Count);
@@ -175,7 +182,7 @@ public class StageTwoWindow
             vm.Open(id,false);
             Assert.NotNull(vm.Battery);
             Assert.NotNull(vm.Check);
-            Assert.Equal("7",Assert.Single(vm.Check.Details).Extended[0].Value);
+            Assert.Equal("7",vm.Check.Details.Single(d=>d.Code==DtcBook.Hex("P0AA6-1C")).Extended[0].Value);
             foreach(bool russian in new[]{true,false})
             foreach(int theme in new[]{1,2})
             {

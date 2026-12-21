@@ -124,6 +124,15 @@ public sealed class FaultReader(Catalog data,IDiagChannel channel,bool demo=fals
     public async Task<FaultDetails> Details(string address,string hex,CancellationToken token)
     {
         List<string> issues=[];
+        var ids=await List(address,DtcInformation(DtcReport.SnapshotIdentifiers),issues,token);
+        var (snapshots,extended)=await Records(address,hex,ids.Rows,issues,token);
+        var counters=await List(address,DtcInformation(DtcReport.Counters),issues,token);
+        return new(address,hex,snapshots,extended,counters.Rows.FirstOrDefault(x=>x.Code==hex)?.Value,issues.ToArray());
+    }
+
+    private async Task<(List<DtcPart> Snapshots,List<DtcPart> Extended)> Records(string address,string hex,DtcEntry[] ids,
+        List<string> issues,CancellationToken token)
+    {
         List<DtcPart> snapshots=[],extended=[];
         uint code=Convert.ToUInt32(hex,16);
         async Task Record(byte number,bool ext,List<DtcPart> target)
@@ -134,12 +143,57 @@ public sealed class FaultReader(Catalog data,IDiagChannel channel,bool demo=fals
             try { target.AddRange(decoder.Details(address,request,bytes)); }
             catch (InvalidDataException) { issues.Add($"{request.Uds[1]:X2} invalid"); }
         }
-        var ids=await List(address,DtcInformation(DtcReport.SnapshotIdentifiers),issues,token);
-        byte[] numbers=ids.Rows.Where(e=>e.Code==hex).Select(e=>e.Value).Distinct().ToArray();
+        byte[] numbers=ids.Where(e=>e.Code==hex).Select(e=>e.Value).Distinct().ToArray();
         if (numbers.Length==0) numbers=[255];
         foreach (byte number in numbers) await Record(number,false,snapshots);
         await Record(255,true,extended);
-        var counters=await List(address,DtcInformation(DtcReport.Counters),issues,token);
-        return new(address,hex,snapshots,extended,counters.Rows.FirstOrDefault(x=>x.Code==hex)?.Value,issues.ToArray());
+        return (snapshots,extended);
+    }
+
+    // rc.9: the snapshot (odometer, clock, 12 V at the failure) and counters of every fault and history code in one
+    // pass after a full check. The module-wide lists (19 03, 19 14) are read once per module; the module's own clock
+    // DD00 and odometer DD01 are read with them, so the age of each code can be told. Service 0x19 and 0x22 only.
+    public async Task Snapshots(FaultCheck check,Action<FaultDetails>? saved,CancellationToken token)
+    {
+        var groups=check.Codes.Where(c=>c.IsFault || c.IsHistory).GroupBy(c=>c.Address).ToList();
+        int total=groups.Sum(g=>g.Count()),done=0;
+        var elapsed=Stopwatch.StartNew();
+        foreach (var module in groups)
+        {
+            List<string> shared=[];
+            var ids=await List(module.Key,DtcInformation(DtcReport.SnapshotIdentifiers),shared,token);
+            var counters=await List(module.Key,DtcInformation(DtcReport.Counters),shared,token);
+            var (clock,odometer)=await Now(module.Key,token);
+            foreach (var fault in module)
+            {
+                List<string> issues=[..shared];
+                var (snapshots,extended)=await Records(module.Key,fault.Code,ids.Rows,issues,token);
+                var detail=new FaultDetails(module.Key,fault.Code,snapshots,extended,
+                    counters.Rows.FirstOrDefault(x=>x.Code==fault.Code)?.Value,issues.ToArray())
+                    { ClockNow=clock, OdometerNow=odometer };
+                check.Details.RemoveAll(d=>d.Address==detail.Address && d.Code==detail.Code);
+                check.Details.Add(detail);
+                saved?.Invoke(detail);
+                done++;
+                Progress?.Invoke(new(done,total,(int)Math.Ceiling(elapsed.Elapsed.TotalSeconds*(total-done)/done)));
+            }
+        }
+    }
+
+    private async Task<(string? Clock,string? Odometer)> Now(string address,CancellationToken token)
+    {
+        async Task<string?> Value(ushort did,int length)
+        {
+            token.ThrowIfCancellationRequested();
+            try
+            {
+                var reply=(await channel.ReadAsync(Connection.Hex(address),Identifiers(did),token)).FirstOrDefault();
+                var raw=reply?.Bytes??[];
+                return raw.Length==3+length && raw[0]==0x62 && raw[1]==(byte)(did>>8) && raw[2]==(byte)did
+                    ? Convert.ToHexString(raw.AsSpan(3)) : null;
+            }
+            catch (Exception e) when (e is TimeoutException or IOException or InvalidDataException) { return null; }
+        }
+        return (await Value(0xDD00,4),await Value(0xDD01,3));
     }
 }

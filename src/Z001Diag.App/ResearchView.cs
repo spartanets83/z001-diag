@@ -187,7 +187,14 @@ public sealed partial class Shell
                 ActionButton(T("batteryScan"),()=>{address="1695";neighbor="";ranges=BatteryRanges;RenderPage();}),
                 ActionButton(T("supplyScan"),()=>{address="1B61";neighbor="";ranges=SupplyRanges;RenderPage();}),
                 ActionButton(T("supplyCemScan"),()=>{address="1A01";neighbor="";ranges=CemRanges();RenderPage();})));
+            // rc.9: searches for trip 4 — tyres at the chassis computer, airbag circuits, the chargers 0x1692/0x1693.
+            pane.Children.Add(Row(ActionButton(T("tyreScan"),()=>{address="1601";neighbor="";ranges=P4Ranges("0x1601");RenderPage();}),
+                ActionButton(T("srsScan"),()=>{address="1C01";neighbor="";ranges=P4Ranges("0x1C01");RenderPage();}),
+                ActionButton(T("chargerScan"),()=>{address="1692";neighbor="";ranges=P4Ranges("0x1650","0x1656")+", EE00-EEFF";RenderPage();}),
+                ActionButton(T("chargerScan2"),()=>{address="1693";neighbor="";ranges=P4Ranges("0x1650","0x1656")+", EE00-EEFF";RenderPage();})));
             pane.Children.Add(Label(T("batteryHint"),13,Sub));
+            pane.Children.Add(Label(T("trip4Hint"),13,Sub));
+            pane.Children.Add(ValueSearchBox());
             pane.Children.Add(Label(T("timeEstimate"),13,Sub));
             if (candidate is { Did:ushort did } found && found.State=="responded")
             {

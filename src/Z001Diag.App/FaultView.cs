@@ -46,6 +46,10 @@ public sealed partial class Shell
             Group("disappeared",diff.Disappeared);
             Group("remainingCodes",diff.Remaining);
             Group("uncertain",diff.Uncertain);
+            if (diff.Changed.Count>0)
+                lines.Children.Add(Label($"{T("changedStatus")}   {diff.Changed.Count}    "+string.Join("    ",
+                    diff.Changed.Select(x=>$"{Caption(x.After)} {string.Join("+",x.Before.Categories.Where(c=>c is "active" or "confirmed" or "pending" or "history").Select(Category))} → "+
+                        string.Join("+",x.After.Categories.Where(c=>c is "active" or "confirmed" or "pending" or "history").Select(Category)))),14,Ink));
             body.Children.Add(Box(lines));
         }
         return body;
@@ -63,10 +67,13 @@ public sealed partial class Shell
             return page;
         }
         var book=new DtcBook(vm.Data);
+        var card=Triage.Card(vm.Data,check,vm.Settings.Russian);
+        var triage=card.ToDictionary(t=>t.Fault.Key);
         if (check.State!="complete") page.Children.Add(Label(T("problemRead")+" · "+
             string.Join("   ",check.Modules.Where(m=>!m.Complete && m.Available!=null).Select(m=>m.Module+" "+m.State)),14,Sub));
         if (networkMode)
         {
+            page.Children.Add(Complaints(check));
             page.Children.Add(Network(book,check));
             return page;
         }
@@ -78,10 +85,12 @@ public sealed partial class Shell
         // Stage 7 note 3: codes whose tests only have not run yet are not faults; they are hidden unless asked for.
         var untested=new CheckBox { Name="UntestedFaults",Content=$"{T("showUntested")} ({check.NotTested})",IsChecked=showUntested };
         untested.IsCheckedChanged+=(_,_)=>{showUntested=untested.IsChecked==true;RenderPage();};
+        page.Children.Add(TriageSummary(check,card));
         page.Children.Add(Label($"{T("faultsTotal")} {check.Faults}   ·   {T("historyTotal")} {check.HistoryOnly}   ·   {T("untestedTotal")} {check.NotTested}",15,Ink,true));
         var visible=check.Codes.Where(c=>(filterModule==null||c.Module==filterModule) &&
             (showUntested || !c.NotTested || filterKind!=null) &&
             (filterKind==null||c.Categories.Contains(filterKind))).OrderByDescending(c=>c.Permanent)
+            .ThenBy(c=>triage.TryGetValue(c.Key,out var t)?(int)t.Level:3)
             .ThenByDescending(c=>c.Categories.Contains("active")).ThenBy(c=>c.Module).ThenBy(c=>c.Code).ToList();
         page.Children.Add(Row(Select([T("allModules"),..modules],Array.IndexOf(modules,filterModule)+1,
             i=>{filterModule=i==0?null:modules[i-1];RenderPage();},200),
@@ -104,6 +113,10 @@ public sealed partial class Shell
                 var cell=Column(Row(Label(Number(f),16,Accent,true),Label(f.Module,14,Ink,true),Label(f.Address,12,Sub)),
                     Label(meaning.Meaning,13,meaning.Confidence=="verified"?Ink:Sub),
                     Label(string.Join(" · ",f.Categories.Select(Category)),12,Sub));
+                // rc.9: urgency and the age of the code from its snapshot.
+                if (triage.TryGetValue(f.Key,out var level))
+                    cell.Children.Add(Label(string.Join("   ·   ",new[]{Urgent(level.Level),AgeText(AgeOf(check,f))}.Where(x=>x.Length>0)),12,
+                        UrgencyTone(level.Level),level.Level!=Urgency.Watch));
                 cell.Spacing=3;
                 return cell;
             }),SelectedItem=selectedFault };
@@ -135,6 +148,14 @@ public sealed partial class Shell
             Label("FTB "+fault.Code[4..]+" · "+(desc.Failure??T("noDescription")),14,Ink));
         if (desc.Note is string hint) card.Children.Insert(2,Label(hint,14,Accent));
         if (!originalOnly && desc.Original is string original) card.Children.Insert(fault.Sae[0]=='P' ? 1 : 2, Label(original, 14, Sub));
+        if (fault.IsFault || fault.IsHistory)
+        {
+            var item=Triage.Of(vm.Data,book,fault,vm.Settings.Russian,check.Profile);
+            card.Children.Insert(1,Label(Urgent(item.Level)+":   "+T(item.Reason),15,UrgencyTone(item.Level),true));
+            if (item.Hint!=null) card.Children.Add(Label(T(item.Hint),14,Accent));
+            string age=AgeText(AgeOf(check,fault));
+            card.Children.Add(Label(age.Length>0 ? T("faultAge")+"   "+age : T("ageUnknown"),14,age.Length>0?Ink:Sub,age.Length>0));
+        }
         card.Spacing=8;
         var record=check.Details.Find(d=>d.Address==fault.Address && d.Code==fault.Code);
         if (vm.Online && !vm.Working) card.Children.Add(Command("details",vm.DetailCommand,fault,true));

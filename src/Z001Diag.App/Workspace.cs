@@ -250,6 +250,8 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         inspection = new Inspection(Data, Link, Link.Vin, Link.Gateway, Profile)
         {
             Reader=reader,
+            ReadSnapshots=full,
+            SaveDetails=detail=>db.SaveDetails(inspection!.Check!.Id,detail.Address,detail.Code,detail),
             BeginCheck=(vin,profile)=>
             {
                 int id=db.BeginCheck(vin,profile);

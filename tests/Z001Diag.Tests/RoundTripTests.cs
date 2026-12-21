@@ -38,7 +38,9 @@ internal static class RoundTripTests
         Same(loaded.Modules,replay.Modules.OrderBy(m=>m.Address).ToArray());
         Assert.Equal(loaded.Fields.Select(f=>f with {At=default}),replay.Fields.Select(f=>f with {At=default}));
         var check=Assert.Single(loaded.Checks);
-        Same(check,replay.Check with {Id=check.Id,At=check.At});
+        // rc.9: a full check holds the snapshots of every real code; their order after an import does not matter.
+        static List<FaultDetails> Sorted(FaultCheck c)=>c.Details.OrderBy(d=>d.Address,StringComparer.Ordinal).ThenBy(d=>d.Code,StringComparer.Ordinal).ToList();
+        Same(check with {Details=Sorted(check)},replay.Check with {Id=check.Id,At=check.At,Details=Sorted(replay.Check)});
         Same(loaded.Battery.Assessment,replay.Assessment);
         Assert.Equal(loaded.Battery.Snapshot.Fields.Count,replay.Battery.Fields.Count);
         foreach(var (key,value) in loaded.Battery.Snapshot.Fields)

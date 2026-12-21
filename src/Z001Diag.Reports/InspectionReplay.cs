@@ -72,6 +72,10 @@ public static class InspectionReplay
         }
 
         public bool Grouped=>requests.TakeWhile(f=>f.Uds[0]!=0x19).Any(f=>f.Uds[0]==0x22 && f.Uds.Length>3);
+        // rc.9: a full check reads the snapshots of its real codes, module by module: 19 03 and right after it 19 14.
+        // A single "details" request reads 19 14 last, after the records.
+        public bool SnapshotPass=>requests.Zip(requests.Skip(1)).Any(p=>p.First.Uds is [0x19,3] && p.Second.Uds is [0x19,0x14] &&
+            p.First.Target==p.Second.Target);
         private bool Safety(DoipFrame f)=>f.Uds is [0x22,var hi,var lo] && safety.Contains((f.Target,(ushort)(hi<<8|lo)));
         public async Task<IReadOnlyList<DiagReply>> ReadAsync(ushort target,ReadRequest request,CancellationToken token)
         {
@@ -99,7 +103,9 @@ public static class InspectionReplay
                 var record=requests.Skip(1).FirstOrDefault(f=>f.Target==frame.Target && f.Uds is [0x19,4 or 6,_,_,_,_]);
                 if(record==null)break;
                 var code=Convert.ToHexString(record.Uds[2..5]);
-                check.Details.Add(await reader.Details($"0x{frame.Target:X4}",code,token));
+                var detail=await reader.Details($"0x{frame.Target:X4}",code,token);
+                check.Details.RemoveAll(d=>d.Address==detail.Address && d.Code==detail.Code);
+                check.Details.Add(detail);
             }
         }
     }
@@ -112,7 +118,7 @@ public static class InspectionReplay
         var (vin,gateway)=await recorded.Start(token);
         bool demo=(bool?)trace.Header["demo"]==true;
         var reader=new FaultReader(data,recorded,demo || IPAddress.IsLoopback(IPAddress.Parse((string)trace.Header["adapter"]!)));
-        var scan=new Inspection(data,recorded,vin,gateway,manual){Reader=reader,ProbeGroups=recorded.Grouped};
+        var scan=new Inspection(data,recorded,vin,gateway,manual){Reader=reader,ProbeGroups=recorded.Grouped,ReadSnapshots=recorded.SnapshotPass};
         var passport=await scan.Run(true,token);
         var shot=await new BatteryReader(data,recorded,presence:recorded.Present).Capture(token,demo);
         await recorded.Details(reader,scan.Check!,token);

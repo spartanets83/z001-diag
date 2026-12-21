@@ -26,6 +26,9 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
     public List<Module> Modules { get; } = [];
     public List<Field> Fields { get; } = [];
     public bool IncludeFaults { get; init; }=true;
+    /// <summary>rc.9: after the fault scan, read the snapshot and counters of every fault and history code.</summary>
+    public bool ReadSnapshots { get; init; }
+    public Action<FaultDetails>? SaveDetails { get; init; }
     public FaultReader? Reader { get; init; }
     public Func<string,string,int>? BeginCheck { get; init; }
     public FaultCheck? Check { get; private set; }
@@ -290,9 +293,18 @@ public sealed class Inspection(Catalog data, IDiagChannel channel, string vin, u
                 Check=new(BeginCheck?.Invoke(vin,profile)??0,vin,profile,DateTime.UtcNow);
                 var reader=Reader??new FaultReader(data,channel);
                 reader.Progress=p=>Progress(new(done+p.Done,done+p.Total,p.Seconds));
-                try { await reader.Scan(Check,Modules,token); }
+                try
+                {
+                    await reader.Scan(Check,Modules,token);
+                    done+=Modules.Count;
+                    if (ReadSnapshots)
+                    {
+                        int before=done;
+                        reader.Progress=p=>Progress(new(before+p.Done,before+p.Total,p.Seconds));
+                        await reader.Snapshots(Check,SaveDetails,token);
+                    }
+                }
                 finally { EndCheck?.Invoke(Check); }
-                done+=Modules.Count;
                 for (int i=0;i<Modules.Count;i++)
                 {
                     if (Check.Modules[i].Available==null) continue;

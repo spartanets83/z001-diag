@@ -375,7 +375,7 @@ public sealed class CarReplayTests
         // Trip 3: conclusions for both batteries right after a check, and the meaning of every code in the list.
         var root = Directory.CreateTempSubdirectory();
         var vm = new Workspace(new(root.FullName, Path.Combine(root.FullName, "sessions"), true));
-        var window = new Shell(vm, null, false) { Width = 1280, Height = 900 };
+        var window = new Shell(vm, null, false) { Width = 1280, Height = 1800 };
         window.Show();
         vm.AcceptCommand.Execute(null);
         vm.Settings.Russian = true;
@@ -414,13 +414,13 @@ public sealed class CarReplayTests
         window.Navigate(3);
         window.UpdateLayout();
         var list = Text();
+        Save(window, "fault-meanings");
         Assert.Contains("Ультразвуковой датчик парковки: передний угловой правый — Неверная работа или характеристики", list);
         // The Zeekr 001 2021-2023 table: the same module, and a code the 2024 table does not name.
         Assert.Contains("Прерывание связи с передним радаром (FLR) — Неверная защитная сумма сигнала", list);
         Assert.Contains("Ток покоя блока слишком высокий, хотя сетевая связь не запрошена — Информация о событии", list);
         Assert.Contains("Сеть и связь: код производителя, публичной расшифровки нет — Неверная защитная сумма сигнала", list);
         Assert.Contains("Бортовое зарядное устройство: слишком низкое входное напряжение — Электрическая неисправность", list);
-        Save(window, "fault-meanings");
         window.Close();
         root.Delete(true);
     }

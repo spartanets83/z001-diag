@@ -113,6 +113,7 @@ public sealed partial class Shell
         if (vm.Modules.Count==0) { panel.Children.Add(Box(Label(T(vm.Online?"scan":"empty"),16,Sub)));return panel; }
         var visible=vm.Modules.Where(m=>!onlySilent || m.Status=="no-response").ToList();
         if (visible.Count==0) return panel;
+        panel.Children.Add(StateCopy());
         var module=visible.FirstOrDefault(m=>m.Address==selected)??visible[0];
         var list=Column();
         list.Spacing=3;

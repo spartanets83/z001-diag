@@ -16,6 +16,17 @@ public sealed partial class Report
     private string T(string key)=>Words.TryGetValue(key,out var pair)?pair[russian?0:1]:key;
     private string Unit(string? symbol)=>Units.Format(symbol,russian);
     private string N(decimal? value)=>value?.ToString("0.###",culture)??"—";
+    private string AgeText(FaultAge? age)
+    {
+        if(age is not { Known:true })return "";
+        List<string> parts=[];
+        if(age.DaysAgo is double days)parts.Add(days<1?T("ageToday"):string.Format(T("ageDays"),Math.Round(days)));
+        if(age.KmAgo is decimal km)parts.Add(string.Format(T("ageKm"),Math.Round(km)));
+        if(age.LastKm is decimal at)parts.Add(string.Format(T("ageAtKm"),Math.Round(at)));
+        if(age.Volts is decimal volts)parts.Add($"12 {Unit("V")} {volts.ToString("0.0#",culture)}");
+        if(age.Detection is byte count)parts.Add($"{T("counter")} {count}");
+        return string.Join("   ·   ",parts);
+    }
     private readonly string subtitle;
     private readonly string titleKey="title";
 
@@ -84,6 +95,42 @@ public sealed partial class Report
                 foreach(var part in detail.Snapshots.Concat(detail.Extended))
                     Add($"{detail.Address} / {detail.Code} #{part.Record}",$"{part.Did} {part.Name}   {part.Value??T("raw")} {Unit(part.Unit)}   {part.Raw}   {part.Problem}");
                 foreach(string issue in detail.Issues)Add(detail.Code,issue,true);
+            }
+        }
+        // rc.9: the diagnostic card of the latest check, who complains about whom, and the change since the check before.
+        if(data.Checks.OrderBy(c=>c.At).ToList() is { Count: >0 } ordered)
+        {
+            var latest=ordered[^1];
+            Start("triageTitle");
+            var card=Triage.Card(catalog,latest,russian);
+            foreach(var level in new[]{Urgency.Stop,Urgency.Plan,Urgency.Watch})
+                Add(T("urgency"+level),card.Count(t=>t.Level==level).ToString(),level==Urgency.Stop && card.Any(t=>t.Level==level));
+            foreach(var item in card)
+            {
+                var age=FaultAge.Of(catalog,latest.Details.Find(d=>d.Address==item.Fault.Address && d.Code==item.Fault.Code));
+                Add($"{T("urgency"+item.Level)}   {item.Fault.Module} {item.Fault.Sae}",
+                    $"{item.Meaning.Meaning}   ·   {T(item.Reason)}"+(item.Meaning.Note??(item.Hint==null?null:T(item.Hint))) switch
+                    { null=>"", var hint=>"\n"+hint }+(AgeText(age) is { Length:>0 } text?"\n"+T("faultAge")+"   "+text:""),
+                    item.Level==Urgency.Stop);
+            }
+            Start("complaints");
+            foreach(var c in Topology.Of(catalog,latest,data.Modules))
+                Add($"{c.Fault.Module} {c.Fault.Sae}",$"→ {c.TargetModule??c.Target}   {c.TargetAddress}   ·   "+
+                    T(c.TargetResponded switch { true=>"targetOnline", false=>"targetSilent", _=>"targetUnknown" })+
+                    (c.Ethernet?"   ·   Ethernet":""),c.TargetResponded==false);
+            if(ordered.Count>=2)
+            {
+                Start("compareChecks");
+                try
+                {
+                    var diff=FaultCheck.Compare(ordered[^2],latest);
+                    Add(T("period"),$"{Date(ordered[^2].At)} → {Date(latest.At)}");
+                    foreach(var (key,list) in new[]{("appeared",diff.Appeared),("disappeared",diff.Disappeared),("uncertain",diff.Uncertain)})
+                        Add(T(key),list.Count==0?T("none"):string.Join(",   ",list.Select(f=>$"{f.Module} {f.Sae}")),key=="appeared" && list.Count>0);
+                    Add(T("changedStatus"),diff.Changed.Count==0?T("none"):string.Join(",   ",
+                        diff.Changed.Select(x=>$"{x.After.Module} {x.After.Sae} {x.Before.Status:X2}→{x.After.Status:X2}")));
+                }
+                catch(ArgumentException){Add(T("status"),T("compareUnavailable"));}
             }
         }
         Start("SRS");

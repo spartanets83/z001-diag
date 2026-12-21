@@ -32,7 +32,14 @@ public record CheckedModule(string Address,string Module,string Domain,string St
 }
 
 public record FaultDetails(string Address,string Code,List<DtcPart> Snapshots,List<DtcPart> Extended,byte? Detection,
-    string[] Issues,DateTime? SnapshotReadAt=null);
+    string[] Issues,DateTime? SnapshotReadAt=null)
+{
+    /// <summary>rc.9: the module's clock DD00 and odometer DD01 (raw hex) read with the snapshot, for the age of the code.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? ClockNow { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? OdometerNow { get; init; }
+}
 
 public record FaultResponse(string Address,string Request,DateTime At,byte[] Raw,byte? Nack,byte? Nrc,string? Issue);
 
@@ -75,7 +82,12 @@ public sealed record FaultCheck(int Id,string Vin,string Profile,DateTime At)
             var code=b.GetValueOrDefault(key)??a[key];
             var left=before.Modules.Find(m=>m.Address==code.Address);
             var right=after.Modules.Find(m=>m.Address==code.Address);
-            if (a.ContainsKey(key) && b.ContainsKey(key)) result.Remaining.Add(code);
+            if (a.ContainsKey(key) && b.ContainsKey(key))
+            {
+                result.Remaining.Add(code);
+                // rc.9: the same code with another status, e.g. active before a repair and only stored after it.
+                if (a[key].Status!=b[key].Status) result.Changed.Add((a[key],b[key]));
+            }
             else if (left?.Complete!=true || right?.Complete!=true || left.Mask!=right.Mask ||
                 left.Available!=right.Available || left.PermanentMask!=right.PermanentMask ||
                 left.SupportedMask!=right.SupportedMask) result.Uncertain.Add(code);
@@ -92,4 +104,7 @@ public sealed record FaultCheck(int Id,string Vin,string Profile,DateTime At)
         return (dates.Count==0 ? null : dates.Min(),dates.Count);
     }
 }
-public record FaultDiff(List<Fault> Appeared,List<Fault> Disappeared,List<Fault> Remaining,List<Fault> Uncertain);
+public record FaultDiff(List<Fault> Appeared,List<Fault> Disappeared,List<Fault> Remaining,List<Fault> Uncertain)
+{
+    public List<(Fault Before,Fault After)> Changed { get; init; }=[];
+}

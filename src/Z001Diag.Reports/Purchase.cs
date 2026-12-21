@@ -111,6 +111,15 @@ public sealed partial class Report
         // Faults in plain words, by system.
         Start("purchaseFaults");
         var book = new DtcBook(catalog);
+        // rc.9: the diagnostic card in three levels.
+        if (check != null)
+        {
+            var card = Triage.Card(catalog, check, russian);
+            Add(T("triageTitle"), string.Join("   ·   ", new[] { Urgency.Stop, Urgency.Plan, Urgency.Watch }
+                .Select(level => $"{T("urgency" + level)} {card.Count(t => t.Level == level)}")), card.Any(t => t.Level == Urgency.Stop));
+            foreach (var item in card.Where(t => t.Level == Urgency.Stop))
+                Add(T("urgencyStop"), $"{item.Fault.Module} {item.Fault.Sae} — {item.Meaning.Meaning}", true);
+        }
         foreach (var module in faults.GroupBy(f => f.Address).OrderByDescending(g => g.Count(f => f.Categories.Contains("active"))))
         {
             var first = module.First();

@@ -113,12 +113,16 @@ public class BookTests
         string? Text(string code,string module,string? profile,bool russian=true)=>
             book.Describe(DtcBook.Hex(code),russian,module,profile).Text;
         const string y21="zeekr001-2021", y24="zeekr001-2024";
+        // rc.9: U1022 has a hand-written note for the owner (zeekr.yaml) with the table's meaning.
         var quiet=book.Describe(DtcBook.Hex("U1022-68"),true,"CEM",y24);
         Assert.Equal("Ток покоя блока слишком высокий, хотя сетевая связь не запрошена",quiet.Text);
-        Assert.Equal("ECU Quiescent Current Too High, No Network Communication Requested",quiet.Original);
         Assert.Equal("Информация о событии",quiet.Failure);
-        Assert.Equal("verified",quiet.Confidence);
-        Assert.Equal("ECU Quiescent Current Too High, No Network Communication Requested",Text("U1022-68","CEM",y24,false));
+        Assert.Contains("12 В",quiet.Note);
+        var lost=book.Describe(DtcBook.Hex("U112A-00"),true,"ADCU",y24);
+        Assert.Equal("Interrupted Communication with Infotainment Head Unit (IHU)",lost.Original);
+        Assert.Equal("verified",lost.Confidence);
+        Assert.Equal("zeekr001-2023-table",lost.Source);
+        Assert.Equal("Interrupted Communication with Infotainment Head Unit (IHU)",Text("U112A-00","ADCU",y24,false));
         Assert.Equal("Прерывание связи с головным устройством (IHU)",Text("U112A-00","ADCU",y24));
         // Shared numbers hold for any module: the 2024 ADCU names the cameras the 2023 WAM had.
         Assert.Equal("Задняя камера",Text("B12BD-00","ADCU",y24));
@@ -131,8 +135,8 @@ public class BookTests
         Assert.Contains("код производителя",Text("U2F43-47","ADCU",y24));
         Assert.Contains("код производителя",Text("U2F43-47","CEM",y21));
         // Without a Zeekr profile the table is not used; checked meanings (zeekr.yaml) come first.
-        Assert.Contains("код производителя",Text("U1022-68","CEM",null));
-        Assert.Contains("код производителя",Text("U1022-68","CEM","sea"));
+        Assert.Contains("код производителя",Text("U112A-00","ADCU",null));
+        Assert.Contains("код производителя",Text("U112A-00","ADCU","sea"));
         Assert.Equal("Нет связи с блоком активной безопасности (ASDM)",Text("U0168-87","VDDM",y24));
         Assert.Equal("Ультразвуковой датчик парковки: передний угловой правый",Text("B1B36-92","WAM",y24));
     }

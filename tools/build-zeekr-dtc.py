@@ -137,6 +137,23 @@ for code, (en, ru) in PARKING_POS.items():
     rows.append(row(code, f"Parking aid ultrasonic sensor: {en}", f"Ультразвуковой датчик парковки: {ru}",
                     "zeekr001-2023-table", PARKING_NOTE, ["WAM"]))
 
+# rc.9: codes of this car whose meaning is in the Zeekr 001 2021-2023 table and that need a word for the owner.
+QUIESCENT_NOTE = ("A record of an event, not a fault: while the car slept, a module drew more current than allowed. If the 12 V battery runs "
+                  "down when parked, check a dash camera in parking mode, devices in the 12 V and USB sockets, a diagnostic adapter left "
+                  "in the socket and that doors and tailgate are closed.",
+                  "Запись о событии, а не поломка: пока машина спала, какой-то блок потреблял больше нормы. Если АКБ 12 В садится на "
+                  "стоянке — проверьте запись видеорегистратора на стоянке, устройства в розетках 12 В и USB, оставленный "
+                  "диагностический адаптер и что двери и багажник закрыты.")
+rows.append(row("U1020", "Quiescent current too high in any ECU", "Слишком высокий ток покоя у одного из блоков",
+                "zeekr001-2023-table", QUIESCENT_NOTE))
+rows.append(row("U1022", "ECU quiescent current too high, no network communication requested",
+                "Ток покоя блока слишком высокий, хотя сетевая связь не запрошена", "zeekr001-2023-table", QUIESCENT_NOTE))
+rows.append(row("B1185", "Foreign component detection", "Обнаружен посторонний (неоригинальный) компонент", "zeekr001-2023-table",
+                ("A part did not pass its authenticity or pairing check. If a camera, radar or windscreen was replaced, ask the "
+                 "workshop whether the new part was paired (dealer software).",
+                 "Деталь не прошла проверку подлинности или привязки. Если меняли камеру, радар или лобовое стекло — уточните "
+                 "у сервиса, сделана ли привязка новой детали (дилерская программа).")))
+
 out = sys.argv[1]
 with open(out, "w", encoding="utf-8") as f:
     f.write("# Built by tools/build-zeekr-dtc.py — DTC meanings with confidence above 90 % (stage 7, trip 3).\n")
