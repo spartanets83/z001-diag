@@ -15,7 +15,12 @@ public record MediaValue(string Key,int Area,string Unit,decimal? Value,DateTime
 public record MediaData(MediaReport Report,MediaValue[] Values);
 
 public record SessionData(Disclosure Level,Summary Header,Passport? Passport,Module[] Modules,Field[] Fields,
-    FaultCheck[] Checks,EnergyRecord? Battery,MediaData? Media,Integrity Integrity,Wear[] History);
+    FaultCheck[] Checks,EnergyRecord? Battery,MediaData? Media,Integrity Integrity,Wear[] History)
+{
+    /// <summary>rc.11: the battery module in several states of the car; absent in archives without such readings.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public StateShot[]? States {get;init;}
+}
 
 public sealed partial class SessionProjection
 {
@@ -75,8 +80,13 @@ public sealed partial class SessionProjection
             checks.Select(Project).ToArray(),Project(energy),
             Project(session.LatestMultimedia<MediaData>(),logs),integrity,
             (history??(energy==null?[]:[energy.ToWear()])).Select(w=>w with {At=Time(w.At),
-                Odometer=w.Odometer==null?null:ids.Clean(w.Odometer)}).ToArray());
+                Odometer=w.Odometer==null?null:ids.Clean(w.Odometer)}).ToArray())
+            {States=session.States<StateShot>() is {Count:>0} shots?shots.Select(Project).ToArray():null};
     }
+
+    // The anonymous level keeps which identifiers answered, not what they answered.
+    private StateShot Project(StateShot shot)=>shot with {At=Time(shot.At),
+        Values=shot.Values.Select(v=>v with {Raw=v.Raw.Select(raw=>ids.Raw(raw,v.Did)).ToArray()}).ToArray()};
 
     private Field Project(Field field)=>ids.Project(field) with {At=Time(field.At)};
     private byte[] Bytes(byte[] raw)

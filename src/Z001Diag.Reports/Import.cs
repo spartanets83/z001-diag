@@ -86,6 +86,7 @@ public static class SessionImport
                         db.SaveResponse(key,data.Integrity.Srs.Address,r.Request,r.At,r.Raw,null,null,r.Issue);
                 }
                 if(data.Media!=null)db.SaveMultimedia(data.Media);
+                foreach(var shot in data.States??[])db.SaveState(shot);
                 if(data.Battery is {} energy)
                 {
                     var recording=Guid.NewGuid();
@@ -286,6 +287,11 @@ public static class SessionImport
                     c.Before.Concat(c.After??[]).Any(code=>!Hex(code,6)))==true)
                 throw new InvalidDataException("check");
         }
+        if(data.States?.Any(s=>s.At.Kind!=DateTimeKind.Utc || !Address(s.Address) || !StateReader.Labels.Contains(s.Label) ||
+                s.Values.DistinctBy(v=>v.Did).Count()!=s.Values.Length ||
+                s.Values.Any(v=>!Hex(v.Did,4) || v.Raw.Length>StateReader.Passes || v.Raw.Any(raw=>!Raw(raw)) ||
+                    catalog.Hazards.Any(x=>x.Target==Connection.Hex(s.Address) && x.Did==Connection.Hex(v.Did))))==true)
+            throw new InvalidDataException("states");
         if(data.Media is {} media && (media.Report.Fields.Length>1024 || media.Report.Events.Length>10000 ||
             media.Values.Length>128 || media.Values.Any(v=>v.Key==null || v.Source==null || v.Unit==null ||
                 v.Diagnostics?.Any(d=>d.Source==null || d.Text==null || d.Detail==null)==true)))

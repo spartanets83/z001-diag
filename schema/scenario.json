@@ -37,7 +37,7 @@
       },
       "supported_only": {
         "type": "string",
-        "pattern": "^[0-9A-F]{8}$"
+        "pattern": "^([0-9A-F]{8})+$"
       },
       "extended": {
         "type": "string",

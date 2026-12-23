@@ -61,7 +61,7 @@ public sealed partial class Shell
         Filter();
         var presets=Select(T("sets").Split(';'),preset,i=>{
             preset=i;
-            vm.Choose(i==6?"custom":vm.Presets[i]);
+            vm.Choose(i==vm.Presets.Length?"custom":vm.Presets[i]);
         },215);
         presets.IsEnabled=vm.Monitor==null;
         var confirm=new CheckBox { Content=T("confirmLive"),IsChecked=vm.ExtendedConsent,IsEnabled=!vm.Working };
@@ -70,7 +70,7 @@ public sealed partial class Shell
         checks.IsCheckedChanged+=(_,_)=>vm.CheckFaults=checks.IsChecked==true;
         var record=new CheckBox{Content=T("recordLive"),IsChecked=vm.RecordLive,IsEnabled=!vm.Working};
         record.IsCheckedChanged+=(_,_)=>checks.IsChecked=vm.RecordLive=record.IsChecked==true;
-        var left=Column(Row(presets,count),filter,new ScrollViewer {Height=198,Content=catalog},record,checks,confirm,
+        var left=Column(Row(presets,count),Label(vm.Joint?T("accelHint"):"",12,Sub),filter,new ScrollViewer {Height=198,Content=catalog},record,checks,confirm,
             ActionButton(T("saveSet"),()=>{vm.Settings.Custom=vm.Selection.ToArray();vm.Save();}));
         left.Width=310;
         var plot=new AvaPlot {Height=244,Name="LiveChart"};
@@ -168,7 +168,7 @@ public sealed partial class Shell
                 var age=last==null?0:(DateTime.UtcNow-last.At).TotalSeconds;
                 row.Foreground=vm.Monitor!=null && stats.Stale(DateTime.UtcNow,vm.Monitor.Period)?Sub:Ink;
                 row.FontSize=vm.Link?.Moving==true?22:13;
-                if (vm.Link is {Moving:true} link && parameters.First(x=>x.Id==id) is {} p && !link.CanDrive(p.Target,p.Did))
+                if (vm.Link is {Moving:true} link && parameters.First(x=>x.Id==id) is {} p && !link.CanDrive(link.Resolve(p.Target),p.Did))
                 {
                     row.Text=p.Name(vm.Settings.Russian)+" — "+T(p.DriveSafe?"notPrimed":"driveWarning");
                     continue;

@@ -18,7 +18,8 @@ public sealed partial class Shell
     {
         var faults = vm.Check?.Codes;
         var list = new List<BatteryConclusion?>();
-        if (high) list.Add(BatterySummary.HighVoltage(vm.Battery, vm.Capacity, NominalKwh(), faults, Summary));
+        if (high) list.Add(BatterySummary.HighVoltage(vm.Battery, vm.Capacity, NominalKwh(), faults, Summary,
+            SelfTests.Evaluate(vm.Data, vm.Check)));
         if (low) list.Add(BatterySummary.LowVoltage(vm.Battery, faults, Summary));
         return list.OfType<BatteryConclusion>().ToList();
     }

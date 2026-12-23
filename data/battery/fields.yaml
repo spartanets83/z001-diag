@@ -237,3 +237,39 @@
     scale: 1
     raw: "A90039F5"
     expected: 169
+  - id: "pack_rated_ah"
+    source: "car-2024-12-19"
+    modules: ["1695"]
+    did: "EE15"
+    demo_only: false
+    unit: "Ah"
+    type: "u"
+    len: 2
+    offset: 0
+    scale: 0.1
+    raw: "05CD"
+    expected: 148.5
+  - id: "pack_rated_kwh"
+    source: "car-2024-12-19"
+    modules: ["1695"]
+    did: "EE16"
+    demo_only: false
+    unit: "kWh"
+    type: "u"
+    len: 2
+    offset: 0
+    scale: 0.1
+    raw: "0406"
+    expected: 103
+  - id: "pack_rated_v"
+    source: "car-2024-12-19"
+    modules: ["1695"]
+    did: "EE17"
+    demo_only: false
+    unit: "V"
+    type: "u"
+    len: 2
+    offset: 0
+    scale: 1
+    raw: "02B5"
+    expected: 693

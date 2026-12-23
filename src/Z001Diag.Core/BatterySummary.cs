@@ -25,8 +25,22 @@ public static class BatterySummary
     public static (decimal Low, decimal High)? RatedAh(BatterySnapshot? shot) =>
         shot?.Number("cell_rated_ah") is decimal rated and > 50 and < 400 ? (rated, rated) : null;
 
+    /// <summary>What the BMS says the pack was built as (EE15 Ah, EE16 kWh, EE17 V), read on the 2024 car.</summary>
+    public static string? Nameplate(BatterySnapshot? shot, SummaryText text)
+    {
+        if (shot == null) return null;
+        var (n, u) = (text.N, text.U);
+        var parts = new[]
+        {
+            shot.Number("pack_rated_ah") is decimal ah ? $"{n(ah, "0.0")} {u("Ah")}" : null,
+            shot.Number("pack_rated_v") is decimal volts ? $"{n(volts, "0")} {u("V")}" : null,
+            shot.Number("pack_rated_kwh") is decimal energy ? $"{n(energy, "0.0")} {u("kWh")}" : null
+        }.OfType<string>().ToArray();
+        return parts.Length == 0 ? null : string.Join("   ·   ", parts);
+    }
+
     public static BatteryConclusion? HighVoltage(BatterySnapshot? shot, CapacityEstimate? measured, decimal? nominalKwh,
-        IEnumerable<Fault>? faults, SummaryText text)
+        IEnumerable<Fault>? faults, SummaryText text, IReadOnlyList<SelfTest>? tests = null)
     {
         if (shot == null) return null;
         var (t, n, u) = (text.T, text.N, text.U);
@@ -39,6 +53,7 @@ public static class BatterySummary
         if (soh != null) rows.Add(new(t("sumSoh"), $"{n(soh, "0.##")} %", Health(soh), source));
         decimal? rated = shot.Number("cell_rated_ah");
         if (rated != null) rows.Add(new(t("sumRated"), $"{n(rated, "0.00")} {u("Ah")}", Grade.Unknown, "BMS DA04"));
+        if (Nameplate(shot, text) is { } plate) rows.Add(new(t("sumNameplate"), plate, Grade.Unknown, "BMS EE15–EE17"));
         decimal? weakAh = shot.Number("cell_capacity_min"), strongAh = shot.Number("cell_capacity_max");
         decimal? capacityAh = weakAh ?? measured?.Ah;
         decimal? energy = soh != null && nominalKwh > 0 ? Math.Round(nominalKwh.Value * soh.Value / 100, 1) : null;
@@ -85,6 +100,7 @@ public static class BatterySummary
                 own.Count > 0 ? $"{t("sumStored")} {own.Count}: {string.Join(", ", own.Select(f => f.Sae))}" : t("sumNoFaults"),
                 active > 0 ? Grade.Poor : own.Count > 0 ? Grade.Attention : Grade.Normal));
         }
+        rows.AddRange(SelfTests.Rows(tests, text));
         var graded = rows.Where(x => x.Level != Grade.Unknown).Select(x => x.Level).ToArray();
         var level = graded.Length == 0 ? Grade.Unknown : graded.Max();
         string verdict = soh switch

@@ -40,8 +40,19 @@ public sealed class Catalog
             else Load(path[5..],Resource(resource),false);
         }
         // Capture only shipped allowlisted pairs before loading any overrides.
+        // rc.11, LIVE-07: the 2024 car answers the same identifiers at the declared alternate of a silent module
+        // (BECM 0x1635 → BMU 0x1695). Such a pair is allowed only where the signal carries its own formula for that
+        // address, and, as for every other pair, only after a successful read while standing still.
         DriveSafe = Rows("signals").Where(r => (bool?)r["drive_safe"] == true)
-            .Select(r => (Connection.Hex((string)r["modules"]![0]!), Connection.Hex((string)r["did"]!)))
+            .SelectMany(r =>
+            {
+                string module = (string)r["modules"]![0]!;
+                ushort did = Connection.Hex((string)r["did"]!);
+                var alternates = Rows("modules").Where(m => (string?)m["address"] == "0x" + module)
+                    .Select(m => (string?)m["alternate"]).OfType<string>().Select(a => a[2..])
+                    .Where(a => r["overrides"]?[a] != null);
+                return alternates.Prepend(module).Select(a => (Connection.Hex(a), did));
+            })
             .ToFrozenSet();
         if (additions is null || !Directory.Exists(additions)) return;
         foreach (string file in Directory.GetFiles(additions, "*.yaml", SearchOption.AllDirectories)
@@ -101,7 +112,7 @@ public sealed class Catalog
             "battery" or "dtc" => Path.GetFileNameWithoutExtension(parts[^1]),
             _ => Path.GetFileNameWithoutExtension(parts[0])
         };
-        if (addition && kind is "live" or "fields" or "vhal") throw new InvalidDataException("Built-in policy");
+        if (addition && kind is "live" or "fields" or "vhal" or "selftests" or "states") throw new InvalidDataException("Built-in policy");
         if (addition && deferred.ContainsKey(kind)) Table(kind);
         var schema = JsonSchema.FromText(Resource($"schema/{kind}.json"));
         JsonNode? document;

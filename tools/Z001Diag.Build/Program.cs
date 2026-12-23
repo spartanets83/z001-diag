@@ -4,7 +4,7 @@ using System.Text.Json;
 using System.Xml.Linq;
 
 const string solution = "Z001Diag.slnx";
-const string artifacts = "artifacts/stage-7-rc8";
+const string artifacts = "artifacts/stage-7-rc9";
 
 try
 {
@@ -14,8 +14,8 @@ try
             Check();
             break;
         case ["e18"]:
-            Directory.CreateDirectory("artifacts/stage-7-rc8");
-            Environment.SetEnvironmentVariable("Z001_E18",Path.GetFullPath("artifacts/stage-7-rc8"));
+            Directory.CreateDirectory("artifacts/stage-7-rc9");
+            Environment.SetEnvironmentVariable("Z001_E18",Path.GetFullPath("artifacts/stage-7-rc9"));
             Run("restore", solution, "--locked-mode");
             Run("test", solution, "--no-restore", "-c", "Release", "--filter", "FullyQualifiedName~E18Realtime");
             break;
@@ -53,17 +53,15 @@ void Check()
     // Created here: in the first check of a new stage no test may rely on another one having made the folder.
     foreach (var (variable, folder) in new[] { ("Z001_SCREENSHOTS", "screenshots"), ("Z001_REPORTS", "reports") })
         Environment.SetEnvironmentVariable(variable, Directory.CreateDirectory(Path.GetFullPath(Path.Combine(artifacts, folder))).FullName);
-    Run("test", solution, "--no-build", "-c", "Debug", "--filter", "FullyQualifiedName!~E18Realtime", "--collect", "XPlat Code Coverage",
-        "--results-directory", results, "--logger", "trx;LogFileName=tests.trx");
+    TestParts.Run(results);
     CheckCoverage(results);
     CheckLicenses();
-    var audits = new List<object>();
-    foreach (string path in Directory.GetFiles(traces, "*.jsonl").Order())
+    var audits = Directory.GetFiles(traces, "*.jsonl").Order().AsParallel().AsOrdered().WithDegreeOfParallelism(6).Select(path =>
     {
         string json = Capture("src/Z001Diag.Cli/bin/Debug/net10.0/Z001Diag.Cli.dll", "audit", "--file", path, "--json");
         using var report = JsonDocument.Parse(json);
-        audits.Add(new { file = Path.GetRelativePath(results,path), result = report.RootElement.Clone() });
-    }
+        return (object)new { file = Path.GetRelativePath(results,path), result = report.RootElement.Clone() };
+    }).ToList();
     if (audits.Count == 0) throw new InvalidOperationException("No integration traces produced.");
     File.WriteAllText(Path.Combine(results, "audit.json"), JsonSerializer.Serialize(audits,new JsonSerializerOptions{WriteIndented=true}));
     ReleaseEvidence.Tests(artifacts,results);

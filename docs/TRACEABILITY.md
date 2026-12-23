@@ -128,6 +128,8 @@
 | LIVE-04 | data/live.yaml, App/Monitor | LiveTests | Наборы |
 | LIVE-05 · З3-1 | Core/Connection, App/LiveView, Protocols/ReadOnlyGuard | StageThreeTests, StageFourTests.E14PhysicalPolicy, IlSafetyTests | Е-14, одинаковые правила на всех картах |
 | LIVE-06 | Core/Live, App/LiveView | LiveTests | Е-13 |
+| LIVE-07 | data/live.yaml (accel), Core/Catalog, App/Monitor, App/LiveView | AccelerationTests.AlternateModuleIsDriveSafeForTheSameSignalsOnly, CurrentAndVoltageTogetherWhileDriving | Запасной блок 0x1695 в движении, на машине не проверено |
+| LIVE-08 | Core/Live (Together, Combined) | AccelerationTests.CurrentAndVoltageTogetherWhileDriving | Один запрос на два DID, возврат к одиночным |
 | SAFE-03 | Core/Extended, Protocols | StageThreeTests, GuardTests | Е-16 |
 | SAFE-05 | Protocols, Core/Connection | LiveTests, StageThreeTests | Е-13, Е-14 |
 | RES-01 | Core/Research, App/ResearchView | ResearchTests, StageFourTests | Е-15 |
@@ -158,6 +160,10 @@
 | BAT-05 | ChargeAnalysis | E18Capacity | Ориентир на зарядке |
 | BAT-06 | ChargeView, Storage/Energy | E17Window, E20Physics | Кривые, паузы, CDD |
 | BAT-08 | EnergyRecord, EnergyHistory, Storage/Energy | E19History | Сводка и история без генерации отчёта |
+| BAT-12 | data/battery/selftests.yaml, Core/SelfTests, Core/BatterySummary, App/StateView, Reports/Purchase | SelfTestTests.RealCarHasNoProblems, StatesOfOneCheck, NoAnswerIsNotAPass, TablesAreConsistent | По ответам машины из поездок, программа проверок не запускает |
+| BAT-13 | data/battery/fields.yaml (EE15–EE18), Core/BatterySummary, App/HealthView | BatteryTests.StatesOfTheRealCar | 148,5 А·ч, 103 кВт·ч, 693 В из блока 0x1695 |
+| BAT-14 | data/battery/states.yaml, Core/States, Storage/States, App/StateView, Reports/SessionProjection, Reports/Import | SelfTestTests.ComparesByteByByte, StatesAreStoredWithTheSession, AccelerationTests.StatesAreNotReadWhileMovingOrFromAnotherModule, BatteryTests.StatesOfTheRealCar | 122 известных DID, смысл значений не толкуется |
+| TEST-01 | tools/Z001Diag.Build/TestParts | build.sh check | Набор тестов идёт семью процессами и ещё одним отдельно, результаты и покрытие объединяются |
 | UI-02 | Workspace, Views | StageTwoWindow | Батарея и 12 В в полной проверке |
 
 ## Этап 5

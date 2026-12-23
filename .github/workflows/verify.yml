@@ -40,6 +40,6 @@ jobs:
           name: windows-offline
           if-no-files-found: error
           path: |
-            artifacts/stage-7-rc8/z001-diag-*-setup.exe
-            artifacts/stage-7-rc8/z001-diag-*.zip
-            artifacts/stage-7-rc8/SHA256SUMS
+            artifacts/stage-7-rc9/z001-diag-*-setup.exe
+            artifacts/stage-7-rc9/z001-diag-*.zip
+            artifacts/stage-7-rc9/SHA256SUMS

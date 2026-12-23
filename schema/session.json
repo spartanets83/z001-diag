@@ -20,6 +20,13 @@
         "Modules":{"type":"array","maxItems":4096,"items":{"type":"object","required":["Address","Name","Status"]}},
         "Fields":{"type":"array","maxItems":100000,"items":{"type":"object","required":["Address","Did","Raw","Value","At","Confidence"]}},
         "Checks":{"type":"array","maxItems":1000,"items":{"type":"object","required":["Id","Vin","Profile","Modules","Codes","Details"]}},
+        "States":{"type":"array","minItems":1,"maxItems":1000,"items":{"type":"object","additionalProperties":false,
+          "required":["At","Label","Address","Values"],"properties":{"At":{"type":"string"},
+          "Label":{"enum":["parked","ready","charging"]},"Address":{"type":"string","pattern":"^0x[0-9A-F]{4}$"},
+          "Values":{"type":"array","maxItems":1024,"items":{"type":"object","additionalProperties":false,
+            "required":["Did","Raw","Issue"],"properties":{"Did":{"type":"string","pattern":"^[0-9A-F]{4}$"},
+            "Raw":{"type":"array","maxItems":2,"items":{"type":"string","maxLength":8192,"pattern":"^([0-9A-F]{2})*$"}},
+            "Issue":{"type":["string","null"],"maxLength":32}}}}}}},
         "Battery":{"type":["object","null"]},"Media":{"type":["object","null"]},
         "Integrity":{"type":"object","required":["Sources","Gaps","Issues","Srs"]},
         "History":{"type":"array","maxItems":100000}

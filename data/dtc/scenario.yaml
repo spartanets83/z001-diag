@@ -13,7 +13,7 @@
   - "0202DD01004255FFFFABCD"
   extended: "010702ABCD"
   counter: "33"
-  supported_only: "0A7F1C00"
+  supported_only: "0A7F1C000AA100000AE100000A0A13000A9500000DAB00000AFA00000A7E00000CA600000B3B0000"
 - id: "VGM"
   source: "project"
   status: "experimental"

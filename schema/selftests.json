@@ -1,0 +1,46 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z]+$"
+      },
+      "source": {
+        "type": "string"
+      },
+      "status": {
+        "const": "experimental"
+      },
+      "modules": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-F]{4}$"
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      },
+      "codes": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[PCBU][0-3][0-9A-F]{3}$"
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      }
+    },
+    "required": [
+      "id",
+      "source",
+      "status",
+      "modules",
+      "codes"
+    ],
+    "additionalProperties": false
+  },
+  "minItems": 1,
+  "uniqueItems": true
+}

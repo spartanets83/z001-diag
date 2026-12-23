@@ -13,6 +13,7 @@ public sealed partial class Workspace
     internal readonly ConcurrentQueue<Sample> Updates = [];
     internal LivePoll? Monitor;
     internal bool Drive;
+    internal bool Joint;
     internal bool RecordLive=true;
     internal bool CheckFaults=true;
     internal bool ExtendedConsent;
@@ -20,10 +21,11 @@ public sealed partial class Workspace
     internal int Marks;
     internal int PageOffset;
     internal string? Exported;
-    internal string[] Presets = ["battery","charge","supply","drive","chassis","climate"];
+    internal string[] Presets = ["battery","charge","supply","drive","chassis","climate","accel"];
 
     internal void Choose(string name)
     {
+        Joint=name=="accel";
         Selection.Clear();
         Selection.UnionWith(name=="custom" ? Settings.Custom : Data.Get("live","demo")[name]!.AsArray().Select(n=>n!.ToString()));
         Changed?.Invoke();
@@ -73,7 +75,7 @@ public sealed partial class Workspace
         Operation="observe";
         Updates.Clear();
         Marks=0;
-        Monitor=new(link);
+        Monitor=new(link){Together=Joint};
         Changed?.Invoke();
         FaultCheck? before=null;
         try

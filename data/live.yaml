@@ -7,6 +7,7 @@
   drive: ["front_drive_engaged", "motor_speed_front", "motor_speed_rear", "pack_current"]
   chassis: ["vddm_speed", "wheel_speed_1", "wheel_speed_2", "wheel_speed_3", "wheel_speed_4"]
   climate: ["outside_temp_becm", "cdd_level_ee06", "cdd_level_fd40"]
+  accel: ["pack_current", "pack_voltage", "vddm_speed", "hv_soc"]
   sections:
     battery: ["hv_soc", "cell_soc_avg", "cell_soc_max", "cell_soc_min", "charge_counter", "discharge_counter", "pack_current", "pack_voltage", "cell_v_mean", "cell_max_index", "cell_max_v", "cell_min_index", "cell_min_v", "charge_power_limit_kw", "discharge_power_limit_kw", "cell_group_voltages", "pack_temperatures"]
     charge: ["charging_flag", "charging_flag_copy", "ac_charging_nonzero_49dd", "last_charge_avg_power", "last_charge_energy", "charge_energy_counter", "charge_cable_lock", "inlet_leds", "charge_state", "ac_charge_power", "charger_dc_voltage", "ac_supply_voltage", "pilot_duty", "pilot_duty_1656", "pilot_level", "pilot_frequency", "charge_current_ee17", "charge_current_ee19"]

@@ -30,6 +30,12 @@ SOC is the current state of charge. Capacity-based SOH compares usable capacity 
 
 In Charging & 12 V enter the rated Ah from the label and start recording. Aim for at least a 30 percentage point rise in BMS SOC at 10–40 °C. Stop recording after charging. A pause over two minutes can invalidate the result. The estimate uses integrated charge and the SOC change. With a kWh rating, uncertain group voltage widens the interval. Treat an estimated rating as preliminary. Enter label data if the rating conflicts with the measurement.
 
+**Battery self-checks.** The battery module itself checks insulation, the HVIL loop, contactors, precharge, balancing, overheating, the fuse and the sensors. After a full check, Battery health shows the result of each group. “No faults” means the module stored no code of that group. “Not finished yet” means a check has not completed since the memory was cleared; it is not a fault. The application starts nothing and does not measure insulation resistance. Only a workshop qualified for high voltage may use a megohmmeter. With an active insulation fault do not drive or charge the car; contact a workshop.
+
+**Comparing states** (Zeekr 001 2024). In Battery health press the parked button, then switch the car to READY and press READY, and press the charging button while charging. The car stands still. Each reading takes 20–40 seconds. The application shows which identifiers differ and saves a CSV table. Their meaning is not known yet.
+
+**Acceleration.** In Parameters choose the Acceleration preset and start recording while standing still, then drive off. A passenger operates the laptop while driving. Stop the recording after the car has stopped.
+
 ## 5. Optional checks
 
 Only after normal checks, while parked, select the battery module (BECM 0x1635 on 2021–2023, BMU 0x1695 on 2024 — the Battery buttons) and cautious research for previously unread ranges. Do not explore SRS or bypass a block after refusal. An extended session requires separate consent. Save raw bytes, time, conditions and profile version.

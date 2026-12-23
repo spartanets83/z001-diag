@@ -77,6 +77,8 @@ public sealed partial class Shell
         if (vm.Battery is not { } shot)
         {
             main.Children.Add(Label(T("batteryEmpty"), 16, Sub));
+            SelfTestCards(main);
+            main.Children.Add(StateBox());
             return main;
         }
         if (ConclusionsBox() is { } conclusions) main.Children.Add(conclusions);
@@ -124,6 +126,8 @@ public sealed partial class Shell
         if (candidate != null)
             soh.Children.Add(Label($"{T("sohCandidate")}   {F(candidate.Min)} %   ·   {F(candidate.Mean)} / {F(candidate.Max)} %   ·   {candidate.Cells}   ·   {candidate.Did}", 15, Ink));
         main.Children.Add(Box(soh));
+        if (NameplateBox(shot) is { } nameplate) main.Children.Add(nameplate);
+        SelfTestCards(main);
 
         var throughput = BatteryHealth.Load(shot, capacity?.Ah ?? vm.Charge?.CounterAh ?? (nominal is { } m ? (m.Low + m.High) / 2 : null),
             shot.Number("pack_voltage"));
@@ -142,6 +146,7 @@ public sealed partial class Shell
         if (cells.Children.Count == 1) cells.Children.Add(Label(T("batteryEmpty"), 14, Sub));
         main.Children.Add(Box(cells));
         if (vm.Trend.Count > 0) main.Children.Add(WearPanel());
+        main.Children.Add(StateBox());
         return main;
     }
 }

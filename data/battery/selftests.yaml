@@ -1,0 +1,53 @@
+# rc.11: self-tests of the high-voltage battery, grouped by what they watch. Only numbers: the names come from the
+# DTC tables. The modules list every diagnostic code they support (0x19 0x0A) and the ones with a status (0x19 0x02).
+# Grouped by SAE J2012 numbers and the Zeekr 001 2021-2023 table; the code lists of 0x1695 and 0x1601 were read on the car.
+- id: "isolation"
+  source: "car-2024-12-19"
+  status: "experimental"
+  modules: ["1695", "1635", "1601"]
+  codes: ["P0AA6", "P0AA7", "P0AA8", "P0AA9", "P1278", "P1279", "P127C", "P1C40"]
+- id: "interlock"
+  source: "car-2024-12-19"
+  status: "experimental"
+  modules: ["1695", "1635", "1601"]
+  codes: ["P0A0A", "P0D15", "P0D17", "P0D18"]
+- id: "contactors"
+  source: "car-2024-12-19"
+  status: "experimental"
+  modules: ["1695", "1635", "1601"]
+  codes: ["P0AA0", "P0AA1", "P0AA2", "P0AA3", "P0AA4", "P0AA5", "P0ADC", "P0ADE", "P0A29", "U1052", "P0D08", "P0D09", "P0D0A", "P0D0B", "P0D0C", "P0D0D", "P0D0F", "P0D10", "P0D12", "P0D13", "P0D14"]
+- id: "precharge"
+  source: "car-2024-12-19"
+  status: "experimental"
+  modules: ["1695", "1635", "1601"]
+  codes: ["P0AE1", "P0AE3", "P0C77"]
+- id: "fuse"
+  source: "car-2024-12-19"
+  status: "experimental"
+  modules: ["1695", "1635", "1601"]
+  codes: ["P0A95", "P0E2F", "P0B34"]
+- id: "balancing"
+  source: "car-2024-12-19"
+  status: "experimental"
+  modules: ["1695", "1635", "1601"]
+  codes: ["P0DAB", "P0DAD", "P0DAE", "P0DB1", "P0DB2", "P0DB5", "P0DB6", "P0DB9", "P0DBA", "P0DBD", "P0DBE", "P0DC1", "P0DC2", "P0DC5", "P0DC6", "P0DC9", "P0DCA", "P0DCD", "P0DCE", "P0DD1", "P0DD2", "P0DD5", "P0DD6", "P0DD9", "P0DDA"]
+- id: "cells"
+  source: "car-2024-12-19"
+  status: "experimental"
+  modules: ["1695", "1635", "1601"]
+  codes: ["P0AF9", "P0AFA", "P0AFB", "P0BBD", "P0DE6", "P0DE7", "P1004", "P1005", "P0A80", "B165C"]
+- id: "temperature"
+  source: "car-2024-12-19"
+  status: "experimental"
+  modules: ["1695", "1635", "1601"]
+  codes: ["P0A7E", "P0AFD", "P101D", "P101E", "P101F", "P0517", "P0A9C", "P0A9F", "P058C", "B1651", "B162E"]
+- id: "current"
+  source: "car-2024-12-19"
+  status: "experimental"
+  modules: ["1695", "1635", "1601"]
+  codes: ["P0CA6", "P0CA7", "P0D37", "B165F"]
+- id: "sensors"
+  source: "car-2024-12-19"
+  status: "experimental"
+  modules: ["1695", "1635", "1601"]
+  codes: ["P0ABB", "P0ABF", "P0B0F", "P0B15", "P0B16", "P0B19", "P0B1A", "P0B24", "P0B25", "P0B26", "P0B3B", "P0B40", "P0B45", "P0B4A", "P0B4F", "P0B54", "P0B5E", "P0B63", "P0B68", "P0B6D", "P0B72", "P0B73", "P058D", "P0AFC", "U029A", "U064A"]

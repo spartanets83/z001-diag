@@ -16,7 +16,7 @@ public sealed class Server
     private Socket? active;
     private int requests, activations;
     public RecordedReplies? Recording { get; init; }
-    public CarReplay? Replay { get; init; }
+    public CarReplay? Replay { get; set; }
     public Action<ushort,byte[],byte[]>? Truth { get; set; }
     public Func<byte[],bool>? DelayOnce { get; set; }
     public Action<ushort,byte[]>? Received { get; set; }

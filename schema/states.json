@@ -1,0 +1,44 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[0-9A-F]{4}$"
+      },
+      "source": {
+        "type": "string"
+      },
+      "status": {
+        "const": "experimental"
+      },
+      "module": {
+        "const": "1695"
+      },
+      "ru": {
+        "type": "string"
+      },
+      "en": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "source",
+      "status",
+      "module"
+    ],
+    "dependentRequired": {
+      "ru": [
+        "en"
+      ],
+      "en": [
+        "ru"
+      ]
+    },
+    "additionalProperties": false
+  },
+  "minItems": 1,
+  "uniqueItems": true
+}

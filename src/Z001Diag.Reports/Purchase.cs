@@ -82,7 +82,7 @@ public sealed partial class Report
 
         // Trip 3: short conclusions for both batteries, the same rows as on the overview.
         var text = new SummaryText(T, (value, format) => N(value, format), U);
-        var conclusions = new[] { BatterySummary.HighVoltage(shot, capacity, (decimal?)p?.Capacity, check?.Codes, text),
+        var conclusions = new[] { BatterySummary.HighVoltage(shot, capacity, (decimal?)p?.Capacity, check?.Codes, text, SelfTests.Evaluate(catalog, check)),
             BatterySummary.LowVoltage(shot, check?.Codes, text) }.OfType<BatteryConclusion>().ToList();
         if (conclusions.Count > 0)
         {

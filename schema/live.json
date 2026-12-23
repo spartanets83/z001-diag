@@ -51,6 +51,14 @@
         "uniqueItems": true,
         "minItems": 1
       },
+      "accel": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true,
+        "minItems": 1
+      },
       "id": {
         "const": "demo"
       },
@@ -83,6 +91,7 @@
       "drive",
       "chassis",
       "climate",
+      "accel",
       "id",
       "source",
       "status"
