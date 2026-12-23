@@ -145,7 +145,7 @@ public sealed partial class Shell : Window
             var progress = vm.Progress ?? new(0,1,0);
             body.Children.Add(Row(new ProgressBar { Width=350, Maximum=progress.Total,Value=progress.Done },
                 Label($"{progress.Done} / {progress.Total}"),Label(string.Format(T("remaining"),progress.Seconds)),
-                Command("cancel",vm.ScanCancelCommand)));
+                Command("cancel",vm.ClearCommand.IsRunning?vm.ClearCancelCommand:vm.ScanCancelCommand)));
         }
         if (vm.Operation=="details") body.Children.Add(Command("cancel",vm.DetailCancelCommand));
         var section = Section();
@@ -207,7 +207,7 @@ public sealed partial class Shell : Window
         }
         if (Page==13)
         {
-            var guide=Column(Label(T("brand")+"  1.0.0-rc.9",20,Accent,true),
+            var guide=Column(Label(T("brand")+"  1.0.0-rc.10",20,Accent,true),
                 Label(T("warning"),16,Sub),Label(T("readOnly")),Label(vm.Log.Folder));
             string locale=vm.Settings.Russian?"ru":"en";
             using var stream=typeof(Desktop).Assembly.GetManifestResourceStream($"Guide.GUIDE.{locale}.md")!;

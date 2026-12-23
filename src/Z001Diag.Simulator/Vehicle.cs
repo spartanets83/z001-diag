@@ -28,7 +28,8 @@ public sealed class Vehicle : IDiagChannel
         byte mask=Stress?(byte)255:Byte("mask",255);
         IEnumerable<byte[]> Rows(JsonNode? list) => (list?.AsArray()??[]).Select(x=>Convert.FromHexString((string)x!));
         var codes=(Changed && config?["changed"]!=null ? Rows(config["changed"]) :
-            Rows(model["dtcs"]![name]).Concat(Rows(config?["codes"]))).Concat(Stress?Rows(config?["stress"]):[]).ToList();
+            Rows(model["dtcs"]![name]).Concat(Rows(config?["codes"]))).Concat(Stress?Rows(config?["stress"]):[])
+            .Select(row=>AfterClear(name,row)).ToList();
         var records=Rows(config?["records"]).ToList();
         var first=codes.FirstOrDefault();
         switch (uds[1])
@@ -54,6 +55,16 @@ public sealed class Vehicle : IDiagChannel
             default: return [0x7f,0x19,0x12];
         }
     }
+
+    /// <summary>rc.10: what a module answers to 0x14: 0 (accepts), 0x7F (only in the extended session) or another NRC.</summary>
+    public Dictionary<string,byte> ClearAnswers {get;}=[];
+    /// <summary>The number of 0x14 requests each module received, to prove that none is repeated.</summary>
+    public System.Collections.Concurrent.ConcurrentDictionary<string,int> ClearRequests {get;}=[];
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string,bool> cleared=[];
+
+    // ISO 14229-1 D.2: after 0x14 a code is "test not completed" (0x50) until its test runs; a present fault fails again.
+    private byte[] AfterClear(string name,byte[] row) =>
+        !cleared.ContainsKey(name) || (row[3]&1)!=0 ? row : [..row[..3],0x50];
 
     private readonly JsonObject model;
     private readonly Dictionary<ushort, JsonObject> modules;
@@ -120,6 +131,13 @@ public sealed class Vehicle : IDiagChannel
                 return uds[1] == 0x80 ? null : [0x7e, 0];
             case 0x19:
                 return Dtc(name,uds);
+            case 0x14:
+                ClearRequests.AddOrUpdate(name,1,(_,count)=>count+1);
+                if (uds is not [_,0xff,0xff,0xff]) return [0x7f,sid,0x31];
+                byte refusal=ClearAnswers.GetValueOrDefault(name);
+                if (refusal!=0 && !(refusal==0x7f && extended.GetValueOrDefault(address)>clock.GetUtcNow())) return [0x7f,sid,refusal];
+                cleared[name]=true;
+                return [0x54];
             case 0x24 when uds.Length == 3:
                 var scale = (string?)model["scales"]?[name]?[Convert.ToHexString(uds, 1, 2)];
                 return scale == null ? [0x7f, sid, 0x31] : [0x64, uds[1], uds[2], .. Convert.FromHexString(scale)];

@@ -6,6 +6,8 @@ using Z001Diag.Simulator;
 
 namespace Z001Diag.Tests;
 
+// Runs alone: the five-second limit of discovery is about the program, not about the other tests running next to it.
+[Collection("ExclusivePorts")]
 public sealed class CliTests
 {
     [Fact]
@@ -31,7 +33,7 @@ public sealed class CliTests
             var path = PathFor();
             var timer = System.Diagnostics.Stopwatch.StartNew();
             var discover = await Invoke(true, "discover", "--ip", "127.0.0.1", "--port", server.Port.ToString(System.Globalization.CultureInfo.InvariantCulture), "--json", "--trace", path);
-            Assert.True(timer.Elapsed.TotalSeconds <= 5);
+            Assert.True(timer.Elapsed.TotalSeconds <= 5, $"discover took {timer.Elapsed.TotalSeconds:0.0} s");
             Assert.Equal(car.Vin, (string?)JsonNode.Parse(discover)!["vin"]);
             Assert.Contains("62F190", await Invoke(true, "replay", "--file", path), StringComparison.OrdinalIgnoreCase);
             Assert.Contains("violations", await Invoke(true, "audit", "--file", path));

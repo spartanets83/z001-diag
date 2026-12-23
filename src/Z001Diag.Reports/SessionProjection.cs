@@ -92,7 +92,8 @@ public sealed partial class SessionProjection
         DtcPart Part(DtcPart p)=>mode==Disclosure.Full?p:p with {Raw=ids.Raw(p.Raw,p.Did),Value=p.Value==null?null:
             p.Did!=null && ids.Personal(p.Did)?null:Anonymous && p.Name==null?null:ids.Clean(p.Value)};
         var details=check.Details.AsEnumerable().Reverse().DistinctBy(d=>(d.Address,d.Code));
-        return check with {Vin=ids.Vin(check.Vin),At=Time(check.At),Details=details.Select(d=>d with {
+        return check with {Vin=ids.Vin(check.Vin),At=Time(check.At),
+            Clears=check.Clears?.Select(c=>c with {At=Time(c.At)}).ToList(),Details=details.Select(d=>d with {
             SnapshotReadAt=null,Snapshots=d.Snapshots.Select(Part).ToList(),Extended=d.Extended.Select(Part).ToList()}).ToList()};
     }
 

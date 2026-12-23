@@ -20,7 +20,9 @@ Work while parked. Reading places load on modules and can wake the car. Monitor 
 
 Start a full check in Overview. Wait for identification, faults and the battery snapshot to finish. No reply means a module did not respond in time. It may be asleep. NRC means a negative response. Unsupported (group probe) is inferred from a group response. Raw view shows the request and reply. Compare the sources of a mileage warning. A fault snapshot may be older than the current reading.
 
-In Faults select a code, read its status and request details while parked. Save the snapshot before service. A code alone cannot identify a failed part. Only available read-only SRS information is shown. It cannot establish crash history. The application cannot clear faults or repair the vehicle.
+In Faults select a code, read its status and request details while parked. Save the snapshot before service. A code alone cannot identify a failed part. Only available read-only SRS information is shown. It cannot establish crash history. The application does not repair the vehicle.
+
+**Clearing faults.** Run a full check first: it saves the snapshots of all codes in the session. The car is in P, switched on and not charging. In Faults choose “Clear faults…”, select the modules, tick the confirmation and choose “Clear”. Modules with active codes are not selected by default: an active code returns at once until its cause is removed. The application sends one request to each module, reads all modules again and shows the result. The earlier check with its snapshots stays in Sessions & reports. Then switch the car off, lock it for 5–10 minutes, drive a few kilometres and repeat the full check. Save a report before a service visit: snapshots cannot be restored in the modules after clearing.
 
 ## 4. Battery and charging
 

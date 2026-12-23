@@ -4,7 +4,7 @@ using System.Text.Json;
 using System.Xml.Linq;
 
 const string solution = "Z001Diag.slnx";
-const string artifacts = "artifacts/stage-7-rc7";
+const string artifacts = "artifacts/stage-7-rc8";
 
 try
 {
@@ -14,8 +14,8 @@ try
             Check();
             break;
         case ["e18"]:
-            Directory.CreateDirectory("artifacts/stage-7-rc7");
-            Environment.SetEnvironmentVariable("Z001_E18",Path.GetFullPath("artifacts/stage-7-rc7"));
+            Directory.CreateDirectory("artifacts/stage-7-rc8");
+            Environment.SetEnvironmentVariable("Z001_E18",Path.GetFullPath("artifacts/stage-7-rc8"));
             Run("restore", solution, "--locked-mode");
             Run("test", solution, "--no-restore", "-c", "Release", "--filter", "FullyQualifiedName~E18Realtime");
             break;
@@ -50,8 +50,9 @@ void Check()
     string traces = Path.Combine(results, "traces");
     Directory.CreateDirectory(traces);
     Environment.SetEnvironmentVariable("Z001_TRACE_DIR", traces);
-    Environment.SetEnvironmentVariable("Z001_SCREENSHOTS", Path.GetFullPath(Path.Combine(artifacts,"screenshots")));
-    Environment.SetEnvironmentVariable("Z001_REPORTS",Path.GetFullPath(Path.Combine(artifacts,"reports")));
+    // Created here: in the first check of a new stage no test may rely on another one having made the folder.
+    foreach (var (variable, folder) in new[] { ("Z001_SCREENSHOTS", "screenshots"), ("Z001_REPORTS", "reports") })
+        Environment.SetEnvironmentVariable(variable, Directory.CreateDirectory(Path.GetFullPath(Path.Combine(artifacts, folder))).FullName);
     Run("test", solution, "--no-build", "-c", "Debug", "--filter", "FullyQualifiedName!~E18Realtime", "--collect", "XPlat Code Coverage",
         "--results-directory", results, "--logger", "trx;LogFileName=tests.trx");
     CheckCoverage(results);

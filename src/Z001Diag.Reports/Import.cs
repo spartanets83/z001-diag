@@ -280,7 +280,10 @@ public static class SessionImport
                 check.Codes.Any(f=>!Address(f.Address) || !Hex(f.Code,6) || f.Categories==null) ||
                 check.Codes.DistinctBy(f=>f.Key).Count()!=check.Codes.Count ||
                 check.Details.Any(d=>!check.Codes.Any(f=>f.Address==d.Address && f.Code==d.Code) ||
-                    d.Snapshots.Concat(d.Extended).Any(part=>!Raw(part.Raw))))
+                    d.Snapshots.Concat(d.Extended).Any(part=>!Raw(part.Raw))) ||
+                check.Clears?.Any(c=>!Address(c.Address) || c.Module==null || c.State is not ("cleared" or "returned" or "refused" or
+                    "unknown" or "unread" or "empty" or "changed" or "unreadable") || c.Before==null ||
+                    c.Before.Concat(c.After??[]).Any(code=>!Hex(code,6)))==true)
                 throw new InvalidDataException("check");
         }
         if(data.Media is {} media && (media.Report.Fields.Length>1024 || media.Report.Events.Length>10000 ||

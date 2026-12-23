@@ -465,6 +465,8 @@ public sealed partial class Workspace : ObservableObject, IAsyncDisposable
         if (ResearchCommand.ExecutionTask is { } research) await research;
         ObserveCommand.Cancel();
         if (ObserveCommand.ExecutionTask is { } observe) await observe;
+        ClearCommand.Cancel();
+        if (ClearCommand.ExecutionTask is { } clear) await clear;
         DetailCommand.Cancel();
         if (DetailCommand.ExecutionTask is { } detail) await detail;
         ScanCommand.Cancel();

@@ -5,7 +5,7 @@ using static Z001Diag.Protocols.ReadRequest;
 namespace Z001Diag.Core;
 
 // Lifetime is one connection session, including transparent reconnects.
-public sealed class FaultReader(Catalog data,IDiagChannel channel,bool demo=false)
+public sealed partial class FaultReader(Catalog data,IDiagChannel channel,bool demo=false)
 {
     private readonly DtcDecoder decoder=new(data,demo);
     private readonly Dictionary<(string,byte),byte> denied=[];
@@ -58,10 +58,8 @@ public sealed class FaultReader(Catalog data,IDiagChannel channel,bool demo=fals
 
     public async Task Scan(FaultCheck check,IEnumerable<Module> search,CancellationToken token)
     {
-        var profile=data.Get("vehicles",check.Profile);
-        byte mask=Convert.ToByte((string?)profile["dtc_mask"]??"FF",16);
+        byte mask=Mask(check);
         var modules=search.ToArray();
-        if (mask==0) throw new InvalidDataException("Empty DTC status mask");
         var elapsed=Stopwatch.StartNew();
         try
         {

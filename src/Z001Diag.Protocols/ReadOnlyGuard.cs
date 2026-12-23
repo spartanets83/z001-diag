@@ -9,7 +9,8 @@ public enum HazardAction { Caution, Block }
 public readonly record struct Hazard(ushort Target, ushort Did, HazardAction Action);
 public readonly record struct OperationContext(
     bool Active, bool Research = false, bool Consent = false, bool ExtendedPurpose = false,
-    bool? StationaryInPark = null, bool ParkingConfirmed = false, bool Moving = false);
+    bool? StationaryInPark = null, bool ParkingConfirmed = false, bool Moving = false,
+    bool Clearing = false);
 
 public sealed class GuardViolation(string reason) : Exception(reason);
 
@@ -56,7 +57,9 @@ public sealed class ReadOnlyGuard
             7 => !udp && response.Payload.IsEmpty,
             0x8002 or 0x8003 => !udp && response.Payload.Length >= 5 && response.Target is >= 0xe00 and <= 0xfff,
             0x8001 => !udp && response.Payload.Length >= 6 && response.Target is >= 0xe00 and <= 0xfff &&
-                response.Source is >= 0x1000 and < Functional && response.Uds[0] is 0x50 or 0x59 or 0x62 or 0x64 or 0x7e or 0x7f,
+                response.Source is >= 0x1000 and < Functional && response.Uds[0] is 0x50 or 0x59 or 0x62 or 0x64 or 0x7e or 0x7f ||
+                !udp && response.Payload.Length == 5 && response.Target is >= 0xe00 and <= 0xfff &&
+                response.Source is >= 0x1000 and < Functional && response.Uds[0] == 0x54,
             _ => false
         };
         if (!valid) Reject("Invalid simulator response.");
@@ -126,11 +129,17 @@ public sealed class ReadOnlyGuard
             case 0x10:
                 return target != Functional && uds.Length == 2 &&
                     (uds[1] == 1 || (uds[1] == 3 && parked && op.ExtendedPurpose && op.Consent));
+            case 0x14:
+                // rc.10, the owner's decision of 23.12.2026: the only request that changes anything in the car. All fault
+                // codes of one module, never the functional address, never from research mode or an extended-read operation.
+                return op is { Clearing: true, Consent: true, Research: false, ExtendedPurpose: false } && parked &&
+                    target != Functional && uds.SequenceEqual(ClearAll);
             default:
                 return false;
         }
     }
 
+    private static ReadOnlySpan<byte> ClearAll => [0x14, 0xff, 0xff, 0xff];
     private static ushort Address(ReadOnlySpan<byte> bytes) => BinaryPrimitives.ReadUInt16BigEndian(bytes);
 
     private void Reject(string reason)

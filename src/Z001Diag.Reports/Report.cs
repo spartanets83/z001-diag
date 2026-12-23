@@ -55,7 +55,7 @@ public sealed partial class Report
             Add(T("battery"),$"{p.Chemistry}   {p.Capacity} {Unit("kWh")}   {p.Voltage} {Unit("V")}   ·   {T("groups")} {p.Groups}");
             Add("SW",p.Software);
             Add(T("distance"),p.Odometer==null?null:p.Odometer+" "+Unit("km"));
-            Add(T("blocks"),$"{p.Blocks}   ·   {T("faults")} {data.Checks.LastOrDefault()?.Faults ?? p.Errors}");
+            Add(T("blocks"),$"{p.Blocks}   ·   {T("faults")} {data.Checks.MaxBy(c=>c.At)?.Faults ?? p.Errors}");
         }
         Start("integrity");
         foreach(var issue in integrity.Issues)Add(issue.Address??T("warning"),T(issue.Reason),true);
@@ -82,6 +82,10 @@ public sealed partial class Report
         {
             // З7-3: faults and history are listed; codes whose tests have not run are only counted per module.
             Add(Date(check.At),$"{T("faults")} {check.Faults}   ·   {T("active")} {check.Count("active")}   ·   {T("historyOnly")} {check.HistoryOnly}   ·   {T("untested")} {check.NotTested}");
+            // rc.10: a list of codes right after clearing says nothing about the car, so the report names what was cleared.
+            foreach(var clear in check.Clears??[])
+                Add($"{T("cleared")}   {clear.Module} {clear.Address}   {Date(clear.At)}",ClearText(clear),clear.State!="cleared");
+            if(check.Clears?.Any(c=>c.Sent)==true)Add(T("cleared"),T("clearedNote"),true);
             var untested=check.Codes.Where(c=>c.NotTested).GroupBy(c=>c.Module).Select(g=>g.Key+" "+g.Count()).ToList();
             if(untested.Count>0)Add(T("untested"),string.Join("   ",untested));
             foreach(var fault in check.Codes.Where(c=>!c.NotTested))

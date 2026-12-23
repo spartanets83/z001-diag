@@ -49,6 +49,9 @@ public sealed record FaultCheck(int Id,string Vin,string Profile,DateTime At)
     public List<CheckedModule> Modules { get; init; }=[];
     public List<Fault> Codes { get; init; }=[];
     public List<FaultDetails> Details { get; init; }=[];
+    /// <summary>rc.10: the modules whose codes were cleared right before this check, null in a check that cleared nothing.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<ClearResult>? Clears { get; set; }
     public int Count(string category)=>Codes.Count(c=>c.Categories.Contains(category));
     [System.Text.Json.Serialization.JsonIgnore] public int Faults=>Codes.Count(c=>c.IsFault);
     [System.Text.Json.Serialization.JsonIgnore] public int HistoryOnly=>Codes.Count(c=>c.IsHistory);

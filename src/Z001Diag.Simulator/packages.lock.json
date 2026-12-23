@@ -143,15 +143,15 @@
       },
       "YamlDotNet": {
         "type": "Transitive",
-        "resolved": "16.3.0",
-        "contentHash": "SgMOdxbz8X65z8hraIs6hOEdnkH6hESTAIUa7viEngHOYaH+6q5XJmwr1+yb9vJpNQ19hCQY69xbFsLtXpobQA=="
+        "resolved": "18.1.2",
+        "contentHash": "tICOyA2dfHxfaz1zYUQuos988sMUk/EMjmZ+BR97Y0I6vdjwSdAsIiZM5ev8abxYc+8Sbej1mYCYT2J3sjJ98w=="
       },
       "z001diag.core": {
         "type": "Project",
         "dependencies": {
           "JsonSchema.Net": "[7.4.0, )",
-          "YamlDotNet": "[16.3.0, )",
-          "Z001Diag.Protocols": "[1.0.0-rc.9, )"
+          "YamlDotNet": "[18.1.2, )",
+          "Z001Diag.Protocols": "[1.0.0-rc.10, )"
         }
       },
       "z001diag.protocols": {
@@ -163,7 +163,7 @@
           "Microsoft.Data.Sqlite": "[10.0.16, )",
           "Serilog.Extensions.Logging": "[10.0.0, )",
           "Serilog.Sinks.File": "[7.0.0, )",
-          "Z001Diag.Protocols": "[1.0.0-rc.9, )"
+          "Z001Diag.Protocols": "[1.0.0-rc.10, )"
         }
       }
     }

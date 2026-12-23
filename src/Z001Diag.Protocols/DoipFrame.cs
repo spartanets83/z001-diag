@@ -96,12 +96,15 @@ public sealed class ReadRequest
             [0x3e, 0x80] => TesterPresent(true),
             [0x10, 1] => Session(false),
             [0x10, 3] => Session(true),
+            [0x14, 0xff, 0xff, 0xff] => ClearFaults(),
             _ => throw new InvalidDataException("Unsupported recorded operation.")
         };
     }
 
     public static ReadRequest TesterPresent(bool suppress = false) => new([0x3e, suppress ? (byte)0x80 : (byte)0]);
     public static ReadRequest Session(bool extended) => new([0x10, extended ? (byte)3 : (byte)1]);
+    // rc.10: the only request that is not a read. The guard passes it in an operation marked Clearing only.
+    public static ReadRequest ClearFaults() => new([0x14, 0xff, 0xff, 0xff]);
     public static ReadRequest DtcCount(byte mask) => new([0x19, 1, mask]);
     public enum DtcReport : byte { SnapshotIdentifiers = 3, Supported = 10, FirstFailed = 11, FirstConfirmed = 12, LatestFailed = 13, LatestConfirmed = 14, Counters = 20, Permanent = 21 }
     public static ReadRequest DtcInformation(DtcReport report)

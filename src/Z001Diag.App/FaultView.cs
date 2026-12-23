@@ -60,7 +60,9 @@ public sealed partial class Shell
         var header=Row(ActionButton(T("codes"),()=>{networkMode=false;RenderPage();},!networkMode),
             ActionButton(T("network"),()=>{networkMode=true;RenderPage();},networkMode));
         if (vm.Online && !vm.Working) header.Children.Add(Command(vm.HasFaults?"repeat":"full",vm.ScanCommand,true));
+        if (vm.CanClear) header.Children.Add(ActionButton(T("clearFaults"),()=>ClearDialog()));
         var page=Column(header,Label(T("readOnly"),13,Sub));
+        if (vm.Check?.Clears is { Count: >0 }) page.Children.Add(ClearSummary(vm.Check));
         if (vm.Check is not {} check)
         {
             page.Children.Add(Box(Label(T("notChecked"),16,Sub)));

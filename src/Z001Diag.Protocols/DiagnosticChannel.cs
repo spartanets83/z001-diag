@@ -150,7 +150,8 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
     private bool Late(DoipFrame frame, out bool queuedLate)
     {
         queuedLate = false;
-        if (frame.Type != 0x8001 || frame.Payload.Length < 6 || frame.Target != tester) return false;
+        if (frame.Type != 0x8001 || frame.Payload.Length < 5 || frame.Target != tester ||
+            frame.Payload.Length < 6 && frame.Uds[0] != 0x54) return false;
         bool negative = frame.Uds[0] == 0x7f;
         lock (expired)
         {
@@ -290,9 +291,10 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
 
     // Stage 7: behind the gateway long answers take longer than P2. On the 2024 001 a 0x19 0x0A list of 0.5–0.7 kB
     // arrived after 1.05–1.71 s and a 0x22 array of 0.4 kB after 0.68 s, both without 0x78.
-    public const int DtcTimeoutMs = 3000, ResearchTimeoutMs = 2500;
+    // rc.10: a module erases its fault memory before it answers 0x14, so the wait is longer and each 0x78 renews it.
+    public const int DtcTimeoutMs = 3000, ResearchTimeoutMs = 2500, ClearTimeoutMs = 5000;
     internal static int ResponseTimeout(ReadRequest request, bool research, int requested) =>
-        request.Uds[0] == 0x19 ? DtcTimeoutMs : research ? Math.Clamp(requested, 250, ResearchTimeoutMs) : 1000;
+        request.Uds[0] == 0x14 ? ClearTimeoutMs : request.Uds[0] == 0x19 ? DtcTimeoutMs : research ? Math.Clamp(requested, 250, ResearchTimeoutMs) : 1000;
 
     public async Task<IReadOnlyList<DiagReply>> ExecuteAsync(ushort target, ReadRequest request, RequestPriority priority,
         OperationContext state, CancellationToken token, int timeoutMs=1000)
@@ -344,7 +346,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
                         if (frame.Uds[2] == 0x78)
                         {
                             if (++pending > 8) throw new InvalidDataException("Too many pending responses.");
-                            if (!pendingBudgetStarted)
+                            if (!pendingBudgetStarted || request.Uds[0] == 0x14)
                             {
                                 timeout.CancelAfter(TimeSpan.FromSeconds(5));
                                 pendingBudgetStarted = true;
@@ -399,6 +401,7 @@ public sealed class DiagnosticChannel : IDiagChannel, IAsyncDisposable
                 if(request.Slice(i,2).SequenceEqual(response.Slice(1,2)))return true;
             return false;
         }
+        if (request[0] == 0x14) return response is [0x54];
         int echo = request[0] is 0x22 or 0x24 ? 2 : 1;
         if (request[0] == 0x24 && (request.Length != 3 || response.Length < 4)) return false;
         return response.Length > echo && response[0] == request[0] + 0x40 &&

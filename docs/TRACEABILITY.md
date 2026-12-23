@@ -17,6 +17,7 @@
 | SAFE-08 | Storage/Trace, Cli/Commands | TraceTests, аудит трасс в check | Проверено |
 | SAFE-10 | Protocols/DoipFrame, ReadOnlyGuard | GuardTests, IlSafetyTests | Проверено |
 | SAFE-11 | Protocols/ReadOnlyGuard | GuardTests.EveryDoipTypeHasAnExplicitDisposition | Проверено |
+| SAFE-12 | Protocols/ReadOnlyGuard, DiagnosticChannel, Core/Clearing | ClearingTests, GuardTests | Решение 23.12.2026 |
 | ARCH-01 | Directory.Build.props, docs/DECISIONS.md | Сборки Debug и Release | Проверено |
 | ARCH-02 | Z001Diag.slnx | ArchitectureTests | Проверено |
 | ARCH-03 | Protocols/DiagnosticChannel, Storage/Trace, Simulator/Vehicle | ExchangeTests, TraceTests, SimulatorTests | Проверено |
@@ -103,7 +104,7 @@
 | DTC-04 | Core/DtcBook, data/dtc | BookTests, DictionaryTests | Е-11 |
 | DTC-05 | Core/DtcBook, App/FaultView | BookTests, StageTwoWindow | Е-11 |
 | DTC-06 | Storage/Checks, Core/Faults, CheckStorage | CheckTests, StageTwoTests, StageTwoWindow | Е-12 |
-| DTC-07 | App/FaultView, Shell, Protocols/ReadOnlyGuard | GuardTests, StageTwoWindow | Е-11 |
+| DTC-07 | App/ClearView, Core/Clearing, Reports/Report | ClearingTests, StageTwoWindow | Решение 23.12.2026 |
 | DTC-08 | Storage/DtcNotes | BookTests, StageTwoWindow | Е-12 |
 | DATA-04 | tools/import-dtc.py, data/dtc | DictionaryTests | Выборка передана на проверку |
 | UI-02 | App/Workspace, Views, FaultView | StageTwoWindow | Е-11, Е-12 |

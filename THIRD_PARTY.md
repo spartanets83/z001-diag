@@ -71,7 +71,7 @@
 | SkiaSharp.NativeAssets.Win32 | 3.119.4 | MIT | [NuGet](https://www.nuget.org/packages/SkiaSharp.NativeAssets.Win32/3.119.4) |
 | SkiaSharp.NativeAssets.macOS | 3.119.4 | MIT | [NuGet](https://www.nuget.org/packages/SkiaSharp.NativeAssets.macOS/3.119.4) |
 | Tmds.DBus.Protocol | 0.94.1 | MIT | [NuGet](https://www.nuget.org/packages/Tmds.DBus.Protocol/0.94.1) |
-| YamlDotNet | 16.3.0 | MIT | [NuGet](https://www.nuget.org/packages/YamlDotNet/16.3.0) |
+| YamlDotNet | 18.1.2 | MIT | [NuGet](https://www.nuget.org/packages/YamlDotNet/18.1.2) |
 | coverlet.collector | 6.0.4 | MIT | [NuGet](https://www.nuget.org/packages/coverlet.collector/6.0.4) |
 | xunit.analyzers | 1.27.0 | Apache-2.0 | [NuGet](https://www.nuget.org/packages/xunit.analyzers/1.27.0) |
 | xunit.runner.visualstudio | 3.1.5 | Apache-2.0 | [NuGet](https://www.nuget.org/packages/xunit.runner.visualstudio/3.1.5) |

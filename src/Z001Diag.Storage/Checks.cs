@@ -42,7 +42,7 @@ public sealed partial class Session
             (object?)nack??DBNull.Value,(object?)issue??DBNull.Value);
         cmd.Transaction=tx;
         cmd.ExecuteNonQuery();
-        if (nrc is 0x11 or 0x12)
+        if (nrc is 0x11 or 0x12 && request.StartsWith("19",StringComparison.Ordinal))
         {
             using var support=Command("INSERT OR REPLACE INTO dtc_support VALUES($p0,$p1,$p2)",
                 address,Convert.ToByte(request.Substring(2,2),16),nrc.Value);

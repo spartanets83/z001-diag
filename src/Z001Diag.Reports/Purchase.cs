@@ -16,6 +16,11 @@ public sealed partial class Report
         this.titleKey = titleKey;
     }
 
+    private string ClearText(ClearResult clear) => T("clear_" + clear.State) +
+        (clear.Nrc is byte nrc ? $"   NRC {nrc:X2}" : clear.Nack is byte nack ? $"   NACK {nack:X2}" : "") +
+        (clear.Before.Length > 0 ? $"   ·   {T("clearedBefore")} {string.Join(" ", clear.Before.Select(DtcBook.Sae))}" : "") +
+        (clear.After is { Length: > 0 } left ? $"   ·   {T("clearedAfter")} {string.Join(" ", left.Select(DtcBook.Sae))}" : "");
+
     public static Report Purchase(SessionData data, Catalog catalog, bool russian, IReadOnlyList<Alert>? alerts = null)
     {
         var culture = CultureInfo.GetCultureInfo(russian ? "ru-RU" : "en-US");
@@ -58,6 +63,8 @@ public sealed partial class Report
         if (health is < 85) concerns.Add(T("concernBattery"));
         if (balance?.SpreadMv is > 40) concerns.Add(T("concernCells"));
         if (active > 0) concerns.Add(T("concernActive"));
+        var cleared = data.Checks.SelectMany(c => c.Clears ?? []).Where(c => c.Sent).ToList();
+        if (cleared.Count > 0) concerns.Add(T("concernCleared"));
         Add(T("recommendation"), concerns.Count == 0 ? T("verdictClean") : string.Join("; ", concerns), concerns.Count > 0);
         if (h.Vin.Length > 0) Add("VIN", h.Vin);
         Add(T("model"), $"{p?.Model}   {p?.Year}   {p?.Drive}   ·   {p?.Chemistry} {p?.Capacity} {U("kWh")}");
