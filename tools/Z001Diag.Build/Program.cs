@@ -85,7 +85,7 @@ void Publish()
         Directory.CreateDirectory(Path.Combine(destination,"docs"));
         foreach(var lang in new[]{"ru","en"})
             File.Copy($"docs/GUIDE.{lang}.md",Path.Combine(destination,"docs",$"GUIDE.{lang}.md"),true);
-        foreach (string document in new[] { "LICENSE", "THIRD_PARTY.md", "README.md", "RELEASE_NOTES.md", "data/LICENSES/polestar4-doip-MIT.txt", "data/LICENSES/Inter.txt", "data/LICENSES/ANGLE.txt" })
+        foreach (string document in new[] { "LICENSE", "THIRD_PARTY.md", "README.md", "ИНСТРУКЦИЯ.md", "RELEASE_NOTES.md", "data/LICENSES/polestar4-doip-MIT.txt", "data/LICENSES/Inter.txt", "data/LICENSES/ANGLE.txt" })
         {
             if (File.Exists(document))
                 File.Copy(document, Path.Combine(destination, Path.GetFileName(document)), overwrite: true);

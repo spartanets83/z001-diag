@@ -16,7 +16,7 @@ internal static class ReleaseEvidence
                 throw new InvalidDataException(relative);
         }
         foreach(string file in new[]{"App/portable.flag","docs/GUIDE.en.md","docs/GUIDE.ru.md",
-            "README.md","LICENSE","THIRD_PARTY.md","RELEASE_NOTES.md","Inter.txt"})
+            "README.md","ИНСТРУКЦИЯ.md","LICENSE","THIRD_PARTY.md","RELEASE_NOTES.md","Inter.txt"})
             if(zip.GetEntry(file)==null)throw new InvalidDataException(file);
         var version=XDocument.Load("Directory.Build.props").Descendants("Version").Single().Value;
         foreach(var project in new[]{"App","Simulator","Cli"})
