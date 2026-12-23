@@ -36,7 +36,7 @@ public sealed partial class Workspace
         catch(Exception){AdbStatus="adbFailed";}
         finally {AdbWork=null;Changed?.Invoke();}
     }
-    // Stage 7: full read-only backup of the DHU into a folder next to the sessions; never part of an export or report.
+    // Stage 7: full read-only backup of the DHU (with root when the device has it) into a folder next to the sessions; never part of an export or report.
     internal BackupResult? Backup;
     internal BackupProgress? BackupState;
     internal bool BackupStorage=true;
@@ -49,7 +49,7 @@ public sealed partial class Workspace
         using var stop=AdbWork=new();
         AdbStatus="adbBusy";
         Backup=null;
-        BackupState=new("backupInfo",0,1,0,null);
+        BackupState=new("backupRoot",0,1,0,null);
         Changed?.Invoke();
         var folder=Path.Combine(BackupRoot,AdbClient.BackupName(DateTime.UtcNow));
         try
@@ -206,6 +206,8 @@ public sealed partial class Shell
         {
             panel.Children.Add(Label($"{T(done.Partial?"backupPartial":"backupSaved")}   ·   {done.Items.Count} {T("backupFiles")}   ·   " +
                 $"{F(Math.Round(done.Bytes/1073741824m,2),"0.##")} {Unit("GB")}" + (done.Errors>0?$"   ·   {T("backupErrors")} {done.Errors}":""),15,done.Partial?Sub:Ink,true));
+            panel.Children.Add(Label(T(done.Root?"backupRootYes":"backupRootNo"),14,done.Root?Ink:Sub));
+            if(done.Skipped.Count>0)panel.Children.Add(Label($"{T("backupSkipped")} {done.Skipped.Count}",13,Sub));
             panel.Children.Add(new TextBox{Text=done.Folder,IsReadOnly=true,Name="BackupFolder"});
         }
         panel.Margin=new Avalonia.Thickness(0,12,0,0);

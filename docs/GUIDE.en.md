@@ -42,6 +42,8 @@ Only after normal checks, while parked, select the battery module (BECM 0x1635 o
 
 Install Android SDK Platform-Tools separately and set the path to adb.exe. On supported versions, tapping the orange button near the top of the display about ten times opens the engineering menu. Select ADB Peripheral, connect the DHU with a USB data cable and authorise only your own computer. Read DHU and vehicle information, then disable debugging. Display SOC may differ from BMS SOC because of buffers. Compare units and sources.
 
+"Download full backup" copies APKs, system folders, settings and logs and, with the checkbox, the internal storage files. If the DHU already has root, the program adds app data and partition images by itself; if a root manager asks for permission on the DHU screen, allow it within 30 seconds. Without root these parts are skipped. Keep 50 GB of disk space free, or 150 GB with root. Leave the cable and the car on until it ends. The backup folder has a README.txt; do not give the folder to anyone.
+
 ## 6. Sessions, reports and privacy
 
 In Sessions & reports select a VIN and date. Compare two checks of the same car. Choose a language, HTML or PDF and a privacy level. Full retains identifiers. Masked retains the first 11 VIN characters and technical bytes for analysis while hiding known serials. Unknown payloads may still be sensitive. Anonymous removes more detail. Review files, photos and multimedia logs before sharing.

@@ -30,10 +30,36 @@ public static class AdbPolicy
     // (base64 names) and APEX paths '@'; none of them is special to the device shell in the middle of a word.
     public static bool Apk(string path)=>Match(path,@"/(?:system|system_ext|product|vendor|odm|data/app|apex)/[A-Za-z0-9._+=~@/-]{1,230}\.apk") &&
         !path.Contains("..",StringComparison.Ordinal) && !path.Contains("//",StringComparison.Ordinal);
+    // Backup of the DHU file systems (tar to stdout), partition images (cat to stdout) and the lists they need. Root is used
+    // only when the device already gives it: adbd runs as root, or su is installed. The program never enables root itself.
+    public const string Quiet="2>/dev/null";
+    public static bool Tree(string path)=>Match(path,@"/(?:[A-Za-z0-9_][A-Za-z0-9._-]*/){1,4}") && !path.Contains("..",StringComparison.Ordinal) &&
+        path!="/data/" && !Virtual(path.Split('/')[1]);
+    // Kernel and mirror file systems: reading them as files is useless or not safe.
+    public static bool Virtual(string name)=>name is "proc" or "sys" or "dev" or "config" or "acct" or "d" or "debug_ramdisk" or
+        "apex" or "bootstrap-apex" or "data_mirror";
+    public const string BlockNames="/dev/block/by-name/",BootNames="/dev/block/bootdevice/by-name/";
+    public static bool Block(string path)=>Match(path,@"/dev/block/(?:(?:bootdevice/)?by-name/)?[A-Za-z0-9_][A-Za-z0-9._-]{0,63}") &&
+        !path.Contains("..",StringComparison.Ordinal) && !path.EndsWith("/by-name",StringComparison.Ordinal);
+    private static bool Copy(ReadOnlySpan<string> tail)
+    {
+        if(tail is not ["shell" or "exec-out",..])return false;
+        bool stream=tail[0]=="exec-out";
+        tail=tail[1..];
+        if(tail is ["su","0" or "-c",..])tail=tail[2..];
+        return stream?tail switch
+        {
+            ["cat",var file,Quiet]=>Block(file) || Apk(file),
+            ["tar","-cf","-",var tree,Quiet]=>Tree(tree),
+            _=>false
+        }:tail is ["id"] or ["cat","/proc/mounts" or "/proc/partitions"] or ["ls","-l",BlockNames or BootNames] or
+            ["ls","-1p","/" or "/data/" or "/data/user/"];
+    }
     private static bool AnyPackage(string name)=>Match(name,@"[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+");
     public static bool Allowed(string[] args,string? selected)
     {
         if(args is ["-s",var owner,"exec-out","cat",var apk] && Serial(owner) && owner==selected && Apk(apk))return true;
+        if(args is ["-s",var device,_,..] && Serial(device) && device==selected && Copy(args.AsSpan(2)))return true;
         if(args.Length is <2 or >11 || args.Any(a=>!Match(a,"[A-Za-z0-9_./-]{1,255}") || a.Contains("..",StringComparison.Ordinal)))return false;
         if(args is ["devices","-l"])return selected==null;
         if(args is not ["-s",var serial,..] || !Serial(serial) || serial!=selected)return false;

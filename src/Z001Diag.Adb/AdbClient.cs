@@ -70,14 +70,17 @@ public sealed partial class AdbClient(string? executable=null)
             var serial=selected;
             var args=query.Build(serial);
             var output=await Execute(args,query.Kind is Query.Log or Query.Dropbox or Query.CarDump or Query.Packages,token);
-            if(output.Status==Outcome.Failed && (output.Error.Contains("offline",StringComparison.OrdinalIgnoreCase) ||
-                output.Error.Contains("not found",StringComparison.OrdinalIgnoreCase) || output.Error.Contains("unauthorized",StringComparison.OrdinalIgnoreCase)))
-                selected=null;
+            if(output.Status==Outcome.Failed && Lost(output.Error))selected=null;
             string Clean(string s)=>Privacy.Mask(s.Replace(serial,"***",StringComparison.OrdinalIgnoreCase));
             return output with {Text=Clean(output.Text),Error=Clean(output.Error)};
         }
         finally {gate.Release();}
     }
+
+    // Messages of adb itself. A shell on the device also says "not found" (no su there), and that is not a lost device.
+    private static bool Lost(string error)=>error.Contains("offline",StringComparison.OrdinalIgnoreCase) ||
+        error.Contains("unauthorized",StringComparison.OrdinalIgnoreCase) ||
+        error.Split('\n').Any(l=>l.Contains("device",StringComparison.OrdinalIgnoreCase) && l.Contains("not found",StringComparison.OrdinalIgnoreCase));
 
     private async Task<Output> Execute(string[] args,bool large,CancellationToken token)
     {

@@ -36,7 +36,7 @@ Z001 Diag — неофициальная программа диагностик
 
 Откройте «Батарея» и запросите снимок. В «Зарядка и 12 В» начните запись и остановите её после роста SOC BMS минимум на 30 п. п. Сохраняйте измерения только при безопасном питании. Отдельный тест DC занимает около 11 минут и запускается командой `./build.sh e18`.
 
-Сборка из корня репозитория требует .NET SDK по global.json. Запустите `./build.sh check` на Linux или `.\build.ps1 check` в PowerShell. Команда `./build.sh publish` создаёт самодостаточные каталоги трёх платформ и три ZIP в artifacts/stage-7-rc9. Исходники и данные имеют лицензию MIT и уведомления, указанные в THIRD_PARTY.md.
+Сборка из корня репозитория требует .NET SDK по global.json. Запустите `./build.sh check` на Linux или `.\build.ps1 check` в PowerShell. Команда `./build.sh publish` создаёт самодостаточные каталоги трёх платформ и три ZIP в artifacts/stage-7-rc10. Исходники и данные имеют лицензию MIT и уведомления, указанные в THIRD_PARTY.md.
 
 ## English
 
@@ -56,7 +56,7 @@ Select a live preset and stop recording before exporting CSV. Research requires 
 
 Read the battery snapshot or record charging until BMS SOC increases by at least 30 percentage points. Run `./build.sh e18` for the separate 11-minute DC test.
 
-To build from source, install the .NET SDK specified in global.json and run `./build.sh check` or `.\build.ps1 check`. Use `./build.sh publish` for win-x64, win-arm64 and linux-x64. Build outputs live in artifacts/stage-7-rc9. The CLI and simulator work offline.
+To build from source, install the .NET SDK specified in global.json and run `./build.sh check` or `.\build.ps1 check`. Use `./build.sh publish` for win-x64, win-arm64 and linux-x64. Build outputs live in artifacts/stage-7-rc10. The CLI and simulator work offline.
 
 [Developer guide](docs/DEVELOPMENT.md) · [Safety](SECURITY.md) · [Release notes](RELEASE_NOTES.md) · [Third-party notices](THIRD_PARTY.md)
 

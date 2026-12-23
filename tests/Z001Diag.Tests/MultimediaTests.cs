@@ -122,9 +122,17 @@ public sealed partial class BatteryTests
             string At(string name)=>Path.Combine(done.Folder,name.Replace('/',Path.DirectorySeparatorChar));
             foreach(string name in new[]{"info/getprop.txt","info/settings-secure.txt","info/dumpsys.txt","info/logcat.txt",
                 "apk/com.android.car/CarService.apk","apk/com.zeekr.test/base.apk","apk/com.zeekr.test/split_config.ru.apk",
+                "system/system.tar","system/vendor.tar","system/product.tar",
                 "storage/sdcard.tar","manifest.json","README.txt"})
                 Assert.True(File.Exists(At(name)),name);
             Assert.False(Directory.Exists(At("apk/com.bad.one")));
+            // No root: private data and images are skipped with a reason, not failed; a folder closed for the shell user too.
+            Assert.False(done.Root);
+            Assert.False(Directory.Exists(At("data")) || Directory.Exists(At("images")));
+            Assert.Equal([new("system/metadata.tar","noAccess"),new("system/mnt-vendor.tar","noAccess"),new("data/","noRoot"),new("images/","noRoot")],done.Skipped);
+            Assert.Equal("/system/",TarText(At("system/system.tar")));
+            Assert.Equal("/sdcard/",TarText(At("storage/sdcard.tar")));
+            Assert.DoesNotContain(fake.Journal,l=>l.Contains("/dev/block",StringComparison.Ordinal) || l.Contains("/data/data",StringComparison.Ordinal));
             Assert.Contains("[ro.product.model]",File.ReadAllText(At("info/getprop.txt")));
             foreach(var item in done.Items.Where(i=>i.Size>0))
                 Assert.Equal(item.Sha256,Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(At(item.Path)))));
@@ -136,6 +144,7 @@ public sealed partial class BatteryTests
                 Assert.True(AdbPolicy.Allowed(args,args.Length>1 && args[0]=="-s"?args[1]:null),line);
                 Assert.DoesNotContain(args,a=>a is "install" or "push" or "rm" or "reboot" or "put" or "uninstall" or "restore" or "root" or "remount");
             }
+            window.Navigate(8);
             await Capture(window,vm,"dhu-backup");
             vm.BackupStorage=false;
             await vm.BackupMedia();
@@ -146,6 +155,84 @@ public sealed partial class BatteryTests
             Assert.Equal("backupPartial",vm.AdbStatus);
         }
         finally {window.Close();}
+    }
+
+    private static string TarText(string path)
+    {
+        using var file=File.OpenRead(path);
+        using var tar=new System.Formats.Tar.TarReader(file);
+        using var text=new StreamReader(tar.GetNextEntry()!.DataStream!);
+        string content=text.ReadToEnd();
+        Assert.StartsWith("FILE OF ",content);
+        return content[8..];
+    }
+
+    [Theory]
+    [InlineData("adbd","adbd","")]
+    [InlineData("su 0","su","su 0 ")]
+    [InlineData("su -c","su","su -c ")]
+    public async Task E21RootBackup(string root,string name,string prefix)
+    {
+        using var fake=new FakeDevice();
+        File.WriteAllText(fake.PathTo("root"),root);
+        var token=TestContext.Current.CancellationToken;
+        var client=new AdbClient(fake.Exe);
+        List<string> audit=[];
+        client.Audited+=a=>audit.Add(a.Template);
+        await client.DiscoverAsync(token);
+        Assert.True(client.Select("TEST2"));
+        var done=await client.BackupAsync(fake.PathTo("copy"),true,null,token);
+        string At(string file)=>Path.Combine(done.Folder,file.Replace('/',Path.DirectorySeparatorChar));
+        Assert.True(done.Root);
+        Assert.False(done.Partial,string.Join("\n",done.Items.Where(i=>i.Error!=null)));
+        foreach(var (file,tree) in new[]{("system/system","/system/"),("system/metadata","/metadata/"),("system/mnt-vendor","/mnt/vendor/"),("data/data","/data/data/"),
+            ("data/misc","/data/misc/"),("data/user_de","/data/user_de/"),("data/user-10","/data/user/10/"),("storage/media","/data/media/")})
+            Assert.Equal(tree,TarText(At(file+".tar")));
+        // User 0 is /data/data: not copied twice. Images are as long as their partitions; userdata and the whole disk are not images.
+        Assert.False(File.Exists(At("data/user-0.tar")) || File.Exists(At("storage/sdcard.tar")));
+        Assert.StartsWith("/dev/block/by-name/boot_a",File.ReadAllText(At("images/boot_a.img")));
+        Assert.Equal([4096L,8192L],Directory.GetFiles(At("images")).Order(StringComparer.Ordinal).Select(f=>new FileInfo(f).Length));
+        Assert.Equal([new("/data/bad;reboot/","name"),new("images/sda","wholeDisk"),new("images/userdata","filesInstead")],done.Skipped);
+        using var manifest=System.Text.Json.JsonDocument.Parse(File.ReadAllText(At("manifest.json")));
+        Assert.Equal(name,manifest.RootElement.GetProperty("Root").GetString());
+        Assert.Equal(2,manifest.RootElement.GetProperty("Images").GetArrayLength());
+        Assert.Contains(audit,t=>t==$"-s *** exec-out {prefix}cat /dev/block/by-name/super 2>/dev/null");
+        Assert.All(audit.Skip(1),t=>Assert.True(AdbPolicy.Allowed(t.Replace("***","MASK",StringComparison.Ordinal).Split(' '),"MASK"),t));
+        Assert.DoesNotContain(fake.Journal,l=>l.Contains("\"root\"",StringComparison.Ordinal) || l.Contains("remount",StringComparison.Ordinal) || l.Contains("reboot",StringComparison.Ordinal));
+    }
+
+    // A broken copy is an error in the manifest, not a silent success; a stopped backup keeps the list of finished files.
+    [Fact]
+    public async Task E21BrokenCopies()
+    {
+        using var fake=new FakeDevice();
+        File.WriteAllText(fake.PathTo("root"),"su 0");
+        File.WriteAllText(fake.PathTo("responses.json"),System.Text.Json.JsonSerializer.Serialize(new Dictionary<string,string>{
+            ["exec-out su 0 cat /dev/block/by-name/super 2>/dev/null"]="short",
+            ["exec-out su 0 cat /dev/block/by-name/boot_a 2>/dev/null"]="",
+            ["exec-out su 0 tar -cf - /vendor/ 2>/dev/null"]=new string('x',1024),
+            ["exec-out su 0 tar -cf - /product/ 2>/dev/null"]=new string('x',700),
+            ["exec-out cat /system/priv-app/CarService/CarService.apk 2>/dev/null"]="cat: denied"}));
+        var token=TestContext.Current.CancellationToken;
+        var client=new AdbClient(fake.Exe);
+        await client.DiscoverAsync(token);
+        Assert.True(client.Select("TEST2"));
+        var done=await client.BackupAsync(fake.PathTo("copy"),false,null,token);
+        Assert.True(done.Partial);
+        Assert.Equal([("apk/com.android.car/CarService.apk","incomplete"),("system/product.tar","incomplete"),("system/vendor.tar","incomplete"),
+            ("images/boot_a.img","empty"),("images/super.img","incomplete")],done.Items.Where(i=>i.Error!=null).Select(i=>(i.Path,i.Error!)));
+        using var stop=CancellationTokenSource.CreateLinkedTokenSource(token);
+        var watch=new Stopper(stop,"backupSystem");
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>client.BackupAsync(fake.PathTo("stopped"),false,watch,stop.Token));
+        using var manifest=System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(fake.PathTo("stopped"),"manifest.json")));
+        Assert.True(manifest.RootElement.GetProperty("Cancelled").GetBoolean());
+        Assert.True(manifest.RootElement.GetProperty("Partial").GetBoolean());
+        Assert.Contains(manifest.RootElement.GetProperty("Items").EnumerateArray(),i=>i.GetProperty("Path").GetString()=="apk/com.zeekr.test/base.apk");
+        Assert.Empty(Directory.GetFiles(fake.PathTo("stopped"),"*.part",SearchOption.AllDirectories));
+    }
+    private sealed class Stopper(CancellationTokenSource stop,string stage) : IProgress<BackupProgress>
+    {
+        public void Report(BackupProgress value){if(value.Stage==stage)stop.Cancel();}
     }
 
     [AvaloniaFact]
