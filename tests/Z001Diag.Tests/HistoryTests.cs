@@ -87,6 +87,6 @@ public sealed partial class BatteryTests
             Assert.Null(vm.Opened);
             Assert.Empty(vm.Trend);
         }
-        finally {window.Close();root.Delete(true);}
+        finally {await CloseWindow(window);root.Delete(true);}
     }
 }

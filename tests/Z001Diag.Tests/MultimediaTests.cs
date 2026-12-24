@@ -66,8 +66,6 @@ public sealed partial class BatteryTests
             Assert.Contains("EV_BATTERY_LEVEL / INFO_EV_BATTERY_CAPACITY",soc.Source);
             Assert.Equal(240,vm.Media.Values.Single(v=>v.Key=="TIRE_PRESSURE" && v.Area==1).Value);
             Assert.Empty(new TraceFile(vm.TracePath!).Audit(vm.Data.Hazards,vm.Data.DriveSafe));
-            foreach(string path in Directory.EnumerateFiles(vm.Library.Folder(id)))
-                PrivacyTests.Clean(System.Text.Encoding.UTF8.GetString(File.ReadAllBytes(path)));
             await Capture(window,vm,"dhu");
             fake.Scenario("error");
             await vm.FindDevices();
@@ -75,6 +73,9 @@ public sealed partial class BatteryTests
             Assert.True(vm.Online);
             await Capture(window,vm,"dhu-failure");
             await vm.DisconnectCommand.ExecuteAsync(null);
+            // Only now: Windows does not allow reading the files of an open session.
+            foreach(string path in Directory.EnumerateFiles(vm.Library.Folder(id)))
+                PrivacyTests.Clean(System.Text.Encoding.UTF8.GetString(File.ReadAllBytes(path)));
             vm.Media=null;
             vm.Open(id,false);
             Assert.NotNull(vm.Media);

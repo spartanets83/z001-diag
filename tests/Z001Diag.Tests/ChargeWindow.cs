@@ -46,6 +46,6 @@ public sealed partial class BatteryTests
             if(Environment.GetEnvironmentVariable("Z001_TRACE_DIR") is string traces)
                 File.Copy(file,Path.Combine(traces,"charge-window.jsonl"));
         }
-        finally {window.Close();root.Delete(true);}
+        finally {await CloseWindow(window);root.Delete(true);}
     }
 }

@@ -99,7 +99,7 @@ public sealed partial class BatteryTests
         }
         finally
         {
-            window.Close();
+            await CloseWindow(window);
             lifetime.Cancel();
             await running;
             root.Delete(true);
