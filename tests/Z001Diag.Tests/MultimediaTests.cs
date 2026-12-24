@@ -95,7 +95,7 @@ public sealed partial class BatteryTests
             Assert.Contains(vm.Media.Values,v=>v.Diagnostics!=null && v.Diagnostics.Any(d=>d.Text.Contains("unknown-vhal")));
             PrivacyTests.Clean(System.Text.Json.JsonSerializer.Serialize(vm.Media));
         }
-        finally {window.Close();}
+        finally {await CloseWindow(window);}
     }
 
     [AvaloniaFact]

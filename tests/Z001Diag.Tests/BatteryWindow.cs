@@ -33,6 +33,16 @@ public sealed partial class BatteryTests
         }
     }
 
+    // Shell cancels the first Close, releases the session and the log, then closes itself.
+    // Windows refuses to delete the folder until that has finished.
+    private static async Task CloseWindow(Shell window)
+    {
+        var closed=new TaskCompletionSource();
+        window.Closed+=(_,_)=>closed.TrySetResult();
+        window.Close();
+        await closed.Task.WaitAsync(TimeSpan.FromSeconds(30));
+    }
+
     [AvaloniaFact]
     public async Task E17Window()
     {
@@ -98,6 +108,6 @@ public sealed partial class BatteryTests
             if(Environment.GetEnvironmentVariable("Z001_TRACE_DIR") is string traces)
                 File.Copy(vm.TracePath!,Path.Combine(traces,"battery.jsonl"));
         }
-        finally {window.Close();root.Delete(true);}
+        finally {await CloseWindow(window);root.Delete(true);}
     }
 }
